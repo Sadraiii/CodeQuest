@@ -1,0 +1,21 @@
+namespace CodeQuest.Core.Entities;
+
+/// <summary>A technology learners can master, e.g. Python or REST APIs. Each track has its own skill tree.</summary>
+public class Track
+{
+    public int Id { get; set; }
+    public required string Slug { get; set; }
+    public required string Name { get; set; }
+    public required string Tagline { get; set; }
+    public required string Description { get; set; }
+
+    /// <summary>CSS color used to theme the track (e.g. "#3b82f6").</summary>
+    public required string AccentColor { get; set; }
+
+    /// <summary>Name of the icon in the web app's icon set.</summary>
+    public required string Icon { get; set; }
+
+    public int SortOrder { get; set; }
+
+    public ICollection<Lesson> Lessons { get; } = [];
+}

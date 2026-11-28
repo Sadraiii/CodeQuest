@@ -1,0 +1,62 @@
+@page "/learn"
+@inject ITrackService Tracks
+
+<PageTitle>Learn · CodeQuest</PageTitle>
+
+<PageHeader Title="Learn" Eyebrow="Choose your path"
+            Subtitle="Short, hands-on lessons. Read a little, write real code, earn XP. Interactive lessons arrive in Phase 3; for now you can explore the curriculum." />
+
+@if (tracks is null)
+{
+    <div class="loading">Loading tracks…</div>
+}
+else
+{
+    <div class="track-grid">
+        @foreach (var track in tracks)
+        {
+            var p = track.Progress;
+            <section class="card track-card" id="@p.Slug" style="--accent: @p.AccentColor" aria-labelledby="track-@p.Slug">
+                <header class="track-card-header">
+                    <TrackBadge Slug="@p.Slug" Name="@p.Name" AccentColor="@p.AccentColor" Size="52" />
+                    <div>
+                        <h2 id="track-@p.Slug">@p.Name</h2>
+                        <p class="muted">@p.Tagline</p>
+                    </div>
+                    <ProgressRing Value="p.Fraction" Size="56" Color="@p.AccentColor" Label="@($"{p.Name} progress")">
+                        <span class="small"><strong>@p.Percent%</strong></span>
+                    </ProgressRing>
+                </header>
+                <p class="track-description">@track.Description</p>
+                <ol class="lesson-list">
+                    @foreach (var item in track.Lessons)
+                    {
+                        var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
+                        <li class="lesson-item @state">
+                            <span class="lesson-status" aria-hidden="true">
+                                @if (item.IsCompleted) { <Icon Name="check" Size="14" StrokeWidth="3" /> }
+                                else if (item.IsNext) { <Icon Name="play" Size="12" /> }
+                                else { @item.Lesson.Order }
+                            </span>
+                            <div class="lesson-text">
+                                <strong>@item.Lesson.Title</strong>
+                                <span class="muted small">@item.Lesson.Summary</span>
+                            </div>
+                            <span class="lesson-meta small">
+                                @if (item.IsNext) { <span class="chip chip-accent">Up next</span> }
+                                <span class="muted">+@item.Lesson.XpReward XP</span>
+                            </span>
+                            <span class="visually-hidden">@(item.IsCompleted ? "Completed" : item.IsNext ? "Up next" : "Not started")</span>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<TrackDetail>? tracks;
+
+    protected override async Task OnInitializedAsync() => tracks = await Tracks.GetTracksAsync();
+}

@@ -1,0 +1,38 @@
+namespace CodeQuest.Core.Entities;
+
+public enum QuestKind
+{
+    Daily = 1,
+    Main = 2,
+    Side = 3,
+    Boss = 4,
+    Project = 5,
+}
+
+/// <summary>What a quest counts, so progress can be worked out from the learner's activity.</summary>
+public enum QuestMetric
+{
+    LessonsCompleted = 1,
+    XpEarned = 2,
+    DaysActive = 3,
+}
+
+/// <summary>A goal that rewards XP, e.g. "Complete 2 lessons today".</summary>
+public class Quest
+{
+    public int Id { get; set; }
+    public required string Title { get; set; }
+    public required string Description { get; set; }
+    public QuestKind Kind { get; set; }
+    public QuestMetric Metric { get; set; }
+    public int XpReward { get; set; }
+
+    /// <summary>How many steps are needed to finish the quest.</summary>
+    public int Target { get; set; } = 1;
+
+    public required string Icon { get; set; }
+
+    /// <summary>Optional track this quest belongs to.</summary>
+    public int? TrackId { get; set; }
+    public Track? Track { get; set; }
+}

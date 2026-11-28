@@ -1,0 +1,53 @@
+using System.Text.Json.Serialization;
+using CodeQuest.Infrastructure;
+using CodeQuest.Infrastructure.Data;
+using CodeQuest.Web;
+using CodeQuest.Web.Components;
+using CodeQuest.Web.Endpoints;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddCodeQuestInfrastructure(
+    DatabasePath.Resolve(builder.Configuration.GetConnectionString("CodeQuest"), builder.Environment.ContentRootPath),
+    new SeedOptions
+    {
+        LearnerName = builder.Configuration["CodeQuest:LearnerName"] ?? "Adventurer",
+        IncludeDemoProgress = builder.Configuration.GetValue<bool>("CodeQuest:DemoProgress"),
+    });
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+await app.MigrateDatabaseAsync();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+else
+{
+    app.MapOpenApi();
+}
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseHttpsRedirection();
+app.UseAntiforgery();
+
+app.MapStaticAssets();
+app.MapCodeQuestApi();
+app.MapHealthChecks("/health");
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+await app.RunAsync();
+
+/// <summary>Exposed so integration tests can host the app with WebApplicationFactory.</summary>
+public partial class Program;
