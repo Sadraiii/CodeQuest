@@ -8,23 +8,13 @@
 
     <aside class="sidebar" aria-label="Main navigation">
         <a class="brand" href="/">
-            <span class="brand-mark"><Icon Name="code" Size="20" StrokeWidth="2.6" /></span>
+            <span class="brand-mark" aria-hidden="true"><Crest /></span>
             <span class="brand-name">Code<span>Quest</span></span>
         </a>
 
         <NavMenu />
 
-        @if (hero is { IsCreated: true })
-        {
-            <a class="player-card" href="/character">
-                <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="46" />
-                <span class="player-meta">
-                    <strong>@hero.Name</strong>
-                    <small>@(hero.Title ?? hero.ClassInfo!.Name) · Lv @hero.Level.Level</small>
-                    <ProgressBar Value="hero.Level.Progress" Label="Level progress" Class="thin" />
-                </span>
-            </a>
-        }
+        <p class="sidebar-footer">Every quest begins with a single line of code.</p>
     </aside>
 
     <div class="scrim" @onclick="CloseNav"></div>
@@ -35,8 +25,25 @@
                 <Icon Name="@(navOpen ? "close" : "menu")" />
             </button>
             <a class="brand brand-compact" href="/">
-                <span class="brand-mark"><Icon Name="code" Size="18" StrokeWidth="2.6" /></span>
+                <span class="brand-mark" aria-hidden="true"><Crest /></span>
             </a>
+
+            @if (hero is { IsCreated: true })
+            {
+                <a class="hud-hero" href="/character" title="Character sheet">
+                    <span class="hud-portrait">
+                        <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="40" />
+                        <span class="hud-level" title="@($"Level {hero.Level.Level} {hero.Level.Title}")">@hero.Level.Level</span>
+                    </span>
+                    <span class="hud-meta">
+                        <span class="hud-name"><strong>@hero.Name</strong> <small>@(hero.Title ?? hero.ClassInfo!.Name)</small></span>
+                        <span class="hud-bar">
+                            <span>XP</span>
+                            <ProgressBar Value="hero.Level.Progress" Label="Level progress" />
+                        </span>
+                    </span>
+                </a>
+            }
 
             <div class="topbar-stats">
                 @if (hero is { IsCreated: true })
@@ -50,9 +57,6 @@
                     </span>
                     <span class="stat-chip xp" title="Total XP">
                         <Icon Name="star" Size="16" /> @Formatting.Number(hero.TotalXp)
-                    </span>
-                    <span class="stat-chip level" title="@($"Level {hero.Level.Level} {hero.Level.Title}")">
-                        Lv @hero.Level.Level
                     </span>
                 }
             </div>

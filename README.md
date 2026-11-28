@@ -10,10 +10,10 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-161%20passing-34d399)
-![Status](https://img.shields.io/badge/phase-4%20of%206-22d3ee)
+![Tests](https://img.shields.io/badge/tests-162%20passing-34d399)
+![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
-<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss and the recommended trial" width="100%" />
+<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss, the recommended lesson and the illustrated world map" width="100%" />
 
 </div>
 
@@ -28,7 +28,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs) |
+| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), on an illustrated world map |
+| 🛡️ **Looks the part** | Gilded frames, region crests, a hero HUD with your XP bar, and a night landscape behind it all |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
 | 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
@@ -126,6 +127,18 @@ dotnet test
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
 
+## What's new: the RPG look
+
+The first part of Phase 5 gives the whole app a dark-fantasy look, so it feels like a game rather than a dashboard.
+
+- **Gilded, framed panels**: every card has a stone-and-leather surface, a gold border and corner ornaments. Page titles sit over an ornamental divider.
+- **Display type**: headings, buttons and numbers use [Cinzel](https://github.com/NDISCOVER/Cinzel), a Roman inscription face, bundled with the app (no font CDN). Body text stays a plain sans-serif for readability.
+- **A hero HUD** in the top bar: your portrait, level, title and XP bar, next to your streak, gold and XP.
+- **An illustrated world map** on the dashboard: the four regions as a forest, a citadel, a volcano and a gated plain, joined by a road, each with its progress. A pin marks where you are, and every region links to its skill tree.
+- **Region crests** instead of plain monograms, a gilded CodeQuest crest (also the favicon), segmented XP and HP bars, enamel-plaque chips, and a mountain-and-castle landscape behind the pages.
+- **The code editor** uses matching warm colors.
+- Nothing about the rules changed: same XP, quests, bosses and saves.
+
 ## What's in Phase 4
 
 - **Coding Playground** at `/playground`: a Monaco editor with Python and C# tabs (each keeps its own code), a stdin box, Run / Reset, a console with output, errors and run time, and drafts saved in your browser.
@@ -194,6 +207,7 @@ flowchart LR
 Design decisions:
 
 - **.NET 10 LTS, not .NET 11.** .NET 11 shipped in November 2026 as a standard-term release. .NET 10 is the current long-term support release, and every package used here supports it. Moving up later is a small change.
+- **The theme is tokens plus one ornament layer.** Colors live in CSS variables at the top of `app.css`. The RPG layer adds frames and type on top, and the ornaments are small SVG files in `wwwroot/img`, so there are no image assets to keep in sync.
 - **Interactive Server render mode.** The app runs locally, so a server circuit is simple and fast. It also suits the Monaco editor and code runner that come next.
 - **`IDbContextFactory`** instead of a scoped `DbContext`, as Microsoft recommends for Blazor Server, because components live longer than a request.
 - **Daily quest progress is derived** from today's activity, and claims are stored per day, so daily quests reset without a background job.
@@ -233,9 +247,9 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **Curriculum and projects**: full lesson content per track, guided and cross-track projects | ⏳ Next |
+| 5 | **RPG look, curriculum and projects**: dark-fantasy UI and world map (done), full lesson content per track, guided and cross-track projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits
 
-The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Icons are hand-written SVG paths in the style of [Lucide](https://lucide.dev) (ISC). Track badges use monograms, not official logos.
+The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Headings use the [Cinzel](https://github.com/NDISCOVER/Cinzel) font (SIL Open Font License, bundled in `wwwroot/fonts`). Icons are hand-written SVG paths in the style of [Lucide](https://lucide.dev) (ISC). Region crests use monograms, not official logos.
