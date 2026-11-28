@@ -122,6 +122,12 @@ public static class LessonContentParser
         return new QuickCheck(Inline(prompt), options, correct[0], hint, why);
     }
 
+    /// <summary>Renders a Markdown block (paragraphs, code, tables) to HTML, with raw HTML escaped.</summary>
+    public static string RenderBlock(string markdown) => Markdown.ToHtml(markdown ?? "", Pipeline);
+
+    /// <summary>Renders one line of Markdown without the wrapping paragraph.</summary>
+    public static string RenderInline(string markdown) => Inline(markdown ?? "");
+
     /// <summary>Renders a single line of Markdown (for example `code` or *emphasis*) without the wrapping paragraph.</summary>
     private static string Inline(string text)
     {

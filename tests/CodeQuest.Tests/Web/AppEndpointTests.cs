@@ -51,6 +51,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     [InlineData("/api/achievements")]
     [InlineData("/api/armory")]
     [InlineData("/api/review")]
+    [InlineData("/api/challenges")]
     [InlineData("/api/lessons/python/hello-python")]
     public async Task Game_api_endpoints_return_json(string path)
     {
@@ -72,7 +73,8 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     [InlineData("/quests", "Into the Serpent Woods")]
     [InlineData("/bosses", "The Null Reference Wraith")]
     [InlineData("/bosses/null-reference-wraith", "Round 1")]
-    [InlineData("/playground", "Unlocks in Phase 4")]
+    [InlineData("/playground", "Forge challenges")]
+    [InlineData("/playground/fizzbuzz-drill", "FizzBuzz Drill")]
     [InlineData("/projects", "Unlocks in Phase 5")]
     [InlineData("/character", "Arcana")]
     [InlineData("/profile", "Arcana")]

@@ -1,0 +1,56 @@
+using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
+
+namespace CodeQuest.Core.Coding;
+
+/// <summary>One stdin input and the output it must produce.</summary>
+/// <param name="Hidden">Hidden tests aren't shown up front, so a solution can't just print the expected answers.</param>
+public sealed record ChallengeTest(string Input, string ExpectedOutput, bool Hidden = false);
+
+/// <summary>A small program to write, checked by running it against tests.</summary>
+public sealed record Challenge(
+    string Slug, string Title, CodeLanguage Language, string TrackSlug, Difficulty Difficulty, int XpReward,
+    string Description, string StarterCode, string Solution, IReadOnlyList<string> Hints, IReadOnlyList<ChallengeTest> Tests);
+
+public sealed record ChallengeSummaryView(
+    string Slug, string Title, CodeLanguage Language, string TrackSlug, string TrackName, string AccentColor,
+    Difficulty Difficulty, int XpReward, bool IsCompleted, int Order);
+
+/// <param name="DescriptionHtml">Rendered from Markdown with raw HTML disabled.</param>
+/// <param name="Solution">Only filled in once the learner has chosen to reveal it.</param>
+public sealed record ChallengeView(
+    ChallengeSummaryView Summary, string DescriptionHtml, string StarterCode,
+    IReadOnlyList<ChallengeTest> VisibleTests, int HiddenTestCount,
+    IReadOnlyList<string> RevealedHints, int HintCount,
+    int FailedSubmissions, bool CanRevealSolution, string? Solution, bool HomeTrack);
+
+public sealed record TestResultView(int Number, bool Hidden, string? Input, string? Expected, string Actual, bool Passed, RunStatus Status, string Stderr);
+
+public sealed record SubmissionResult(
+    bool Passed, RunStatus Status, string? Message, IReadOnlyList<CodeDiagnostic> Compilation, IReadOnlyList<TestResultView> Tests,
+    bool FirstClear, int FailedSubmissions, bool CanRevealSolution, GameOutcome Outcome);
+
+public interface IChallengeService
+{
+    Task<IReadOnlyList<ChallengeSummaryView>> GetChallengesAsync(CancellationToken cancellationToken = default);
+    Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default);
+    Task<string?> RevealHintAsync(string slug, CancellationToken cancellationToken = default);
+    Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default);
+    Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default);
+}
+
+public static class ChallengeRules
+{
+    /// <summary>Failed submissions before the solution can be revealed: hints first, answers later.</summary>
+    public const int FailuresBeforeSolution = 2;
+
+    /// <summary>Compares output the way a person would: ignores trailing spaces, line-ending style and trailing blank lines.</summary>
+    public static bool OutputMatches(string expected, string actual) => Normalize(expected) == Normalize(actual);
+
+    public static string Normalize(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var lines = text.ReplaceLineEndings("\n").Split('\n').Select(l => l.TrimEnd());
+        return string.Join('\n', lines).TrimEnd('\n');
+    }
+}

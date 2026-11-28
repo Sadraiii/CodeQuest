@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 node_modules/
+
+# Monaco editor, fetched on first build
+.monaco/

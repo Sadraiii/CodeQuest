@@ -1,0 +1,160 @@
+using CodeQuest.Core.Coding;
+using CodeQuest.Sandbox;
+using Microsoft.Extensions.Options;
+
+namespace CodeQuest.Tests.Sandbox;
+
+/// <summary>
+/// Runs real programs. Python tests are skipped on machines without Python 3; C# runs on the .NET
+/// runtime that runs the tests, so it's always available.
+/// </summary>
+public sealed class CodeRunnerTests : IDisposable
+{
+    private readonly CodeRunner runner = new(Options.Create(new SandboxOptions { TimeoutSeconds = 3, MemoryLimitMb = 200, MaxOutputChars = 2_000 }));
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public void Dispose() => runner.Dispose();
+
+    private async Task RequirePythonAsync()
+    {
+        var python = (await runner.GetRuntimesAsync(Ct)).Single(r => r.Language == CodeLanguage.Python);
+        Assert.SkipUnless(python.Available, python.Description);
+    }
+
+    private async Task<ExecutionResult> RunOnceAsync(CodeLanguage language, string code, string input = "")
+    {
+        var outcome = await runner.RunAsync(language, code, [input], Ct);
+        return Assert.Single(outcome.Runs);
+    }
+
+    [Fact]
+    public async Task Python_runs_and_reads_stdin()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "name = input()\nprint(f\"Hello, {name}!\")", "Ada\n");
+
+        Assert.Equal(RunStatus.Success, run.Status);
+        Assert.Equal("Hello, Ada!\n", run.Stdout.ReplaceLineEndings("\n"));
+        Assert.Equal(0, run.ExitCode);
+    }
+
+    [Fact]
+    public async Task Python_errors_point_at_the_learners_line()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "print('one')\nprnt('two')");
+
+        Assert.Equal(RunStatus.RuntimeError, run.Status);
+        Assert.Equal("one\n", run.Stdout.ReplaceLineEndings("\n"));
+        var error = Assert.Single(run.Diagnostics);
+        Assert.Equal(2, error.Line);
+        Assert.StartsWith("NameError", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Python_infinite_loops_time_out()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "while True:\n    pass");
+
+        Assert.Equal(RunStatus.TimedOut, run.Status);
+        Assert.InRange(run.Duration, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
+    public async Task Python_memory_hogs_are_stopped()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "data = []\nwhile True:\n    data.append('x' * 10_000_000)");
+
+        Assert.Equal(RunStatus.MemoryLimit, run.Status);
+    }
+
+    [Fact]
+    public async Task Floods_of_output_are_cut_off()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "while True:\n    print('spam')");
+
+        Assert.Equal(RunStatus.OutputLimit, run.Status);
+        Assert.True(run.Stdout.Length <= 2_000);
+    }
+
+    [Fact]
+    public async Task Programs_cannot_see_the_apps_environment_variables()
+    {
+        await RequirePythonAsync();
+        Environment.SetEnvironmentVariable("CODEQUEST_TEST_SECRET", "hunter2");
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "import os\nprint(os.environ.get('CODEQUEST_TEST_SECRET', 'hidden'))");
+
+        Assert.Equal("hidden", run.Stdout.Trim());
+    }
+
+    [Fact]
+    public async Task CSharp_compiles_top_level_statements_and_runs_each_input()
+    {
+        var outcome = await runner.RunAsync(
+            CodeLanguage.CSharp,
+            "var n = int.Parse(Console.ReadLine()!);\nConsole.WriteLine(Enumerable.Range(1, n).Sum());",
+            ["3\n", "10\n"],
+            Ct);
+
+        Assert.True(outcome.Status == RunStatus.Success, outcome.Runs.Count > 0 ? outcome.Runs[0].Stderr : outcome.Message);
+        Assert.Equal(["6", "55"], outcome.Runs.Select(r => r.Stdout.Trim()));
+    }
+
+    [Fact]
+    public async Task CSharp_compile_errors_come_back_with_their_line_and_nothing_runs()
+    {
+        var outcome = await runner.RunAsync(CodeLanguage.CSharp, "Console.WriteLine(\"ok\");\nConsle.WriteLine(\"typo\");", [""], Ct);
+
+        Assert.Equal(RunStatus.CompileError, outcome.Status);
+        Assert.Empty(outcome.Runs);
+        var error = Assert.Single(outcome.Compilation, d => d.Severity == DiagnosticSeverity.Error);
+        Assert.Equal("CS0103", error.Code);
+        Assert.Equal(2, error.Line);
+        Assert.Equal(1, error.Column);
+    }
+
+    [Fact]
+    public async Task CSharp_exceptions_are_runtime_errors_pointing_at_the_line()
+    {
+        var run = await RunOnceAsync(CodeLanguage.CSharp, "int[] items = [1, 2];\nConsole.WriteLine(items[5]);");
+
+        Assert.Equal(RunStatus.RuntimeError, run.Status);
+        Assert.Contains("IndexOutOfRangeException", run.Stderr, StringComparison.Ordinal);
+        Assert.Equal(2, Assert.Single(run.Diagnostics).Line);
+    }
+
+    [Fact]
+    public async Task CSharp_infinite_loops_time_out()
+    {
+        var run = await RunOnceAsync(CodeLanguage.CSharp, "while (true) { }");
+
+        Assert.Equal(RunStatus.TimedOut, run.Status);
+    }
+
+    [Fact]
+    public async Task CSharp_memory_hogs_are_stopped()
+    {
+        var run = await RunOnceAsync(CodeLanguage.CSharp, "var list = new List<byte[]>();\nwhile (true) { list.Add(new byte[10_000_000]); }");
+
+        Assert.True(run.Status == RunStatus.MemoryLimit, run.Stderr);
+    }
+
+    [Fact]
+    public async Task Oversized_code_is_refused()
+    {
+        var outcome = await runner.RunAsync(CodeLanguage.Python, new string('#', 50_000), [""], Ct);
+
+        Assert.Equal(RunStatus.CompileError, outcome.Status);
+        Assert.NotNull(outcome.Message);
+    }
+}

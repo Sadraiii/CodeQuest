@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\CodeQuest.Core\CodeQuest.Core.csproj" />
     <ProjectReference Include="..\..\src\CodeQuest.Infrastructure\CodeQuest.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\CodeQuest.Web\CodeQuest.Web.csproj" />
+    <ProjectReference Include="..\..\src\CodeQuest.Sandbox\CodeQuest.Sandbox.csproj" />
   </ItemGroup>
 
 </Project>

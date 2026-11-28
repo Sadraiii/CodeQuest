@@ -1,0 +1,86 @@
+@* Shows what a run printed and how it ended. *@
+
+<section class="run-console" aria-live="polite" aria-label="Program output">
+    <header class="run-console-head">
+        <span class="run-console-title"><Icon Name="code" Size="14" /> Console</span>
+        @if (Busy)
+        {
+            <span class="chip run-chip running"><span class="spinner" aria-hidden="true"></span> Running…</span>
+        }
+        else if (Outcome is not null)
+        {
+            <span class="chip run-chip status-@StatusKey">@StatusLabel</span>
+        }
+    </header>
+
+    <div class="run-console-body">
+        @if (Outcome is null && !Busy)
+        {
+            <p class="run-placeholder">Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.</p>
+        }
+        else if (Outcome is not null)
+        {
+            @if (Outcome.Message is { } message)
+            {
+                <p class="run-message">@message</p>
+            }
+
+            @foreach (var d in Outcome.Compilation)
+            {
+                <button class="diag diag-@d.Severity.ToString().ToLowerInvariant()" @onclick="() => OnDiagnosticClick.InvokeAsync(d)">
+                    <Icon Name="@(d.Severity == DiagnosticSeverity.Error ? "x-circle" : "lightbulb")" Size="14" />
+                    <span>Line @d.Line, col @d.Column@(d.Code is null ? "" : $" · {d.Code}")</span>
+                    <span class="diag-message">@d.Message</span>
+                </button>
+            }
+
+            @if (Run is { } run)
+            {
+                @if (run.Stdout.Length > 0) { <pre class="run-stdout">@run.Stdout</pre> }
+                @if (run.Stderr.Length > 0) { <pre class="run-stderr">@run.Stderr</pre> }
+                @if (run.Stdout.Length == 0 && run.Stderr.Length == 0 && run.Status == RunStatus.Success)
+                {
+                    <p class="run-placeholder">Your program ran but didn't print anything. Try <code>@(Language == CodeLanguage.CSharp ? "Console.WriteLine(...)" : "print(...)")</code>.</p>
+                }
+                @foreach (var d in run.Diagnostics)
+                {
+                    <button class="diag diag-error" @onclick="() => OnDiagnosticClick.InvokeAsync(d)">
+                        <Icon Name="x-circle" Size="14" /> <span>Line @d.Line</span> <span class="diag-message">@d.Message</span>
+                    </button>
+                }
+            }
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] public RunOutcome? Outcome { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public CodeLanguage Language { get; set; }
+    [Parameter] public EventCallback<CodeDiagnostic> OnDiagnosticClick { get; set; }
+
+    private ExecutionResult? Run => Outcome?.Runs.Count > 0 ? Outcome.Runs[0] : null;
+
+    private RunStatus Status => Outcome?.Status ?? RunStatus.Success;
+
+    private string StatusKey => Status switch
+    {
+        RunStatus.Success => "ok",
+        RunStatus.Unavailable => "warn",
+        _ => "error",
+    };
+
+    private string StatusLabel => Status switch
+    {
+        RunStatus.Success => $"Exited normally · {Duration}",
+        RunStatus.CompileError => "Didn't compile",
+        RunStatus.RuntimeError => Run?.ExitCode is { } code ? $"Crashed · exit code {code}" : "Crashed",
+        RunStatus.TimedOut => "Stopped: took too long",
+        RunStatus.MemoryLimit => "Stopped: used too much memory",
+        RunStatus.OutputLimit => "Stopped: printed too much",
+        RunStatus.Unavailable => "Runtime not available",
+        _ => Status.ToString(),
+    };
+
+    private string Duration => Run is null ? "" : Run.Duration.TotalMilliseconds < 1000 ? $"{Run.Duration.TotalMilliseconds:0} ms" : $"{Run.Duration.TotalSeconds:0.0} s";
+}

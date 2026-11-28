@@ -1,3 +1,4 @@
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
@@ -38,6 +39,12 @@ public static class ApiEndpoints
         api.MapGet("/review", (ILearningService learning, CancellationToken ct) => learning.GetReviewAsync(ct))
             .WithName("GetReview")
             .WithSummary("Review cards due today and how the learner's deck is spread across the boxes.");
+
+        // Read-only on purpose: there is no HTTP endpoint that runs code, so no other website can make
+        // this app run anything by sending a request to localhost.
+        api.MapGet("/challenges", (IChallengeService challenges, CancellationToken ct) => challenges.GetChallengesAsync(ct))
+            .WithName("GetChallenges")
+            .WithSummary("Coding challenges and which ones the learner has passed.");
 
         api.MapGet("/quests", (IGameService game, CancellationToken ct) => game.GetQuestBoardAsync(ct))
             .WithName("GetQuests")

@@ -126,6 +126,7 @@ internal static class RewardEngine
         var today = LearnerClock.Today(time);
         var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
         var reviewedToday = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.LastReviewedOn == today, ct);
+        var challenges = await db.ChallengeProgress.CountAsync(c => c.LearnerId == learner.Id && c.CompletedAtUtc != null, ct);
 
         return new QuestContext(
             completions.Count(c => c.CompletedAtUtc >= startOfToday),
@@ -133,7 +134,8 @@ internal static class RewardEngine
             streak.Days,
             completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
-            reviewedToday);
+            reviewedToday,
+            challenges);
     }
 
     public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(

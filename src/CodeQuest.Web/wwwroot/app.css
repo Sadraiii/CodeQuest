@@ -1340,3 +1340,114 @@ a.lesson-item:not([aria-disabled="true"]):hover { background: color-mix(in srgb,
 /* Show code exactly as typed: no "=>" turning into an arrow glyph. */
 code, pre, .code-block, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 .lesson-step-title:focus, #question-title:focus { outline: none; }
+
+/* ==========================================================================
+   Phase 4: coding playground and forge challenges
+   ========================================================================== */
+
+.forge-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr); gap: 1.25rem; align-items: start; }
+.forge-editor, .challenge-work { display: grid; gap: 0.9rem; min-width: 0; }
+.forge-toolbar { margin-bottom: 0; flex-wrap: wrap; gap: 0.6rem; }
+
+.lang-tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: rgba(11, 13, 23, 0.5); border: 1px solid var(--border); }
+.lang-tab {
+    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 0.8rem; border: 0; border-radius: 9px;
+    background: transparent; color: var(--text-muted); font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+}
+.lang-tab:hover { color: var(--text); }
+.lang-tab.active { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
+.runtime-line { display: flex; align-items: center; gap: 0.4rem; margin: -0.3rem 0 0; font-size: 0.8rem; color: var(--success); }
+.runtime-line.missing { color: var(--streak); }
+
+.code-editor {
+    position: relative; width: 100%; border-radius: var(--radius); overflow: hidden;
+    background: #070912; border: 1px solid var(--border-strong);
+}
+.code-editor:focus-within { border-color: color-mix(in srgb, var(--accent, var(--primary)) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--primary)) 18%, transparent); }
+.editor-textarea {
+    width: 100%; height: 100%; resize: none; border: 0; outline: none; padding: 0.9rem 1rem;
+    background: transparent; color: #e2e8f0; font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.6; tab-size: 4;
+}
+.editor-slot[hidden] { display: none; }
+
+.stdin-box summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
+.stdin-box[open] summary { margin-bottom: 0.5rem; }
+.stdin-input { font-family: var(--font-mono); font-size: 0.88rem; resize: vertical; }
+
+.forge-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.kbd-hint { margin-left: auto; }
+kbd {
+    display: inline-block; padding: 0.05rem 0.4rem; border-radius: 6px; font-family: var(--font-mono); font-size: 0.78em;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; color: var(--text);
+}
+
+/* Console */
+.run-console { border-radius: var(--radius); background: #070912; border: 1px solid var(--border); overflow: hidden; }
+.run-console-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); background: rgba(21, 25, 53, 0.6); }
+.run-console-title { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+.run-console-body { display: grid; gap: 0.5rem; padding: 0.8rem; min-height: 4.5rem; max-height: 22rem; overflow: auto; }
+.run-console pre, .test-results pre, .example pre { margin: 0; font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.run-stdout { color: #e2e8f0; }
+.run-stderr { color: #fca5a5; }
+.run-placeholder, .run-message { margin: 0; color: var(--text-faint); font-size: 0.88rem; }
+.run-message { color: var(--streak); }
+.run-chip.status-ok { color: var(--success); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); }
+.run-chip.status-error { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); }
+.run-chip.status-warn { color: var(--streak); border-color: rgba(251, 146, 60, 0.4); }
+.run-chip.running { color: var(--secondary); }
+.spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.diag {
+    display: grid; grid-template-columns: auto auto 1fr; align-items: start; gap: 0.5rem; width: 100%; text-align: left;
+    padding: 0.5rem 0.65rem; border-radius: var(--radius-sm); border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(248, 113, 113, 0.07); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.diag > span:nth-of-type(1) { font-family: var(--font-mono); font-size: 0.8rem; color: #fca5a5; white-space: nowrap; }
+.diag .icon { color: var(--danger); margin-top: 2px; }
+.diag-warning { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.06); }
+.diag-warning .icon, .diag-warning > span:nth-of-type(1) { color: var(--xp); }
+.diag:hover { border-color: var(--danger); }
+.diag-message { color: var(--text-muted); }
+
+/* Challenge list */
+.forge-challenges { display: grid; gap: 0.75rem; }
+.challenge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.challenge-row {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem; border-radius: var(--radius);
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    transition: transform 150ms var(--ease-out), border-color 150ms;
+}
+.challenge-row:hover { transform: translateX(3px); border-color: var(--accent); }
+.challenge-row-body { display: grid; flex: 1; min-width: 0; }
+.challenge-row.done { opacity: 0.8; }
+
+/* Challenge page */
+.challenge-layout { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: 1.25rem; align-items: start; }
+.challenge-brief { display: grid; gap: 0.75rem; border-top: 3px solid var(--accent); }
+.challenge-brief h1 { font-size: 1.6rem; }
+.small-title { margin: 0.5rem 0 0; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem; }
+.examples { display: grid; gap: 0.5rem; }
+.example, .test-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }
+.example > div, .test-diff > div { padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); background: #070912; border: 1px solid var(--border); min-width: 0; }
+.example-label { display: block; margin-bottom: 0.25rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+.hint-box, .solution-box { display: grid; gap: 0.5rem; padding: 0.85rem; border-radius: var(--radius); background: rgba(11, 13, 23, 0.4); border: 1px dashed var(--border-strong); }
+.hint-box .btn, .solution-box .btn { justify-self: start; }
+.hint-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; font-size: 0.92rem; }
+.hint-list code, .challenge-brief .small code { font-family: var(--font-mono); font-size: 0.86em; padding: 0.1em 0.35em; border-radius: 6px; background: rgba(139, 92, 246, 0.14); color: #e9ddff; }
+
+.test-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.test-result { display: grid; gap: 0.5rem; padding: 0.65rem 0.8rem; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); }
+.test-head { display: flex; align-items: center; gap: 0.5rem; }
+.test-result.pass .test-head .icon { color: var(--success); }
+.test-result.fail { border-color: rgba(248, 113, 113, 0.35); }
+.test-result.fail .test-head .icon { color: var(--danger); }
+
+@media (max-width: 1100px) {
+    .forge-layout, .challenge-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+    .kbd-hint { display: none; }
+    .forge-actions .btn { flex: 1; justify-content: center; }
+}

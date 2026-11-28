@@ -149,6 +149,43 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("BossVictories");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.ChallengeProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChallengeSlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FailedSubmissions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HintsRevealed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("SolutionRevealed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("XpEarned")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "ChallengeSlug")
+                        .IsUnique();
+
+                    b.ToTable("ChallengeProgress");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -678,6 +715,15 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Boss");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.ChallengeProgress", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>

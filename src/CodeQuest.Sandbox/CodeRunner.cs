@@ -1,0 +1,59 @@
+using CodeQuest.Core.Coding;
+using Microsoft.Extensions.Options;
+
+namespace CodeQuest.Sandbox;
+
+/// <summary>Picks the runner for the language, enforces the code-size limit and how many programs run at once.</summary>
+public sealed class CodeRunner : ICodeRunner, IDisposable
+{
+    private readonly SandboxOptions options;
+    private readonly PythonRunner python;
+    private readonly CSharpRunner csharp;
+    private readonly SemaphoreSlim slots;
+
+    public CodeRunner(IOptions<SandboxOptions> options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        this.options = options.Value;
+        var sandbox = new ProcessSandbox(this.options);
+        python = new PythonRunner(this.options, sandbox);
+        csharp = new CSharpRunner(this.options, sandbox);
+        slots = new SemaphoreSlim(Math.Max(1, this.options.MaxConcurrentRuns));
+    }
+
+    public async Task<RunOutcome> RunAsync(CodeLanguage language, string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        ArgumentNullException.ThrowIfNull(inputs);
+
+        if (code.Length > options.MaxCodeChars)
+        {
+            return new RunOutcome(RunStatus.CompileError, [], [], $"That's a lot of code! The limit is {options.MaxCodeChars:N0} characters.");
+        }
+
+        if (inputs.Count == 0)
+        {
+            inputs = [""];
+        }
+
+        await slots.WaitAsync(cancellationToken);
+        try
+        {
+            return language switch
+            {
+                CodeLanguage.Python => await python.RunAsync(code, inputs, cancellationToken),
+                CodeLanguage.CSharp => await csharp.RunAsync(code, inputs, cancellationToken),
+                _ => throw new ArgumentOutOfRangeException(nameof(language)),
+            };
+        }
+        finally
+        {
+            slots.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<RuntimeStatus>> GetRuntimesAsync(CancellationToken cancellationToken = default) =>
+        [await python.GetStatusAsync(), csharp.GetStatus()];
+
+    public void Dispose() => slots.Dispose();
+}

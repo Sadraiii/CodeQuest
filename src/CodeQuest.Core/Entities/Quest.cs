@@ -22,6 +22,9 @@ public enum QuestMetric
 
     /// <summary>Review cards answered (daily quests count today's).</summary>
     CardsReviewed = 5,
+
+    /// <summary>Coding challenges passed.</summary>
+    ChallengesCompleted = 6,
 }
 
 /// <summary>A goal that rewards XP, e.g. "Complete 2 lessons today".</summary>

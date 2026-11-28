@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CodeQuest.Core\CodeQuest.Core.csproj" />
     <ProjectReference Include="..\CodeQuest.Infrastructure\CodeQuest.Infrastructure.csproj" />
+    <ProjectReference Include="..\CodeQuest.Sandbox\CodeQuest.Sandbox.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,5 +17,45 @@
   <PropertyGroup>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
+
+  <!--
+    The Monaco editor (MIT, the editor behind VS Code) is fetched from the npm registry on the first
+    build, checked against its published SHA-512, and unpacked into .monaco/ (git-ignored). The app
+    serves it from there, so the playground works offline afterwards. If the download fails the build
+    still succeeds and the playground falls back to a plain text editor.
+    Skip it with: dotnet build -p:SkipMonaco=true
+  -->
+  <PropertyGroup>
+    <MonacoVersion>0.57.0</MonacoVersion>
+    <MonacoIntegrity>5BkI9KGoqrNvBGUe15/QlZq3OooZ8WLg1AxTpaqHRCP3HNpzPPZKE2EDz8M7c+VRmCeUw1Brp4cx/PWm3kI/5A==</MonacoIntegrity>
+    <MonacoRoot>$(MSBuildProjectDirectory)/.monaco</MonacoRoot>
+    <MonacoDir>$(MonacoRoot)/$(MonacoVersion)</MonacoDir>
+    <MonacoDownloadDir>$(BaseIntermediateOutputPath)monaco</MonacoDownloadDir>
+  </PropertyGroup>
+
+  <Target Name="RestoreMonaco" BeforeTargets="BeforeBuild" Condition="'$(SkipMonaco)' != 'true' And !Exists('$(MonacoDir)/vs/loader.js')">
+    <Message Importance="high" Text="Fetching the Monaco editor $(MonacoVersion) (first build only)..." />
+    <DownloadFile SourceUrl="https://registry.npmjs.org/monaco-editor/-/monaco-editor-$(MonacoVersion).tgz"
+                  DestinationFolder="$(MonacoDownloadDir)" ContinueOnError="true">
+      <Output TaskParameter="DownloadedFile" PropertyName="MonacoTarball" />
+    </DownloadFile>
+    <GetFileHash Files="$(MonacoTarball)" Algorithm="SHA512" HashEncoding="base64" Condition="'$(MonacoTarball)' != '' And Exists('$(MonacoTarball)')">
+      <Output TaskParameter="Hash" PropertyName="MonacoActualHash" />
+    </GetFileHash>
+    <Message Importance="high" Condition="'$(MonacoTarball)' == '' Or '$(MonacoActualHash)' != '$(MonacoIntegrity)'"
+             Text="Couldn't fetch a verified Monaco editor. The playground will use a plain text editor until the next build that can." />
+    <MakeDir Directories="$(MonacoDownloadDir)/x" Condition="'$(MonacoActualHash)' == '$(MonacoIntegrity)'" />
+    <Exec Command="tar -xzf &quot;$(MonacoTarball)&quot; -C &quot;$(MonacoDownloadDir)/x&quot; package/min/vs" Condition="'$(MonacoActualHash)' == '$(MonacoIntegrity)'" />
+    <ItemGroup Condition="'$(MonacoActualHash)' == '$(MonacoIntegrity)'">
+      <MonacoFiles Include="$(MonacoDownloadDir)/x/package/min/vs/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MonacoFiles)" DestinationFiles="@(MonacoFiles->'$(MonacoDir)/vs/%(RecursiveDir)%(Filename)%(Extension)')" Condition="'$(MonacoActualHash)' == '$(MonacoIntegrity)'" />
+    <RemoveDir Directories="$(MonacoDownloadDir)" />
+  </Target>
+
+  <!-- Ship the editor with `dotnet publish` too. -->
+  <ItemGroup>
+    <None Include=".monaco/**/*" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+  </ItemGroup>
 
 </Project>
