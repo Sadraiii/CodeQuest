@@ -4,8 +4,9 @@ namespace CodeQuest.Core.Learning;
 /// A quick knowledge check inside a lesson step. It earns nothing: it's there so the learner
 /// tries the idea right after reading about it, with a hint before the answer.
 /// </summary>
+/// <param name="CodeHtml">An optional code snippet shown under the prompt, already rendered to HTML.</param>
 public sealed record QuickCheck(
-    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation);
+    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null);
 
 /// <summary>One screen of a lesson: a short explanation (rendered HTML) and an optional check.</summary>
 public sealed record LessonStep(string Title, string Html, QuickCheck? Check);

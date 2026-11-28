@@ -23,13 +23,16 @@ public sealed class TestDatabase : IAsyncDisposable
 
     public ServiceProvider Services { get; }
 
-    public static async Task<TestDatabase> CreateAsync(bool demoProgress, TimeProvider time)
+    /// <param name="configure">Registers test replacements before the app's own services (which use TryAdd).</param>
+    public static async Task<TestDatabase> CreateAsync(bool demoProgress, TimeProvider time, Action<IServiceCollection>? configure = null)
     {
         var connectionString = $"Data Source=file:codequest-{Guid.NewGuid():N}?mode=memory&cache=shared";
         var keepAlive = new SqliteConnection(connectionString);
         await keepAlive.OpenAsync();
 
-        var services = new ServiceCollection()
+        var collection = new ServiceCollection();
+        configure?.Invoke(collection);
+        var services = collection
             .AddSingleton(time)
             .AddCodeQuestInfrastructure(connectionString, new SeedOptions { IncludeDemoProgress = demoProgress, TimeProvider = time })
             .AddCodeQuestSandbox(options => options.TimeoutSeconds = 10)

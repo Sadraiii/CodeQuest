@@ -10,7 +10,7 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-162%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-163%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss, the recommended lesson and the illustrated world map" width="100%" />
@@ -48,6 +48,9 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   <tr>
     <td width="50%"><img src="docs/images/lesson.webp" alt="Lesson player showing a step with an explanation, a code example and a quick check" /><p align="center"><b>Lesson player</b>: short steps with real code</p></td>
     <td width="50%"><img src="docs/images/lesson-hint.webp" alt="A quick check showing a hint after a wrong answer" /><p align="center"><b>Quick checks</b>: a wrong answer gets a hint, not the answer</p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/lesson-code-check.webp" alt="A Python lesson step with a code example and a quick check that shows code" /><p align="center"><b>Every lesson has notes</b>: 36 lessons, 109 steps, each with a quick check (some with code)</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold, a level-up, and a new review card</p></td>
@@ -127,6 +130,21 @@ dotnet test
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
 
+## What's new: the full curriculum
+
+Every one of the 36 lessons now has notes: **109 short steps, each ending in a quick check**, across all four regions.
+
+| Region | Lessons | Covers |
+|---|---|---|
+| Serpent Woods (Python) | 12 | decisions, loops, functions, lists and tuples, dictionaries and sets, comprehensions, exceptions, classes and dataclasses, pytest |
+| Sharp Citadel (C#) | 10 | methods, classes and records, collections, LINQ, generics, async/await, dependency injection |
+| Ember Forge (Blazor) | 7 | forms and validation, services and lifetimes, render modes and prerendering, JavaScript interop |
+| Gateway Plains (REST APIs) | 7 | DTOs and validation, OpenAPI, JWT authentication, pagination and versioning |
+
+- **Checked, not invented.** Every Python example was run with Python 3, and every self-contained C# and ASP.NET Core example was compiled against .NET 10. Facts follow docs.python.org and learn.microsoft.com, including .NET 10 features such as minimal API validation (`AddValidation`), OpenAPI 3.1 documents and Blazor's `[PersistentState]`.
+- **Quick checks can show code.** Put a fenced code block under the `?>` line (see `Content/Lessons/README.md`).
+- **No overlap with trials.** Quick checks practise the idea; the trial at the end asks something different.
+
 ## What's new: the RPG look
 
 The first part of Phase 5 gives the whole app a dark-fantasy look, so it feels like a game rather than a dashboard.
@@ -152,7 +170,7 @@ The first part of Phase 5 gives the whole app a dark-fantasy look, so it feels l
 
 - **Lesson player** at `/learn/<region>/<lesson>`: steps with explanations, code examples and tables, a quick check per step with a hint before the answer, a step list to move around, and saved progress. The trial follows the last step.
 - **Lesson notes as Markdown**, shipped inside the app (`src/CodeQuest.Infrastructure/Content/Lessons`), rendered with [Markdig](https://github.com/xoofx/markdig) with raw HTML switched off. The format is documented in that folder's README, and tests check every file.
-- **Notes for the first 3 lessons of every region** (12 lessons, 36 quick checks), checked against docs.python.org and learn.microsoft.com. Lessons without notes yet go straight to their trial. The rest of the curriculum is Phase 5.
+- **Notes for the first 3 lessons of every region** (12 lessons, 36 quick checks), checked against docs.python.org and learn.microsoft.com. The rest followed in Phase 5.
 - **Spaced review** in the new **Training Grounds** (`/review`), a "Review 3 cards" daily quest, and a reminder on the dashboard when cards are due.
 - **Upgrades a Phase 2 database** in place: existing cleared lessons get review cards, and the new daily quest is added.
 - **New API endpoints**: `/api/lessons/{track}/{lesson}` and `/api/review`.
@@ -247,7 +265,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **RPG look, curriculum and projects**: dark-fantasy UI and world map (done), full lesson content per track, guided and cross-track projects | 🚧 In progress |
+| 5 | **RPG look, curriculum and projects**: dark-fantasy UI and world map (done), full lesson content for all 36 lessons (done), guided and cross-track projects (next) | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

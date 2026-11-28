@@ -4,6 +4,10 @@
 <div class="quick-check" role="group" aria-labelledby="@headingId">
     <p class="quick-check-label" id="@headingId"><Icon Name="lightbulb" Size="16" /> Quick check</p>
     <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
+    @if (Check.CodeHtml is { } code)
+    {
+        <div class="lesson-prose quick-check-code">@((MarkupString)code)</div>
+    }
 
     <div class="options" role="group" aria-label="Answers">
         @for (var i = 0; i < Check.Options.Count; i++)

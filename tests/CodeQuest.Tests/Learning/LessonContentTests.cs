@@ -26,17 +26,42 @@ public class LessonContentTests
     }
 
     [Fact]
-    public void The_first_three_lessons_of_every_region_have_notes()
+    public void Every_lesson_in_the_curriculum_has_notes()
     {
         var provider = new EmbeddedLessonContentProvider();
 
         foreach (var track in CurriculumSeed.CreateTracks())
         {
-            foreach (var lesson in track.Lessons.OrderBy(l => l.Order).Take(3))
+            foreach (var lesson in track.Lessons)
             {
                 Assert.True(provider.Find(track.Slug, lesson.Slug) is not null, $"{track.Slug}/{lesson.Slug} has no notes");
             }
         }
+    }
+
+    [Fact]
+    public void A_quick_check_can_show_a_code_block()
+    {
+        const string markdown = """
+            ## Step
+            Text.
+
+            ?> What does this print?
+            ```python
+            print(1 + 1)
+            ```
+            - `11`
+            + `2`
+            hint: Numbers add.
+            why: `1 + 1` is 2.
+            """;
+
+        var check = LessonContentParser.Parse(markdown, "test").Steps[0].Check!;
+
+        Assert.Equal(2, check.Options.Count);
+        Assert.Equal(1, check.CorrectIndex);
+        Assert.Contains("print(1 + 1)", check.CodeHtml, StringComparison.Ordinal);
+        Assert.Contains("<pre>", check.CodeHtml, StringComparison.Ordinal);
     }
 
     [Fact]
