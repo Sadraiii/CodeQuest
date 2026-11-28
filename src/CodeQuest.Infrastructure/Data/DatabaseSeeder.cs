@@ -38,6 +38,7 @@ public static class DatabaseSeeder
         if (!isNew)
         {
             await CarryOverLegacyXpAsync(db, cancellationToken);
+            await AddMissingReviewCardsAsync(db, options.TimeProvider, cancellationToken);
         }
         else
         {
@@ -51,6 +52,7 @@ public static class DatabaseSeeder
             if (options.IncludeDemoProgress)
             {
                 await AddDemoProgressAsync(db, options, cancellationToken);
+                await AddMissingReviewCardsAsync(db, options.TimeProvider, cancellationToken);
             }
         }
     }
@@ -67,6 +69,30 @@ public static class DatabaseSeeder
             {
                 db.Rewards.Add(Entry(learner, learner.TotalXp, 0, RewardSource.Lesson, "XP carried over from earlier progress", learner.CreatedAtUtc));
             }
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Every cleared lesson gets a review card, due the day after it was cleared. Lessons cleared
+    /// before spaced review existed get their cards here, so they show up as due straight away.
+    /// </summary>
+    private static async Task AddMissingReviewCardsAsync(CodeQuestDbContext db, TimeProvider time, CancellationToken ct)
+    {
+        var missing = await db.LessonCompletions
+            .Where(c => c.Lesson!.Question != null)
+            .Where(c => !db.ReviewCards.Any(r => r.LearnerId == c.LearnerId && r.QuestionId == c.Lesson!.Question!.Id))
+            .Select(c => new { c.LearnerId, QuestionId = c.Lesson!.Question!.Id, c.CompletedAtUtc })
+            .ToListAsync(ct);
+
+        foreach (var completion in missing)
+        {
+            var clearedOn = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(completion.CompletedAtUtc, time.LocalTimeZone));
+            db.ReviewCards.Add(new ReviewCard
+            {
+                LearnerId = completion.LearnerId, QuestionId = completion.QuestionId, Box = 1, DueOn = ReviewRules.FirstDue(clearedOn),
+            });
         }
 
         await db.SaveChangesAsync(ct);
@@ -116,10 +142,9 @@ public static class DatabaseSeeder
 
     private static async Task SeedGameContentAsync(CodeQuestDbContext db, CancellationToken ct)
     {
-        if (!await db.Quests.AnyAsync(ct))
-        {
-            db.Quests.AddRange(GameContentSeed.CreateQuests());
-        }
+        // Add quests by title, so quests introduced in later versions reach existing databases.
+        var questTitles = (await db.Quests.Select(q => q.Title).ToListAsync(ct)).ToHashSet();
+        db.Quests.AddRange(GameContentSeed.CreateQuests().Where(q => !questTitles.Contains(q.Title)));
 
         if (!await db.Items.AnyAsync(ct))
         {

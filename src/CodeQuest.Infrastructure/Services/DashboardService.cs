@@ -53,6 +53,9 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             ?? bosses.FirstOrDefault(b => b.Status == BossStatus.Ready)
             ?? bosses.Where(b => b.Status == BossStatus.Locked).OrderByDescending(b => b.UnlockFraction).FirstOrDefault();
 
+        var today = LearnerClock.Today(time);
+        var reviewsDue = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.DueOn <= today && c.LastReviewedOn != today, cancellationToken);
+
         return new DashboardSnapshot(
             RewardEngine.ToHeroView(learner, LearnerClock.Today(time)),
             completions.Count,
@@ -62,7 +65,8 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             recent,
             trackViews,
             RecommendNext(currentTrack, tracks, completedIds),
-            nextBoss);
+            nextBoss,
+            reviewsDue);
     }
 
     /// <summary>

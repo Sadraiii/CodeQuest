@@ -1,0 +1,21 @@
+namespace CodeQuest.Core.Learning;
+
+/// <summary>
+/// A quick knowledge check inside a lesson step. It earns nothing: it's there so the learner
+/// tries the idea right after reading about it, with a hint before the answer.
+/// </summary>
+public sealed record QuickCheck(
+    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation);
+
+/// <summary>One screen of a lesson: a short explanation (rendered HTML) and an optional check.</summary>
+public sealed record LessonStep(string Title, string Html, QuickCheck? Check);
+
+/// <summary>The teaching part of a lesson. The lesson's trial follows the last step.</summary>
+public sealed record LessonContent(IReadOnlyList<LessonStep> Steps);
+
+/// <summary>Supplies lesson notes. Content is curriculum, not player data, so it lives outside the database.</summary>
+public interface ILessonContentProvider
+{
+    /// <returns>The lesson's steps, or <see langword="null"/> if notes haven't been written for it yet.</returns>
+    LessonContent? Find(string trackSlug, string lessonSlug);
+}

@@ -78,6 +78,10 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
                 LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = now, XpEarned = reward.Xp, FirstTry = misses == 0,
             });
             RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Lesson, $"Cleared {lesson.Title}", now, outcome);
+            if (!await db.ReviewCards.AnyAsync(c => c.LearnerId == learner.Id && c.QuestionId == question.Id, cancellationToken))
+            {
+                db.ReviewCards.Add(new ReviewCard { LearnerId = learner.Id, QuestionId = question.Id, Box = 1, DueOn = ReviewRules.FirstDue(today) });
+            }
             RewardEngine.RecordActivity(learner, today, outcome);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
             return new AnswerResult(true, misses, null, question.CorrectIndex, question.Explanation, LessonCleared: true, outcome);
@@ -224,6 +228,6 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return GameResult.Ok(outcome);
     }
 
-    private static QuestionView ToQuestionView(Question question) =>
+    internal static QuestionView ToQuestionView(Question question) =>
         new(question.Id, question.Prompt, question.Code, question.Options);
 }

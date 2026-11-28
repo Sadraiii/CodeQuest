@@ -369,6 +369,34 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("LessonCompletions");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.LessonProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Step")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("LearnerId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("LessonProgress");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Quest", b =>
                 {
                     b.Property<int>("Id")
@@ -488,6 +516,45 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Questions");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.ReviewCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Box")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("LastReviewedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TimesCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TimesReviewed")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("LearnerId", "DueOn");
+
+                    b.HasIndex("LearnerId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("ReviewCards");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.RewardEntry", b =>
@@ -694,6 +761,23 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Navigation("Lesson");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.LessonProgress", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Lesson", "Lesson")
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Quest", b =>
                 {
                     b.HasOne("CodeQuest.Core.Entities.Track", "Track")
@@ -729,6 +813,23 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.ReviewCard", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.RewardEntry", b =>

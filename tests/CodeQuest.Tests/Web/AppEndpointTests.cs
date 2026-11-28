@@ -50,6 +50,8 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     [InlineData("/api/bosses")]
     [InlineData("/api/achievements")]
     [InlineData("/api/armory")]
+    [InlineData("/api/review")]
+    [InlineData("/api/lessons/python/hello-python")]
     public async Task Game_api_endpoints_return_json(string path)
     {
         using var client = factory.CreateClient();
@@ -61,9 +63,11 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     }
 
     [Theory]
-    [InlineData("/", "Your next trial")]
+    [InlineData("/", "Your next lesson")]
     [InlineData("/learn", "Choose your path")]
-    [InlineData("/learn/python/dictionaries-and-sets", "What does this print?")]
+    [InlineData("/learn/python/dictionaries-and-sets", "Notes for this lesson are still being written")]
+    [InlineData("/learn/python/hello-python", "Your first program")]
+    [InlineData("/review", "Training Grounds")]
     [InlineData("/skill-trees", "The Indentation Hydra")]
     [InlineData("/quests", "Into the Serpent Woods")]
     [InlineData("/bosses", "The Null Reference Wraith")]

@@ -19,6 +19,9 @@ public enum QuestMetric
 
     /// <summary>Bosses defeated (in the quest's track, if it has one).</summary>
     BossesDefeated = 4,
+
+    /// <summary>Review cards answered (daily quests count today's).</summary>
+    CardsReviewed = 5,
 }
 
 /// <summary>A goal that rewards XP, e.g. "Complete 2 lessons today".</summary>

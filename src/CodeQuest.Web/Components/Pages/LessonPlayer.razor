@@ -1,0 +1,274 @@
+@page "/learn/{TrackSlug}/{LessonSlug}"
+@inject ILearningService Learning
+@inject IGameService Game
+@inject PlayerState Player
+
+<PageTitle>@(view?.Trial.Lesson.Title ?? "Lesson") · CodeQuest</PageTitle>
+
+@if (loaded && view is null)
+{
+    <section class="card empty-state">
+        <Icon Name="map" Size="40" StrokeWidth="1.6" />
+        <h1 tabindex="-1">This lesson isn't on the map</h1>
+        <a class="btn btn-primary" href="/learn">Back to Learn</a>
+    </section>
+}
+else if (view is not null)
+{
+    var trial = view.Trial;
+    var lesson = trial.Lesson;
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/learn#@lesson.TrackSlug"><Icon Name="arrow-left" Size="14" /> @trial.Region</a>
+    </nav>
+
+    <div class="trial-layout" style="--accent: @lesson.AccentColor">
+        <aside class="card trial-brief">
+            <TrackBadge Slug="@lesson.TrackSlug" Name="@lesson.TrackName" AccentColor="@lesson.AccentColor" Size="52" />
+            <p class="eyebrow">@lesson.TrackName · Lesson @lesson.Order</p>
+            <h1 tabindex="-1">@lesson.Title</h1>
+            <p class="muted">@lesson.Summary</p>
+            <div class="meta-row">
+                <span class="chip difficulty-@lesson.Difficulty.ToString().ToLowerInvariant()">@lesson.Difficulty</span>
+                <span class="chip"><Icon Name="clock" Size="14" /> @lesson.EstimatedMinutes min</span>
+                <span class="chip chip-xp"><Icon Name="star" Size="14" /> +@RewardRules.WithClassBonus(lesson.XpReward, trial.HomeTrack) XP</span>
+                @if (trial.HomeTrack) { <span class="chip chip-accent">Class bonus +10%</span> }
+            </div>
+
+            @if (!trial.IsLocked)
+            {
+                <ol class="step-list" aria-label="Lesson steps">
+                    @for (var i = 0; i <= view.TrialStep; i++)
+                    {
+                        var index = i;
+                        var isTrial = index == view.TrialStep;
+                        var state = index == current ? "current" : index < reached || trial.IsCompleted ? "done" : "upcoming";
+                        <li class="step-item @state">
+                            <button disabled="@(index > reached && !trial.IsCompleted)" @onclick="() => GoTo(index)" aria-current="@(index == current ? "step" : null)">
+                                <span class="step-dot">
+                                    @if (isTrial) { <Icon Name="swords" Size="13" /> }
+                                    else if (state == "done") { <Icon Name="check" Size="13" /> }
+                                    else { @(index + 1) }
+                                </span>
+                                <span>@(isTrial ? "Trial" : view.Steps[index].Title)</span>
+                            </button>
+                        </li>
+                    }
+                </ol>
+            }
+
+            @if (current == view.TrialStep)
+            {
+                <div class="trial-rules">
+                    <p><Icon Name="check-circle" Size="16" /> Right first time: full XP and a gold bonus</p>
+                    <p><Icon Name="lightbulb" Size="16" /> A wrong answer gives you a hint</p>
+                    <p><Icon Name="refresh" Size="16" /> After @RewardRules.MissesBeforeReveal misses the answer is revealed, for half XP</p>
+                </div>
+            }
+        </aside>
+
+        @if (trial.IsLocked)
+        {
+            <section class="card trial-card">
+                <div class="empty-inline">
+                    <Icon Name="lock" Size="32" StrokeWidth="1.6" />
+                    <p>This lesson is sealed. Clear the earlier lessons in @trial.Region first.</p>
+                    <a class="btn btn-ghost" href="/learn#@lesson.TrackSlug">Back to the region</a>
+                </div>
+            </section>
+        }
+        else if (current < view.TrialStep)
+        {
+            var step = view.Steps[current];
+            <section class="card lesson-card" aria-labelledby="step-title">
+                <div class="lesson-progress">
+                    <span class="small muted">Step @(current + 1) of @view.Steps.Count</span>
+                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="Lesson progress" />
+                </div>
+
+                <h2 id="step-title" class="lesson-step-title" tabindex="-1" @ref="stepHeading">@step.Title</h2>
+                <div class="lesson-prose">@((MarkupString)step.Html)</div>
+
+                @if (step.Check is { } check)
+                {
+                    <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)" />
+                }
+
+                <div class="lesson-nav">
+                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> Back</button>
+                    <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
+                        @if (current + 1 == view.TrialStep) { <Icon Name="swords" Size="16" /> <span>Start the trial</span> }
+                        else { <span>Continue</span> <Icon Name="arrow-right" Size="16" /> }
+                    </button>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="card trial-card" aria-labelledby="question-title">
+                <header class="card-header">
+                    <h2 id="question-title" tabindex="-1" @ref="stepHeading"><Icon Name="swords" /> Trial</h2>
+                    @if (result?.LessonCleared == true) { <span class="chip chip-accent"><Icon Name="check" Size="14" /> Cleared</span> }
+                    else if (trial.IsCompleted) { <span class="chip">Practice: already cleared</span> }
+                    else if (misses > 0) { <span class="chip chip-warn">@misses @(misses == 1 ? "miss" : "misses")</span> }
+                </header>
+
+                @if (view.Steps.Count == 0)
+                {
+                    <p class="small muted notes-pending"><Icon Name="book-open" Size="14" /> Notes for this lesson are still being written. Read the summary and give the trial a go.</p>
+                }
+
+                <p class="question-prompt">@trial.Question.Prompt</p>
+                @if (trial.Question.Code is { } snippet)
+                {
+                    <pre class="code-block"><code>@snippet</code></pre>
+                }
+
+                <div class="options" role="group" aria-label="Answers">
+                    @for (var i = 0; i < trial.Question.Options.Count; i++)
+                    {
+                        var index = i;
+                        <button class="option @OptionState(index)" disabled="@(busy || solved)" @onclick="() => AnswerAsync(index)">
+                            <span class="option-key">@((char)('A' + index))</span>
+                            <span>@trial.Question.Options[index]</span>
+                        </button>
+                    }
+                </div>
+
+                @if (result is { Correct: false } && !solved)
+                {
+                    <div class="feedback feedback-hint" role="status">
+                        <Icon Name="lightbulb" Size="18" />
+                        <div>
+                            <strong>Not quite.</strong> @result.Hint
+                            @if (result.CorrectIndex is { } shown)
+                            {
+                                <p class="feedback-reveal">The answer is <strong>@((char)('A' + shown))</strong>. @result.Explanation Select it to continue.</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (solved && result is not null)
+                {
+                    <div class="feedback feedback-success" role="status">
+                        <Icon Name="check-circle" Size="18" />
+                        <div>
+                            <strong>@(result.LessonCleared ? "Trial cleared!" : "Correct!")</strong> @result.Explanation
+                            @if (result.LessonCleared) { <p class="feedback-reveal small muted"><Icon Name="refresh" Size="13" /> Added to your review deck. It comes back tomorrow.</p> }
+                        </div>
+                    </div>
+                    <div class="trial-actions">
+                        @if (trial.NextLesson is { } next)
+                        {
+                            <a class="btn btn-primary" href="/learn/@next.TrackSlug/@next.Slug">Next: @next.Title <Icon Name="arrow-right" Size="16" /></a>
+                        }
+                        <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> Skill tree</a>
+                    </div>
+                }
+                else if (view.Steps.Count > 0)
+                {
+                    <div class="lesson-nav">
+                        <button class="btn btn-ghost" @onclick="() => GoTo(view.TrialStep - 1)"><Icon Name="arrow-left" Size="16" /> Back to the notes</button>
+                    </div>
+                }
+            </section>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string TrackSlug { get; set; } = "";
+    [Parameter] public string LessonSlug { get; set; } = "";
+
+    private LessonPlayerView? view;
+    private ElementReference stepHeading;
+    private bool moved;
+    private int current;
+    private int reached;
+    private readonly HashSet<int> solvedChecks = [];
+
+    private AnswerResult? result;
+    private readonly HashSet<int> wrong = [];
+    private int misses;
+    private bool solved;
+    private bool busy;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The same instance is reused when moving to the next lesson, so reset everything.
+        result = null;
+        wrong.Clear();
+        solvedChecks.Clear();
+        misses = 0;
+        solved = false;
+
+        view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
+        current = reached = view?.ResumeStep ?? 0;
+        loaded = true;
+    }
+
+    /// <summary>Checks before the resume point were passed in an earlier visit; a cleared lesson's are all passed.</summary>
+    private bool CheckDone(int step) => solvedChecks.Contains(step) || step < (view?.ResumeStep ?? 0) || view?.Trial.IsCompleted == true;
+
+    private void GoTo(int step)
+    {
+        if (view is null || step < 0 || step > view.TrialStep) { return; }
+        if (step > reached && !view.Trial.IsCompleted) { return; }
+        current = step;
+        moved = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Moving to another step: put focus (and the scroll position) on its heading, as a page change would.
+        if (moved)
+        {
+            moved = false;
+            await stepHeading.FocusAsync();
+        }
+    }
+
+    private async Task NextAsync()
+    {
+        if (view is null || current >= view.TrialStep) { return; }
+
+        current++;
+        moved = true;
+        if (current > reached)
+        {
+            reached = current;
+            if (!view.Trial.IsCompleted)
+            {
+                await Learning.SaveStepAsync(view.Trial.Lesson.Id, reached);
+            }
+        }
+    }
+
+    private async Task AnswerAsync(int choice)
+    {
+        if (view is null || wrong.Contains(choice)) { return; }
+
+        busy = true;
+        result = await Game.AnswerLessonAsync(view.Trial.Lesson.Id, choice, misses);
+        busy = false;
+        misses = result.Misses;
+
+        if (result.Correct)
+        {
+            solved = true;
+            await Player.ApplyAsync(result.Outcome);
+            if (result.LessonCleared) { view = view with { Trial = view.Trial with { IsCompleted = true } }; }
+        }
+        else
+        {
+            wrong.Add(choice);
+        }
+    }
+
+    private string? OptionState(int index) =>
+        solved && result?.CorrectIndex == index ? "correct"
+        : wrong.Contains(index) ? "wrong"
+        : !solved && result?.CorrectIndex == index ? "reveal"
+        : null;
+}

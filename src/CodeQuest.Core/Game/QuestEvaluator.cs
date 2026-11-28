@@ -8,7 +8,8 @@ public sealed record QuestContext(
     int XpToday,
     int StreakDays,
     IReadOnlyDictionary<int, int> LessonsByTrack,
-    IReadOnlyDictionary<int, int> BossesByTrack)
+    IReadOnlyDictionary<int, int> BossesByTrack,
+    int CardsReviewedToday = 0)
 {
     public int TotalLessons => LessonsByTrack.Values.Sum();
     public int TotalBosses => BossesByTrack.Values.Sum();
@@ -25,6 +26,7 @@ public static class QuestEvaluator
         {
             (QuestKind.Daily, QuestMetric.LessonsCompleted) => context.LessonsToday,
             (QuestKind.Daily, QuestMetric.XpEarned) => context.XpToday,
+            (QuestKind.Daily, QuestMetric.CardsReviewed) => context.CardsReviewedToday,
             (_, QuestMetric.DaysActive) => context.StreakDays,
             (_, QuestMetric.LessonsCompleted) => quest.TrackId is { } t ? context.LessonsByTrack.GetValueOrDefault(t) : context.TotalLessons,
             (_, QuestMetric.BossesDefeated) => quest.TrackId is { } t ? context.BossesByTrack.GetValueOrDefault(t) : context.TotalBosses,

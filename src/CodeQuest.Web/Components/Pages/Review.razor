@@ -1,0 +1,210 @@
+@page "/review"
+@inject ILearningService Learning
+@inject PlayerState Player
+@inject TimeProvider Time
+
+<PageTitle>Training Grounds · CodeQuest</PageTitle>
+
+<PageHeader Title="Training Grounds" Eyebrow="Spaced review"
+            Subtitle="Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp." />
+
+@if (session is null)
+{
+    <div class="loading">Setting up the training dummies…</div>
+}
+else
+{
+    <div class="review-layout">
+        <section class="card review-card" aria-labelledby="review-title">
+            @if (card is not null)
+            {
+                <header class="card-header">
+                    <h2 id="review-title"><Icon Name="refresh" /> Card @(position + 1) of @session.Due.Count</h2>
+                    <span class="chip" style="--accent: @card.AccentColor"><TrackBadge Slug="@card.TrackSlug" Name="@card.TrackName" AccentColor="@card.AccentColor" Size="18" /> @card.LessonTitle</span>
+                </header>
+                <ProgressBar Value="@((double)position / session.Due.Count)" Label="Review progress" />
+
+                <p class="question-prompt">@card.Question.Prompt</p>
+                @if (card.Question.Code is { } snippet)
+                {
+                    <pre class="code-block"><code>@snippet</code></pre>
+                }
+
+                <div class="options" role="group" aria-label="Answers">
+                    @for (var i = 0; i < card.Question.Options.Count; i++)
+                    {
+                        var index = i;
+                        <button class="option @OptionState(index)" disabled="@(busy || solved)" @onclick="() => AnswerAsync(index)">
+                            <span class="option-key">@((char)('A' + index))</span>
+                            <span>@card.Question.Options[index]</span>
+                        </button>
+                    }
+                </div>
+
+                @if (result is { Correct: false } && !solved)
+                {
+                    <div class="feedback feedback-hint" role="status">
+                        <Icon Name="lightbulb" Size="18" />
+                        <div>
+                            <strong>Not quite.</strong> @result.Hint
+                            @if (result.CorrectIndex is { } shown)
+                            {
+                                <p class="feedback-reveal">The answer is <strong>@((char)('A' + shown))</strong>. @result.Explanation Select it to continue.</p>
+                            }
+                            else
+                            {
+                                <p class="feedback-reveal small muted">Try again. This card is back in the <strong>New</strong> box and returns tomorrow.</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (solved && result is not null)
+                {
+                    <div class="feedback feedback-success" role="status">
+                        <Icon Name="check-circle" Size="18" />
+                        <div>
+                            <strong>@(firstTry ? "Correct!" : "Got it.")</strong> @result.Explanation
+                            <p class="feedback-reveal small muted">
+                                Now in <strong>@ReviewRules.BoxName(result.Box)</strong>. Next review @DueLabel(result.DueOn).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="trial-actions">
+                        <button class="btn btn-primary" @onclick="Next">
+                            @(position + 1 < session.Due.Count ? "Next card" : "Finish") <Icon Name="arrow-right" Size="16" />
+                        </button>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-inline review-done">
+                    <Icon Name="@(reviewed > 0 ? "check-circle" : "refresh")" Size="40" StrokeWidth="1.6" />
+                    @if (reviewed > 0)
+                    {
+                        <h2 id="review-title">Training complete</h2>
+                        <p>You reviewed @reviewed @(reviewed == 1 ? "card" : "cards") and got @correct right first time.</p>
+                    }
+                    else if (session.TotalCards == 0)
+                    {
+                        <h2 id="review-title">No cards yet</h2>
+                        <p>Clear a lesson and its trial question becomes your first card.</p>
+                    }
+                    else
+                    {
+                        <h2 id="review-title">All caught up</h2>
+                        <p>Nothing is due today.</p>
+                    }
+                    @if (session.NextDueOn is { } nextDue)
+                    {
+                        <p class="small muted">Next card due @DueLabel(nextDue).</p>
+                    }
+                    <a class="btn btn-primary" href="/learn"><Icon Name="learn" Size="16" /> Back to learning</a>
+                </div>
+            }
+        </section>
+
+        <aside class="card review-boxes" aria-labelledby="boxes-title">
+            <h2 id="boxes-title" class="card-title"><Icon Name="layers" /> Your deck</h2>
+            <p class="small muted">@session.TotalCards @(session.TotalCards == 1 ? "card" : "cards"), @(Math.Max(session.Due.Count - reviewed, 0)) due today.</p>
+            <ol class="box-list">
+                @for (var b = 0; b < session.BoxCounts.Count; b++)
+                {
+                    var count = session.BoxCounts[b];
+                    <li class="box-row box-@(b + 1)">
+                        <span class="box-name">@ReviewRules.BoxNames[b]</span>
+                        <ProgressBar Value="@(session.TotalCards == 0 ? 0 : (double)count / session.TotalCards)" Label="@($"{ReviewRules.BoxNames[b]} cards")" />
+                        <span class="box-count">@count</span>
+                    </li>
+                }
+            </ol>
+            <p class="small muted">Right answers move a card up one box: back in 1, 3, 7, 14 or 30 days. Each due card you get right first time earns +@ReviewRules.XpPerCorrectReview XP.</p>
+        </aside>
+    </div>
+}
+
+@code {
+    private ReviewSessionView? session;
+    private ReviewCardView? card;
+    private int position;
+    private ReviewAnswerResult? result;
+    private readonly HashSet<int> wrong = [];
+    private bool solved;
+    private bool firstTry;
+    private bool busy;
+    private int reviewed;
+    private int correct;
+
+    protected override async Task OnInitializedAsync()
+    {
+        session = await Learning.GetReviewAsync();
+        card = session.Due.FirstOrDefault();
+    }
+
+    private async Task AnswerAsync(int choice)
+    {
+        if (card is null || wrong.Contains(choice)) { return; }
+
+        busy = true;
+        result = await Learning.AnswerReviewAsync(card.CardId, choice, wrong.Count);
+        busy = false;
+
+        if (result.Scheduled)
+        {
+            // Keep the deck panel in step with the card that just moved.
+            var fresh = await Learning.GetReviewAsync();
+            session = session! with { BoxCounts = fresh.BoxCounts, NextDueOn = fresh.NextDueOn };
+            reviewed++;
+            firstTry = result.Correct;
+            if (result.Correct) { correct++; }
+        }
+
+        if (result.Correct)
+        {
+            solved = true;
+            await Player.ApplyAsync(result.Outcome);
+        }
+        else
+        {
+            wrong.Add(choice);
+            await Player.ApplyAsync(result.Outcome);
+        }
+    }
+
+    private async Task Next()
+    {
+        position++;
+        result = null;
+        wrong.Clear();
+        solved = false;
+        firstTry = false;
+
+        if (session is not null && position < session.Due.Count)
+        {
+            card = session.Due[position];
+        }
+        else
+        {
+            card = null;
+            session = await Learning.GetReviewAsync();
+        }
+    }
+
+    private string? OptionState(int index) =>
+        solved && result?.CorrectIndex == index ? "correct"
+        : wrong.Contains(index) ? "wrong"
+        : !solved && result?.CorrectIndex == index ? "reveal"
+        : null;
+
+    private string DueLabel(DateOnly due)
+    {
+        var days = due.DayNumber - DateOnly.FromDateTime(Time.GetLocalNow().DateTime).DayNumber;
+        return days switch
+        {
+            <= 0 => "today",
+            1 => "tomorrow",
+            _ => $"in {days} days",
+        };
+    }
+}

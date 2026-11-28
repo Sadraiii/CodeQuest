@@ -3,8 +3,8 @@ using CodeQuest.Core.Entities;
 namespace CodeQuest.Infrastructure.Data;
 
 /// <summary>
-/// The starting curriculum outline. Lesson content (explanations, exercises) arrives in the
-/// learning-engine and curriculum phases; for now each lesson has a title, summary and reward.
+/// The curriculum outline: tracks and lessons with their summary and reward. Each lesson's notes live
+/// in <c>Content/Lessons/&lt;track&gt;/&lt;lesson&gt;.md</c> and its trial question in <see cref="QuestionBank"/>.
 /// </summary>
 internal static class CurriculumSeed
 {

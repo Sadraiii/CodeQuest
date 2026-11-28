@@ -19,6 +19,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<LearnerAchievement> LearnerAchievements => Set<LearnerAchievement>();
     public DbSet<QuestClaim> QuestClaims => Set<QuestClaim>();
     public DbSet<RewardEntry> Rewards => Set<RewardEntry>();
+    public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
+    public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -143,6 +145,21 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             entry.HasIndex(e => new { e.LearnerId, e.AtUtc });
             entry.Property(e => e.Description).HasMaxLength(160);
             entry.HasOne<Learner>().WithMany().HasForeignKey(e => e.LearnerId);
+        });
+
+        modelBuilder.Entity<LessonProgress>(progress =>
+        {
+            progress.HasIndex(p => new { p.LearnerId, p.LessonId }).IsUnique();
+            progress.HasOne<Learner>().WithMany().HasForeignKey(p => p.LearnerId);
+            progress.HasOne(p => p.Lesson).WithMany().HasForeignKey(p => p.LessonId);
+        });
+
+        modelBuilder.Entity<ReviewCard>(card =>
+        {
+            card.HasIndex(c => new { c.LearnerId, c.QuestionId }).IsUnique();
+            card.HasIndex(c => new { c.LearnerId, c.DueOn });
+            card.HasOne<Learner>().WithMany().HasForeignKey(c => c.LearnerId);
+            card.HasOne(c => c.Question).WithMany().HasForeignKey(c => c.QuestionId);
         });
     }
 }

@@ -7,6 +7,7 @@ public enum RewardSource
     Boss = 3,
     Achievement = 4,
     Shop = 5,
+    Review = 6,
 }
 
 /// <summary>
