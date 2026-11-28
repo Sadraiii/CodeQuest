@@ -10,6 +10,15 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<LessonCompletion> LessonCompletions => Set<LessonCompletion>();
     public DbSet<Quest> Quests => Set<Quest>();
+    public DbSet<Question> Questions => Set<Question>();
+    public DbSet<Boss> Bosses => Set<Boss>();
+    public DbSet<BossVictory> BossVictories => Set<BossVictory>();
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<InventoryItem> Inventory => Set<InventoryItem>();
+    public DbSet<Achievement> Achievements => Set<Achievement>();
+    public DbSet<LearnerAchievement> LearnerAchievements => Set<LearnerAchievement>();
+    public DbSet<QuestClaim> QuestClaims => Set<QuestClaim>();
+    public DbSet<RewardEntry> Rewards => Set<RewardEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,6 +27,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
         modelBuilder.Entity<Learner>(learner =>
         {
             learner.Property(l => l.DisplayName).HasMaxLength(64);
+            learner.HasOne(l => l.EquippedTitle).WithMany().HasForeignKey(l => l.EquippedTitleId).OnDelete(DeleteBehavior.SetNull);
+            learner.HasOne(l => l.EquippedFrame).WithMany().HasForeignKey(l => l.EquippedFrameId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Track>(track =>
@@ -28,6 +39,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             track.Property(t => t.Tagline).HasMaxLength(160);
             track.Property(t => t.AccentColor).HasMaxLength(16);
             track.Property(t => t.Icon).HasMaxLength(32);
+            track.Property(t => t.Region).HasMaxLength(64);
+            track.Property(t => t.RegionLore).HasMaxLength(256);
             track.HasMany(t => t.Lessons).WithOne(l => l.Track).HasForeignKey(l => l.TrackId);
         });
 
@@ -38,6 +51,7 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             lesson.Property(l => l.Slug).HasMaxLength(96);
             lesson.Property(l => l.Title).HasMaxLength(128);
             lesson.Property(l => l.Summary).HasMaxLength(512);
+            lesson.HasOne(l => l.Question).WithOne(q => q.Lesson).HasForeignKey<Question>(q => q.LessonId);
         });
 
         modelBuilder.Entity<LessonCompletion>(completion =>
@@ -54,7 +68,81 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             quest.Property(q => q.Title).HasMaxLength(96);
             quest.Property(q => q.Description).HasMaxLength(256);
             quest.Property(q => q.Icon).HasMaxLength(32);
+            quest.Property(q => q.Story).HasMaxLength(256);
             quest.HasOne(q => q.Track).WithMany().HasForeignKey(q => q.TrackId);
+        });
+
+        modelBuilder.Entity<Question>(question =>
+        {
+            question.Property(q => q.Prompt).HasMaxLength(512);
+            question.Property(q => q.Code).HasMaxLength(1024);
+            question.Property(q => q.Hint).HasMaxLength(512);
+            question.Property(q => q.Explanation).HasMaxLength(1024);
+            // Options are a primitive collection, stored as a JSON array in one column.
+        });
+
+        modelBuilder.Entity<Boss>(boss =>
+        {
+            boss.HasIndex(b => b.Slug).IsUnique();
+            boss.Property(b => b.Slug).HasMaxLength(64);
+            boss.Property(b => b.Name).HasMaxLength(96);
+            boss.Property(b => b.Epithet).HasMaxLength(128);
+            boss.Property(b => b.Lore).HasMaxLength(512);
+            boss.HasOne(b => b.Track).WithMany().HasForeignKey(b => b.TrackId);
+            boss.HasOne(b => b.LootItem).WithMany().HasForeignKey(b => b.LootItemId);
+        });
+
+        modelBuilder.Entity<BossVictory>(victory =>
+        {
+            victory.HasIndex(v => new { v.LearnerId, v.BossId });
+            victory.HasOne<Learner>().WithMany().HasForeignKey(v => v.LearnerId);
+            victory.HasOne(v => v.Boss).WithMany().HasForeignKey(v => v.BossId);
+        });
+
+        modelBuilder.Entity<Item>(item =>
+        {
+            item.HasIndex(i => i.Slug).IsUnique();
+            item.Property(i => i.Slug).HasMaxLength(64);
+            item.Property(i => i.Name).HasMaxLength(64);
+            item.Property(i => i.Description).HasMaxLength(256);
+            item.Property(i => i.Value).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<InventoryItem>(owned =>
+        {
+            owned.HasIndex(i => new { i.LearnerId, i.ItemId }).IsUnique();
+            owned.HasOne<Learner>().WithMany().HasForeignKey(i => i.LearnerId);
+            owned.HasOne(i => i.Item).WithMany().HasForeignKey(i => i.ItemId);
+        });
+
+        modelBuilder.Entity<Achievement>(achievement =>
+        {
+            achievement.HasIndex(a => a.Slug).IsUnique();
+            achievement.Property(a => a.Slug).HasMaxLength(64);
+            achievement.Property(a => a.Name).HasMaxLength(64);
+            achievement.Property(a => a.Description).HasMaxLength(256);
+            achievement.Property(a => a.Icon).HasMaxLength(32);
+        });
+
+        modelBuilder.Entity<LearnerAchievement>(unlocked =>
+        {
+            unlocked.HasIndex(a => new { a.LearnerId, a.AchievementId }).IsUnique();
+            unlocked.HasOne<Learner>().WithMany().HasForeignKey(a => a.LearnerId);
+            unlocked.HasOne(a => a.Achievement).WithMany().HasForeignKey(a => a.AchievementId);
+        });
+
+        modelBuilder.Entity<QuestClaim>(claim =>
+        {
+            claim.HasIndex(c => new { c.LearnerId, c.QuestId, c.ClaimedOn }).IsUnique();
+            claim.HasOne<Learner>().WithMany().HasForeignKey(c => c.LearnerId);
+            claim.HasOne(c => c.Quest).WithMany().HasForeignKey(c => c.QuestId);
+        });
+
+        modelBuilder.Entity<RewardEntry>(entry =>
+        {
+            entry.HasIndex(e => new { e.LearnerId, e.AtUtc });
+            entry.Property(e => e.Description).HasMaxLength(160);
+            entry.HasOne<Learner>().WithMany().HasForeignKey(e => e.LearnerId);
         });
     }
 }

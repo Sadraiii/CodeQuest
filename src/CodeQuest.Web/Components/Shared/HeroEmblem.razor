@@ -1,0 +1,13 @@
+@* The hero's class crest inside their equipped frame. *@
+<span class="emblem frame-@(Frame ?? "none") @Class" style="--emblem-size: @(Size)px; --accent: @Info?.Color" title="@Info?.Name">
+    <Icon Name="@(Info?.Icon ?? "user")" Size="@((int)(Size * 0.46))" StrokeWidth="2" />
+</span>
+
+@code {
+    [Parameter] public HeroClass HeroClass { get; set; }
+    [Parameter] public string? Frame { get; set; }
+    [Parameter] public int Size { get; set; } = 48;
+    [Parameter] public string? Class { get; set; }
+
+    private HeroClassInfo? Info => HeroClass == HeroClass.None ? null : HeroClasses.Get(HeroClass);
+}

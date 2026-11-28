@@ -38,3 +38,26 @@ public class ComponentTests : BunitContext
         Assert.Equal(monogram, cut.Find(".track-badge").TextContent);
     }
 }
+
+public class ToastServiceTests
+{
+    [Fact]
+    public void Turns_game_events_into_toasts()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        var outcome = new CodeQuest.Core.Game.GameOutcome();
+        outcome.Add(new CodeQuest.Core.Game.RewardGained(55, 16, "Cleared Loops"));
+        outcome.Add(new CodeQuest.Core.Game.LeveledUp(6, "Adept"));
+        outcome.Add(new CodeQuest.Core.Game.LootDropped("Hydra Tamer", CodeQuest.Core.Entities.ItemKind.Title, CodeQuest.Core.Entities.Rarity.Epic));
+
+        service.Show(outcome);
+
+        Assert.Collection(service.Toasts,
+            t => Assert.Equal("+55 XP · +16 gold", t.Title),
+            t => Assert.Equal("You are now an Adept.", t.Message),
+            t => Assert.Equal("New title: Hydra Tamer", t.Title));
+
+        service.Dismiss(service.Toasts[0].Id);
+        Assert.Equal(2, service.Toasts.Count);
+    }
+}

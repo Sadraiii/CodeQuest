@@ -1,0 +1,156 @@
+using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
+using CodeQuest.Core.Progression;
+using CodeQuest.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace CodeQuest.Infrastructure.Services;
+
+/// <summary>
+/// The shared rules every game action goes through: paying out XP and gold (with level-ups), keeping
+/// the streak, and unlocking achievements. Works on a tracked <see cref="Learner"/> in the given context.
+/// </summary>
+internal static class RewardEngine
+{
+    public static void Grant(
+        CodeQuestDbContext db, Learner learner, int xp, int gold, RewardSource source, string reason, DateTime nowUtc, GameOutcome outcome)
+    {
+        if (xp == 0 && gold == 0) { return; }
+
+        var before = LevelCalculator.FromTotalXp(learner.TotalXp);
+        learner.TotalXp += xp;
+        learner.Gold += gold;
+        db.Rewards.Add(new RewardEntry
+        {
+            LearnerId = learner.Id, Xp = xp, Gold = gold, Source = source, Description = reason, AtUtc = nowUtc,
+        });
+
+        if (gold >= 0)
+        {
+            outcome.Add(new RewardGained(xp, gold, reason));
+        }
+
+        var after = LevelCalculator.FromTotalXp(learner.TotalXp);
+        if (after.Level > before.Level)
+        {
+            outcome.Add(new LeveledUp(after.Level, after.Title));
+        }
+    }
+
+    /// <summary>Counts today as a day of practice for the streak.</summary>
+    public static void RecordActivity(Learner learner, DateOnly today, GameOutcome outcome)
+    {
+        var update = StreakRules.RecordActivity(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+        learner.CurrentStreak = update.Current;
+        learner.LongestStreak = update.Longest;
+        learner.LastActiveOn = update.LastActiveOn;
+        if (update.Extended && update.Current > 1)
+        {
+            outcome.Add(new StreakExtended(update.Current));
+        }
+    }
+
+    /// <summary>Saves pending changes, then unlocks (and pays for) any achievements that are now earned.</summary>
+    public static async Task SaveAndAwardAchievementsAsync(
+        CodeQuestDbContext db, Learner learner, DateOnly today, DateTime nowUtc, GameOutcome outcome, CancellationToken ct)
+    {
+        await db.SaveChangesAsync(ct);
+
+        var all = await db.Achievements.AsNoTracking().ToListAsync(ct);
+        // Unlocking one achievement can level the hero up, which can unlock another, so repeat until stable.
+        for (var pass = 0; pass < 5; pass++)
+        {
+            var unlocked = (await db.LearnerAchievements.Where(a => a.LearnerId == learner.Id).Select(a => a.AchievementId).ToListAsync(ct)).ToHashSet();
+            var stats = await GetStatsAsync(db, learner, today, ct);
+            var earned = AchievementEvaluator.NewlyEarned(all, unlocked, stats);
+            if (earned.Count == 0) { return; }
+
+            foreach (var achievement in earned)
+            {
+                db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = nowUtc });
+                outcome.Add(new AchievementUnlocked(achievement.Name, achievement.Description, achievement.Icon, achievement.Rarity));
+                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", nowUtc, outcome);
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    public static async Task<PlayerStats> GetStatsAsync(CodeQuestDbContext db, Learner learner, DateOnly today, CancellationToken ct)
+    {
+        var completions = await db.LessonCompletions.Where(c => c.LearnerId == learner.Id)
+            .Select(c => new { c.FirstTry, c.Lesson!.TrackId })
+            .ToListAsync(ct);
+        var lessonCounts = await db.Lessons.GroupBy(l => l.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct);
+        var perTrack = completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count());
+        var tracksCompleted = lessonCounts.Count(t => t.Count > 0 && perTrack.GetValueOrDefault(t.Key) >= t.Count);
+        var bosses = await db.BossVictories.Where(v => v.LearnerId == learner.Id).Select(v => v.BossId).Distinct().CountAsync(ct);
+        var items = await db.Inventory.CountAsync(i => i.LearnerId == learner.Id, ct);
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+
+        return new PlayerStats(
+            completions.Count, streak.Days, LevelCalculator.FromTotalXp(learner.TotalXp).Level,
+            bosses, tracksCompleted, items, completions.Count(c => c.FirstTry));
+    }
+
+    public static HeroView ToHeroView(Learner learner, DateOnly today) => new(
+        learner.DisplayName,
+        learner.Class,
+        LevelCalculator.FromTotalXp(learner.TotalXp),
+        learner.TotalXp,
+        learner.Gold,
+        StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today),
+        learner.EquippedTitle?.Value,
+        learner.EquippedFrame?.Value);
+
+    public static Task<Learner> LoadLearnerAsync(CodeQuestDbContext db, CancellationToken ct, bool tracking = true)
+    {
+        var query = db.Learners.Include(l => l.EquippedTitle).Include(l => l.EquippedFrame).OrderBy(l => l.Id);
+        return (tracking ? query : query.AsNoTracking()).FirstAsync(ct);
+    }
+
+    /// <summary>Everything quest progress is measured against, for one learner.</summary>
+    public static async Task<QuestContext> GetQuestContextAsync(
+        CodeQuestDbContext db, Learner learner, TimeProvider time, CancellationToken ct)
+    {
+        var startOfToday = LearnerClock.StartOfTodayUtc(time);
+        var completions = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learner.Id)
+            .Select(c => new { c.CompletedAtUtc, c.Lesson!.TrackId })
+            .ToListAsync(ct);
+        var xpToday = await db.Rewards.Where(r => r.LearnerId == learner.Id && r.AtUtc >= startOfToday).SumAsync(r => r.Xp, ct);
+        var bosses = await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learner.Id)
+            .Select(v => new { v.BossId, v.Boss!.TrackId })
+            .Distinct()
+            .ToListAsync(ct);
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, LearnerClock.Today(time));
+
+        return new QuestContext(
+            completions.Count(c => c.CompletedAtUtc >= startOfToday),
+            xpToday,
+            streak.Days,
+            completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
+            bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()));
+    }
+
+    public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(
+        CodeQuestDbContext db, Learner learner, TimeProvider time, QuestKind? kind, CancellationToken ct)
+    {
+        var context = await GetQuestContextAsync(db, learner, time, ct);
+        var today = LearnerClock.Today(time);
+        var quests = await db.Quests.AsNoTracking().Include(q => q.Track)
+            .Where(q => kind == null || q.Kind == kind)
+            .OrderBy(q => q.Kind).ThenBy(q => q.Id)
+            .ToListAsync(ct);
+        var claims = await db.QuestClaims.AsNoTracking().Where(c => c.LearnerId == learner.Id).ToListAsync(ct);
+
+        return quests.Select(q => new QuestStatusView(
+            q.Id, q.Title, q.Description, q.Story, q.Kind, q.Icon, q.XpReward, q.GoldReward,
+            QuestEvaluator.Progress(q, context), q.Target, q.Track?.Name,
+            IsClaimed(q, claims, today)))
+            .ToList();
+    }
+
+    public static bool IsClaimed(Quest quest, IEnumerable<QuestClaim> claims, DateOnly today) =>
+        claims.Any(c => c.QuestId == quest.Id && (quest.Kind != QuestKind.Daily || c.ClaimedOn == today));
+}

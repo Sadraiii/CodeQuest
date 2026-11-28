@@ -1,0 +1,70 @@
+@inject IHeroService Heroes
+@inject PlayerState Player
+
+<PageTitle>Create your hero · CodeQuest</PageTitle>
+
+<section class="creation">
+    <p class="eyebrow">A new adventure begins</p>
+    <h1 tabindex="-1">Create your hero</h1>
+    <p class="page-subtitle">Pick a name and a class. Your class gets +10% XP in its home region, but you can learn everything, and you can change class later in Settings.</p>
+
+    <EditForm Model="this" OnSubmit="CreateAsync" FormName="create-hero" class="creation-form">
+        <label class="field">
+            <span>Hero name</span>
+            <InputText @bind-Value="name" maxlength="24" placeholder="e.g. Ada" class="input" />
+        </label>
+
+        <fieldset class="class-grid">
+            <legend>Choose your class</legend>
+            @foreach (var info in HeroClasses.All)
+            {
+                var selected = info.Class == heroClass;
+                <button type="button" class="class-card @(selected ? "selected" : null)" style="--accent: @info.Color"
+                        aria-pressed="@selected" @onclick="() => heroClass = info.Class">
+                    <HeroEmblem HeroClass="info.Class" Size="64" />
+                    <strong>@info.Name</strong>
+                    <span class="muted small">@info.Tagline</span>
+                    <span class="chip">+10% XP · @HomeRegion(info) · @info.Attribute</span>
+                </button>
+            }
+        </fieldset>
+
+        @if (error is not null)
+        {
+            <p class="form-error" role="alert">@error</p>
+        }
+
+        <button type="submit" class="btn btn-primary btn-lg" disabled="@busy">
+            <Icon Name="swords" Size="18" /> Begin the adventure
+        </button>
+    </EditForm>
+</section>
+
+@code {
+    private string name = "";
+    private HeroClass heroClass = HeroClass.None;
+    private string? error;
+    private bool busy;
+
+    protected override void OnInitialized() => name = Player.Hero?.Name is { } n && n != "Adventurer" ? n : "";
+
+    private async Task CreateAsync()
+    {
+        busy = true;
+        var result = await Heroes.CreateHeroAsync(name, heroClass);
+        busy = false;
+        error = result.Error;
+        if (result.Success)
+        {
+            await Player.RefreshAsync();
+        }
+    }
+
+    private static string HomeRegion(HeroClassInfo info) => info.HomeTrackSlug switch
+    {
+        "python" => "Python",
+        "csharp" => "C#",
+        "blazor" => "Blazor",
+        _ => "REST APIs",
+    };
+}

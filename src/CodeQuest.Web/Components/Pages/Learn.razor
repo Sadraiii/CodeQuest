@@ -4,7 +4,7 @@
 <PageTitle>Learn · CodeQuest</PageTitle>
 
 <PageHeader Title="Learn" Eyebrow="Choose your path"
-            Subtitle="Short, hands-on lessons. Read a little, write real code, earn XP. Interactive lessons arrive in Phase 3; for now you can explore the curriculum." />
+            Subtitle="Each region of the world teaches one technology. Clear a lesson by passing its trial: answer right to earn XP and gold, and unlock the next one." />
 
 @if (tracks is null)
 {
@@ -20,6 +20,7 @@ else
                 <header class="track-card-header">
                     <TrackBadge Slug="@p.Slug" Name="@p.Name" AccentColor="@p.AccentColor" Size="52" />
                     <div>
+                        <p class="eyebrow">@p.Region</p>
                         <h2 id="track-@p.Slug">@p.Name</h2>
                         <p class="muted">@p.Tagline</p>
                     </div>
@@ -32,7 +33,8 @@ else
                     @foreach (var item in track.Lessons)
                     {
                         var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
-                        <li class="lesson-item @state">
+                        <li>
+                        <a class="lesson-item @state" href="@(state == "locked" ? null : $"/learn/{p.Slug}/{item.Lesson.Slug}")" aria-disabled="@(state == "locked")">
                             <span class="lesson-status" aria-hidden="true">
                                 @if (item.IsCompleted) { <Icon Name="check" Size="14" StrokeWidth="3" /> }
                                 else if (item.IsNext) { <Icon Name="play" Size="12" /> }
@@ -46,7 +48,8 @@ else
                                 @if (item.IsNext) { <span class="chip chip-accent">Up next</span> }
                                 <span class="muted">+@item.Lesson.XpReward XP</span>
                             </span>
-                            <span class="visually-hidden">@(item.IsCompleted ? "Completed" : item.IsNext ? "Up next" : "Not started")</span>
+                            <span class="visually-hidden">@(item.IsCompleted ? "Cleared" : item.IsNext ? "Up next" : "Locked")</span>
+                        </a>
                         </li>
                     }
                 </ol>

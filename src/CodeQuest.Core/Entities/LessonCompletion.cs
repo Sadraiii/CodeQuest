@@ -10,4 +10,7 @@ public class LessonCompletion
     public Lesson? Lesson { get; set; }
     public DateTime CompletedAtUtc { get; set; }
     public int XpEarned { get; set; }
+
+    /// <summary>True when the knowledge check was answered correctly on the first try.</summary>
+    public bool FirstTry { get; set; }
 }

@@ -1,10 +1,11 @@
 @page "/skill-trees"
 @inject ITrackService Tracks
+@inject IGameService Game
 
 <PageTitle>Skill Trees · CodeQuest</PageTitle>
 
 <PageHeader Title="Skill Trees" Eyebrow="Map your mastery"
-            Subtitle="Every lesson is a node. Finish one to light it up and open the path to the next." />
+            Subtitle="Every lesson is a node on the road through a region. Clear its trial to light it up, and face the region's boss at the end." />
 
 @if (tracks is null)
 {
@@ -21,8 +22,8 @@ else
                     <div class="skill-tree-title">
                         <TrackBadge Slug="@p.Slug" Name="@p.Name" AccentColor="@p.AccentColor" />
                         <div>
-                            <h2 id="tree-@p.Slug">@p.Name</h2>
-                            <span class="muted small">@p.LessonsCompleted / @p.LessonCount nodes · @Formatting.Number(p.XpEarned) XP</span>
+                            <h2 id="tree-@p.Slug">@p.Region</h2>
+                            <span class="muted small">@p.Name · @p.LessonsCompleted / @p.LessonCount nodes · @Formatting.Number(p.XpEarned) XP</span>
                         </div>
                     </div>
                     <span class="chip">@p.Percent%</span>
@@ -32,6 +33,7 @@ else
                     {
                         var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
                         <li class="node @state" title="@item.Lesson.Summary">
+                            <a class="node-link" href="@(state == "locked" ? null : $"/learn/{p.Slug}/{item.Lesson.Slug}")">
                             <span class="node-orb" aria-hidden="true">
                                 @if (item.IsCompleted) { <Icon Name="check" Size="18" StrokeWidth="3" /> }
                                 else if (item.IsNext) { <Icon Name="star" Size="18" /> }
@@ -41,7 +43,21 @@ else
                                 <strong>@item.Lesson.Title</strong>
                                 <span class="small muted">@item.Lesson.Difficulty · +@item.Lesson.XpReward XP</span>
                             </span>
-                            <span class="visually-hidden">@(item.IsCompleted ? "Completed" : item.IsNext ? "Available" : "Locked")</span>
+                            <span class="visually-hidden">@(item.IsCompleted ? "Cleared" : item.IsNext ? "Available" : "Locked")</span>
+                            </a>
+                        </li>
+                    }
+                    @if (bosses?.FirstOrDefault(b => b.TrackSlug == p.Slug) is { } boss)
+                    {
+                        var bossState = boss.Status.ToString().ToLowerInvariant();
+                        <li class="node boss-node @bossState" title="@boss.Lore">
+                            <a class="node-link" href="@(boss.Status == BossStatus.Locked ? "/bosses" : $"/bosses/{boss.Slug}")">
+                                <span class="node-orb" aria-hidden="true"><Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="20" /></span>
+                                <span class="node-label">
+                                    <strong>@boss.Name</strong>
+                                    <span class="small muted">Boss · @(boss.Status switch { BossStatus.Defeated => "defeated", BossStatus.Ready => "ready to fight", _ => $"unlocks after {boss.UnlockAfterLessons} lessons" })</span>
+                                </span>
+                            </a>
                         </li>
                     }
                 </ol>
@@ -52,6 +68,11 @@ else
 
 @code {
     private IReadOnlyList<TrackDetail>? tracks;
+    private IReadOnlyList<BossView>? bosses;
 
-    protected override async Task OnInitializedAsync() => tracks = await Tracks.GetTracksAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        tracks = await Tracks.GetTracksAsync();
+        bosses = await Game.GetBossesAsync();
+    }
 }

@@ -14,7 +14,11 @@ public enum QuestMetric
 {
     LessonsCompleted = 1,
     XpEarned = 2,
+    /// <summary>Consecutive days of practice (the current streak).</summary>
     DaysActive = 3,
+
+    /// <summary>Bosses defeated (in the quest's track, if it has one).</summary>
+    BossesDefeated = 4,
 }
 
 /// <summary>A goal that rewards XP, e.g. "Complete 2 lessons today".</summary>
@@ -26,6 +30,10 @@ public class Quest
     public QuestKind Kind { get; set; }
     public QuestMetric Metric { get; set; }
     public int XpReward { get; set; }
+    public int GoldReward { get; set; }
+
+    /// <summary>A line of story that frames the quest.</summary>
+    public string? Story { get; set; }
 
     /// <summary>How many steps are needed to finish the quest.</summary>
     public int Target { get; set; } = 1;

@@ -1,0 +1,53 @@
+@implements IDisposable
+@inject ToastService ToastService
+
+<div class="toast-stack" role="status" aria-live="polite">
+    @foreach (var toast in ToastService.Toasts)
+    {
+        <div class="toast toast-@toast.Kind.ToString().ToLowerInvariant() @(toast.Rarity is { } r ? $"rarity-{r.ToString().ToLowerInvariant()}" : null)" @key="toast.Id">
+            <span class="toast-icon"><Icon Name="@toast.Icon" Size="20" /></span>
+            <div class="toast-body">
+                <strong>@toast.Title</strong>
+                <span>@toast.Message</span>
+            </div>
+            <button class="toast-close" @onclick="() => ToastService.Dismiss(toast.Id)" aria-label="Dismiss"><Icon Name="close" Size="14" /></button>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(6);
+    private readonly HashSet<Guid> scheduled = [];
+    private readonly CancellationTokenSource disposed = new();
+
+    protected override void OnInitialized() => ToastService.Changed += OnChanged;
+
+    private void OnChanged()
+    {
+        foreach (var toast in ToastService.Toasts.Where(t => scheduled.Add(t.Id)).ToList())
+        {
+            _ = DismissLaterAsync(toast.Id);
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task DismissLaterAsync(Guid id)
+    {
+        try
+        {
+            await Task.Delay(Lifetime, disposed.Token);
+            await InvokeAsync(() => ToastService.Dismiss(id));
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        ToastService.Changed -= OnChanged;
+        disposed.Cancel();
+        disposed.Dispose();
+    }
+}

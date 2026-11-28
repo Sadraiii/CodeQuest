@@ -16,9 +16,10 @@ public class DashboardServiceTests
 
         var snapshot = await db.Get<IDashboardService>().GetSnapshotAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(0, snapshot.TotalXp);
-        Assert.Equal(1, snapshot.Level.Level);
-        Assert.Equal(StreakState.None, snapshot.Streak.State);
+        Assert.False(snapshot.Hero.IsCreated);
+        Assert.Equal(0, snapshot.Hero.TotalXp);
+        Assert.Equal(1, snapshot.Hero.Level.Level);
+        Assert.Equal(StreakState.None, snapshot.Hero.Streak.State);
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
@@ -39,10 +40,13 @@ public class DashboardServiceTests
         var snapshot = await db.Get<IDashboardService>().GetSnapshotAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(13, snapshot.LessonsCompleted);
-        Assert.Equal(650, snapshot.TotalXp);
-        Assert.Equal(LevelCalculator.FromTotalXp(650), snapshot.Level);
-        Assert.Equal(StreakState.Safe, snapshot.Streak.State);
-        Assert.Equal(7, snapshot.Streak.Days);
+        Assert.Equal(CodeQuest.Core.Entities.HeroClass.CodeMage, snapshot.Hero.Class);
+        Assert.Equal(LevelCalculator.FromTotalXp(snapshot.Hero.TotalXp), snapshot.Hero.Level);
+        Assert.Equal("Hydra Tamer", snapshot.Hero.Title);
+        Assert.Equal("arcane", snapshot.Hero.Frame);
+        Assert.True(snapshot.Hero.Gold > 0);
+        Assert.Equal(StreakState.Safe, snapshot.Hero.Streak.State);
+        Assert.Equal(7, snapshot.Hero.Streak.Days);
 
         Assert.Equal("python", snapshot.CurrentPath?.Slug);
         Assert.Equal(7, snapshot.CurrentPath?.LessonsCompleted);
@@ -53,7 +57,12 @@ public class DashboardServiceTests
         Assert.True(snapshot.RecentLessons.Zip(snapshot.RecentLessons.Skip(1)).All(p => p.First.CompletedAtUtc >= p.Second.CompletedAtUtc));
 
         Assert.True(snapshot.XpEarnedToday >= 50);
-        Assert.True(snapshot.DailyQuests.Single(q => q.Title == "Warm-up").IsComplete);
+        var warmUp = snapshot.DailyQuests.Single(q => q.Title == "Warm-up");
+        Assert.True(warmUp.CanClaim);
+
+        // The Hydra is beaten, so the dashboard points at the next boss that's ready: the C# Wraith.
+        Assert.Equal("null-reference-wraith", snapshot.NextBoss?.Slug);
+        Assert.Equal(CodeQuest.Core.Dashboard.BossStatus.Ready, snapshot.NextBoss?.Status);
     }
 
     [Fact]
@@ -87,6 +96,8 @@ public class DashboardServiceTests
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(4, check.Tracks.Count());
+        Assert.Equal(36, check.Questions.Count());
+        Assert.Equal(4, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }

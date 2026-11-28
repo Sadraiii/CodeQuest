@@ -1,0 +1,229 @@
+using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
+using CodeQuest.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace CodeQuest.Infrastructure.Services;
+
+public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory, TimeProvider time) : IGameService
+{
+    // ---------- Lesson trials ----------
+
+    public async Task<LessonTrialView?> GetLessonTrialAsync(string trackSlug, string lessonSlug, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var track = await db.Tracks.AsNoTracking()
+            .Include(t => t.Lessons).ThenInclude(l => l.Question)
+            .FirstOrDefaultAsync(t => t.Slug == trackSlug, cancellationToken);
+        var lesson = track?.Lessons.FirstOrDefault(l => l.Slug == lessonSlug);
+        if (track is null || lesson?.Question is null)
+        {
+            return null;
+        }
+
+        var completed = (await db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId).ToListAsync(cancellationToken)).ToHashSet();
+        var ordered = track.Lessons.OrderBy(l => l.Order).ToList();
+        var next = ordered.FirstOrDefault(l => l.Order > lesson.Order);
+
+        return new LessonTrialView(
+            DashboardService.ToLessonView(lesson, track),
+            track.Region,
+            ToQuestionView(lesson.Question),
+            completed.Contains(lesson.Id),
+            IsLocked(lesson, ordered, completed),
+            next is null ? null : DashboardService.ToLessonView(next, track),
+            HeroClasses.IsHomeTrack(learner.Class, track.Slug));
+    }
+
+    public async Task<AnswerResult> AnswerLessonAsync(int lessonId, int choice, int previousMisses, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(previousMisses);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var lesson = await db.Lessons.Include(l => l.Track).Include(l => l.Question)
+            .SingleOrDefaultAsync(l => l.Id == lessonId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Lesson {lessonId} does not exist.");
+        var question = lesson.Question ?? throw new InvalidOperationException($"Lesson {lessonId} has no trial.");
+
+        var correct = choice == question.CorrectIndex;
+        var misses = correct ? previousMisses : previousMisses + 1;
+        var revealed = misses >= RewardRules.MissesBeforeReveal;
+
+        if (!correct)
+        {
+            return new AnswerResult(
+                false, misses, question.Hint,
+                revealed ? question.CorrectIndex : null,
+                revealed ? question.Explanation : null,
+                LessonCleared: false, GameOutcome.Empty);
+        }
+
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var outcome = new GameOutcome();
+        var alreadyDone = await db.LessonCompletions.AnyAsync(c => c.LearnerId == learner.Id && c.LessonId == lessonId, cancellationToken);
+        var siblings = await db.Lessons.Where(l => l.TrackId == lesson.TrackId).OrderBy(l => l.Order).ToListAsync(cancellationToken);
+        var completedIds = (await db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId).ToListAsync(cancellationToken)).ToHashSet();
+
+        // Replays and locked lessons are practice: you see the explanation but earn nothing.
+        if (!alreadyDone && !IsLocked(lesson, siblings, completedIds))
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            var today = LearnerClock.Today(time);
+            var reward = RewardRules.ForLesson(lesson.XpReward, misses, HeroClasses.IsHomeTrack(learner.Class, lesson.Track!.Slug));
+
+            db.LessonCompletions.Add(new LessonCompletion
+            {
+                LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = now, XpEarned = reward.Xp, FirstTry = misses == 0,
+            });
+            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Lesson, $"Cleared {lesson.Title}", now, outcome);
+            RewardEngine.RecordActivity(learner, today, outcome);
+            await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
+            return new AnswerResult(true, misses, null, question.CorrectIndex, question.Explanation, LessonCleared: true, outcome);
+        }
+
+        return new AnswerResult(true, misses, null, question.CorrectIndex, question.Explanation, LessonCleared: false, outcome);
+    }
+
+    /// <summary>Lessons unlock in order: a lesson is open once every earlier lesson in its track is cleared.</summary>
+    private static bool IsLocked(Lesson lesson, IEnumerable<Lesson> trackLessons, HashSet<int> completed) =>
+        trackLessons.Any(l => l.Order < lesson.Order && !completed.Contains(l.Id));
+
+    // ---------- Boss battles ----------
+
+    public async Task<IReadOnlyList<BossView>> GetBossesAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        return await LoadBossViewsAsync(db, learner.Id, cancellationToken);
+    }
+
+    internal static async Task<IReadOnlyList<BossView>> LoadBossViewsAsync(CodeQuestDbContext db, int learnerId, CancellationToken ct)
+    {
+        var bosses = await db.Bosses.AsNoTracking().Include(b => b.Track).Include(b => b.LootItem)
+            .OrderBy(b => b.Track!.SortOrder).ToListAsync(ct);
+        var cleared = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learnerId)
+            .GroupBy(c => c.Lesson!.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+        var victories = await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learnerId)
+            .GroupBy(v => v.BossId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+
+        return bosses.Select(b =>
+        {
+            var lessons = cleared.GetValueOrDefault(b.TrackId);
+            var wins = victories.GetValueOrDefault(b.Id);
+            var status = wins > 0 ? BossStatus.Defeated : lessons >= b.UnlockAfterLessons ? BossStatus.Ready : BossStatus.Locked;
+            return new BossView(
+                b.Id, b.Slug, b.Name, b.Epithet, b.Lore, b.Track!.Name, b.Track.Slug, b.Track.Region, b.Track.AccentColor,
+                b.Hp, b.UnlockAfterLessons, lessons, b.XpReward, b.GoldReward, b.LootItem?.Name, b.LootItem?.Rarity, status, wins);
+        }).ToList();
+    }
+
+    public async Task<BattleView?> StartBattleAsync(string bossSlug, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var boss = (await LoadBossViewsAsync(db, learner.Id, cancellationToken)).FirstOrDefault(b => b.Slug == bossSlug);
+        if (boss is null || boss.Status == BossStatus.Locked)
+        {
+            return null;
+        }
+
+        // The boss fights with questions from lessons you've already cleared: a review, not a surprise.
+        var pool = await db.LessonCompletions.AsNoTracking()
+            .Where(c => c.LearnerId == learner.Id && c.Lesson!.Track!.Slug == boss.TrackSlug)
+            .Select(c => c.Lesson!.Question!)
+            .ToListAsync(cancellationToken);
+
+        // Enough questions to finish the fight even if every heart is lost along the way.
+        var needed = boss.Hp + BattleRules.HeroHearts - 1;
+        var shuffled = pool.OrderBy(_ => Random.Shared.Next()).ToList();
+        var questions = Enumerable.Range(0, needed).Select(i => ToQuestionView(shuffled[i % shuffled.Count])).ToList();
+        return new BattleView(boss, questions);
+    }
+
+    public async Task<AnswerCheck> CheckAnswerAsync(int questionId, int choice, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var question = await db.Questions.AsNoTracking().SingleOrDefaultAsync(q => q.Id == questionId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Question {questionId} does not exist.");
+        return new AnswerCheck(choice == question.CorrectIndex, question.CorrectIndex, question.Explanation);
+    }
+
+    public async Task<BattleOutcome> FinishBattleAsync(string bossSlug, IReadOnlyList<BattleAnswer> answers, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(answers);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var boss = await db.Bosses.Include(b => b.Track).Include(b => b.LootItem).SingleOrDefaultAsync(b => b.Slug == bossSlug, cancellationToken)
+            ?? throw new KeyNotFoundException($"Boss '{bossSlug}' does not exist.");
+        var view = (await LoadBossViewsAsync(db, learner.Id, cancellationToken)).Single(b => b.Id == boss.Id);
+        if (view.Status == BossStatus.Locked)
+        {
+            return new BattleOutcome(BattleResult.Defeat, 0, 0, GameOutcome.Empty);
+        }
+
+        // Re-grade every answer on the server; only questions from this boss's track count.
+        var ids = answers.Select(a => a.QuestionId).Distinct().ToList();
+        var key = await db.Questions.AsNoTracking()
+            .Where(q => ids.Contains(q.Id) && q.Lesson!.TrackId == boss.TrackId)
+            .ToDictionaryAsync(q => q.Id, q => q.CorrectIndex, cancellationToken);
+        var graded = answers.Select(a => key.TryGetValue(a.QuestionId, out var correct) && correct == a.Choice);
+        var (result, hits, hearts) = BattleRules.Replay(graded, boss.Hp);
+
+        var outcome = new GameOutcome();
+        if (result == BattleResult.Victory)
+        {
+            var now = time.GetUtcNow().UtcDateTime;
+            var today = LearnerClock.Today(time);
+            var firstVictory = view.Victories == 0;
+            var reward = RewardRules.ForBoss(boss, HeroClasses.IsHomeTrack(learner.Class, boss.Track!.Slug), firstVictory);
+
+            db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = boss.Id, DefeatedAtUtc = now, HeartsLeft = hearts });
+            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Boss, $"Defeated {boss.Name}", now, outcome);
+
+            if (boss.LootItem is { } loot && !await db.Inventory.AnyAsync(i => i.LearnerId == learner.Id && i.ItemId == loot.Id, cancellationToken))
+            {
+                db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = loot.Id, AcquiredAtUtc = now });
+                outcome.Add(new LootDropped(loot.Name, loot.Kind, loot.Rarity));
+            }
+
+            RewardEngine.RecordActivity(learner, today, outcome);
+            await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
+        }
+
+        return new BattleOutcome(result, hits, hearts, outcome);
+    }
+
+    // ---------- Quests ----------
+
+    public async Task<IReadOnlyList<QuestStatusView>> GetQuestBoardAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        return await RewardEngine.GetQuestStatusesAsync(db, learner, time, kind: null, cancellationToken);
+    }
+
+    public async Task<GameResult> ClaimQuestAsync(int questId, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var status = (await RewardEngine.GetQuestStatusesAsync(db, learner, time, kind: null, cancellationToken)).FirstOrDefault(q => q.Id == questId);
+
+        if (status is null) { return GameResult.Fail("That quest doesn't exist."); }
+        if (status.IsClaimed) { return GameResult.Fail("You've already claimed this reward."); }
+        if (!status.IsComplete) { return GameResult.Fail("Finish the quest before claiming its reward."); }
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var today = LearnerClock.Today(time);
+        var outcome = new GameOutcome();
+        db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = questId, ClaimedOn = today, ClaimedAtUtc = now });
+        RewardEngine.Grant(db, learner, status.XpReward, status.GoldReward, RewardSource.Quest, $"Quest: {status.Title}", now, outcome);
+        await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
+        return GameResult.Ok(outcome);
+    }
+
+    private static QuestionView ToQuestionView(Question question) =>
+        new(question.Id, question.Prompt, question.Code, question.Options);
+}

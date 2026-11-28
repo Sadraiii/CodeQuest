@@ -17,10 +17,213 @@ namespace CodeQuest.Infrastructure.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.Achievement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Criterion")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GoldReward")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Rarity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("XpReward")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Achievements");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Boss", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Epithet")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GoldReward")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Hp")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LootItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lore")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(96)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UnlockAfterLessons")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("XpReward")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LootItemId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("TrackId");
+
+                    b.ToTable("Bosses");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.BossVictory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BossId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DefeatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HeartsLeft")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BossId");
+
+                    b.HasIndex("LearnerId", "BossId");
+
+                    b.ToTable("BossVictories");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AcquiredAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("LearnerId", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("Inventory");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Price")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Rarity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Items");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Learner", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Class")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -34,6 +237,15 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("EquippedFrameId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EquippedTitleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Gold")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly?>("LastActiveOn")
                         .HasColumnType("TEXT");
 
@@ -45,7 +257,36 @@ namespace CodeQuest.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EquippedFrameId");
+
+                    b.HasIndex("EquippedTitleId");
+
                     b.ToTable("Learners");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.LearnerAchievement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AchievementId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UnlockedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AchievementId");
+
+                    b.HasIndex("LearnerId", "AchievementId")
+                        .IsUnique();
+
+                    b.ToTable("LearnerAchievements");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Lesson", b =>
@@ -104,6 +345,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CompletedAtUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("FirstTry")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("LearnerId")
                         .HasColumnType("INTEGER");
 
@@ -136,6 +380,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("GoldReward")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Icon")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -146,6 +393,10 @@ namespace CodeQuest.Infrastructure.Data.Migrations
 
                     b.Property<int>("Metric")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Story")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Target")
                         .HasColumnType("INTEGER");
@@ -166,6 +417,110 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.HasIndex("TrackId");
 
                     b.ToTable("Quests");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.QuestClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ClaimedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("ClaimedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestId");
+
+                    b.HasIndex("LearnerId", "QuestId", "ClaimedOn")
+                        .IsUnique();
+
+                    b.ToTable("QuestClaims");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(1024)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CorrectIndex")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hint")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Options")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId")
+                        .IsUnique();
+
+                    b.ToTable("Questions");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.RewardEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gold")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "AtUtc");
+
+                    b.ToTable("Rewards");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Track", b =>
@@ -193,6 +548,16 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RegionLore")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -212,6 +577,91 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Tracks");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Boss", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Item", "LootItem")
+                        .WithMany()
+                        .HasForeignKey("LootItemId");
+
+                    b.HasOne("CodeQuest.Core.Entities.Track", "Track")
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LootItem");
+
+                    b.Navigation("Track");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.BossVictory", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Boss", "Boss")
+                        .WithMany()
+                        .HasForeignKey("BossId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Boss");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Learner", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Item", "EquippedFrame")
+                        .WithMany()
+                        .HasForeignKey("EquippedFrameId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CodeQuest.Core.Entities.Item", "EquippedTitle")
+                        .WithMany()
+                        .HasForeignKey("EquippedTitleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("EquippedFrame");
+
+                    b.Navigation("EquippedTitle");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.LearnerAchievement", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Achievement", "Achievement")
+                        .WithMany()
+                        .HasForeignKey("AchievementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Achievement");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Lesson", b =>
@@ -253,9 +703,51 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Navigation("Track");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.QuestClaim", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Quest", "Quest")
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quest");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Question", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Lesson", "Lesson")
+                        .WithOne("Question")
+                        .HasForeignKey("CodeQuest.Core.Entities.Question", "LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.RewardEntry", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Learner", b =>
                 {
                     b.Navigation("Completions");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.Lesson", b =>
+                {
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Track", b =>

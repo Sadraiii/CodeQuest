@@ -1,0 +1,24 @@
+using CodeQuest.Core.Entities;
+
+namespace CodeQuest.Core.Game;
+
+/// <summary>Something worth celebrating. The UI turns each event into a toast.</summary>
+public abstract record GameEvent;
+
+public sealed record RewardGained(int Xp, int Gold, string Reason) : GameEvent;
+public sealed record LeveledUp(int Level, string Title) : GameEvent;
+public sealed record StreakExtended(int Days) : GameEvent;
+public sealed record AchievementUnlocked(string Name, string Description, string Icon, Rarity Rarity) : GameEvent;
+public sealed record LootDropped(string Name, ItemKind Kind, Rarity Rarity) : GameEvent;
+
+/// <summary>The events produced by one player action, in the order they happened.</summary>
+public sealed class GameOutcome
+{
+    private readonly List<GameEvent> events = [];
+
+    public IReadOnlyList<GameEvent> Events => events;
+
+    public void Add(GameEvent gameEvent) => events.Add(gameEvent);
+
+    public static GameOutcome Empty { get; } = new();
+}

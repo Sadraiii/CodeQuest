@@ -1,9 +1,43 @@
 @page "/achievements"
+@inject IHeroService Heroes
 
-<ComingSoon Title="Achievements" Eyebrow="Badges worth earning" IconName="trophy" Phase="2"
-            Headline="Unlock badges for real milestones"
-            Features="@([
-                "Achievements for streaks, finished trees, boss battles and projects",
-                "Toast notifications the moment you unlock one",
-                "Rarity tiers and a trophy cabinet on your profile",
-            ])" />
+<PageTitle>Achievements · CodeQuest</PageTitle>
+
+<PageHeader Title="Achievements" Eyebrow="Badges worth earning"
+            Subtitle="Every achievement marks a real milestone in your learning, and pays out XP and gold the moment it unlocks." />
+
+@if (achievements is null)
+{
+    <div class="loading">Polishing the trophies…</div>
+}
+else
+{
+    <p class="achievement-summary"><strong>@achievements.Count(a => a.IsUnlocked)</strong> of @achievements.Count unlocked</p>
+    <div class="achievement-grid">
+        @foreach (var a in achievements)
+        {
+            <article class="card achievement rarity-@a.Rarity.ToString().ToLowerInvariant() @(a.IsUnlocked ? "unlocked" : "locked")">
+                <span class="achievement-icon"><Icon Name="@(a.IsUnlocked ? a.Icon : "lock")" Size="26" /></span>
+                <div class="achievement-body">
+                    <div class="item-head"><strong>@a.Name</strong> <RarityChip Rarity="a.Rarity" /></div>
+                    <p class="muted small">@a.Description</p>
+                    @if (a.IsUnlocked)
+                    {
+                        <span class="small unlocked-label"><Icon Name="check" Size="12" /> Unlocked @a.UnlockedAtUtc!.Value.ToLocalTime().ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</span>
+                    }
+                    else
+                    {
+                        <ProgressBar Value="a.Progress" Class="thin" Label="@($"{a.Name} progress")" />
+                    }
+                    <span class="small reward-line">+@a.XpReward XP @(a.GoldReward > 0 ? $"· +{a.GoldReward} gold" : "")</span>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<AchievementView>? achievements;
+
+    protected override async Task OnInitializedAsync() => achievements = await Heroes.GetAchievementsAsync();
+}

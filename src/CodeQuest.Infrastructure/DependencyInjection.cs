@@ -1,4 +1,5 @@
 using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Game;
 using CodeQuest.Core.Tracks;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Infrastructure.Services;
@@ -27,6 +28,8 @@ public static class DependencyInjection
 
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<ITrackService, TrackService>();
+        services.AddScoped<IGameService, GameService>();
+        services.AddScoped<IHeroService, HeroService>();
         return services;
     }
 }

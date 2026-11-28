@@ -1,7 +1,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
-@inject IDashboardService Dashboard
+@inject PlayerState Player
 
 <div class="shell @(navOpen ? "nav-open" : null)">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -14,15 +14,14 @@
 
         <NavMenu />
 
-        @if (player is not null)
+        @if (hero is { IsCreated: true })
         {
-            <a class="player-card" href="/profile">
-                <ProgressRing Value="player.Level.Progress" Size="48" Label="Level progress">
-                    <span class="player-level">@player.Level.Level</span>
-                </ProgressRing>
+            <a class="player-card" href="/character">
+                <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="46" />
                 <span class="player-meta">
-                    <strong>@player.DisplayName</strong>
-                    <small>@player.Level.Title · @Formatting.Number(player.Level.XpIntoLevel)/@Formatting.Number(player.Level.XpForNextLevel) XP</small>
+                    <strong>@hero.Name</strong>
+                    <small>@(hero.Title ?? hero.ClassInfo!.Name) · Lv @hero.Level.Level</small>
+                    <ProgressBar Value="hero.Level.Progress" Label="Level progress" Class="thin" />
                 </span>
             </a>
         }
@@ -40,27 +39,43 @@
             </a>
 
             <div class="topbar-stats">
-                @if (player is not null)
+                @if (hero is { IsCreated: true })
                 {
-                    <span class="stat-chip streak @(player.Streak.State == StreakState.AtRisk ? "at-risk" : null)"
-                          title="@StreakTitle(player.Streak)">
-                        <Icon Name="flame" Size="16" /> @player.Streak.Days
+                    <span class="stat-chip streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)"
+                          title="@StreakTitle(hero.Streak)">
+                        <Icon Name="flame" Size="16" /> @hero.Streak.Days
+                    </span>
+                    <span class="stat-chip gold" title="Gold">
+                        <Icon Name="coin" Size="16" /> @Formatting.Number(hero.Gold)
                     </span>
                     <span class="stat-chip xp" title="Total XP">
-                        <Icon Name="star" Size="16" /> @Formatting.Number(player.TotalXp)
+                        <Icon Name="star" Size="16" /> @Formatting.Number(hero.TotalXp)
                     </span>
-                    <span class="stat-chip level" title="@($"Level {player.Level.Level} {player.Level.Title}")">
-                        Lv @player.Level.Level
+                    <span class="stat-chip level" title="@($"Level {hero.Level.Level} {hero.Level.Title}")">
+                        Lv @hero.Level.Level
                     </span>
                 }
             </div>
         </header>
 
         <main id="main" class="content">
-            @Body
+            @if (hero is null)
+            {
+                <div class="loading">Loading your adventure…</div>
+            }
+            else if (!hero.IsCreated && !IsSettings)
+            {
+                <HeroCreation />
+            }
+            else
+            {
+                @Body
+            }
         </main>
     </div>
 </div>
+
+<Toasts />
 
 <div id="blazor-error-ui" data-nosnippet>
     Something went wrong.
@@ -70,13 +85,18 @@
 
 @code {
     private bool navOpen;
-    private DashboardSnapshot? player;
+    private HeroView? hero => Player.Hero;
+
+    private bool IsSettings => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("settings", StringComparison.OrdinalIgnoreCase);
 
     protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
-        player = await Dashboard.GetSnapshotAsync();
+        Player.Changed += OnPlayerChanged;
+        await Player.RefreshAsync();
     }
+
+    private void OnPlayerChanged() => _ = InvokeAsync(StateHasChanged);
 
     private void ToggleNav() => navOpen = !navOpen;
 
@@ -95,8 +115,12 @@
     {
         StreakState.Safe => $"{streak.Days}-day streak. You've practised today!",
         StreakState.AtRisk => $"{streak.Days}-day streak. Practise today to keep it going.",
-        _ => "No streak yet. Complete a lesson to start one.",
+        _ => "No streak yet. Clear a lesson to start one.",
     };
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Player.Changed -= OnPlayerChanged;
+    }
 }

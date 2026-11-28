@@ -5,15 +5,15 @@
 # CodeQuest
 
 **A gamified programming academy that runs on your own machine.**
-Learn Python, C#, Blazor and REST APIs by writing real code, earning XP, keeping streaks and growing your skill trees.
+Pick a hero class, journey through four regions, clear lesson trials, defeat bosses and collect loot, all while learning Python, C#, Blazor and REST APIs for real.
 
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-47%20passing-34d399)
-![Status](https://img.shields.io/badge/phase-1%20of%206-22d3ee)
+![Tests](https://img.shields.io/badge/tests-97%20passing-34d399)
+![Status](https://img.shields.io/badge/phase-2%20of%206-22d3ee)
 
-<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard showing level, XP bar, streak, daily quests, recommended next lesson, skill tree progress and recent lessons" width="100%" />
+<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss and the recommended trial" width="100%" />
 
 </div>
 
@@ -21,14 +21,17 @@ Learn Python, C#, Blazor and REST APIs by writing real code, earning XP, keeping
 
 ## Why CodeQuest?
 
-Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short explanations, hands-on exercises, hints before answers, and difficulty that adapts to you. The game layer is there to keep you coming back. You still learn by doing the work.
+Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short explanations, hands-on exercises, hints before answers, and difficulty that adapts to you. The game layer is there to keep you coming back, and it only ever rewards real learning: you earn XP by answering correctly, bosses quiz you on what you've studied, and nothing can be bought that makes you stronger.
 
 | | |
 |---|---|
 | 🎯 **Learn by doing** | Bite-sized lessons with real exercises, not walls of text |
-| ⚡ **XP and levels** | Every lesson earns XP; level up from *Novice* to *Grandmaster* |
-| 🔥 **Streaks and daily quests** | Small daily goals that build a habit |
-| 🌳 **Skill trees** | One tree per technology. Light up nodes as you master them |
+| 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
+| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs) |
+| ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
+| 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
+| 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
+| 🔥 **Streaks** | Small daily goals that build a habit |
 | 💻 **Real code** *(Phase 4)* | Monaco editor, Python and C# running in an isolated sandbox |
 | 🏠 **Local first** | Everything runs on `localhost` with a single SQLite file |
 
@@ -36,12 +39,27 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/skill-trees.webp" alt="Skill trees with completed, available and locked lesson nodes" /><p align="center"><b>Skill trees</b>: completed, available and locked nodes</p></td>
-    <td width="50%"><img src="docs/images/learn.webp" alt="Learn page listing tracks and lessons with progress" /><p align="center"><b>Learn</b>: every track and lesson, with what's next</p></td>
+    <td width="50%"><img src="docs/images/hero-creation.webp" alt="Hero creation with four class cards" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
+    <td width="50%"><img src="docs/images/character.webp" alt="Character sheet with emblem, attributes, title and frame" /><p align="center"><b>Character sheet</b>: class, attributes, equipped title and frame</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/quests.webp" alt="Quests page with daily, main and side quests" /><p align="center"><b>Quests</b>: daily, main and side goals</p></td>
-    <td width="50%"><img src="docs/images/profile.webp" alt="Profile page with level, stats and per-track skill levels" /><p align="center"><b>Profile</b>: level, stats and skill levels</p></td>
+    <td width="50%"><img src="docs/images/trial.webp" alt="Lesson trial showing a hint after a wrong answer" /><p align="center"><b>Lesson trial</b>: a wrong answer gives a hint, not the answer</p></td>
+    <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold and level-up toasts</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/bosses.webp" alt="Boss list for the four regions" /><p align="center"><b>Boss battles</b>: one guardian per region</p></td>
+    <td width="50%"><img src="docs/images/battle.webp" alt="Battle screen with boss HP and hero hearts" /><p align="center"><b>Battle</b>: boss HP against your three hearts</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/quests.webp" alt="Quest board with daily, main, boss and side quests" /><p align="center"><b>Quest board</b>: story quests with XP and gold rewards</p></td>
+    <td width="50%"><img src="docs/images/armory.webp" alt="Armory with titles and frames by rarity" /><p align="center"><b>Armory</b>: cosmetic titles and frames, by rarity</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/skill-trees.webp" alt="Skill trees with lesson nodes and a boss node" /><p align="center"><b>Skill trees</b>: lesson nodes leading to the region boss</p></td>
+    <td width="50%"><img src="docs/images/achievements.webp" alt="Achievements with progress bars" /><p align="center"><b>Achievements</b>: unlocked and in progress</p></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/images/learn.webp" alt="Learn page listing regions and lessons" /><p align="center"><b>Learn</b>: every region and lesson, with what's next</p></td>
   </tr>
 </table>
 
@@ -69,7 +87,7 @@ Open **http://localhost:5275**. The SQLite database is created and seeded automa
 Want to see a populated dashboard straight away?
 
 ```bash
-dotnet run --project src/CodeQuest.Web -- --CodeQuest:DemoProgress=true --ConnectionStrings:CodeQuest="Data Source=App_Data/demo.db"
+dotnet run --project src/CodeQuest.Web -- --CodeQuest:DemoProgress=true --CodeQuest:LearnerName=Ada --ConnectionStrings:CodeQuest="Data Source=App_Data/demo.db"
 ```
 
 Run the tests:
@@ -78,14 +96,32 @@ Run the tests:
 dotnet test
 ```
 
+## How the game works
+
+- **Your hero.** On first launch you pick a name and one of four classes. Your class sets your home region (+10% XP there) and your emblem. You can rename or change class later in Settings.
+- **Lesson trials.** Each lesson ends with a question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
+- **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
+- **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
+- **Quests and achievements.** 13 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's in Phase 2
+
+- **RPG systems**: hero classes, regions with lore, lesson trials with a 36-question bank, 4 boss battles, gold, cosmetic loot, an Armory, 12 achievements, 13 story quests and a reward ledger.
+- **New pages**: hero creation, lesson trial, Boss Battles, battle, Character sheet and Armory. Dashboard, Learn, Skill Trees, Quests, Achievements and Settings were rebuilt around the hero.
+- **Toasts** for XP, gold, level-ups, streaks, achievements and loot.
+- **Game rules live in `CodeQuest.Core/Game`** as plain, unit-tested classes (`RewardRules`, `BattleRules`, `AchievementEvaluator`, `QuestEvaluator`, `HeroClasses`), separate from the EF Core services.
+- **Upgrades a Phase 1 database** in place: the migration adds the new tables, the seeder backfills regions and content, and earlier XP carries over into the ledger.
+- **New API endpoints**: `/api/hero`, `/api/bosses`, `/api/achievements`, `/api/armory`.
+- **97 automated tests** (up from 47).
+
 ## What's in Phase 1
 
 - **Blazor Web App** (.NET 10, Interactive Server render mode) with a custom dark, game-like design system: color tokens, cards, chips, progress bars and rings, glow and motion that respects `prefers-reduced-motion`. No CSS framework.
 - **Main navigation** for every area of the app: Dashboard, Learn, Skill Trees, Quests, Coding Playground, Projects, Achievements, Profile and Settings. Areas planned for later phases show what's coming and when.
 - **Dashboard**: level and XP bar, streak, daily quests, current path, recommended next lesson, skill tree progress and recent lessons. All of it comes from the database.
-- **SQLite + EF Core 10** with migrations, applied on startup. Seeding uses EF Core's `UseSeeding`/`UseAsyncSeeding` hooks with a starter curriculum of 4 tracks, 36 lessons and 6 quests.
+- **SQLite + EF Core 10** with migrations, applied on startup. Seeding uses EF Core's `UseSeeding`/`UseAsyncSeeding` hooks with a starter curriculum of 4 tracks and 36 lessons.
 - **JSON API**: `GET /api/dashboard`, `/api/tracks`, `/api/quests`, a `/health` check, and an OpenAPI document at `/openapi/v1.json` in Development.
-- **47 automated tests** covering the level curve, streak rules, dashboard and track services against a real migrated SQLite database, every page and API endpoint through `WebApplicationFactory`, and components with bUnit.
+- **Automated tests** covering the level curve, streak rules, dashboard and track services against a real migrated SQLite database, every page and API endpoint through `WebApplicationFactory`, and components with bUnit.
 
 ## Architecture
 
@@ -103,10 +139,10 @@ CodeQuest.slnx
 flowchart LR
     Browser -->|SignalR circuit| Pages[Blazor pages]
     Browser -->|HTTP JSON| Api["/api endpoints"]
-    Pages --> Services[IDashboardService / ITrackService]
+    Pages --> Services[Dashboard / Track / Game / Hero services]
     Api --> Services
     Services --> Db[(SQLite via EF Core)]
-    Services --> Rules[LevelCalculator / StreakCalculator]
+    Services --> Rules[Game rules: rewards, battles, quests, achievements]
 ```
 
 Design decisions:
@@ -114,7 +150,9 @@ Design decisions:
 - **.NET 10 LTS, not .NET 11.** .NET 11 shipped in November 2026 as a standard-term release. .NET 10 is the current long-term support release, and every package used here supports it. Moving up later is a small change.
 - **Interactive Server render mode.** The app runs locally, so a server circuit is simple and fast. It also suits the Monaco editor and code runner that come next.
 - **`IDbContextFactory`** instead of a scoped `DbContext`, as Microsoft recommends for Blazor Server, because components live longer than a request.
-- **Daily quest progress is derived** from today's lesson completions, so no per-day bookkeeping is needed yet.
+- **Daily quest progress is derived** from today's activity, and claims are stored per day, so daily quests reset without a background job.
+- **Boss answers are graded on the server.** The battle page sends your answers, and `BattleRules.Replay` replays the fight from scratch, so the UI can't hand out a win.
+- **Loot is cosmetic.** Rewards should motivate, not shortcut learning.
 - **Code will never run in the web process.** The Phase 4 runner is a separate, sandboxed process with time and memory limits.
 
 ## Configuration
@@ -124,18 +162,18 @@ Settings live in `src/CodeQuest.Web/appsettings.json`. Any of them can be overri
 | Setting | Default | What it does |
 |---|---|---|
 | `ConnectionStrings:CodeQuest` | `Data Source=App_Data/codequest.db` | SQLite file. Relative paths resolve against the web project folder |
-| `CodeQuest:LearnerName` | `Adventurer` | Display name for the learner created on first run |
-| `CodeQuest:DemoProgress` | `false` | Seeds a week of sample progress into a **new** database |
+| `CodeQuest:LearnerName` | `Adventurer` | Suggested hero name on the creation screen |
+| `CodeQuest:DemoProgress` | `false` | Seeds a sample hero (Code Mage, 13 lessons, one boss beaten) into a **new** database |
 
-To start over, stop the app and delete the `.db` file.
+To start over, use **Settings → Reset progress**, or stop the app and delete the `.db` file.
 
 ## Roadmap
 
 | Phase | Focus | Status |
 |---|---|---|
 | 1 | **Foundation**: app, Blazor, ASP.NET Core, SQLite/EF Core, design system, navigation, dashboard | ✅ Done |
-| 2 | **Gamification**: earning XP, streak updates, achievements and toasts, quest rewards, settings | ⏳ Next |
-| 3 | **Learning engine**: lesson player, explanations, hints-before-answers, quizzes | |
+| 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
+| 3 | **Learning engine**: lesson player with explanations and examples, richer quizzes, spaced review | ⏳ Next |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, validation | |
 | 5 | **Curriculum and projects**: full lesson content per track, guided and cross-track projects | |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |

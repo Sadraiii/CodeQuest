@@ -1,26 +1,42 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
 using CodeQuest.Core.Progression;
 
 namespace CodeQuest.Core.Dashboard;
 
 /// <summary>Everything the dashboard shows, read in one go.</summary>
 public sealed record DashboardSnapshot(
-    string DisplayName,
-    int TotalXp,
-    LevelInfo Level,
-    StreakInfo Streak,
+    HeroView Hero,
     int LessonsCompleted,
     int XpEarnedToday,
-    IReadOnlyList<DailyQuestView> DailyQuests,
+    IReadOnlyList<QuestStatusView> DailyQuests,
     TrackProgressView? CurrentPath,
     IReadOnlyList<RecentLessonView> RecentLessons,
     IReadOnlyList<TrackProgressView> Tracks,
-    LessonView? RecommendedNext);
+    LessonView? RecommendedNext,
+    BossView? NextBoss);
 
-public sealed record DailyQuestView(
-    int QuestId, string Title, string Description, string Icon, int XpReward, int Progress, int Target)
+/// <summary>The hero as shown across the app: top bar, sidebar, dashboard and character sheet.</summary>
+public sealed record HeroView(
+    string Name,
+    HeroClass Class,
+    LevelInfo Level,
+    int TotalXp,
+    int Gold,
+    StreakInfo Streak,
+    string? Title,
+    string? Frame)
+{
+    public bool IsCreated => Class != HeroClass.None;
+    public HeroClassInfo? ClassInfo => IsCreated ? HeroClasses.Get(Class) : null;
+}
+
+public sealed record QuestStatusView(
+    int Id, string Title, string Description, string? Story, QuestKind Kind, string Icon,
+    int XpReward, int GoldReward, int Progress, int Target, string? TrackName, bool IsClaimed)
 {
     public bool IsComplete => Progress >= Target;
+    public bool CanClaim => IsComplete && !IsClaimed;
     public double Fraction => Target == 0 ? 0 : Math.Min(1, (double)Progress / Target);
 }
 
@@ -32,9 +48,25 @@ public sealed record LessonView(
     string AccentColor, string Icon, int XpReward, int EstimatedMinutes, Difficulty Difficulty, int Order);
 
 public sealed record TrackProgressView(
-    int Id, string Slug, string Name, string Tagline, string AccentColor, string Icon,
+    int Id, string Slug, string Name, string Tagline, string AccentColor, string Icon, string Region,
     int LessonsCompleted, int LessonCount, int XpEarned)
 {
     public double Fraction => LessonCount == 0 ? 0 : (double)LessonsCompleted / LessonCount;
     public int Percent => (int)Math.Round(Fraction * 100);
+}
+
+public enum BossStatus
+{
+    Locked,
+    Ready,
+    Defeated,
+}
+
+public sealed record BossView(
+    int Id, string Slug, string Name, string Epithet, string Lore,
+    string TrackName, string TrackSlug, string Region, string AccentColor,
+    int Hp, int UnlockAfterLessons, int LessonsCleared, int XpReward, int GoldReward,
+    string? LootName, Rarity? LootRarity, BossStatus Status, int Victories)
+{
+    public double UnlockFraction => UnlockAfterLessons == 0 ? 1 : Math.Min(1, (double)LessonsCleared / UnlockAfterLessons);
 }

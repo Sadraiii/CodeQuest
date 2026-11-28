@@ -1,15 +1,16 @@
 @page "/quests"
-@inject ITrackService Tracks
-@inject IDashboardService Dashboard
+@inject IGameService Game
+@inject PlayerState Player
+@inject ToastService Toasts
 
-<PageTitle>Quests · CodeQuest</PageTitle>
+<PageTitle>Quest Log · CodeQuest</PageTitle>
 
-<PageHeader Title="Quests" Eyebrow="Goals that reward real learning"
-            Subtitle="Daily quests reset every day. Main and side quests track longer goals. Quest rewards are paid out once the gamification engine lands in Phase 2." />
+<PageHeader Title="Quest Log" Eyebrow="Goals that reward real learning"
+            Subtitle="Daily quests reset every day. Main quests send you through each region, boss quests point you at its guardian, and side quests reward good habits. Finish a quest, then claim its reward." />
 
-@if (quests is null || snapshot is null)
+@if (quests is null)
 {
-    <div class="loading">Loading quests…</div>
+    <div class="loading">Unrolling the quest log…</div>
 }
 else
 {
@@ -20,26 +21,30 @@ else
             <div class="quest-grid">
                 @foreach (var quest in group)
                 {
-                    var daily = snapshot.DailyQuests.FirstOrDefault(d => d.QuestId == quest.Id);
-                    <article class="card quest-card kind-@quest.Kind.ToString().ToLowerInvariant() @(daily?.IsComplete == true ? "complete" : null)">
-                        <span class="quest-icon large"><Icon Name="@(daily?.IsComplete == true ? "check" : quest.Icon)" Size="22" /></span>
+                    <article class="card quest-card kind-@quest.Kind.ToString().ToLowerInvariant() @(quest.IsClaimed ? "claimed" : quest.IsComplete ? "complete" : null)">
+                        <span class="quest-icon large"><Icon Name="@(quest.IsClaimed ? "check" : quest.Icon)" Size="22" /></span>
                         <div class="quest-body">
                             <div class="quest-top">
                                 <strong>@quest.Title</strong>
-                                <span class="quest-reward">+@quest.XpReward XP</span>
+                                <span class="quest-reward">+@quest.XpReward XP · <span class="gold-text">+@quest.GoldReward g</span></span>
                             </div>
+                            @if (quest.Story is not null) { <p class="quest-story">“@quest.Story”</p> }
                             <p class="muted small">@quest.Description</p>
-                            @if (quest.TrackName is not null)
-                            {
-                                <span class="chip">@quest.TrackName</span>
-                            }
-                            @if (daily is not null)
-                            {
-                                <div class="quest-progress">
-                                    <ProgressBar Value="daily.Fraction" Class="thin" Label="@($"{quest.Title} progress")" />
-                                    <span class="small">@daily.Progress/@daily.Target</span>
-                                </div>
-                            }
+                            <div class="quest-progress">
+                                <ProgressBar Value="quest.Fraction" Class="thin" Label="@($"{quest.Title} progress")" />
+                                @if (quest.CanClaim)
+                                {
+                                    <button class="btn btn-claim" @onclick="() => ClaimAsync(quest)" disabled="@busy">Claim</button>
+                                }
+                                else if (quest.IsClaimed)
+                                {
+                                    <span class="small claimed-label">Claimed</span>
+                                }
+                                else
+                                {
+                                    <span class="small">@quest.Progress/@quest.Target</span>
+                                }
+                            </div>
                         </div>
                     </article>
                 }
@@ -49,13 +54,18 @@ else
 }
 
 @code {
-    private IReadOnlyList<QuestView>? quests;
-    private DashboardSnapshot? snapshot;
+    private IReadOnlyList<QuestStatusView>? quests;
+    private bool busy;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => quests = await Game.GetQuestBoardAsync();
+
+    private async Task ClaimAsync(QuestStatusView quest)
     {
-        quests = await Tracks.GetQuestsAsync();
-        snapshot = await Dashboard.GetSnapshotAsync();
+        busy = true;
+        var result = await Game.ClaimQuestAsync(quest.Id);
+        if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
+        quests = await Game.GetQuestBoardAsync();
+        busy = false;
     }
 
     private static string KindLabel(QuestKind kind) => kind switch
@@ -63,7 +73,7 @@ else
         QuestKind.Daily => "Daily quests",
         QuestKind.Main => "Main quests",
         QuestKind.Side => "Side quests",
-        QuestKind.Boss => "Boss battles",
+        QuestKind.Boss => "Boss hunts",
         _ => "Projects",
     };
 }

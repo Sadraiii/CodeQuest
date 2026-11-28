@@ -25,10 +25,10 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
 
         var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/dashboard", UriKind.Relative), Ct);
 
-        Assert.Equal("Test Hero", json.GetProperty("displayName").GetString());
-        Assert.Equal(650, json.GetProperty("totalXp").GetInt32());
-        Assert.Equal(4, json.GetProperty("level").GetProperty("level").GetInt32());
-        Assert.Equal("Safe", json.GetProperty("streak").GetProperty("state").GetString());
+        var hero = json.GetProperty("hero");
+        Assert.Equal("Test Hero", hero.GetProperty("name").GetString());
+        Assert.Equal("CodeMage", hero.GetProperty("class").GetString());
+        Assert.Equal("Safe", hero.GetProperty("streak").GetProperty("state").GetString());
         Assert.Equal("Intermediate", json.GetProperty("recommendedNext").GetProperty("difficulty").GetString());
     }
 
@@ -45,15 +45,36 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     }
 
     [Theory]
-    [InlineData("/", "Recommended next")]
+    [InlineData("/api/hero")]
+    [InlineData("/api/quests")]
+    [InlineData("/api/bosses")]
+    [InlineData("/api/achievements")]
+    [InlineData("/api/armory")]
+    public async Task Game_api_endpoints_return_json(string path)
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Theory]
+    [InlineData("/", "Your next trial")]
     [InlineData("/learn", "Choose your path")]
-    [InlineData("/skill-trees", "Map your mastery")]
-    [InlineData("/quests", "Daily quests")]
+    [InlineData("/learn/python/dictionaries-and-sets", "What does this print?")]
+    [InlineData("/skill-trees", "The Indentation Hydra")]
+    [InlineData("/quests", "Into the Serpent Woods")]
+    [InlineData("/bosses", "The Null Reference Wraith")]
+    [InlineData("/bosses/null-reference-wraith", "Round 1")]
     [InlineData("/playground", "Unlocks in Phase 4")]
     [InlineData("/projects", "Unlocks in Phase 5")]
-    [InlineData("/achievements", "Unlocks in Phase 2")]
-    [InlineData("/profile", "Skill levels")]
-    [InlineData("/settings", "Unlocks in Phase 2")]
+    [InlineData("/character", "Arcana")]
+    [InlineData("/profile", "Arcana")]
+    [InlineData("/armory", "Hydra Tamer")]
+    [InlineData("/achievements", "First Steps")]
+    [InlineData("/settings", "Start over")]
     public async Task Every_nav_page_renders(string path, string expectedText)
     {
         using var client = factory.CreateClient();
