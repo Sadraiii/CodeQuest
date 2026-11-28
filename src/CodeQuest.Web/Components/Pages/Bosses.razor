@@ -1,0 +1,62 @@
+@page "/bosses"
+@inject IGameService Game
+
+<PageTitle>Boss Battles · CodeQuest</PageTitle>
+
+<PageHeader Title="Boss Battles" Eyebrow="Guardians of the four regions"
+            Subtitle="Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart." />
+
+@if (bosses is null)
+{
+    <div class="loading">Scouting the bosses…</div>
+}
+else
+{
+    <div class="boss-grid">
+        @foreach (var boss in bosses)
+        {
+            <article class="card boss-card status-@boss.Status.ToString().ToLowerInvariant()" style="--accent: @boss.AccentColor">
+                <div class="boss-art" aria-hidden="true">
+                    <Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="52" StrokeWidth="1.4" />
+                </div>
+                <p class="eyebrow">@boss.Region · @boss.TrackName</p>
+                <h2>@boss.Name</h2>
+                <p class="boss-epithet">@boss.Epithet</p>
+                <p class="muted small">@boss.Lore</p>
+
+                <div class="boss-stats">
+                    <span title="Hits needed"><Icon Name="heart" Size="14" /> @boss.Hp HP</span>
+                    <span class="xp-text"><Icon Name="star" Size="14" /> +@boss.XpReward XP</span>
+                    <span class="gold-text"><Icon Name="coin" Size="14" /> +@boss.GoldReward</span>
+                </div>
+                @if (boss.LootName is not null)
+                {
+                    <p class="loot-line"><Icon Name="gem" Size="14" /> Drops <strong>@boss.LootName</strong> <RarityChip Rarity="boss.LootRarity!.Value" /></p>
+                }
+
+                @switch (boss.Status)
+                {
+                    case BossStatus.Locked:
+                        <div class="unlock-row">
+                            <ProgressBar Value="boss.UnlockFraction" Color="@boss.AccentColor" Label="Progress to unlock" Class="thin" />
+                            <span class="small muted">@boss.LessonsCleared / @boss.UnlockAfterLessons @boss.TrackName lessons cleared</span>
+                        </div>
+                        <a class="btn btn-ghost btn-block" href="/learn#@boss.TrackSlug"><Icon Name="lock" Size="16" /> Train in @boss.Region</a>
+                        break;
+                    case BossStatus.Ready:
+                        <a class="btn btn-danger btn-block" href="/bosses/@boss.Slug"><Icon Name="swords" Size="16" /> Challenge</a>
+                        break;
+                    default:
+                        <a class="btn btn-ghost btn-block" href="/bosses/@boss.Slug"><Icon Name="refresh" Size="16" /> Rematch (defeated @boss.Victories×)</a>
+                        break;
+                }
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<BossView>? bosses;
+
+    protected override async Task OnInitializedAsync() => bosses = await Game.GetBossesAsync();
+}

@@ -1,18 +1,19 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
+using CodeQuest.Core.Progression;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Data;
 
 /// <summary>
-/// Fills an empty database with the curriculum and a learner profile. Runs from EF Core's
-/// <c>UseSeeding</c>/<c>UseAsyncSeeding</c> hooks, so it happens whenever the database is migrated.
+/// Keeps the database's built-in content (curriculum, questions, quests, bosses, loot, achievements)
+/// in place and creates the learner. Runs from EF Core's <c>UseSeeding</c>/<c>UseAsyncSeeding</c>
+/// hooks whenever the database is migrated. Each section only fills what's missing, so it is safe
+/// to run on every start and it upgrades databases created by earlier versions.
 /// </summary>
 public static class DatabaseSeeder
 {
-    /// <summary>
-    /// Demo progress: (track slug, number of lessons completed). Only used when demo progress is
-    /// switched on, so a real learner always starts from zero.
-    /// </summary>
+    /// <summary>Demo progress: (track slug, lessons cleared). Only used when demo progress is switched on.</summary>
     private static readonly (string TrackSlug, int Lessons)[] DemoProgress =
     [
         ("csharp", 4),
@@ -20,26 +21,8 @@ public static class DatabaseSeeder
         ("python", 7),
     ];
 
-    public static void Seed(DbContext context, SeedOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(options);
-
-        var db = (CodeQuestDbContext)context;
-        if (db.Tracks.Any())
-        {
-            return;
-        }
-
-        AddContent(db, options);
-        db.SaveChanges();
-
-        if (options.IncludeDemoProgress)
-        {
-            AddDemoProgress(db, options);
-            db.SaveChanges();
-        }
-    }
+    public static void Seed(DbContext context, SeedOptions options) =>
+        SeedAsync(context, options, CancellationToken.None).GetAwaiter().GetResult();
 
     public static async Task SeedAsync(DbContext context, SeedOptions options, CancellationToken cancellationToken)
     {
@@ -47,78 +30,228 @@ public static class DatabaseSeeder
         ArgumentNullException.ThrowIfNull(options);
 
         var db = (CodeQuestDbContext)context;
-        if (await db.Tracks.AnyAsync(cancellationToken))
+        var isNew = !await db.Learners.AnyAsync(cancellationToken);
+
+        await SeedCurriculumAsync(db, cancellationToken);
+        await SeedGameContentAsync(db, cancellationToken);
+
+        if (!isNew)
         {
-            return;
+            await CarryOverLegacyXpAsync(db, cancellationToken);
         }
-
-        AddContent(db, options);
-        await db.SaveChangesAsync(cancellationToken);
-
-        if (options.IncludeDemoProgress)
+        else
         {
-            AddDemoProgress(db, options);
+            db.Learners.Add(new Learner
+            {
+                DisplayName = options.LearnerName,
+                CreatedAtUtc = options.TimeProvider.GetUtcNow().UtcDateTime,
+            });
             await db.SaveChangesAsync(cancellationToken);
+
+            if (options.IncludeDemoProgress)
+            {
+                await AddDemoProgressAsync(db, options, cancellationToken);
+            }
         }
     }
 
-    private static void AddContent(CodeQuestDbContext db, SeedOptions options)
+    /// <summary>
+    /// Phase 1 stored XP without a ledger. Record it as one opening entry so totals keep matching the ledger.
+    /// </summary>
+    private static async Task CarryOverLegacyXpAsync(CodeQuestDbContext db, CancellationToken ct)
     {
-        db.Tracks.AddRange(CurriculumSeed.CreateTracks());
-        db.Quests.AddRange(CurriculumSeed.CreateQuests());
-        db.Learners.Add(new Learner
+        foreach (var learner in await db.Learners.ToListAsync(ct))
         {
-            DisplayName = options.LearnerName,
-            CreatedAtUtc = options.TimeProvider.GetUtcNow().UtcDateTime,
-        });
+            var ledgerXp = await db.Rewards.Where(r => r.LearnerId == learner.Id).SumAsync(r => r.Xp, ct);
+            if (ledgerXp == 0 && learner.TotalXp > 0)
+            {
+                db.Rewards.Add(Entry(learner, learner.TotalXp, 0, RewardSource.Lesson, "XP carried over from earlier progress", learner.CreatedAtUtc));
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
-    private static void AddDemoProgress(CodeQuestDbContext db, SeedOptions options)
+    private static async Task SeedCurriculumAsync(CodeQuestDbContext db, CancellationToken ct)
     {
-        var learner = db.Learners.Local.Single();
-        var lessons = db.Lessons.Local.ToList();
-        var tracks = db.Tracks.Local.ToDictionary(t => t.Id, t => t.Slug);
+        var seedTracks = CurriculumSeed.CreateTracks();
+        var existing = await db.Tracks.Include(t => t.Lessons).ToListAsync(ct);
+
+        if (existing.Count == 0)
+        {
+            db.Tracks.AddRange(seedTracks);
+            await db.SaveChangesAsync(ct);
+            existing = await db.Tracks.Include(t => t.Lessons).ToListAsync(ct);
+        }
+
+        // Databases from Phase 1 have tracks without regions.
+        foreach (var track in existing)
+        {
+            var seed = seedTracks.FirstOrDefault(t => t.Slug == track.Slug);
+            if (seed is not null && string.IsNullOrEmpty(track.Region))
+            {
+                track.Region = seed.Region;
+                track.RegionLore = seed.RegionLore;
+            }
+        }
+
+        if (!await db.Questions.AnyAsync(ct))
+        {
+            var bank = QuestionBank.Create();
+            foreach (var track in existing)
+            {
+                foreach (var lesson in track.Lessons)
+                {
+                    if (bank.TryGetValue($"{track.Slug}/{lesson.Slug}", out var question))
+                    {
+                        question.LessonId = lesson.Id;
+                        db.Questions.Add(question);
+                    }
+                }
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task SeedGameContentAsync(CodeQuestDbContext db, CancellationToken ct)
+    {
+        if (!await db.Quests.AnyAsync(ct))
+        {
+            db.Quests.AddRange(GameContentSeed.CreateQuests());
+        }
+
+        if (!await db.Items.AnyAsync(ct))
+        {
+            db.Items.AddRange(GameContentSeed.CreateItems());
+        }
+
+        if (!await db.Achievements.AnyAsync(ct))
+        {
+            db.Achievements.AddRange(GameContentSeed.CreateAchievements());
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        if (!await db.Bosses.AnyAsync(ct))
+        {
+            var tracks = await db.Tracks.ToDictionaryAsync(t => t.Slug, t => t.Id, ct);
+            var items = await db.Items.ToDictionaryAsync(i => i.Slug, i => i.Id, ct);
+            foreach (var (trackSlug, lootSlug, boss) in GameContentSeed.CreateBosses())
+            {
+                boss.TrackId = tracks[trackSlug];
+                boss.LootItemId = items[lootSlug];
+                db.Bosses.Add(boss);
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    /// <summary>
+    /// A week of believable play for screenshots and trying things out: a Code Mage with lessons
+    /// cleared, the Hydra beaten, some loot and the achievements that follow from all that.
+    /// </summary>
+    private static async Task AddDemoProgressAsync(CodeQuestDbContext db, SeedOptions options, CancellationToken ct)
+    {
+        var learner = await db.Learners.SingleAsync(ct);
+        var tracks = await db.Tracks.Include(t => t.Lessons).ToListAsync(ct);
+        var now = options.TimeProvider.GetUtcNow().UtcDateTime;
+        var today = DateOnly.FromDateTime(options.TimeProvider.GetLocalNow().DateTime);
+
+        learner.Class = HeroClass.CodeMage;
 
         var picked = DemoProgress
-            .SelectMany(p => lessons
-                .Where(l => tracks[l.TrackId] == p.TrackSlug)
-                .OrderBy(l => l.Order)
-                .Take(p.Lessons))
+            .SelectMany(p =>
+            {
+                var track = tracks.Single(t => t.Slug == p.TrackSlug);
+                return track.Lessons.OrderBy(l => l.Order).Take(p.Lessons).Select(l => (Track: track, Lesson: l));
+            })
             .ToList();
 
-        // Spread completions over the last week, oldest first, ending with one lesson today
-        // so the dashboard shows a live 7-day streak and some daily quest progress.
-        var now = options.TimeProvider.GetUtcNow().UtcDateTime;
+        // Spread lessons over the last week, oldest first, ending with one today.
         const int days = 7;
         for (var i = 0; i < picked.Count; i++)
         {
+            var (track, lesson) = picked[i];
             var daysAgo = days - 1 - (i * days / picked.Count);
-            var completedAt = now.AddDays(-daysAgo).AddMinutes(-(picked.Count - i) * 7);
-            if (i == picked.Count - 1)
-            {
-                completedAt = now.AddMinutes(-20);
-            }
+            var at = i == picked.Count - 1 ? now.AddMinutes(-20) : now.AddDays(-daysAgo).AddMinutes(-(picked.Count - i) * 7);
+            var misses = i % 6 == 5 ? 1 : 0;
+            var reward = RewardRules.ForLesson(lesson.XpReward, misses, HeroClasses.IsHomeTrack(learner.Class, track.Slug));
 
-            learner.Completions.Add(new LessonCompletion
+            db.LessonCompletions.Add(new LessonCompletion
             {
-                LessonId = picked[i].Id,
-                CompletedAtUtc = completedAt,
-                XpEarned = picked[i].XpReward,
+                LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = at, XpEarned = reward.Xp, FirstTry = misses == 0,
             });
+            db.Rewards.Add(Entry(learner, reward.Xp, reward.Gold, RewardSource.Lesson, $"Cleared {lesson.Title}", at));
         }
 
-        learner.TotalXp = picked.Sum(l => l.XpReward);
+        // Yesterday the hero beat the Indentation Hydra and took its title.
+        var hydra = await db.Bosses.Include(b => b.LootItem).SingleAsync(b => b.Slug == "indentation-hydra", ct);
+        var bossReward = RewardRules.ForBoss(hydra, homeTrack: true, firstVictory: true);
+        var yesterday = now.AddDays(-1);
+        db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = hydra.Id, DefeatedAtUtc = yesterday, HeartsLeft = 2 });
+        db.Rewards.Add(Entry(learner, bossReward.Xp, bossReward.Gold, RewardSource.Boss, $"Defeated {hydra.Name}", yesterday));
+        db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = hydra.LootItemId!.Value, AcquiredAtUtc = yesterday });
+        learner.EquippedTitleId = hydra.LootItemId;
+
+        var hunt = await db.Quests.SingleAsync(q => q.Title == "Hydra hunt", ct);
+        db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = hunt.Id, ClaimedOn = today.AddDays(-1), ClaimedAtUtc = yesterday });
+        db.Rewards.Add(Entry(learner, hunt.XpReward, hunt.GoldReward, RewardSource.Quest, $"Quest: {hunt.Title}", yesterday));
+
+        // ...and spent some of the gold on a frame.
+        var frame = await db.Items.SingleAsync(i => i.Slug == "arcane-frame", ct);
+        db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = frame.Id, AcquiredAtUtc = yesterday.AddMinutes(5) });
+        db.Rewards.Add(Entry(learner, 0, -frame.Price!.Value, RewardSource.Shop, $"Bought {frame.Name}", yesterday.AddMinutes(5)));
+        learner.EquippedFrameId = frame.Id;
+
         learner.CurrentStreak = days;
         learner.LongestStreak = 12;
-        learner.LastActiveOn = DateOnly.FromDateTime(options.TimeProvider.GetLocalNow().DateTime);
+        learner.LastActiveOn = today;
+        await db.SaveChangesAsync(ct);
+
+        // Achievements that all of the above has earned.
+        var achievements = await db.Achievements.ToListAsync(ct);
+        var unlocked = new HashSet<int>();
+        while (true)
+        {
+            Recalculate(db, learner);
+            var stats = new PlayerStats(
+                LessonsCompleted: picked.Count, StreakDays: learner.CurrentStreak,
+                Level: LevelCalculator.FromTotalXp(learner.TotalXp).Level, BossesDefeated: 1, TracksCompleted: 0,
+                ItemsOwned: 2, FirstTryAnswers: picked.Count - picked.Count / 6);
+            var earned = AchievementEvaluator.NewlyEarned(achievements, unlocked, stats);
+            if (earned.Count == 0) { break; }
+
+            foreach (var achievement in earned)
+            {
+                unlocked.Add(achievement.Id);
+                db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = yesterday });
+                db.Rewards.Add(Entry(learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", yesterday));
+            }
+        }
+
+        await db.SaveChangesAsync(ct);
     }
+
+    private static void Recalculate(CodeQuestDbContext db, Learner learner)
+    {
+        var entries = db.Rewards.Local.Where(r => r.LearnerId == learner.Id).ToList();
+        learner.TotalXp = entries.Sum(r => r.Xp);
+        learner.Gold = entries.Sum(r => r.Gold);
+    }
+
+    private static RewardEntry Entry(Learner learner, int xp, int gold, RewardSource source, string description, DateTime at) => new()
+    {
+        LearnerId = learner.Id, Xp = xp, Gold = gold, Source = source, Description = description, AtUtc = at,
+    };
 }
 
 public sealed class SeedOptions
 {
     public string LearnerName { get; init; } = "Adventurer";
 
-    /// <summary>Adds a week of sample progress so the dashboard has something to show. Off by default.</summary>
+    /// <summary>Adds a week of sample progress to a new database so there's something to look at. Off by default.</summary>
     public bool IncludeDemoProgress { get; init; }
 
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;

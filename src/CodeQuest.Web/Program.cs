@@ -18,6 +18,9 @@ builder.Services.AddCodeQuestInfrastructure(
         IncludeDemoProgress = builder.Configuration.GetValue<bool>("CodeQuest:DemoProgress"),
     });
 
+builder.Services.AddScoped<CodeQuest.Web.Game.ToastService>();
+builder.Services.AddScoped<CodeQuest.Web.Game.PlayerState>();
+
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();

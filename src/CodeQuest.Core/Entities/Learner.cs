@@ -14,5 +14,16 @@ public class Learner
 
     public DateTime CreatedAtUtc { get; set; }
 
+    /// <summary>The hero's class. <see cref="HeroClass.None"/> until the learner creates their hero.</summary>
+    public HeroClass Class { get; set; }
+
+    public int Gold { get; set; }
+
+    public int? EquippedTitleId { get; set; }
+    public Item? EquippedTitle { get; set; }
+
+    public int? EquippedFrameId { get; set; }
+    public Item? EquippedFrame { get; set; }
+
     public ICollection<LessonCompletion> Completions { get; } = [];
 }

@@ -17,5 +17,11 @@ public class Track
 
     public int SortOrder { get; set; }
 
+    /// <summary>The region of the game world this track lives in, e.g. "Serpent Woods".</summary>
+    public required string Region { get; set; }
+
+    /// <summary>A line of flavour text about the region.</summary>
+    public required string RegionLore { get; set; }
+
     public ICollection<Lesson> Lessons { get; } = [];
 }

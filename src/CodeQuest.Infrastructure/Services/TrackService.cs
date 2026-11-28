@@ -32,13 +32,4 @@ public sealed class TrackService(IDbContextFactory<CodeQuestDbContext> dbFactory
             return new TrackDetail(DashboardService.ToProgressView(track, completions, lessonsById), track.Description, lessons);
         }).ToList();
     }
-
-    public async Task<IReadOnlyList<QuestView>> GetQuestsAsync(CancellationToken cancellationToken = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        return await db.Quests.AsNoTracking()
-            .OrderBy(q => q.Kind).ThenBy(q => q.Id)
-            .Select(q => new QuestView(q.Id, q.Title, q.Description, q.Kind, q.Icon, q.XpReward, q.Target, q.Track != null ? q.Track.Name : null))
-            .ToListAsync(cancellationToken);
-    }
 }

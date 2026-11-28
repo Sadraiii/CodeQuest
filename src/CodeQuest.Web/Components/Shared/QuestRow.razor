@@ -1,0 +1,34 @@
+@* One quest with progress and, when finished, a claim button. *@
+<li class="quest @(Quest.IsClaimed ? "claimed" : Quest.IsComplete ? "complete" : null)">
+    <span class="quest-icon">
+        <Icon Name="@(Quest.IsClaimed ? "check" : Quest.Icon)" Size="18" />
+    </span>
+    <div class="quest-body">
+        <div class="quest-top">
+            <strong>@Quest.Title</strong>
+            <span class="quest-reward">+@Quest.XpReward XP · <span class="gold-text">+@Quest.GoldReward g</span></span>
+        </div>
+        <span class="muted small">@Quest.Description</span>
+        <div class="quest-progress">
+            <ProgressBar Value="Quest.Fraction" Label="@($"{Quest.Title} progress")" Class="thin" />
+            @if (Quest.CanClaim)
+            {
+                <button class="btn btn-claim" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">Claim</button>
+            }
+            else if (Quest.IsClaimed)
+            {
+                <span class="small claimed-label">Claimed</span>
+            }
+            else
+            {
+                <span class="small">@Quest.Progress/@Quest.Target</span>
+            }
+        </div>
+    </div>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public QuestStatusView Quest { get; set; } = default!;
+    [Parameter] public EventCallback<QuestStatusView> OnClaim { get; set; }
+    [Parameter] public bool Busy { get; set; }
+}

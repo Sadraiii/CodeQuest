@@ -1,0 +1,79 @@
+@page "/character"
+@page "/profile"
+@inject IHeroService Heroes
+
+<PageTitle>Character · CodeQuest</PageTitle>
+
+<PageHeader Title="Character" Eyebrow="Your hero sheet" />
+
+@if (sheet is null)
+{
+    <div class="loading">Loading your hero…</div>
+}
+else
+{
+    var hero = sheet.Hero;
+    <div class="sheet-grid">
+        <section class="card sheet-hero" style="--accent: @hero.ClassInfo?.Color">
+            <div class="hero-avatar">
+                <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="120" />
+                <span class="level-badge">@hero.Level.Level</span>
+            </div>
+            <h2>@hero.Name</h2>
+            @if (hero.Title is not null) { <p class="hero-title-text">@hero.Title</p> }
+            <p class="muted">Level @hero.Level.Level @hero.ClassInfo?.Name · @hero.Level.Title</p>
+            <ProgressBar Value="hero.Level.Progress" Label="Level progress" Class="xp-bar" />
+            <p class="small muted">@Formatting.Number(hero.Level.XpIntoLevel) / @Formatting.Number(hero.Level.XpForNextLevel) XP to level @(hero.Level.Level + 1)</p>
+            <p class="class-blurb">@hero.ClassInfo?.Tagline</p>
+
+            <div class="equipment">
+                <h3>Equipment</h3>
+                <div class="slot">
+                    <span class="slot-label">Title</span>
+                    @if (sheet.EquippedTitle is { } t) { <strong>@t.Name</strong> <RarityChip Rarity="t.Rarity" /> } else { <span class="muted">Empty</span> }
+                </div>
+                <div class="slot">
+                    <span class="slot-label">Frame</span>
+                    @if (sheet.EquippedFrame is { } f) { <strong>@f.Name</strong> <RarityChip Rarity="f.Rarity" /> } else { <span class="muted">Empty</span> }
+                </div>
+                <a class="btn btn-ghost btn-block" href="/armory"><Icon Name="bag" Size="16" /> Open the Armory</a>
+            </div>
+        </section>
+
+        <div class="sheet-side">
+            <section class="card">
+                <header class="card-header"><h2><Icon Name="layers" /> Attributes</h2><span class="muted small">grow by learning</span></header>
+                <ul class="attribute-list">
+                    @foreach (var attr in sheet.Attributes)
+                    {
+                        <li style="--accent: @attr.AccentColor">
+                            <div class="attribute-top">
+                                <strong>@attr.Name</strong>
+                                <span class="muted small">@attr.TrackName @(attr.Home ? "· home" : "")</span>
+                                <span class="attribute-value">@attr.Value</span>
+                            </div>
+                            <ProgressBar Value="@((double)attr.Value / AttributeView.Max)" Color="@attr.AccentColor" Label="@attr.Name" />
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <dl class="stat-grid profile-stats">
+                <div class="stat-tile gold"><dt><Icon Name="coin" Size="18" /> Gold</dt><dd>@Formatting.Number(hero.Gold)</dd></div>
+                <div class="stat-tile xp"><dt><Icon Name="star" Size="18" /> Total XP</dt><dd>@Formatting.Number(hero.TotalXp)</dd></div>
+                <div class="stat-tile lessons"><dt><Icon Name="book-open" Size="18" /> Lessons</dt><dd>@sheet.Stats.LessonsCompleted</dd></div>
+                <div class="stat-tile streak"><dt><Icon Name="flame" Size="18" /> Streak</dt><dd>@hero.Streak.Days <small>/ best @hero.Streak.Longest</small></dd></div>
+                <div class="stat-tile boss"><dt><Icon Name="swords" Size="18" /> Bosses</dt><dd>@sheet.Stats.BossesDefeated <small>/ 4</small></dd></div>
+                <div class="stat-tile best"><dt><Icon Name="target" Size="18" /> First tries</dt><dd>@sheet.Stats.FirstTryAnswers</dd></div>
+                <div class="stat-tile achievements"><dt><Icon Name="trophy" Size="18" /> Achievements</dt><dd>@sheet.AchievementsUnlocked <small>/ @sheet.AchievementCount</small></dd></div>
+                <div class="stat-tile loot"><dt><Icon Name="gem" Size="18" /> Items</dt><dd>@sheet.Stats.ItemsOwned</dd></div>
+            </dl>
+        </div>
+    </div>
+}
+
+@code {
+    private CharacterView? sheet;
+
+    protected override async Task OnInitializedAsync() => sheet = await Heroes.GetCharacterAsync();
+}

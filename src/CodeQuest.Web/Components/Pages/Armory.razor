@@ -1,0 +1,90 @@
+@page "/armory"
+@inject IHeroService Heroes
+@inject PlayerState Player
+@inject ToastService Toasts
+
+<PageTitle>Armory · CodeQuest</PageTitle>
+
+<PageHeader Title="Armory" Eyebrow="Spend your gold, show off your loot"
+            Subtitle="Everything here is cosmetic. Gear never makes lessons easier, so XP only ever comes from learning.">
+    <Actions>
+        <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @Formatting.Number(Player.Hero?.Gold ?? 0) gold</span>
+    </Actions>
+</PageHeader>
+
+@if (items is null)
+{
+    <div class="loading">Opening the armory…</div>
+}
+else
+{
+    @foreach (var group in items.GroupBy(i => i.Kind))
+    {
+        <section aria-labelledby="kind-@group.Key">
+            <h2 id="kind-@group.Key" class="section-title">@(group.Key == ItemKind.Title ? "Titles" : "Emblem frames")</h2>
+            <div class="item-grid">
+                @foreach (var item in group)
+                {
+                    <article class="card item-card rarity-@item.Rarity.ToString().ToLowerInvariant() @(item.Owned ? "owned" : null) @(item.Equipped ? "equipped" : null)">
+                        <div class="item-preview">
+                            @if (item.Kind == ItemKind.Frame)
+                            {
+                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="64" />
+                            }
+                            else
+                            {
+                                <span class="title-preview">@item.Value</span>
+                            }
+                        </div>
+                        <div class="item-head">
+                            <strong>@item.Name</strong>
+                            <RarityChip Rarity="item.Rarity" />
+                        </div>
+                        <p class="muted small">@item.Description</p>
+                        <div class="item-actions">
+                            @if (item.Equipped)
+                            {
+                                <span class="chip chip-accent"><Icon Name="check" Size="14" /> Equipped</span>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => UnequipAsync(item.Kind)" disabled="@busy">Unequip</button>
+                            }
+                            else if (item.Owned)
+                            {
+                                <button class="btn btn-primary btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy">Equip</button>
+                            }
+                            else if (item.Price is { } price)
+                            {
+                                <button class="btn btn-buy btn-sm" @onclick="() => BuyAsync(item)" disabled="@(busy || (Player.Hero?.Gold ?? 0) < price)">
+                                    <Icon Name="coin" Size="14" /> @price
+                                </button>
+                            }
+                            else
+                            {
+                                <span class="small muted"><Icon Name="skull" Size="14" /> Dropped by @item.DroppedBy</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<ItemView>? items;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync() => items = await Heroes.GetArmoryAsync();
+
+    private Task BuyAsync(ItemView item) => RunAsync(() => Heroes.BuyItemAsync(item.Id));
+    private Task EquipAsync(ItemView item) => RunAsync(() => Heroes.EquipItemAsync(item.Id));
+    private Task UnequipAsync(ItemKind kind) => RunAsync(() => Heroes.UnequipAsync(kind));
+
+    private async Task RunAsync(Func<Task<GameResult>> action)
+    {
+        busy = true;
+        var result = await action();
+        if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
+        items = await Heroes.GetArmoryAsync();
+        busy = false;
+    }
+}

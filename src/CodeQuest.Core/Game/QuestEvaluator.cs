@@ -1,0 +1,36 @@
+using CodeQuest.Core.Entities;
+
+namespace CodeQuest.Core.Game;
+
+/// <summary>What the learner has done, as needed to measure quest progress.</summary>
+public sealed record QuestContext(
+    int LessonsToday,
+    int XpToday,
+    int StreakDays,
+    IReadOnlyDictionary<int, int> LessonsByTrack,
+    IReadOnlyDictionary<int, int> BossesByTrack)
+{
+    public int TotalLessons => LessonsByTrack.Values.Sum();
+    public int TotalBosses => BossesByTrack.Values.Sum();
+}
+
+public static class QuestEvaluator
+{
+    public static int Progress(Quest quest, QuestContext context)
+    {
+        ArgumentNullException.ThrowIfNull(quest);
+        ArgumentNullException.ThrowIfNull(context);
+
+        var raw = (quest.Kind, quest.Metric) switch
+        {
+            (QuestKind.Daily, QuestMetric.LessonsCompleted) => context.LessonsToday,
+            (QuestKind.Daily, QuestMetric.XpEarned) => context.XpToday,
+            (_, QuestMetric.DaysActive) => context.StreakDays,
+            (_, QuestMetric.LessonsCompleted) => quest.TrackId is { } t ? context.LessonsByTrack.GetValueOrDefault(t) : context.TotalLessons,
+            (_, QuestMetric.BossesDefeated) => quest.TrackId is { } t ? context.BossesByTrack.GetValueOrDefault(t) : context.TotalBosses,
+            _ => 0,
+        };
+
+        return Math.Clamp(raw, 0, quest.Target);
+    }
+}

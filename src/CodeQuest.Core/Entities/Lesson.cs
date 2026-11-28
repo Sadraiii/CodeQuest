@@ -24,4 +24,7 @@ public class Lesson
     public int XpReward { get; set; }
     public int EstimatedMinutes { get; set; }
     public Difficulty Difficulty { get; set; }
+
+    /// <summary>The knowledge check the learner must pass to clear the lesson.</summary>
+    public Question? Question { get; set; }
 }
