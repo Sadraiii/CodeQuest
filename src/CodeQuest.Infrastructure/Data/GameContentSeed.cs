@@ -20,6 +20,7 @@ internal static class GameContentSeed
         new() { Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It re-renders forever, growing stronger with every StateHasChanged.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 3 },
         new() { Title = "Slay the Dragon", Description = "Defeat the 500 Dragon.", Story = "Its breath turns every response into an Internal Server Error.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 4 },
         new() { Title = "Week warrior", Description = "Practise 7 days in a row.", Story = "Legends are built one day at a time.", Kind = QuestKind.Side, Metric = QuestMetric.DaysActive, Target = 7, XpReward = 150, GoldReward = 75, Icon = "flame" },
+        new() { Title = "Apprentice smith", Description = "Pass 3 coding challenges.", Story = "The forge master won't hand you a hammer until you've struck something real.", Kind = QuestKind.Side, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 150, GoldReward = 75, Icon = "code" },
         new() { Title = "Scholar's path", Description = "Clear 20 lessons in any region.", Story = "The library tower takes note of the diligent.", Kind = QuestKind.Side, Metric = QuestMetric.LessonsCompleted, Target = 20, XpReward = 200, GoldReward = 100, Icon = "book-open" },
     ];
 

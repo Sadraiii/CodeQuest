@@ -1,0 +1,173 @@
+using CodeQuest.Core.Coding;
+using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
+using CodeQuest.Infrastructure.Content;
+using CodeQuest.Infrastructure.Content.Challenges;
+using CodeQuest.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace CodeQuest.Infrastructure.Services;
+
+public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFactory, ICodeRunner runner, TimeProvider time) : IChallengeService
+{
+    public async Task<IReadOnlyList<ChallengeSummaryView>> GetChallengesAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var tracks = await db.Tracks.AsNoTracking().ToDictionaryAsync(t => t.Slug, cancellationToken);
+        var completed = (await db.ChallengeProgress.AsNoTracking()
+            .Where(p => p.LearnerId == learner.Id && p.CompletedAtUtc != null)
+            .Select(p => p.ChallengeSlug)
+            .ToListAsync(cancellationToken)).ToHashSet();
+
+        return [.. ChallengeCatalog.All.Select((c, i) => Summary(c, tracks[c.TrackSlug], completed.Contains(c.Slug), i))];
+    }
+
+    public async Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        if (ChallengeCatalog.Find(slug) is not { } challenge) { return null; }
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var track = await db.Tracks.AsNoTracking().SingleAsync(t => t.Slug == challenge.TrackSlug, cancellationToken);
+        var progress = await FindProgressAsync(db, learner.Id, slug, cancellationToken);
+
+        return ToView(challenge, track, progress, HeroClasses.IsHomeTrack(learner.Class, challenge.TrackSlug));
+    }
+
+    public async Task<string?> RevealHintAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
+        if (progress.HintsRevealed >= challenge.Hints.Count) { return null; }
+
+        var hint = challenge.Hints[progress.HintsRevealed];
+        progress.HintsRevealed++;
+        await db.SaveChangesAsync(cancellationToken);
+        return LessonContentParser.RenderInline(hint);
+    }
+
+    public async Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        _ = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
+        if (!CanRevealSolution(progress))
+        {
+            return GameResult.Fail($"Give it {ChallengeRules.FailuresBeforeSolution} real tries first, and use the hints.");
+        }
+
+        progress.SolutionRevealed = true;
+        await db.SaveChangesAsync(cancellationToken);
+        return GameResult.Ok(GameOutcome.Empty);
+    }
+
+    public async Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+
+        var outcome = await runner.RunAsync(challenge.Language, code, [.. challenge.Tests.Select(t => t.Input)], cancellationToken);
+        var tests = challenge.Tests.Select((test, i) =>
+        {
+            var run = i < outcome.Runs.Count ? outcome.Runs[i] : null;
+            var actual = run?.Stdout ?? "";
+            var passed = run is { Status: RunStatus.Success } && ChallengeRules.OutputMatches(test.ExpectedOutput, actual);
+            return new TestResultView(
+                i + 1, test.Hidden,
+                test.Hidden ? null : test.Input,
+                test.Hidden ? null : test.ExpectedOutput,
+                test.Hidden && !passed ? "" : actual,
+                passed,
+                run?.Status ?? outcome.Status,
+                run?.Stderr ?? "");
+        }).ToList();
+        var allPassed = outcome.Runs.Count == challenge.Tests.Count && tests.All(t => t.Passed);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
+        var game = new GameOutcome();
+        var firstClear = false;
+
+        if (outcome.Status == RunStatus.Unavailable)
+        {
+            // Not the learner's fault: don't count it as a try.
+        }
+        else if (!allPassed)
+        {
+            progress.FailedSubmissions++;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else if (progress.CompletedAtUtc is null)
+        {
+            firstClear = true;
+            var now = time.GetUtcNow().UtcDateTime;
+            var today = LearnerClock.Today(time);
+            var xp = progress.SolutionRevealed ? 0 : RewardRules.WithClassBonus(challenge.XpReward, HeroClasses.IsHomeTrack(learner.Class, challenge.TrackSlug));
+
+            progress.CompletedAtUtc = now;
+            progress.XpEarned = xp;
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"Challenge: {challenge.Title}", now, game);
+            RewardEngine.RecordActivity(learner, today, game);
+            await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
+        }
+
+        return new SubmissionResult(
+            allPassed, outcome.Status, outcome.Message, outcome.Compilation, tests,
+            firstClear, progress.FailedSubmissions, CanRevealSolution(progress), game);
+    }
+
+    private static bool CanRevealSolution(ChallengeProgress? progress) =>
+        progress is not null && (progress.FailedSubmissions >= ChallengeRules.FailuresBeforeSolution || progress.CompletedAtUtc is not null);
+
+    private static Task<ChallengeProgress?> FindProgressAsync(CodeQuestDbContext db, int learnerId, string slug, CancellationToken ct) =>
+        db.ChallengeProgress.AsNoTracking().SingleOrDefaultAsync(p => p.LearnerId == learnerId && p.ChallengeSlug == slug, ct);
+
+    private static async Task<ChallengeProgress> GetOrAddProgressAsync(CodeQuestDbContext db, int learnerId, string slug, CancellationToken ct)
+    {
+        var progress = await db.ChallengeProgress.SingleOrDefaultAsync(p => p.LearnerId == learnerId && p.ChallengeSlug == slug, ct);
+        if (progress is null)
+        {
+            progress = new ChallengeProgress { LearnerId = learnerId, ChallengeSlug = slug };
+            db.ChallengeProgress.Add(progress);
+        }
+
+        return progress;
+    }
+
+    private static ChallengeSummaryView Summary(Challenge c, Track track, bool completed, int order) =>
+        new(c.Slug, c.Title, c.Language, track.Slug, track.Name, track.AccentColor, c.Difficulty, c.XpReward, completed, order);
+
+    private static int IndexOf(Challenge challenge)
+    {
+        for (var i = 0; i < ChallengeCatalog.All.Count; i++)
+        {
+            if (ChallengeCatalog.All[i] == challenge) { return i; }
+        }
+
+        return -1;
+    }
+
+    private static ChallengeView ToView(Challenge challenge, Track track, ChallengeProgress? progress, bool homeTrack)
+    {
+        var showSolution = progress?.SolutionRevealed == true || progress?.CompletedAtUtc is not null;
+        return new ChallengeView(
+            Summary(challenge, track, progress?.CompletedAtUtc is not null, IndexOf(challenge)),
+            LessonContentParser.RenderBlock(challenge.Description),
+            challenge.StarterCode,
+            [.. challenge.Tests.Where(t => !t.Hidden)],
+            challenge.Tests.Count(t => t.Hidden),
+            [.. challenge.Hints.Take(progress?.HintsRevealed ?? 0).Select(LessonContentParser.RenderInline)],
+            challenge.Hints.Count,
+            progress?.FailedSubmissions ?? 0,
+            CanRevealSolution(progress),
+            showSolution ? challenge.Solution : null,
+            homeTrack);
+    }
+}

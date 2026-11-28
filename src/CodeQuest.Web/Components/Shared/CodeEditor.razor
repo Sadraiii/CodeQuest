@@ -1,0 +1,89 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* Monaco when available, a plain textarea otherwise. The host div is left alone by Blazor:
+   the editor owns everything inside it. *@
+<div class="code-editor @Class" style="height: @(Height)px" @ref="host"></div>
+
+@code {
+    [Parameter, EditorRequired] public CodeLanguage Language { get; set; }
+    [Parameter] public string InitialCode { get; set; } = "";
+
+    /// <summary>Unsaved work is kept in this browser under this key, so a reload doesn't lose it.</summary>
+    [Parameter] public string? DraftKey { get; set; }
+
+    [Parameter] public int Height { get; set; } = 380;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public EventCallback OnRunRequested { get; set; }
+
+    private ElementReference host;
+    private IJSObjectReference? module;
+    private IJSObjectReference? editor;
+    private DotNetObjectReference<CodeEditor>? self;
+    private CodeLanguage renderedLanguage;
+
+    public static string MonacoLanguage(CodeLanguage language) => language == CodeLanguage.CSharp ? "csharp" : "python";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/code-editor.js");
+            editor = await module.InvokeAsync<IJSObjectReference>("create", host,
+                new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey }, self);
+            renderedLanguage = Language;
+        }
+        else if (editor is not null && module is not null && renderedLanguage != Language)
+        {
+            renderedLanguage = Language;
+            await module.InvokeVoidAsync("setLanguage", editor, MonacoLanguage(Language));
+        }
+    }
+
+    public async Task<string> GetCodeAsync() =>
+        editor is null || module is null ? InitialCode : await module.InvokeAsync<string>("getValue", editor);
+
+    /// <summary>Replaces the code and forgets the saved draft.</summary>
+    public async Task SetCodeAsync(string code)
+    {
+        if (editor is not null && module is not null)
+        {
+            await module.InvokeVoidAsync("setValue", editor, code, DraftKey);
+        }
+    }
+
+    public async Task ShowDiagnosticsAsync(IEnumerable<CodeDiagnostic> diagnostics)
+    {
+        if (editor is null || module is null) { return; }
+        var markers = diagnostics.Select(d => new { severity = d.Severity.ToString(), message = d.Code is null ? d.Message : $"{d.Code}: {d.Message}", line = d.Line, column = d.Column });
+        await module.InvokeVoidAsync("setMarkers", editor, markers);
+    }
+
+    public async Task RevealAsync(int line, int column)
+    {
+        if (editor is not null && module is not null)
+        {
+            await module.InvokeVoidAsync("reveal", editor, line, column);
+        }
+    }
+
+    [JSInvokable]
+    public Task RunFromEditor() => OnRunRequested.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (editor is not null && module is not null) { await module.InvokeVoidAsync("dispose", editor); }
+            if (editor is not null) { await editor.DisposeAsync(); }
+            if (module is not null) { await module.DisposeAsync(); }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone; the browser cleans up with the page.
+        }
+
+        self?.Dispose();
+    }
+}

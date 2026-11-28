@@ -1,5 +1,6 @@
 using CodeQuest.Infrastructure;
 using CodeQuest.Infrastructure.Data;
+using CodeQuest.Sandbox;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,7 @@ public sealed class TestDatabase : IAsyncDisposable
         var services = new ServiceCollection()
             .AddSingleton(time)
             .AddCodeQuestInfrastructure(connectionString, new SeedOptions { IncludeDemoProgress = demoProgress, TimeProvider = time })
+            .AddCodeQuestSandbox(options => options.TimeoutSeconds = 10)
             .BuildServiceProvider();
 
         var factory = services.GetRequiredService<IDbContextFactory<CodeQuestDbContext>>();

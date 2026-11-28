@@ -1,4 +1,5 @@
 using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
 using CodeQuest.Core.Tracks;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IGameService, GameService>();
         services.AddScoped<IHeroService, HeroService>();
         services.AddScoped<ILearningService, LearningService>();
+        services.AddScoped<IChallengeService, ChallengeService>();
         services.TryAddSingleton<ILessonContentProvider, EmbeddedLessonContentProvider>();
         return services;
     }

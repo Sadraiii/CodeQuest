@@ -1,10 +1,166 @@
 @page "/playground"
+@inject ICodeRunner Runner
+@inject IChallengeService Challenges
 
-<ComingSoon Title="Coding Playground" Eyebrow="Write and run real code" IconName="code" Phase="4"
-            Headline="A real editor with real execution"
-            Features="@([
-                "Monaco editor with syntax highlighting for Python and C#",
-                "Code runs in an isolated sandbox with time and memory limits, never in the app process",
-                "Output console, readable errors, reset and run",
-                "Exercise validation with hints before solutions",
-            ])" />
+<PageTitle>Coding Playground · CodeQuest</PageTitle>
+
+<PageHeader Title="Coding Playground" Eyebrow="The Forge"
+            Subtitle="Write real Python and C#, run it, and see what happens. Your code runs in a separate, time- and memory-limited process. Ready for a test? Take on a forge challenge." />
+
+<div class="forge-layout">
+    <section class="card forge-editor" aria-labelledby="scratch-title">
+        <header class="card-header forge-toolbar">
+            <h2 id="scratch-title"><Icon Name="code" /> Scratchpad</h2>
+            <div class="lang-tabs" role="tablist" aria-label="Language">
+                @foreach (var lang in Languages)
+                {
+                    <button role="tab" aria-selected="@(lang == language)" class="lang-tab @(lang == language ? "active" : null)"
+                            @onclick="() => SwitchAsync(lang)">
+                        <TrackBadge Slug="@(lang == CodeLanguage.CSharp ? "csharp" : "python")" Name="@Label(lang)" AccentColor="@(lang == CodeLanguage.CSharp ? "#a78bfa" : "#facc15")" Size="20" />
+                        @Label(lang)
+                    </button>
+                }
+            </div>
+        </header>
+
+        @if (runtimes?.FirstOrDefault(r => r.Language == language) is { } runtime)
+        {
+            <p class="runtime-line @(runtime.Available ? null : "missing")">
+                <Icon Name="@(runtime.Available ? "check-circle" : "x-circle")" Size="14" /> @runtime.Description
+            </p>
+        }
+
+        @* One editor per language, so switching keeps each language's code. *@
+        @foreach (var lang in Languages)
+        {
+            <div class="editor-slot" hidden="@(lang != language)">
+                <CodeEditor @ref="Editors[lang]" Language="lang" InitialCode="@Starter(lang)" DraftKey="@($"scratch-{lang}")"
+                            Height="360" OnRunRequested="RunAsync" />
+            </div>
+        }
+
+        <details class="stdin-box">
+            <summary>Input <span class="muted small">(what <code>@(language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()")</code> reads)</span></summary>
+            <textarea class="input stdin-input" rows="3" @bind="stdin" placeholder="One line per input() call" spellcheck="false"></textarea>
+        </details>
+
+        <div class="forge-actions">
+            <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> Run</button>
+            <button class="btn btn-ghost" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> Reset</button>
+            <span class="small muted kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too</span>
+        </div>
+
+        <RunConsole Outcome="outcome" Busy="busy" Language="language" OnDiagnosticClick="RevealAsync" />
+    </section>
+
+    <aside class="card forge-challenges" aria-labelledby="challenges-title">
+        <header class="card-header">
+            <h2 id="challenges-title"><Icon Name="hammer" /> Forge challenges</h2>
+            @if (challenges is not null)
+            {
+                <span class="chip">@challenges.Count(c => c.IsCompleted) / @challenges.Count</span>
+            }
+        </header>
+        <p class="small muted">Write a program that passes the tests. Hints are free; the solution unlocks after @ChallengeRules.FailuresBeforeSolution tries.</p>
+        @if (challenges is null)
+        {
+            <div class="loading">Stoking the forge…</div>
+        }
+        else
+        {
+            <ul class="challenge-list">
+                @foreach (var c in challenges)
+                {
+                    <li>
+                        <a class="challenge-row @(c.IsCompleted ? "done" : null)" href="/playground/@c.Slug" style="--accent: @c.AccentColor">
+                            <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="32" />
+                            <span class="challenge-row-body">
+                                <strong>@c.Title</strong>
+                                <span class="small muted">@c.TrackName · @c.Difficulty</span>
+                            </span>
+                            @if (c.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> Forged</span> }
+                            else { <span class="chip chip-xp"><Icon Name="star" Size="12" /> +@c.XpReward</span> }
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+</div>
+
+@code {
+    private static readonly CodeLanguage[] Languages = [CodeLanguage.Python, CodeLanguage.CSharp];
+
+    private readonly Dictionary<CodeLanguage, CodeEditor> Editors = [];
+    private CodeLanguage language = CodeLanguage.Python;
+    private IReadOnlyList<RuntimeStatus>? runtimes;
+    private IReadOnlyList<ChallengeSummaryView>? challenges;
+    private RunOutcome? outcome;
+    private string stdin = "";
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        challenges = await Challenges.GetChallengesAsync();
+        runtimes = await Runner.GetRuntimesAsync();
+    }
+
+    private static string Label(CodeLanguage lang) => lang == CodeLanguage.CSharp ? "C#" : "Python";
+
+    private static string Starter(CodeLanguage lang) => lang == CodeLanguage.CSharp
+        ? """
+          // Top-level statements: no class or Main needed.
+          var hero = "Ada";
+          var levels = new[] { 1, 2, 3 };
+
+          Console.WriteLine($"{hero} trains for {levels.Length} levels.");
+          foreach (var level in levels)
+          {
+              Console.WriteLine($"Level {level}: {level * 100} XP");
+          }
+          """
+        : """
+          # Try changing this and press Run (or Ctrl+Enter).
+          hero = "Ada"
+          levels = [1, 2, 3]
+
+          print(f"{hero} trains for {len(levels)} levels.")
+          for level in levels:
+              print(f"Level {level}: {level * 100} XP")
+          """;
+
+    private async Task SwitchAsync(CodeLanguage lang)
+    {
+        if (lang == language) { return; }
+        language = lang;
+        outcome = null;
+        await Task.CompletedTask;
+    }
+
+    private async Task RunAsync()
+    {
+        if (busy) { return; }
+        busy = true;
+        StateHasChanged();
+        try
+        {
+            var editor = Editors[language];
+            var code = await editor.GetCodeAsync();
+            outcome = await Runner.RunAsync(language, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
+            await editor.ShowDiagnosticsAsync(outcome.Compilation.Concat(outcome.Runs.SelectMany(r => r.Diagnostics)));
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        await Editors[language].SetCodeAsync(Starter(language));
+        await Editors[language].ShowDiagnosticsAsync([]);
+        outcome = null;
+    }
+
+    private Task RevealAsync(CodeDiagnostic diagnostic) => Editors[language].RevealAsync(diagnostic.Line, diagnostic.Column);
+}

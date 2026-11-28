@@ -5,13 +5,13 @@
 # CodeQuest
 
 **A gamified programming academy that runs on your own machine.**
-Pick a hero class, journey through four regions, clear lesson trials, defeat bosses and collect loot, all while learning Python, C#, Blazor and REST APIs for real.
+Pick a hero class, journey through four regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor and REST APIs for real.
 
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-130%20passing-34d399)
-![Status](https://img.shields.io/badge/phase-3%20of%206-22d3ee)
+![Tests](https://img.shields.io/badge/tests-161%20passing-34d399)
+![Status](https://img.shields.io/badge/phase-4%20of%206-22d3ee)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss and the recommended trial" width="100%" />
 
@@ -33,7 +33,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
 | 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
 | 🔥 **Streaks** | Small daily goals that build a habit |
-| 💻 **Real code** *(Phase 4)* | Monaco editor, Python and C# running in an isolated sandbox |
+| 💻 **Real code** | A Monaco editor in the browser, with Python and C# running in a separate, time- and memory-limited process |
+| 🔨 **Forge challenges** | Write a program that passes the tests: hidden tests, hints first, the solution only after a couple of tries |
 | 🏠 **Local first** | Everything runs on `localhost` with a single SQLite file |
 
 ## Screenshots
@@ -50,6 +51,14 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   <tr>
     <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold, a level-up, and a new review card</p></td>
     <td width="50%"><img src="docs/images/review-answered.webp" alt="Training Grounds review card answered correctly, with the deck's boxes" /><p align="center"><b>Training Grounds</b>: spaced review with Leitner boxes</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/playground.webp" alt="Coding Playground with the Monaco editor, Python output and the forge challenge list" /><p align="center"><b>Coding Playground</b>: run real Python and C#</p></td>
+    <td width="50%"><img src="docs/images/playground-error.webp" alt="A C# compile error underlined in the editor and listed in the console" /><p align="center"><b>Errors in place</b>: compile errors and crashes marked on the line</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/challenge.webp" alt="A forge challenge with failing tests showing expected and actual output" /><p align="center"><b>Forge challenge</b>: see exactly which test failed and why</p></td>
+    <td width="50%"><img src="docs/images/challenge-passed.webp" alt="A forge challenge with every test passing and XP toasts" /><p align="center"><b>Challenge forged</b>: every test passes, XP and gold paid once</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/bosses.webp" alt="Boss list for the four regions" /><p align="center"><b>Boss battles</b>: one guardian per region</p></td>
@@ -81,7 +90,9 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 
 ## Quick start
 
-**You need:** the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.100 or later).
+**You need:** the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.100 or later). For running Python in the playground, also install [Python 3](https://www.python.org/downloads/) and make sure `python3` (or `python` / `py` on Windows) is on your `PATH`. Everything else works without it, and C# needs nothing extra.
+
+The first build downloads the [Monaco editor](https://microsoft.github.io/monaco-editor/) (0.57.0) from the npm registry, checks its SHA-512 hash and keeps it in `src/CodeQuest.Web/.monaco` (git-ignored). Offline? Build with `-p:SkipMonaco=true` and the playground falls back to a plain text box.
 
 ```bash
 git clone https://github.com/Sadraiii/CodeQuest.git
@@ -111,7 +122,18 @@ dotnet test
 - **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
 - **Spaced review.** Every cleared lesson becomes a card in the **Training Grounds**. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
-- **Quests and achievements.** 14 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+- **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
+- **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
+- **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's in Phase 4
+
+- **Coding Playground** at `/playground`: a Monaco editor with Python and C# tabs (each keeps its own code), a stdin box, Run / Reset, a console with output, errors and run time, and drafts saved in your browser.
+- **A sandboxed code runner** in the new `CodeQuest.Sandbox` project. Every run gets its own process in a throwaway temp folder, with a stripped environment, a wall-clock timeout that kills the whole process tree, a CPU limit, a memory limit, an output cap and a limit on concurrent runs. Python runs in isolated mode (`python -I`). C# is compiled with Roslyn and the compiled program runs in a separate `dotnet` process.
+- **Errors where they happen**: compile errors, Python tracebacks and C# exceptions are mapped back to a line and column, underlined in the editor, and clickable in the console.
+- **8 forge challenges** at `/playground/<challenge>`, with examples, hidden tests, hints one at a time, a gated solution, and a per-test expected-versus-actual diff. Progress and rewards are stored per hero, and a new side quest counts clears.
+- **New API endpoint**: read-only `GET /api/challenges`. There is deliberately **no** endpoint that runs code (see the design decisions).
+- **161 automated tests** (up from 130), including real Python and C# runs that check the timeout, memory and output limits, and that every challenge's solution passes and every starter fails.
 
 ## What's in Phase 3
 
@@ -148,7 +170,8 @@ dotnet test
 CodeQuest.slnx
 ├── src/
 │   ├── CodeQuest.Core            Domain: entities, level/streak rules, service contracts (no dependencies)
-│   ├── CodeQuest.Infrastructure  EF Core + SQLite: DbContext, migrations, seeding, services, lesson notes (Content/)
+│   ├── CodeQuest.Infrastructure  EF Core + SQLite: DbContext, migrations, seeding, services, lesson notes and challenges (Content/)
+│   ├── CodeQuest.Sandbox         Code runner: Roslyn compile, out-of-process Python and .NET runs with limits
 │   └── CodeQuest.Web             Blazor Web App + minimal API endpoints; the only thing you run
 └── tests/
     └── CodeQuest.Tests           xUnit v3 + bUnit + WebApplicationFactory
@@ -163,6 +186,9 @@ flowchart LR
     Services --> Db[(SQLite via EF Core)]
     Services --> Rules[Game rules: rewards, battles, quests, achievements, review]
     Services --> Notes[Lesson notes: embedded Markdown]
+    Pages --> Runner[CodeQuest.Sandbox runner]
+    Services --> Runner
+    Runner -->|own process, time/CPU/memory/output limits| Proc[python3 / dotnet]
 ```
 
 Design decisions:
@@ -175,7 +201,10 @@ Design decisions:
 - **Loot is cosmetic.** Rewards should motivate, not shortcut learning.
 - **Lesson notes are files, not database rows.** Curriculum is content you review in a pull request; the database only holds the learner's progress. Adding or fixing a lesson needs no migration.
 - **Leitner boxes for review.** Simple, predictable and easy to explain, and the intervals live in one place (`ReviewRules`) if they need tuning.
-- **Code will never run in the web process.** The Phase 4 runner is a separate, sandboxed process with time and memory limits.
+- **Learner code never runs in the web process.** C# is *compiled* in-process with Roslyn (compiling doesn't run anything), and the result runs in its own `dotnet` process. Python runs in its own interpreter process. Both get a temp folder, a stripped environment and hard limits.
+- **No HTTP endpoint runs code.** Code only runs from the Blazor circuit. A `POST /api/run` would let any web page you visit make your browser run code on your machine, so it isn't there.
+- **A process sandbox, not a container.** It stops runaway loops, memory blow-ups and output floods, which is what a learner's code actually does. It is **not** a security boundary against hostile code: programs run as your user and can reach the network. That's fine for code you write yourself on `localhost`, but don't expose the playground to other people. A container-based runner would be the next step for that.
+- **Limits differ by OS.** On Linux the runner uses `prlimit` (CPU time for both languages, address space and file size for Python) when it's available. Everywhere, it polls memory use and enforces the timeout and output cap itself. .NET gets a GC heap limit instead of an address-space limit, because the runtime reserves a lot of virtual memory up front.
 
 ## Configuration
 
@@ -186,6 +215,13 @@ Settings live in `src/CodeQuest.Web/appsettings.json`. Any of them can be overri
 | `ConnectionStrings:CodeQuest` | `Data Source=App_Data/codequest.db` | SQLite file. Relative paths resolve against the web project folder |
 | `CodeQuest:LearnerName` | `Adventurer` | Suggested hero name on the creation screen |
 | `CodeQuest:DemoProgress` | `false` | Seeds a sample hero (Code Mage, 13 lessons, one boss beaten) into a **new** database |
+| `Sandbox:TimeoutSeconds` | `5` | Wall-clock limit for one run |
+| `Sandbox:MemoryLimitMb` | `256` | Memory limit for one run |
+| `Sandbox:MaxOutputChars` | `20000` | Output beyond this stops the program |
+| `Sandbox:MaxCodeChars` | `20000` | Longest program the runner accepts |
+| `Sandbox:MaxConcurrentRuns` | `2` | Runs that can happen at once; the rest wait |
+| `Sandbox:PythonPath` | *(auto)* | Python interpreter to use; by default `python3`, `python` or `py` from `PATH` |
+| `Sandbox:DotnetPath` | *(auto)* | `dotnet` host to use; by default the one running the app |
 
 To start over, use **Settings → Reset progress**, or stop the app and delete the `.db` file.
 
@@ -196,10 +232,10 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 1 | **Foundation**: app, Blazor, ASP.NET Core, SQLite/EF Core, design system, navigation, dashboard | ✅ Done |
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
-| 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, validation | ⏳ Next |
-| 5 | **Curriculum and projects**: full lesson content per track, guided and cross-track projects | |
+| 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
+| 5 | **Curriculum and projects**: full lesson content per track, guided and cross-track projects | ⏳ Next |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits
 
-Icons are hand-written SVG paths in the style of [Lucide](https://lucide.dev) (ISC). Track badges use monograms, not official logos.
+The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Icons are hand-written SVG paths in the style of [Lucide](https://lucide.dev) (ISC). Track badges use monograms, not official logos.

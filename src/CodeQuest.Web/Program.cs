@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using CodeQuest.Infrastructure;
 using CodeQuest.Infrastructure.Data;
+using CodeQuest.Sandbox;
 using CodeQuest.Web;
 using CodeQuest.Web.Components;
 using CodeQuest.Web.Endpoints;
@@ -17,6 +18,9 @@ builder.Services.AddCodeQuestInfrastructure(
         LearnerName = builder.Configuration["CodeQuest:LearnerName"] ?? "Adventurer",
         IncludeDemoProgress = builder.Configuration.GetValue<bool>("CodeQuest:DemoProgress"),
     });
+
+// Learner code runs in separate, limited processes. See CodeQuest.Sandbox.ProcessSandbox.
+builder.Services.AddCodeQuestSandbox(options => builder.Configuration.GetSection(SandboxOptions.Section).Bind(options));
 
 builder.Services.AddScoped<CodeQuest.Web.Game.ToastService>();
 builder.Services.AddScoped<CodeQuest.Web.Game.PlayerState>();
@@ -44,6 +48,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 app.UseAntiforgery();
 
+app.UseMonacoEditor();
 app.MapStaticAssets();
 app.MapCodeQuestApi();
 app.MapHealthChecks("/health");

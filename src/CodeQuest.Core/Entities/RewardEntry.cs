@@ -8,6 +8,7 @@ public enum RewardSource
     Achievement = 4,
     Shop = 5,
     Review = 6,
+    Challenge = 7,
 }
 
 /// <summary>
