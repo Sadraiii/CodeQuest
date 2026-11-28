@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CodeQuest.Core/CodeQuest.Core.csproj" />
+    <Project Path="src/CodeQuest.Infrastructure/CodeQuest.Infrastructure.csproj" />
+    <Project Path="src/CodeQuest.Web/CodeQuest.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CodeQuest.Tests/CodeQuest.Tests.csproj" />
+  </Folder>
+</Solution>

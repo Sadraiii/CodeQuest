@@ -1,0 +1,69 @@
+@page "/quests"
+@inject ITrackService Tracks
+@inject IDashboardService Dashboard
+
+<PageTitle>Quests · CodeQuest</PageTitle>
+
+<PageHeader Title="Quests" Eyebrow="Goals that reward real learning"
+            Subtitle="Daily quests reset every day. Main and side quests track longer goals. Quest rewards are paid out once the gamification engine lands in Phase 2." />
+
+@if (quests is null || snapshot is null)
+{
+    <div class="loading">Loading quests…</div>
+}
+else
+{
+    @foreach (var group in quests.GroupBy(q => q.Kind))
+    {
+        <section class="quest-section" aria-labelledby="kind-@group.Key">
+            <h2 id="kind-@group.Key" class="section-title">@KindLabel(group.Key)</h2>
+            <div class="quest-grid">
+                @foreach (var quest in group)
+                {
+                    var daily = snapshot.DailyQuests.FirstOrDefault(d => d.QuestId == quest.Id);
+                    <article class="card quest-card kind-@quest.Kind.ToString().ToLowerInvariant() @(daily?.IsComplete == true ? "complete" : null)">
+                        <span class="quest-icon large"><Icon Name="@(daily?.IsComplete == true ? "check" : quest.Icon)" Size="22" /></span>
+                        <div class="quest-body">
+                            <div class="quest-top">
+                                <strong>@quest.Title</strong>
+                                <span class="quest-reward">+@quest.XpReward XP</span>
+                            </div>
+                            <p class="muted small">@quest.Description</p>
+                            @if (quest.TrackName is not null)
+                            {
+                                <span class="chip">@quest.TrackName</span>
+                            }
+                            @if (daily is not null)
+                            {
+                                <div class="quest-progress">
+                                    <ProgressBar Value="daily.Fraction" Class="thin" Label="@($"{quest.Title} progress")" />
+                                    <span class="small">@daily.Progress/@daily.Target</span>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<QuestView>? quests;
+    private DashboardSnapshot? snapshot;
+
+    protected override async Task OnInitializedAsync()
+    {
+        quests = await Tracks.GetQuestsAsync();
+        snapshot = await Dashboard.GetSnapshotAsync();
+    }
+
+    private static string KindLabel(QuestKind kind) => kind switch
+    {
+        QuestKind.Daily => "Daily quests",
+        QuestKind.Main => "Main quests",
+        QuestKind.Side => "Side quests",
+        QuestKind.Boss => "Boss battles",
+        _ => "Projects",
+    };
+}

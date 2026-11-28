@@ -1,0 +1,19 @@
+@* A colored monogram for a track. We use monograms rather than official logos. *@
+<span class="track-badge @Class" style="--accent: @AccentColor; --badge-size: @(Size)px" title="@Name">@Monogram</span>
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter] public string? Name { get; set; }
+    [Parameter, EditorRequired] public string AccentColor { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 40;
+    [Parameter] public string? Class { get; set; }
+
+    private string Monogram => Slug switch
+    {
+        "python" => "Py",
+        "csharp" => "C#",
+        "blazor" => "Bz",
+        "rest-apis" => "{ }",
+        _ => (Name ?? Slug)[..Math.Min(2, (Name ?? Slug).Length)],
+    };
+}

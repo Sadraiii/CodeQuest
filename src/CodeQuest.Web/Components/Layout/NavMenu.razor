@@ -1,0 +1,41 @@
+<nav class="nav">
+    @foreach (var group in Groups)
+    {
+        <p class="nav-heading">@group.Heading</p>
+        <ul>
+            @foreach (var item in group.Items)
+            {
+                <li>
+                    <NavLink class="nav-link" href="@item.Href" Match="@(item.Href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                        <Icon Name="@item.Icon" />
+                        <span>@item.Label</span>
+                    </NavLink>
+                </li>
+            }
+        </ul>
+    }
+</nav>
+
+@code {
+    private sealed record NavItem(string Label, string Href, string Icon);
+    private sealed record NavGroup(string Heading, NavItem[] Items);
+
+    private static readonly IReadOnlyList<NavGroup> Groups =
+    [
+        new("Play", [
+            new("Dashboard", "", "dashboard"),
+            new("Learn", "learn", "learn"),
+            new("Skill Trees", "skill-trees", "tree"),
+            new("Quests", "quests", "quests"),
+        ]),
+        new("Build", [
+            new("Coding Playground", "playground", "code"),
+            new("Projects", "projects", "projects"),
+        ]),
+        new("You", [
+            new("Achievements", "achievements", "trophy"),
+            new("Profile", "profile", "user"),
+            new("Settings", "settings", "settings"),
+        ]),
+    ];
+}

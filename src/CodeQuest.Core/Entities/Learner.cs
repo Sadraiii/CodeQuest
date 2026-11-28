@@ -1,0 +1,18 @@
+namespace CodeQuest.Core.Entities;
+
+/// <summary>The person using CodeQuest. The app is single-user (localhost) for now.</summary>
+public class Learner
+{
+    public int Id { get; set; }
+    public required string DisplayName { get; set; }
+    public int TotalXp { get; set; }
+    public int CurrentStreak { get; set; }
+    public int LongestStreak { get; set; }
+
+    /// <summary>The last calendar day (local) the learner did something that counts toward a streak.</summary>
+    public DateOnly? LastActiveOn { get; set; }
+
+    public DateTime CreatedAtUtc { get; set; }
+
+    public ICollection<LessonCompletion> Completions { get; } = [];
+}

@@ -1,0 +1,29 @@
+@* Placeholder for sections that arrive in a later roadmap phase. *@
+<PageTitle>@Title · CodeQuest</PageTitle>
+
+<PageHeader Title="@Title" Eyebrow="@Eyebrow" Subtitle="@Subtitle" />
+
+<section class="card coming-soon">
+    <div class="coming-soon-icon"><Icon Name="@IconName" Size="36" StrokeWidth="1.6" /></div>
+    <div>
+        <span class="chip chip-accent"><Icon Name="lock" Size="14" /> Unlocks in Phase @Phase</span>
+        <h2>@Headline</h2>
+        <ul class="feature-list">
+            @foreach (var feature in Features)
+            {
+                <li><Icon Name="sparkles" Size="16" /> @feature</li>
+            }
+        </ul>
+        <a class="btn btn-primary" href="/">Back to dashboard <Icon Name="arrow-right" Size="16" /></a>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Eyebrow { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+    [Parameter, EditorRequired] public int Phase { get; set; }
+    [Parameter, EditorRequired] public string Headline { get; set; } = "";
+    [Parameter] public IReadOnlyList<string> Features { get; set; } = [];
+}

@@ -1,0 +1,26 @@
+@* A circular progress indicator with content in the middle. Value is a fraction from 0 to 1. *@
+<div class="ring @Class" style="--ring-size: @(Size)px; @(Color is null ? null : $"--ring-color: {Color};")"
+     role="progressbar" aria-label="@Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Percent">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="ring-track" cx="50" cy="50" r="@Radius" />
+        <circle class="ring-fill" cx="50" cy="50" r="@Radius"
+                stroke-dasharray="@Circumference.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                stroke-dashoffset="@Offset.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+    </svg>
+    <div class="ring-content">@ChildContent</div>
+</div>
+
+@code {
+    private const double Radius = 44;
+    private static readonly double Circumference = 2 * Math.PI * Radius;
+
+    [Parameter] public double Value { get; set; }
+    [Parameter] public int Size { get; set; } = 96;
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private int Percent => (int)Math.Round(Math.Clamp(Value, 0, 1) * 100);
+    private double Offset => Circumference * (1 - Math.Clamp(Value, 0, 1));
+}

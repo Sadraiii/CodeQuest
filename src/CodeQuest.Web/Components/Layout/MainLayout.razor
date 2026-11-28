@@ -1,0 +1,102 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IDashboardService Dashboard
+
+<div class="shell @(navOpen ? "nav-open" : null)">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="/">
+            <span class="brand-mark"><Icon Name="code" Size="20" StrokeWidth="2.6" /></span>
+            <span class="brand-name">Code<span>Quest</span></span>
+        </a>
+
+        <NavMenu />
+
+        @if (player is not null)
+        {
+            <a class="player-card" href="/profile">
+                <ProgressRing Value="player.Level.Progress" Size="48" Label="Level progress">
+                    <span class="player-level">@player.Level.Level</span>
+                </ProgressRing>
+                <span class="player-meta">
+                    <strong>@player.DisplayName</strong>
+                    <small>@player.Level.Title · @Formatting.Number(player.Level.XpIntoLevel)/@Formatting.Number(player.Level.XpForNextLevel) XP</small>
+                </span>
+            </a>
+        }
+    </aside>
+
+    <div class="scrim" @onclick="CloseNav"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn nav-toggle" @onclick="ToggleNav" aria-label="@(navOpen ? "Close menu" : "Open menu")" aria-expanded="@navOpen">
+                <Icon Name="@(navOpen ? "close" : "menu")" />
+            </button>
+            <a class="brand brand-compact" href="/">
+                <span class="brand-mark"><Icon Name="code" Size="18" StrokeWidth="2.6" /></span>
+            </a>
+
+            <div class="topbar-stats">
+                @if (player is not null)
+                {
+                    <span class="stat-chip streak @(player.Streak.State == StreakState.AtRisk ? "at-risk" : null)"
+                          title="@StreakTitle(player.Streak)">
+                        <Icon Name="flame" Size="16" /> @player.Streak.Days
+                    </span>
+                    <span class="stat-chip xp" title="Total XP">
+                        <Icon Name="star" Size="16" /> @Formatting.Number(player.TotalXp)
+                    </span>
+                    <span class="stat-chip level" title="@($"Level {player.Level.Level} {player.Level.Title}")">
+                        Lv @player.Level.Level
+                    </span>
+                }
+            </div>
+        </header>
+
+        <main id="main" class="content">
+            @Body
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Something went wrong.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">✕</span>
+</div>
+
+@code {
+    private bool navOpen;
+    private DashboardSnapshot? player;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        player = await Dashboard.GetSnapshotAsync();
+    }
+
+    private void ToggleNav() => navOpen = !navOpen;
+
+    private void CloseNav() => navOpen = false;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (navOpen)
+        {
+            navOpen = false;
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private static string StreakTitle(StreakInfo streak) => streak.State switch
+    {
+        StreakState.Safe => $"{streak.Days}-day streak. You've practised today!",
+        StreakState.AtRisk => $"{streak.Days}-day streak. Practise today to keep it going.",
+        _ => "No streak yet. Complete a lesson to start one.",
+    };
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}
