@@ -1,6 +1,9 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Tracks;
+
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CodeQuest.Web.Endpoints;
 
@@ -25,6 +28,16 @@ public static class ApiEndpoints
         api.MapGet("/tracks", (ITrackService tracks, CancellationToken ct) => tracks.GetTracksAsync(ct))
             .WithName("GetTracks")
             .WithSummary("All tracks (regions) with their lessons and the learner's progress.");
+
+        api.MapGet("/lessons/{trackSlug}/{lessonSlug}", async Task<Results<Ok<LessonPlayerView>, NotFound>> (
+                string trackSlug, string lessonSlug, ILearningService learning, CancellationToken ct) =>
+                await learning.GetLessonAsync(trackSlug, lessonSlug, ct) is { } lesson ? TypedResults.Ok(lesson) : TypedResults.NotFound())
+            .WithName("GetLesson")
+            .WithSummary("A lesson's notes, quick checks and trial question (without the trial's answer), and where the learner left off.");
+
+        api.MapGet("/review", (ILearningService learning, CancellationToken ct) => learning.GetReviewAsync(ct))
+            .WithName("GetReview")
+            .WithSummary("Review cards due today and how the learner's deck is spread across the boxes.");
 
         api.MapGet("/quests", (IGameService game, CancellationToken ct) => game.GetQuestBoardAsync(ct))
             .WithName("GetQuests")

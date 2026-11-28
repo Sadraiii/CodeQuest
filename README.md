@@ -10,8 +10,8 @@ Pick a hero class, journey through four regions, clear lesson trials, defeat bos
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-97%20passing-34d399)
-![Status](https://img.shields.io/badge/phase-2%20of%206-22d3ee)
+![Tests](https://img.shields.io/badge/tests-130%20passing-34d399)
+![Status](https://img.shields.io/badge/phase-3%20of%206-22d3ee)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss and the recommended trial" width="100%" />
 
@@ -25,7 +25,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 
 | | |
 |---|---|
-| 🎯 **Learn by doing** | Bite-sized lessons with real exercises, not walls of text |
+| 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
+| 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
 | 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs) |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
@@ -43,8 +44,12 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
     <td width="50%"><img src="docs/images/character.webp" alt="Character sheet with emblem, attributes, title and frame" /><p align="center"><b>Character sheet</b>: class, attributes, equipped title and frame</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/trial.webp" alt="Lesson trial showing a hint after a wrong answer" /><p align="center"><b>Lesson trial</b>: a wrong answer gives a hint, not the answer</p></td>
-    <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold and level-up toasts</p></td>
+    <td width="50%"><img src="docs/images/lesson.webp" alt="Lesson player showing a step with an explanation, a code example and a quick check" /><p align="center"><b>Lesson player</b>: short steps with real code</p></td>
+    <td width="50%"><img src="docs/images/lesson-hint.webp" alt="A quick check showing a hint after a wrong answer" /><p align="center"><b>Quick checks</b>: a wrong answer gets a hint, not the answer</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold, a level-up, and a new review card</p></td>
+    <td width="50%"><img src="docs/images/review-answered.webp" alt="Training Grounds review card answered correctly, with the deck's boxes" /><p align="center"><b>Training Grounds</b>: spaced review with Leitner boxes</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/bosses.webp" alt="Boss list for the four regions" /><p align="center"><b>Boss battles</b>: one guardian per region</p></td>
@@ -67,6 +72,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   <img src="docs/images/mobile-dashboard.webp" alt="Dashboard on a phone" width="260" />
   &nbsp;&nbsp;
   <img src="docs/images/mobile-nav.webp" alt="Slide-out navigation on a phone" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/images/mobile-lesson.webp" alt="A lesson step on a phone" width="260" />
   <br /><sub>Responsive down to phone size, with a slide-out menu.</sub>
 </p>
 
@@ -99,10 +106,22 @@ dotnet test
 ## How the game works
 
 - **Your hero.** On first launch you pick a name and one of four classes. Your class sets your home region (+10% XP there) and your emblem. You can rename or change class later in Settings.
-- **Lesson trials.** Each lesson ends with a question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
+- **Lessons.** Each lesson is a few short steps: an explanation, a real code example, and a quick check. A wrong answer gets a hint; after two misses you see the answer. Quick checks earn nothing, so there's no pressure, but you can't skip them. Your place is saved, so you can stop mid-lesson.
+- **Lesson trials.** Each lesson ends with a trial question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
 - **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
-- **Quests and achievements.** 13 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+- **Spaced review.** Every cleared lesson becomes a card in the **Training Grounds**. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
+- **Quests and achievements.** 14 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's in Phase 3
+
+- **Lesson player** at `/learn/<region>/<lesson>`: steps with explanations, code examples and tables, a quick check per step with a hint before the answer, a step list to move around, and saved progress. The trial follows the last step.
+- **Lesson notes as Markdown**, shipped inside the app (`src/CodeQuest.Infrastructure/Content/Lessons`), rendered with [Markdig](https://github.com/xoofx/markdig) with raw HTML switched off. The format is documented in that folder's README, and tests check every file.
+- **Notes for the first 3 lessons of every region** (12 lessons, 36 quick checks), checked against docs.python.org and learn.microsoft.com. Lessons without notes yet go straight to their trial. The rest of the curriculum is Phase 5.
+- **Spaced review** in the new **Training Grounds** (`/review`), a "Review 3 cards" daily quest, and a reminder on the dashboard when cards are due.
+- **Upgrades a Phase 2 database** in place: existing cleared lessons get review cards, and the new daily quest is added.
+- **New API endpoints**: `/api/lessons/{track}/{lesson}` and `/api/review`.
+- **130 automated tests** (up from 97).
 
 ## What's in Phase 2
 
@@ -112,7 +131,7 @@ dotnet test
 - **Game rules live in `CodeQuest.Core/Game`** as plain, unit-tested classes (`RewardRules`, `BattleRules`, `AchievementEvaluator`, `QuestEvaluator`, `HeroClasses`), separate from the EF Core services.
 - **Upgrades a Phase 1 database** in place: the migration adds the new tables, the seeder backfills regions and content, and earlier XP carries over into the ledger.
 - **New API endpoints**: `/api/hero`, `/api/bosses`, `/api/achievements`, `/api/armory`.
-- **97 automated tests** (up from 47).
+- **97 automated tests** at the time (up from 47).
 
 ## What's in Phase 1
 
@@ -129,7 +148,7 @@ dotnet test
 CodeQuest.slnx
 ├── src/
 │   ├── CodeQuest.Core            Domain: entities, level/streak rules, service contracts (no dependencies)
-│   ├── CodeQuest.Infrastructure  EF Core + SQLite: DbContext, migrations, seeding, service implementations
+│   ├── CodeQuest.Infrastructure  EF Core + SQLite: DbContext, migrations, seeding, services, lesson notes (Content/)
 │   └── CodeQuest.Web             Blazor Web App + minimal API endpoints; the only thing you run
 └── tests/
     └── CodeQuest.Tests           xUnit v3 + bUnit + WebApplicationFactory
@@ -139,10 +158,11 @@ CodeQuest.slnx
 flowchart LR
     Browser -->|SignalR circuit| Pages[Blazor pages]
     Browser -->|HTTP JSON| Api["/api endpoints"]
-    Pages --> Services[Dashboard / Track / Game / Hero services]
+    Pages --> Services[Dashboard / Track / Game / Hero / Learning services]
     Api --> Services
     Services --> Db[(SQLite via EF Core)]
-    Services --> Rules[Game rules: rewards, battles, quests, achievements]
+    Services --> Rules[Game rules: rewards, battles, quests, achievements, review]
+    Services --> Notes[Lesson notes: embedded Markdown]
 ```
 
 Design decisions:
@@ -153,6 +173,8 @@ Design decisions:
 - **Daily quest progress is derived** from today's activity, and claims are stored per day, so daily quests reset without a background job.
 - **Boss answers are graded on the server.** The battle page sends your answers, and `BattleRules.Replay` replays the fight from scratch, so the UI can't hand out a win.
 - **Loot is cosmetic.** Rewards should motivate, not shortcut learning.
+- **Lesson notes are files, not database rows.** Curriculum is content you review in a pull request; the database only holds the learner's progress. Adding or fixing a lesson needs no migration.
+- **Leitner boxes for review.** Simple, predictable and easy to explain, and the intervals live in one place (`ReviewRules`) if they need tuning.
 - **Code will never run in the web process.** The Phase 4 runner is a separate, sandboxed process with time and memory limits.
 
 ## Configuration
@@ -173,8 +195,8 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 |---|---|---|
 | 1 | **Foundation**: app, Blazor, ASP.NET Core, SQLite/EF Core, design system, navigation, dashboard | ✅ Done |
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
-| 3 | **Learning engine**: lesson player with explanations and examples, richer quizzes, spaced review | ⏳ Next |
-| 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, validation | |
+| 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
+| 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, validation | ⏳ Next |
 | 5 | **Curriculum and projects**: full lesson content per track, guided and cross-track projects | |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 

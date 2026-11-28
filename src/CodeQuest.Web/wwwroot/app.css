@@ -1236,3 +1236,107 @@ a.lesson-item:not([aria-disabled="true"]):hover { background: color-mix(in srgb,
 .valid.modified:not([type=checkbox]) { outline: 1px solid var(--success); }
 .invalid { outline: 1px solid var(--danger); }
 .validation-message { color: var(--danger); }
+
+/* ==========================================================================
+   Phase 3: lesson player and spaced review
+   ========================================================================== */
+
+/* Step list in the lesson brief */
+.step-list { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; gap: 0.2rem; counter-reset: none; }
+.step-item button {
+    display: flex; align-items: center; gap: 0.65rem; width: 100%;
+    padding: 0.45rem 0.55rem; border: 0; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-muted); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+    transition: background 150ms, color 150ms;
+}
+.step-item button:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.step-item button:disabled { cursor: default; opacity: 0.55; }
+.step-dot {
+    display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+    font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+}
+.step-item.done .step-dot { color: #052e1c; background: var(--success); border-color: transparent; }
+.step-item.current button { color: var(--text); background: color-mix(in srgb, var(--accent, var(--primary)) 14%, transparent); font-weight: 600; }
+.step-item.current .step-dot { color: #fff; background: var(--accent, var(--primary)); border-color: transparent; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--primary)) 25%, transparent); }
+
+/* The step itself */
+.lesson-card { display: grid; gap: 1.1rem; animation: page-in 280ms var(--ease-out); }
+.lesson-progress { display: grid; gap: 0.4rem; }
+.lesson-progress .progress { --bar-color: var(--accent, var(--primary)); }
+.lesson-step-title { font-size: 1.45rem; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding-top: 0.25rem; }
+.notes-pending { display: flex; align-items: center; gap: 0.4rem; }
+
+.lesson-prose { display: grid; gap: 0.85rem; line-height: 1.7; color: #d7dbf5; }
+.lesson-prose > * { margin: 0; }
+.lesson-prose strong { color: var(--text); }
+.lesson-prose ul, .lesson-prose ol { padding-left: 1.3rem; display: grid; gap: 0.3rem; }
+.lesson-prose a { color: var(--secondary); text-decoration: underline; }
+.lesson-prose code, .quick-check code, .question-prompt code {
+    font-family: var(--font-mono); font-size: 0.88em;
+    padding: 0.1em 0.38em; border-radius: 6px;
+    background: rgba(139, 92, 246, 0.14); color: #e9ddff;
+}
+.lesson-prose pre {
+    padding: 1rem 1.1rem; border-radius: var(--radius); overflow-x: auto;
+    background: #070912; border: 1px solid var(--border);
+    border-left: 3px solid var(--accent, var(--primary));
+}
+.lesson-prose pre code { padding: 0; background: none; color: #e2e8f0; font-size: 0.88rem; line-height: 1.6; white-space: pre; }
+.lesson-prose blockquote {
+    padding: 0.8rem 1rem; border-radius: var(--radius);
+    background: rgba(34, 211, 238, 0.07); border: 1px solid rgba(34, 211, 238, 0.28); color: var(--text);
+}
+.lesson-prose blockquote > * { margin: 0; }
+.lesson-prose table { width: 100%; border-collapse: collapse; font-size: 0.92rem; display: block; overflow-x: auto; }
+.lesson-prose th, .lesson-prose td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.lesson-prose th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Quick check */
+.quick-check {
+    display: grid; gap: 0.75rem; padding: 1rem; border-radius: var(--radius);
+    background: rgba(11, 13, 23, 0.45); border: 1px dashed var(--border-strong);
+}
+.quick-check-label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--xp); }
+.quick-check .question-prompt { font-size: 1.02rem; }
+
+/* Dashboard: reviews due */
+.review-strip {
+    display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.9rem; border-radius: var(--radius);
+    background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.3); color: var(--text); font-size: 0.92rem;
+    transition: transform 150ms var(--ease-out), border-color 150ms;
+}
+.review-strip > span { flex: 1; }
+.review-strip > .icon:first-child { color: var(--secondary); }
+.review-strip:hover { transform: translateX(3px); border-color: var(--secondary); }
+
+/* Training Grounds */
+.review-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr); gap: 1.25rem; align-items: start; }
+.review-card { display: grid; gap: 1rem; }
+.review-card .card-header { margin-bottom: 0; flex-wrap: wrap; gap: 0.5rem; }
+.review-card .chip { display: inline-flex; align-items: center; gap: 0.4rem; }
+.review-done h2 { color: var(--text); }
+.review-done .icon { color: var(--success); }
+.review-boxes { display: grid; gap: 0.75rem; }
+.box-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.box-row { display: grid; grid-template-columns: 5.5rem 1fr 2rem; align-items: center; gap: 0.6rem; font-size: 0.88rem; }
+.box-count { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.box-row.box-1 .progress { --bar-color: var(--danger); }
+.box-row.box-2 .progress { --bar-color: var(--streak); }
+.box-row.box-3 .progress { --bar-color: var(--xp); }
+.box-row.box-4 .progress { --bar-color: var(--secondary); }
+.box-row.box-5 .progress { --bar-color: var(--success); }
+
+@media (max-width: 1100px) {
+    .review-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+    .lesson-nav .btn { flex: 1; justify-content: center; }
+    .lesson-step-title { font-size: 1.25rem; }
+}
+
+/* Show code exactly as typed: no "=>" turning into an arrow glyph. */
+code, pre, .code-block, kbd { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.lesson-step-title:focus, #question-title:focus { outline: none; }

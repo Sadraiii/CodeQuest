@@ -1,6 +1,8 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Tracks;
+using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -30,6 +32,8 @@ public static class DependencyInjection
         services.AddScoped<ITrackService, TrackService>();
         services.AddScoped<IGameService, GameService>();
         services.AddScoped<IHeroService, HeroService>();
+        services.AddScoped<ILearningService, LearningService>();
+        services.TryAddSingleton<ILessonContentProvider, EmbeddedLessonContentProvider>();
         return services;
     }
 }

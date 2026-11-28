@@ -123,14 +123,17 @@ internal static class RewardEngine
             .Select(v => new { v.BossId, v.Boss!.TrackId })
             .Distinct()
             .ToListAsync(ct);
-        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, LearnerClock.Today(time));
+        var today = LearnerClock.Today(time);
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+        var reviewedToday = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.LastReviewedOn == today, ct);
 
         return new QuestContext(
             completions.Count(c => c.CompletedAtUtc >= startOfToday),
             xpToday,
             streak.Days,
             completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
-            bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()));
+            bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
+            reviewedToday);
     }
 
     public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(

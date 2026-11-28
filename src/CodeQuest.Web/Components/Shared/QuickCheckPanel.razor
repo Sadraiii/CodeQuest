@@ -1,0 +1,76 @@
+@* A lesson's quick check: try, get a hint, and see the answer after a couple of misses. Graded here
+   because it earns nothing. *@
+
+<div class="quick-check" role="group" aria-labelledby="@headingId">
+    <p class="quick-check-label" id="@headingId"><Icon Name="lightbulb" Size="16" /> Quick check</p>
+    <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
+
+    <div class="options" role="group" aria-label="Answers">
+        @for (var i = 0; i < Check.Options.Count; i++)
+        {
+            var index = i;
+            <button class="option @OptionState(index)" disabled="@IsSolved" @onclick="() => AnswerAsync(index)">
+                <span class="option-key">@((char)('A' + index))</span>
+                <span>@((MarkupString)Check.Options[index])</span>
+            </button>
+        }
+    </div>
+
+    @if (IsSolved)
+    {
+        <div class="feedback feedback-success" role="status">
+            <Icon Name="check-circle" Size="18" />
+            <div><strong>@(wrong.Count == 0 && !Done ? "Spot on!" : "That's it.")</strong> @((MarkupString)Check.Explanation)</div>
+        </div>
+    }
+    else if (wrong.Count > 0)
+    {
+        <div class="feedback feedback-hint" role="status">
+            <Icon Name="lightbulb" Size="18" />
+            <div>
+                <strong>Not quite.</strong> @((MarkupString)Check.Hint)
+                @if (Revealed)
+                {
+                    <p class="feedback-reveal">The answer is <strong>@((char)('A' + Check.CorrectIndex))</strong>. @((MarkupString)Check.Explanation) Select it to continue.</p>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public QuickCheck Check { get; set; } = default!;
+
+    /// <summary>Already answered earlier: show it solved.</summary>
+    [Parameter] public bool Done { get; set; }
+
+    [Parameter] public EventCallback OnSolved { get; set; }
+
+    private readonly string headingId = $"check-{Guid.NewGuid():N}";
+    private readonly HashSet<int> wrong = [];
+    private bool solved;
+
+    private bool IsSolved => solved || Done;
+    private bool Revealed => wrong.Count >= RewardRules.MissesBeforeReveal;
+
+    private async Task AnswerAsync(int choice)
+    {
+        if (IsSolved || wrong.Contains(choice)) { return; }
+
+        if (choice == Check.CorrectIndex)
+        {
+            solved = true;
+            await OnSolved.InvokeAsync();
+        }
+        else
+        {
+            wrong.Add(choice);
+        }
+    }
+
+    private string? OptionState(int index) =>
+        IsSolved && index == Check.CorrectIndex ? "correct"
+        : wrong.Contains(index) ? "wrong"
+        : Revealed && index == Check.CorrectIndex ? "reveal"
+        : null;
+}

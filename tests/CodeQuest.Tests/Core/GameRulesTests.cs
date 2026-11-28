@@ -131,3 +131,42 @@ public class HeroClassesTests
         Assert.False(HeroClasses.IsHomeTrack(HeroClass.None, "python"));
     }
 }
+
+public class ReviewRulesTests
+{
+    private static readonly DateOnly Today = new(2026, 11, 28);
+
+    [Fact]
+    public void A_new_card_is_due_tomorrow() => Assert.Equal(Today.AddDays(1), ReviewRules.FirstDue(Today));
+
+    [Theory]
+    [InlineData(1, 2, 3)]
+    [InlineData(2, 3, 7)]
+    [InlineData(3, 4, 14)]
+    [InlineData(4, 5, 30)]
+    [InlineData(5, 5, 30)]
+    public void A_right_answer_moves_the_card_up_and_spaces_it_out(int box, int expectedBox, int expectedDays)
+    {
+        var (next, due) = ReviewRules.Next(box, correct: true, Today);
+
+        Assert.Equal(expectedBox, next);
+        Assert.Equal(Today.AddDays(expectedDays), due);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    public void A_miss_sends_the_card_back_to_box_one_for_tomorrow(int box)
+    {
+        Assert.Equal((1, Today.AddDays(1)), ReviewRules.Next(box, correct: false, Today));
+    }
+
+    [Fact]
+    public void Daily_review_quests_count_cards_reviewed_today()
+    {
+        var quest = new Quest { Title = "Sharpen", Description = "", Kind = QuestKind.Daily, Metric = QuestMetric.CardsReviewed, Target = 3, Icon = "refresh" };
+        var context = new QuestContext(0, 0, 0, new Dictionary<int, int>(), new Dictionary<int, int>(), CardsReviewedToday: 5);
+
+        Assert.Equal(3, QuestEvaluator.Progress(quest, context));
+    }
+}

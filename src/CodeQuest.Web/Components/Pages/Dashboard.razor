@@ -69,7 +69,7 @@ else
     <div class="dash-grid">
         <section class="card next-up" aria-labelledby="next-title" style="--accent: @(snapshot.RecommendedNext?.AccentColor ?? "var(--primary)")">
             <header class="card-header">
-                <h2 id="next-title"><Icon Name="rocket" /> Your next trial</h2>
+                <h2 id="next-title"><Icon Name="rocket" /> Your next lesson</h2>
                 @if (snapshot.CurrentPath is { } path)
                 {
                     <a class="link" href="/skill-trees#@path.Slug">@path.Region <Icon Name="arrow-right" Size="14" /></a>
@@ -92,12 +92,21 @@ else
                     </div>
                 </div>
                 <a class="btn btn-primary btn-block" href="/learn/@next.TrackSlug/@next.Slug">
-                    <Icon Name="play" Size="16" /> Start the trial
+                    <Icon Name="play" Size="16" /> Start the lesson
                 </a>
             }
             else
             {
                 <p class="muted">You've cleared every lesson. Legendary! New regions are on the horizon.</p>
+            }
+
+            @if (snapshot.ReviewsDue > 0)
+            {
+                <a class="review-strip" href="/review">
+                    <Icon Name="refresh" Size="18" />
+                    <span><strong>@snapshot.ReviewsDue @(snapshot.ReviewsDue == 1 ? "card" : "cards")</strong> due in the Training Grounds</span>
+                    <Icon Name="arrow-right" Size="16" />
+                </a>
             }
 
             @if (snapshot.CurrentPath is { } current)

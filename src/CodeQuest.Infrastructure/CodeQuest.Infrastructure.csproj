@@ -5,7 +5,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <!-- Lesson notes ship inside the assembly, named "lessons/<track>/<lesson>.md". -->
+  <ItemGroup>
+    <EmbeddedResource Include="Content\Lessons\**\*.md" Exclude="Content\Lessons\README.md" LogicalName="lessons/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

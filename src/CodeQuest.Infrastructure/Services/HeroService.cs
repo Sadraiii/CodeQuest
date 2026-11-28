@@ -77,6 +77,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await db.Inventory.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.LearnerAchievements.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.QuestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.LessonProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.ReviewCards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         return GameResult.Ok(GameOutcome.Empty);
     }
 
