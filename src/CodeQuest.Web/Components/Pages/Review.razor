@@ -5,7 +5,7 @@
 
 <PageTitle>Training Grounds · CodeQuest</PageTitle>
 
-<PageHeader Title="Training Grounds" Eyebrow="Spaced review"
+<PageHeader Title="Training Grounds"
             Subtitle="Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp." />
 
 @if (session is null)
@@ -80,7 +80,7 @@ else
             else
             {
                 <div class="empty-inline review-done">
-                    <Icon Name="@(reviewed > 0 ? "check-circle" : "refresh")" Size="40" StrokeWidth="1.6" />
+                    <Icon Name="@(reviewed > 0 ? "check-circle" : "refresh")" Size="40" />
                     @if (reviewed > 0)
                     {
                         <h2 id="review-title">Training complete</h2>

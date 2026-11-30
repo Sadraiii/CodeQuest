@@ -1,0 +1,22 @@
+@* Second row of tabs for everything about the hero: sheet, gear, badges and settings. *@
+<nav class="subtabs" aria-label="Hero">
+    @foreach (var (label, href) in Items)
+    {
+        <NavLink class="subtab" href="@href" Match="NavLinkMatch.Prefix">@label</NavLink>
+    }
+</nav>
+
+@code {
+    private static readonly (string Label, string Href)[] Items =
+    [
+        ("Character", "character"),
+        ("Armory", "armory"),
+        ("Achievements", "achievements"),
+        ("Settings", "settings"),
+    ];
+
+    /// <summary>True when the page at this relative path belongs under the hero tabs.</summary>
+    public static bool Covers(string relativePath) =>
+        relativePath.Length > 0 && (Items.Any(i => relativePath.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase))
+            || relativePath.StartsWith("profile", StringComparison.OrdinalIgnoreCase));
+}

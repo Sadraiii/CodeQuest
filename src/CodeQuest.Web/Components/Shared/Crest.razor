@@ -1,13 +1,6 @@
-@* The CodeQuest crest: a gilded shield with a code glyph. Decorative. *@
-<svg class="crest" viewBox="0 0 40 44" aria-hidden="true" focusable="false">
-    <defs>
-        <linearGradient id="crest-gilt" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f7e3a1" />
-            <stop offset="0.45" stop-color="#d9a74a" />
-            <stop offset="1" stop-color="#8a5a1c" />
-        </linearGradient>
-    </defs>
-    <path d="M20 1.5 37.5 6.5V20c0 11-7.6 18.6-17.5 22.5C10.1 38.6 2.5 31 2.5 20V6.5Z" fill="url(#crest-gilt)" stroke="#fbeec4" stroke-width="1" />
-    <path d="M20 5.5 33.5 9.4V20c0 8.6-5.7 14.6-13.5 18C12.2 34.6 6.5 28.6 6.5 20V9.4Z" fill="#1b1519" />
-    <path d="M15.5 15.5 10.5 21l5 5.5M24.5 15.5l5 5.5-5 5.5M21.8 13.5l-3.6 15" fill="none" stroke="#f3d68a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-</svg>
+@* The CodeQuest crest: a small pixel shield. Decorative. *@
+<Sprite Name="crest" Scale="@Scale" Class="crest" />
+
+@code {
+    [Parameter] public int Scale { get; set; } = 3;
+}

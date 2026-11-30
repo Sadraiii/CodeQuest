@@ -7,7 +7,7 @@
 @if (loaded && battle is null)
 {
     <section class="card empty-state">
-        <Icon Name="lock" Size="40" StrokeWidth="1.6" />
+        <Icon Name="lock" Size="40" />
         <h1 tabindex="-1">This boss won't fight you yet</h1>
         <p>Clear more lessons in its region to unlock the battle.</p>
         <a class="btn btn-primary" href="/bosses">Back to bosses</a>
@@ -23,7 +23,7 @@ else if (battle is not null)
     <section class="arena card @(shake ? "hit" : null)" style="--accent: @boss.AccentColor" aria-labelledby="boss-name">
         <div class="arena-boss">
             <div class="boss-art large @(result == BattleResult.Victory ? "defeated" : null)" aria-hidden="true">
-                <Icon Name="skull" Size="72" StrokeWidth="1.3" />
+                <Icon Name="skull" Size="72" />
             </div>
             <div class="arena-boss-info">
                 <p class="eyebrow">@boss.Region</p>
@@ -84,7 +84,7 @@ else if (battle is not null)
     else if (result == BattleResult.Victory)
     {
         <section class="card battle-end victory" style="--accent: @boss.AccentColor">
-            <Icon Name="trophy" Size="56" StrokeWidth="1.5" />
+            <Icon Name="trophy" Size="56" />
             <h2>Victory!</h2>
             <p class="muted">@boss.Name falls. @(hearts == BattleRules.HeroHearts ? "Flawless!" : $"You won with {hearts} {(hearts == 1 ? "heart" : "hearts")} to spare.")</p>
             <ul class="reward-list">
@@ -102,7 +102,7 @@ else if (battle is not null)
     else if (result == BattleResult.Defeat)
     {
         <section class="card battle-end defeat" style="--accent: @boss.AccentColor">
-            <Icon Name="skull" Size="56" StrokeWidth="1.5" />
+            <Icon Name="skull" Size="56" />
             <h2>Defeated</h2>
             <p class="muted">You landed @hits of @boss.Hp hits. Review the explanations, then try again. Every attempt is practice.</p>
             <div class="trial-actions">

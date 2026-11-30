@@ -3,7 +3,7 @@
 
 <PageTitle>Boss Battles · CodeQuest</PageTitle>
 
-<PageHeader Title="Boss Battles" Eyebrow="Guardians of the four regions"
+<PageHeader Title="Boss Battles"
             Subtitle="Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart." />
 
 @if (bosses is null)
@@ -17,7 +17,7 @@ else
         {
             <article class="card boss-card status-@boss.Status.ToString().ToLowerInvariant()" style="--accent: @boss.AccentColor">
                 <div class="boss-art" aria-hidden="true">
-                    <Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="52" StrokeWidth="1.4" />
+                    <Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="52" />
                 </div>
                 <p class="eyebrow">@boss.Region · @boss.TrackName</p>
                 <h2>@boss.Name</h2>

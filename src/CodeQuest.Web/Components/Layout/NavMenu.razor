@@ -1,44 +1,22 @@
-<nav class="nav">
-    @foreach (var group in Groups)
+<nav class="tabs" aria-label="Main">
+    @foreach (var item in Items)
     {
-        <p class="nav-heading">@group.Heading</p>
-        <ul>
-            @foreach (var item in group.Items)
-            {
-                <li>
-                    <NavLink class="nav-link" href="@item.Href" Match="@(item.Href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">
-                        <Icon Name="@item.Icon" />
-                        <span>@item.Label</span>
-                    </NavLink>
-                </li>
-            }
-        </ul>
+        <NavLink class="tab" href="@item.Href" Match="@(item.Href == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">@item.Label</NavLink>
     }
 </nav>
 
 @code {
-    private sealed record NavItem(string Label, string Href, string Icon);
-    private sealed record NavGroup(string Heading, NavItem[] Items);
+    private sealed record NavItem(string Label, string Href);
 
-    private static readonly IReadOnlyList<NavGroup> Groups =
+    private static readonly IReadOnlyList<NavItem> Items =
     [
-        new("Adventure", [
-            new("Dashboard", "", "dashboard"),
-            new("Learn", "learn", "learn"),
-            new("Review", "review", "refresh"),
-            new("Skill Trees", "skill-trees", "tree"),
-            new("Quests", "quests", "quests"),
-            new("Boss Battles", "bosses", "swords"),
-        ]),
-        new("Forge", [
-            new("Coding Playground", "playground", "code"),
-            new("Projects", "projects", "projects"),
-        ]),
-        new("Hero", [
-            new("Character", "character", "user"),
-            new("Armory", "armory", "bag"),
-            new("Achievements", "achievements", "trophy"),
-            new("Settings", "settings", "settings"),
-        ]),
+        new("Home", ""),
+        new("Learn", "learn"),
+        new("Review", "review"),
+        new("Map", "skill-trees"),
+        new("Quests", "quests"),
+        new("Bosses", "bosses"),
+        new("Forge", "playground"),
+        new("Projects", "projects"),
     ];
 }

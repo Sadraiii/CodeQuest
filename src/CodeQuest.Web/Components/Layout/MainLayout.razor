@@ -3,80 +3,55 @@
 @inject NavigationManager Navigation
 @inject PlayerState Player
 
-<div class="shell @(navOpen ? "nav-open" : null)">
+<div class="shell">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true"><Crest /></span>
-            <span class="brand-name">Code<span>Quest</span></span>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="CodeQuest home">
+            <Crest Scale="3" />
+            <span class="brand-name">CodeQuest</span>
         </a>
 
         <NavMenu />
 
-        <p class="sidebar-footer">Every quest begins with a single line of code.</p>
-    </aside>
-
-    <div class="scrim" @onclick="CloseNav"></div>
-
-    <div class="main">
-        <header class="topbar">
-            <button class="icon-btn nav-toggle" @onclick="ToggleNav" aria-label="@(navOpen ? "Close menu" : "Open menu")" aria-expanded="@navOpen">
-                <Icon Name="@(navOpen ? "close" : "menu")" />
-            </button>
-            <a class="brand brand-compact" href="/">
-                <span class="brand-mark" aria-hidden="true"><Crest /></span>
-            </a>
-
-            @if (hero is { IsCreated: true })
-            {
-                <a class="hud-hero" href="/character" title="Character sheet">
-                    <span class="hud-portrait">
-                        <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="40" />
-                        <span class="hud-level" title="@($"Level {hero.Level.Level} {hero.Level.Title}")">@hero.Level.Level</span>
-                    </span>
-                    <span class="hud-meta">
-                        <span class="hud-name"><strong>@hero.Name</strong> <small>@(hero.Title ?? hero.ClassInfo!.Name)</small></span>
-                        <span class="hud-bar">
-                            <span>XP</span>
-                            <ProgressBar Value="hero.Level.Progress" Label="Level progress" />
-                        </span>
-                    </span>
+        @if (hero is { IsCreated: true })
+        {
+            <div class="hud">
+                <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak)">
+                    <Sprite Name="flame" Scale="3" /> @hero.Streak.Days
+                    <span class="visually-hidden">day streak</span>
+                </span>
+                <span class="hud-stat gold" title="Gold">
+                    <Sprite Name="coin" Scale="3" /> @Formatting.Number(hero.Gold)
+                    <span class="visually-hidden">gold</span>
+                </span>
+                <a class="hud-hero" href="/character" title="@($"{hero.Name}, level {hero.Level.Level} {hero.Level.Title}. Open the character sheet")">
+                    <span class="hud-level">Lv @hero.Level.Level</span>
+                    <ProgressBar Value="hero.Level.Progress" Label="Level progress" Class="hud-bar" />
+                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="40" />
                 </a>
-            }
-
-            <div class="topbar-stats">
-                @if (hero is { IsCreated: true })
-                {
-                    <span class="stat-chip streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)"
-                          title="@StreakTitle(hero.Streak)">
-                        <Icon Name="flame" Size="16" /> @hero.Streak.Days
-                    </span>
-                    <span class="stat-chip gold" title="Gold">
-                        <Icon Name="coin" Size="16" /> @Formatting.Number(hero.Gold)
-                    </span>
-                    <span class="stat-chip xp" title="Total XP">
-                        <Icon Name="star" Size="16" /> @Formatting.Number(hero.TotalXp)
-                    </span>
-                }
             </div>
-        </header>
+        }
+    </header>
 
-        <main id="main" class="content">
-            @if (hero is null)
+    <main id="main" class="content">
+        @if (hero is null)
+        {
+            <div class="loading">Loading your adventure…</div>
+        }
+        else if (!hero.IsCreated && !IsSettings)
+        {
+            <HeroCreation />
+        }
+        else
+        {
+            @if (IsHeroPage)
             {
-                <div class="loading">Loading your adventure…</div>
+                <HeroTabs />
             }
-            else if (!hero.IsCreated && !IsSettings)
-            {
-                <HeroCreation />
-            }
-            else
-            {
-                @Body
-            }
-        </main>
-    </div>
+            @Body
+        }
+    </main>
 </div>
 
 <Toasts />
@@ -88,10 +63,13 @@
 </div>
 
 @code {
-    private bool navOpen;
     private HeroView? hero => Player.Hero;
 
-    private bool IsSettings => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("settings", StringComparison.OrdinalIgnoreCase);
+    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    private bool IsSettings => RelativePath.StartsWith("settings", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsHeroPage => HeroTabs.Covers(RelativePath);
 
     protected override async Task OnInitializedAsync()
     {
@@ -102,18 +80,7 @@
 
     private void OnPlayerChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void ToggleNav() => navOpen = !navOpen;
-
-    private void CloseNav() => navOpen = false;
-
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        if (navOpen)
-        {
-            navOpen = false;
-            _ = InvokeAsync(StateHasChanged);
-        }
-    }
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
 
     private static string StreakTitle(StreakInfo streak) => streak.State switch
     {

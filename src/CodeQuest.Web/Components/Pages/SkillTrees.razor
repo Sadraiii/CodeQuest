@@ -4,7 +4,7 @@
 
 <PageTitle>Skill Trees · CodeQuest</PageTitle>
 
-<PageHeader Title="Skill Trees" Eyebrow="Map your mastery"
+<PageHeader Title="Skill Trees"
             Subtitle="Every lesson is a node on the road through a region. Clear its trial to light it up, and face the region's boss at the end." />
 
 @if (tracks is null)
@@ -35,7 +35,7 @@ else
                         <li class="node @state" title="@item.Lesson.Summary">
                             <a class="node-link" href="@(state == "locked" ? null : $"/learn/{p.Slug}/{item.Lesson.Slug}")">
                             <span class="node-orb" aria-hidden="true">
-                                @if (item.IsCompleted) { <Icon Name="check" Size="18" StrokeWidth="3" /> }
+                                @if (item.IsCompleted) { <Icon Name="check" Size="18" /> }
                                 else if (item.IsNext) { <Icon Name="star" Size="18" /> }
                                 else { <Icon Name="lock" Size="16" /> }
                             </span>

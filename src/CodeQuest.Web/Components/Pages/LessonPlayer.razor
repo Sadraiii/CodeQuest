@@ -8,7 +8,7 @@
 @if (loaded && view is null)
 {
     <section class="card empty-state">
-        <Icon Name="map" Size="40" StrokeWidth="1.6" />
+        <Icon Name="map" Size="40" />
         <h1 tabindex="-1">This lesson isn't on the map</h1>
         <a class="btn btn-primary" href="/learn">Back to Learn</a>
     </section>
@@ -70,7 +70,7 @@ else if (view is not null)
         {
             <section class="card trial-card">
                 <div class="empty-inline">
-                    <Icon Name="lock" Size="32" StrokeWidth="1.6" />
+                    <Icon Name="lock" Size="32" />
                     <p>This lesson is sealed. Clear the earlier lessons in @trial.Region first.</p>
                     <a class="btn btn-ghost" href="/learn#@lesson.TrackSlug">Back to the region</a>
                 </div>

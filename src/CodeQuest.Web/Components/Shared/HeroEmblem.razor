@@ -1,6 +1,6 @@
-@* The hero's class crest inside their equipped frame. *@
+@* The hero's class sprite on a plate, edged in their equipped frame. *@
 <span class="emblem frame-@(Frame ?? "none") @Class" style="--emblem-size: @(Size)px; --accent: @Info?.Color" title="@Info?.Name">
-    <Icon Name="@(Info?.Icon ?? "user")" Size="@((int)(Size * 0.46))" StrokeWidth="2" />
+    <Sprite Name="@Sprite.ForClass(HeroClass)" Scale="@Math.Max(1, (int)Math.Floor(Size * 0.8 / 14))" />
 </span>
 
 @code {

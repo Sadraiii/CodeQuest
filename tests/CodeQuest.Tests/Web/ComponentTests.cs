@@ -1,5 +1,6 @@
 using Bunit;
 using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Tracks;
 using CodeQuest.Web.Components.Shared;
 
 namespace CodeQuest.Tests.Web;
@@ -39,23 +40,50 @@ public class ComponentTests : BunitContext
         Assert.Equal(monogram, cut.Find(".track-badge").TextContent);
     }
 
-    [Fact]
-    public void WorldMap_links_every_region_and_marks_the_current_one()
+    [Theory]
+    [InlineData(12, "9")]
+    [InlineData(18, "18")]
+    [InlineData(40, "36")]
+    public void Icon_snaps_to_whole_pixels(int size, string expected)
     {
-        TrackProgressView[] tracks =
-        [
-            new(1, "python", "Python", "", "#facc15", "python", "Serpent Woods", 6, 12, 300),
-            new(2, "csharp", "C#", "", "#a78bfa", "csharp", "Sharp Citadel", 0, 10, 0),
-        ];
+        var cut = Render<Icon>(p => p.Add(c => c.Name, "star").Add(c => c.Size, size));
 
-        var cut = Render<WorldMap>(p => p.Add(c => c.Tracks, tracks).Add(c => c.CurrentSlug, "python"));
+        Assert.Equal(expected, cut.Find("svg").GetAttribute("width"));
+        Assert.Equal("crispEdges", cut.Find("svg").GetAttribute("shape-rendering"));
+    }
 
-        var regions = cut.FindAll("a.region");
-        Assert.Equal(2, regions.Count);
-        Assert.Equal("/skill-trees#python", regions[0].GetAttribute("href"));
-        Assert.Equal("Serpent Woods, Python: 50% cleared, you are here", regions[0].GetAttribute("aria-label"));
-        Assert.Equal("Sharp Citadel, C#: 0% cleared", regions[1].GetAttribute("aria-label"));
-        Assert.Single(cut.FindAll(".you-are-here"));
+    [Fact]
+    public void Sprite_draws_one_path_per_colour_and_can_be_labelled()
+    {
+        var cut = Render<Sprite>(p => p.Add(c => c.Name, "coin").Add(c => c.Scale, 4).Add(c => c.Label, "Gold"));
+
+        var svg = cut.Find("svg");
+        Assert.Equal("28", svg.GetAttribute("width")); // 7 pixels wide at 4x
+        Assert.Equal("img", svg.GetAttribute("role"));
+        Assert.Equal("Gold", svg.GetAttribute("aria-label"));
+        Assert.Equal(4, cut.FindAll("path").Count); // outline, gold, shade, shine
+    }
+
+    [Fact]
+    public void PathTrail_marks_cleared_current_locked_and_boss_stops()
+    {
+        LessonStatusView Lesson(int order, bool done, bool next) => new(
+            new LessonView(order, $"l{order}", $"Lesson {order}", "", "Python", "python", "#facc15", "python", 50, 8, CodeQuest.Core.Entities.Difficulty.Beginner, order),
+            done, next);
+        var boss = new BossView(1, "hydra", "The Indentation Hydra", "", "", "Python", "python", "Serpent Woods", "#facc15",
+            100, 3, 1, 200, 50, null, null, BossStatus.Locked, 0);
+
+        var cut = Render<PathTrail>(p => p
+            .Add(c => c.Lessons, [Lesson(1, true, false), Lesson(2, false, true), Lesson(3, false, false)])
+            .Add(c => c.Boss, boss)
+            .Add(c => c.HeroClass, CodeQuest.Core.Entities.HeroClass.CodeMage));
+
+        var stops = cut.FindAll("li.stop");
+        Assert.Equal(["stop stop-done", "stop stop-current", "stop stop-locked", "stop stop-locked"], stops.Select(s => s.ClassName));
+        Assert.Equal("/learn/python/l1", stops[0].QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("Lesson 2: Lesson 2. You are here", stops[1].QuerySelector("a")!.GetAttribute("aria-label"));
+        Assert.Null(stops[2].QuerySelector("a")); // locked lessons aren't links
+        Assert.Contains("Boss", stops[3].TextContent, StringComparison.Ordinal);
     }
 }
 
