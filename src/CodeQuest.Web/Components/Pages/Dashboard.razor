@@ -100,6 +100,36 @@ else
                 </ul>
             </section>
 
+            @if (chests.Count > 0)
+            {
+                <section class="card chests-card" aria-labelledby="chests-title">
+                    <header class="card-header">
+                        <h2 id="chests-title">Chapter chests</h2>
+                        <span class="muted small">+@GemRules.ChestGold gold · +@GemRules.ChestGems gems each</span>
+                    </header>
+                    <ul class="chest-list">
+                        @foreach (var chest in chests)
+                        {
+                            <li class="chest-row @(chest.Ready ? "ready" : chest.Opened ? "opened" : "locked")" style="--accent: @chest.AccentColor">
+                                <Sprite Name="chest" Scale="3" Class="chest-sprite" />
+                                <div class="chest-text">
+                                    <strong>@chest.TrackName · Chapter @chest.Chapter</strong>
+                                    <span class="small muted" title="@string.Join(", ", chest.LessonTitles)">@chest.Cleared / @chest.LessonTitles.Count lessons cleared</span>
+                                </div>
+                                @if (chest.Ready)
+                                {
+                                    <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => OpenChestAsync(chest)">Open</button>
+                                }
+                                else if (chest.Opened)
+                                {
+                                    <span class="chip"><Icon Name="check" Size="12" /> Opened</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
             @if (snapshot.NextBoss is { } boss)
             {
                 <section class="card boss-banner status-@boss.Status.ToString().ToLowerInvariant()" style="--accent: @boss.AccentColor" aria-labelledby="boss-title">
@@ -157,6 +187,7 @@ else
     private DashboardSnapshot? snapshot;
     private TrackDetail? currentTrack;
     private BossView? trackBoss;
+    private IReadOnlyList<ChestView> chests = [];
     private bool busy;
 
     protected override async Task OnInitializedAsync()
@@ -173,6 +204,10 @@ else
         currentTrack = tracks.FirstOrDefault(t => t.Progress.Slug == slug) ?? tracks.FirstOrDefault();
         var bosses = await Game.GetBossesAsync();
         trackBoss = bosses.FirstOrDefault(b => b.TrackSlug == currentTrack?.Progress.Slug);
+
+        // Chests ready to open anywhere, then the current region's chapters.
+        var all = await Game.GetChestsAsync();
+        chests = [.. all.Where(c => c.Ready).Concat(all.Where(c => c.TrackSlug == currentTrack?.Progress.Slug)).Distinct()];
     }
 
     private void OnPlayerChanged() => _ = InvokeAsync(async () =>
@@ -185,6 +220,14 @@ else
     {
         busy = true;
         var result = await Game.ClaimQuestAsync(quest.Id);
+        busy = false;
+        if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
+    }
+
+    private async Task OpenChestAsync(ChestView chest)
+    {
+        busy = true;
+        var result = await Game.OpenChestAsync(chest.TrackSlug, chest.Chapter);
         busy = false;
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
     }

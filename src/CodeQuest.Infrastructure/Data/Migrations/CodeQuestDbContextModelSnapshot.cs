@@ -186,6 +186,34 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("ChallengeProgress");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.ChestClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Chapter")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OpenedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TrackId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackId");
+
+                    b.HasIndex("LearnerId", "TrackId", "Chapter")
+                        .IsUnique();
+
+                    b.ToTable("ChestClaims");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -280,6 +308,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int?>("EquippedTitleId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Gems")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Gold")
                         .HasColumnType("INTEGER");
 
@@ -287,6 +318,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("LongestStreak")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StreakFreezes")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TotalXp")
@@ -608,6 +642,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Gems")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Gold")
                         .HasColumnType("INTEGER");
 
@@ -724,6 +761,23 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasForeignKey("LearnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.ChestClaim", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CodeQuest.Core.Entities.Track", "Track")
+                        .WithMany()
+                        .HasForeignKey("TrackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Track");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>

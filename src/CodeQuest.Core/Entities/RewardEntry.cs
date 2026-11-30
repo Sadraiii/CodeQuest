@@ -9,6 +9,7 @@ public enum RewardSource
     Shop = 5,
     Review = 6,
     Challenge = 7,
+    Chest = 8,
 }
 
 /// <summary>
@@ -23,6 +24,9 @@ public class RewardEntry
 
     /// <summary>Gold gained (positive) or spent (negative).</summary>
     public int Gold { get; set; }
+
+    /// <summary>Gems gained (positive) or spent (negative).</summary>
+    public int Gems { get; set; }
 
     public RewardSource Source { get; set; }
     public required string Description { get; set; }

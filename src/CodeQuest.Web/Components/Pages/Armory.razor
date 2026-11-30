@@ -1,16 +1,40 @@
 @page "/armory"
 @inject IHeroService Heroes
+@inject IGameService Game
 @inject PlayerState Player
 @inject ToastService Toasts
 
 <PageTitle>Armory · CodeQuest</PageTitle>
 
 <PageHeader Title="Armory"
-            Subtitle="Everything here is cosmetic. Gear never makes lessons easier, so XP only ever comes from learning.">
+            Subtitle="Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning.">
     <Actions>
-        <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @Formatting.Number(Player.Hero?.Gold ?? 0) gold</span>
+        <span class="purse">
+            <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @Formatting.Number(Player.Hero?.Gold ?? 0) gold</span>
+            <span class="stat-chip gems big"><Sprite Name="gem" Scale="2" /> @Formatting.Number(Player.Hero?.Gems ?? 0) gems</span>
+        </span>
     </Actions>
 </PageHeader>
+
+<section aria-labelledby="supplies-title">
+    <h2 id="supplies-title" class="section-title">Supplies</h2>
+    <div class="supply-grid">
+        <article class="card item-card supply-card" style="--rarity: var(--gem)">
+            <div class="item-preview"><Sprite Name="flame" Scale="8" /></div>
+            <div class="item-head">
+                <strong>Streak freeze</strong>
+                <span class="chip">@(Player.Hero?.StreakFreezes ?? 0) / @GemRules.MaxStreakFreezes held</span>
+            </div>
+            <p class="muted small">Covers one day you miss, so your streak survives. Used up automatically the next time you practise.</p>
+            <div class="item-actions">
+                <button class="btn btn-buy btn-sm" @onclick="BuyFreezeAsync"
+                        disabled="@(busy || (Player.Hero?.Gems ?? 0) < GemRules.StreakFreezeCost || (Player.Hero?.StreakFreezes ?? 0) >= GemRules.MaxStreakFreezes)">
+                    <Sprite Name="gem" Scale="2" /> @GemRules.StreakFreezeCost
+                </button>
+            </div>
+        </article>
+    </div>
+</section>
 
 @if (items is null)
 {
@@ -78,6 +102,7 @@ else
     private Task BuyAsync(ItemView item) => RunAsync(() => Heroes.BuyItemAsync(item.Id));
     private Task EquipAsync(ItemView item) => RunAsync(() => Heroes.EquipItemAsync(item.Id));
     private Task UnequipAsync(ItemKind kind) => RunAsync(() => Heroes.UnequipAsync(kind));
+    private Task BuyFreezeAsync() => RunAsync(() => Game.BuyStreakFreezeAsync());
 
     private async Task RunAsync(Func<Task<GameResult>> action)
     {
