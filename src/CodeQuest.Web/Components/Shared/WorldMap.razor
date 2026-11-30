@@ -1,0 +1,128 @@
+@* An illustrated map of the four regions. Each region links to its skill tree and shows how much of it is cleared. *@
+<div class="world-map-frame">
+    <svg class="world-map" viewBox="0 0 760 420" role="group" aria-label="World map">
+        <defs>
+            <radialGradient id="map-sea" cx="50%" cy="45%" r="75%">
+                <stop offset="0" stop-color="#1a2328" />
+                <stop offset="1" stop-color="#0b0e11" />
+            </radialGradient>
+            <linearGradient id="map-land" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2c2327" />
+                <stop offset="1" stop-color="#1f181c" />
+            </linearGradient>
+            <filter id="map-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="5" />
+            </filter>
+        </defs>
+
+        @* Sea, with a few wave strokes *@
+        <rect width="760" height="420" fill="url(#map-sea)" />
+        <g fill="none" stroke="#3b4a50" stroke-width="1" stroke-linecap="round" opacity="0.5">
+            <path d="M30 60q8-5 16 0t16 0" /><path d="M690 40q8-5 16 0t16 0" /><path d="M40 360q8-5 16 0t16 0" />
+            <path d="M700 350q8-5 16 0t16 0" /><path d="M660 380q8-5 16 0t16 0" /><path d="M20 210q8-5 16 0t16 0" />
+        </g>
+
+        @* The continent *@
+        <path d="M70 250C52 196 88 150 140 132 170 82 236 48 312 52c58-24 140-30 214-6 70 4 132 34 156 88 30 52 26 112-6 160-28 50-92 74-164 74-66 22-152 20-226 0-74 4-140-10-172-50-26-22-36-44-28-68Z"
+              fill="url(#map-land)" stroke="#7a6146" stroke-width="2" />
+        <path d="M70 250C52 196 88 150 140 132 170 82 236 48 312 52c58-24 140-30 214-6 70 4 132 34 156 88 30 52 26 112-6 160-28 50-92 74-164 74-66 22-152 20-226 0-74 4-140-10-172-50-26-22-36-44-28-68Z"
+              fill="none" stroke="#7a6146" stroke-width="1" opacity="0.35" transform="translate(380 200) scale(1.035) translate(-380 -200)" />
+
+        @* The road between the regions *@
+        <path d="M175 236C205 180 260 128 335 132S500 104 575 140C630 180 610 230 555 270" fill="none"
+              stroke="#c9a46a" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round" opacity="0.75" />
+
+        @* Compass rose *@
+        <g transform="translate(712 368)" opacity="0.85">
+            <circle r="22" fill="none" stroke="#7a6146" stroke-width="1" />
+            <path d="M0-26 5-5 0 0-5-5Z" fill="#f3d68a" /><path d="M0 26 5 5 0 0-5 5Z" fill="#7a6146" />
+            <path d="M-26 0-5-5 0 0-5 5Z" fill="#7a6146" /><path d="M26 0 5-5 0 0 5 5Z" fill="#7a6146" />
+            <text y="-30" text-anchor="middle" class="region-sub" style="fill:#f3d68a">N</text>
+        </g>
+
+        @* Title cartouche *@
+        <g transform="translate(24 22)">
+            <rect width="168" height="34" rx="4" fill="#150f13" stroke="#d9a74a" stroke-width="1" opacity="0.9" />
+            <text x="84" y="22" text-anchor="middle" class="region-name" style="font-size:13px;fill:#f3d68a">The Realm of Code</text>
+        </g>
+
+        @for (var i = 0; i < Tracks.Count; i++)
+        {
+            var track = Tracks[i];
+            var (x, y, art) = Place(track.Slug, i);
+            var current = track.Slug == CurrentSlug;
+            var label = $"{track.Region}, {track.Name}: {track.Percent}% cleared{(current ? ", you are here" : "")}";
+            <a class="region" href="/skill-trees#@track.Slug" aria-label="@label" style="--accent: @track.AccentColor">
+                <title>@label</title>
+                <g transform="translate(@x @y)">
+                    <ellipse cx="0" cy="0" rx="72" ry="48" fill="@track.AccentColor" opacity="0.10" filter="url(#map-glow)" />
+                    <g class="region-art" transform="scale(1.35)" style="fill: color-mix(in srgb, @track.AccentColor 38%, #1a1317)" stroke="@track.AccentColor" stroke-width="1.6" stroke-linejoin="round">
+                        @RegionArt(art)
+                    </g>
+
+                    @if (current)
+                    {
+                        <g class="you-are-here" transform="translate(0 -78)">
+                            <path d="M0 16C-8 4-11 0-11-6a11 11 0 0 1 22 0C11 0 8 4 0 16Z" fill="#f3d68a" stroke="#8a5a1c" stroke-width="1.2" />
+                            <circle cy="-6" r="4" fill="#8a5a1c" />
+                        </g>
+                    }
+
+                    <g transform="translate(-84 42)">
+                        <rect class="region-plate" width="168" height="52" rx="4" fill="#150f13" stroke="#7a6146" stroke-width="1" />
+                        <text x="84" y="19" text-anchor="middle" class="region-name">@track.Region</text>
+                        <text x="12" y="34" class="region-sub">@track.Name</text>
+                        <text x="156" y="34" text-anchor="end" class="region-pct" fill="@track.AccentColor">@track.Percent%</text>
+                        <rect x="12" y="40" width="144" height="5" rx="1" fill="#0a0709" stroke="#7a6146" stroke-width="0.5" />
+                        <rect x="12" y="40" width="@((144 * track.Fraction).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" height="5" rx="1" fill="@track.AccentColor" />
+                    </g>
+                </g>
+            </a>
+        }
+    </svg>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TrackProgressView> Tracks { get; set; } = [];
+
+    /// <summary>The track the hero is currently on; it gets the "you are here" marker.</summary>
+    [Parameter] public string? CurrentSlug { get; set; }
+
+    private enum Art { Forest, Castle, Volcano, Plains }
+
+    private static (int X, int Y, Art Art) Place(string slug, int index) => slug switch
+    {
+        "python" => (175, 212, Art.Forest),
+        "csharp" => (335, 112, Art.Castle),
+        "blazor" => (575, 118, Art.Volcano),
+        "rest-apis" => (555, 262, Art.Plains),
+        _ => (180 + (index % 2) * 380, 110 + (index / 2 % 2) * 140, (Art)(index % 4)),
+    };
+
+    private static RenderFragment RegionArt(Art art) => art switch
+    {
+        Art.Forest => @<g>
+            <path d="M-34 -2-22-36-10-2Z" /><path d="M-30 -14-22-40-14-14Z" />
+            <path d="M-8 6 6-42 20 6Z" /><path d="M-2-12 6-46 14-12Z" />
+            <path d="M18 0 30-30 42 0Z" />
+            <path d="M-48 10-40-14-32 10Z" />
+            <path d="M-30 18c10-6 18 6 30 0s18-8 30 0" fill="none" />
+        </g>,
+        Art.Castle => @<g>
+            <path d="M-36 14V-14h8v-6h6v6h6v-6h6v6h6V-30h-4v-6h5v-4h4v4h4v4h5v6h-4v16h6v-6h6v6h6v-6h6v6h8V14Z" />
+            <path d="M-6 14V2a6 6 0 0 1 12 0v12" fill="#0d0a0f" />
+            <path d="M0-40V-56l12 5-12 5" />
+        </g>,
+        Art.Volcano => @<g>
+            <path d="M-46 14-14-30h28L46 14Z" />
+            <path d="M-14-30c4 8 8 2 14 8s10-2 14-8" fill="none" />
+            <path d="M-4-26c0 10-6 18-4 30M6-26c2 12 8 16 6 30" fill="none" stroke="#f08a3c" />
+            <circle cx="-4" cy="-44" r="6" opacity="0.6" /><circle cx="6" cy="-56" r="8" opacity="0.4" /><circle cx="-2" cy="-70" r="9" opacity="0.25" />
+        </g>,
+        _ => @<g>
+            <path d="M-56 14c14-16 34-16 48 0M-10 14c18-20 44-20 64 0" />
+            <path d="M-14 14V-16h6v-6h16v6h6v30h-8V-2a6 6 0 0 0-12 0v16Z" />
+            <path d="M-40-6v-8M-36-6v-6M30-8v-8M34-8v-6" fill="none" />
+        </g>,
+    };
+}

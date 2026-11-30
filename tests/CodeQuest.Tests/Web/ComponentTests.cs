@@ -1,4 +1,5 @@
 using Bunit;
+using CodeQuest.Core.Dashboard;
 using CodeQuest.Web.Components.Shared;
 
 namespace CodeQuest.Tests.Web;
@@ -36,6 +37,25 @@ public class ComponentTests : BunitContext
         var cut = Render<TrackBadge>(p => p.Add(c => c.Slug, slug).Add(c => c.AccentColor, "#fff"));
 
         Assert.Equal(monogram, cut.Find(".track-badge").TextContent);
+    }
+
+    [Fact]
+    public void WorldMap_links_every_region_and_marks_the_current_one()
+    {
+        TrackProgressView[] tracks =
+        [
+            new(1, "python", "Python", "", "#facc15", "python", "Serpent Woods", 6, 12, 300),
+            new(2, "csharp", "C#", "", "#a78bfa", "csharp", "Sharp Citadel", 0, 10, 0),
+        ];
+
+        var cut = Render<WorldMap>(p => p.Add(c => c.Tracks, tracks).Add(c => c.CurrentSlug, "python"));
+
+        var regions = cut.FindAll("a.region");
+        Assert.Equal(2, regions.Count);
+        Assert.Equal("/skill-trees#python", regions[0].GetAttribute("href"));
+        Assert.Equal("Serpent Woods, Python: 50% cleared, you are here", regions[0].GetAttribute("aria-label"));
+        Assert.Equal("Sharp Citadel, C#: 0% cleared", regions[1].GetAttribute("aria-label"));
+        Assert.Single(cut.FindAll(".you-are-here"));
     }
 }
 

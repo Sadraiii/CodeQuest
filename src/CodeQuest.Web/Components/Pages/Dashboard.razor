@@ -170,23 +170,7 @@ else
                 <h2 id="trees-title"><Icon Name="map" /> World map</h2>
                 <a class="link" href="/skill-trees">Skill trees <Icon Name="arrow-right" Size="14" /></a>
             </header>
-            <ul class="tree-list">
-                @foreach (var track in snapshot.Tracks)
-                {
-                    <li>
-                        <a class="tree-row" href="/skill-trees#@track.Slug" style="--accent: @track.AccentColor">
-                            <TrackBadge Slug="@track.Slug" Name="@track.Name" AccentColor="@track.AccentColor" />
-                            <div class="tree-row-body">
-                                <div class="tree-row-top">
-                                    <strong>@track.Region <span class="muted small">· @track.Name</span></strong>
-                                    <span class="muted small">@track.Percent%</span>
-                                </div>
-                                <ProgressBar Value="track.Fraction" Color="@track.AccentColor" Label="@($"{track.Name} progress")" />
-                            </div>
-                        </a>
-                    </li>
-                }
-            </ul>
+            <WorldMap Tracks="snapshot.Tracks" CurrentSlug="@snapshot.CurrentPath?.Slug" />
         </section>
 
         <section class="card recent-card" aria-labelledby="recent-title">
