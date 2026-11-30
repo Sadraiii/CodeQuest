@@ -10,10 +10,10 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-164%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-168%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
-<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard with the hero card, level, XP and gold, streak, daily quests, the next boss, the recommended lesson and the illustrated world map" width="100%" />
+<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard in the pixel RPG look: the next lesson with your hero, the winding path of the current region, all paths, daily quests, the next boss and the adventure log" width="100%" />
 
 </div>
 
@@ -28,7 +28,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), on an illustrated world map |
+| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), each drawn as a winding trail of lessons |
 | 🛡️ **Looks the part** | Gilded frames, region crests, a hero HUD with your XP bar, and a night landscape behind it all |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
@@ -84,10 +84,10 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 <p align="center">
   <img src="docs/images/mobile-dashboard.webp" alt="Dashboard on a phone" width="260" />
   &nbsp;&nbsp;
-  <img src="docs/images/mobile-nav.webp" alt="Slide-out navigation on a phone" width="260" />
+  <img src="docs/images/mobile-quests.webp" alt="The quest log on a phone" width="260" />
   &nbsp;&nbsp;
   <img src="docs/images/mobile-lesson.webp" alt="A lesson step on a phone" width="260" />
-  <br /><sub>Responsive down to phone size, with a slide-out menu.</sub>
+  <br /><sub>Responsive down to phone size: the tabs scroll sideways.</sub>
 </p>
 
 > The screenshots use the optional **demo progress** (see [Configuration](#configuration)). A real profile starts at level 1 with 0 XP.
@@ -145,16 +145,16 @@ Every one of the 36 lessons now has notes: **109 short steps, each ending in a q
 - **Quick checks can show code.** Put a fenced code block under the `?>` line (see `Content/Lessons/README.md`).
 - **No overlap with trials.** Quick checks practise the idea; the trial at the end asks something different.
 
-## What's new: the RPG look
+## What's new: the pixel RPG look
 
-The first part of Phase 5 gives the whole app a dark-fantasy look, so it feels like a game rather than a dashboard.
+The first dark-fantasy look leaned on gradients, glowing gold frames and a stock dashboard layout, and it read as generic. Phase 5 replaces it with a hand-made pixel RPG style.
 
-- **Gilded, framed panels**: every card has a stone-and-leather surface, a gold border and corner ornaments. Page titles sit over an ornamental divider.
-- **Display type**: headings, buttons and numbers use [Cinzel](https://github.com/NDISCOVER/Cinzel), a Roman inscription face, bundled with the app (no font CDN). Body text stays a plain sans-serif for readability.
-- **A hero HUD** in the top bar: your portrait, level, title and XP bar, next to your streak, gold and XP.
-- **An illustrated world map** on the dashboard: the four regions as a forest, a citadel, a volcano and a gated plain, joined by a road, each with its progress. A pin marks where you are, and every region links to its skill tree.
-- **Region crests** instead of plain monograms, a gilded CodeQuest crest (also the favicon), segmented XP and HP bars, enamel-plaque chips, and a mountain-and-castle landscape behind the pages.
-- **The code editor** uses matching warm colors.
+- **Flat panels, hard edges**: night-blue panels with black outlines and solid drop shadows. No glows, gradients or rounded corners.
+- **Pixel art, drawn by hand in code**: every icon sits on a 9 by 9 grid, and the heroes (one sprite per class), coins, flames, chests and bosses are small sprites in `Components/Shared/Sprite.razor`. They render as sharp SVG at whole-pixel sizes.
+- **Type**: headings, buttons and numbers use [Jersey 10](https://github.com/scfried/soft-type-jersey), a readable pixel face. Prose uses [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), and code uses [IBM Plex Mono](https://github.com/IBM/plex). All three are bundled, with no font CDN.
+- **Tabs across the top** replace the sidebar: Home, Learn, Review, Map, Quests, Bosses, Forge and Projects. Your streak, gold, level and hero sit on the right. Character, Armory, Achievements and Settings share a second row of tabs.
+- **A new dashboard**: a big Continue button for your next lesson, your current region drawn as a winding trail (flags for cleared lessons, your hero on the next one, padlocks ahead and the boss at the end), all four paths with their progress, and a checklist of today's quests.
+- **Bars in whole cells**, checkbox quests, and an editor theme to match.
 - Nothing about the rules changed: same XP, quests, bosses and saves.
 
 ## What's in Phase 4
@@ -265,9 +265,9 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **RPG look, curriculum and projects**: dark-fantasy UI and world map (done), full lesson content for all 36 lessons (done), guided and cross-track projects (next) | 🚧 In progress |
+| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), next: code in every lesson with Run and Submit, gems and chests, a hint-asking Sage, weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits
 
-The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Headings use the [Cinzel](https://github.com/NDISCOVER/Cinzel) font (SIL Open Font License, bundled in `wwwroot/fonts`). Icons are hand-written SVG paths in the style of [Lucide](https://lucide.dev) (ISC). Region crests use monograms, not official logos.
+The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Fonts are [Jersey 10](https://github.com/scfried/soft-type-jersey), [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) and [IBM Plex Mono](https://github.com/IBM/plex), all under the SIL Open Font License and bundled in `wwwroot/fonts` with their licences. Icons and sprites are original pixel art made for CodeQuest. Region crests use monograms, not official logos.

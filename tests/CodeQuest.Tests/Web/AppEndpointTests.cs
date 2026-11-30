@@ -64,8 +64,8 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     }
 
     [Theory]
-    [InlineData("/", "Your next lesson")]
-    [InlineData("/learn", "Choose your path")]
+    [InlineData("/", "All paths")]
+    [InlineData("/learn", "Each region of the world teaches one technology")]
     [InlineData("/learn/python/dictionaries-and-sets", "Safe lookups and looping")]
     [InlineData("/learn/python/hello-python", "Your first program")]
     [InlineData("/review", "Training Grounds")]
@@ -88,7 +88,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
         var html = await client.GetStringAsync(new Uri(path, UriKind.Relative), Ct);
 
         Assert.Contains(expectedText, html, StringComparison.Ordinal);
-        Assert.Contains("Coding Playground", html, StringComparison.Ordinal); // navigation is present
+        Assert.Contains("<nav class=\"tabs\"", html, StringComparison.Ordinal); // navigation is present
     }
 
     [Fact]

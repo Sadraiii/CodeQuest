@@ -1,0 +1,86 @@
+@* A path's lessons as a winding trail: cleared lessons get a flag, the next one gets the hero,
+   locked ones a padlock, and the region's boss waits at the end. *@
+<div class="trail" style="--accent: @AccentColor">
+    <svg class="trail-road" viewBox="0 0 @Width 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="road-shadow" d="@RoadPath(Stops.Count)" />
+        <path class="road-ahead" d="@RoadPath(Stops.Count)" />
+        @if (ClearedStops > 0)
+        {
+            <path class="road-done" d="@RoadPath(ClearedStops + 1)" />
+        }
+    </svg>
+    <ol class="trail-stops">
+        @for (var i = 0; i < Stops.Count; i++)
+        {
+            var stop = Stops[i];
+            var (x, y) = Point(i);
+            <li class="stop stop-@stop.State" style="left: @Pct(x / Width)%; top: @Pct(y / 100.0)%">
+                @if (stop.Href is not null)
+                {
+                    <a href="@stop.Href" aria-label="@stop.Label" title="@stop.Label"><Sprite Name="@stop.Sprite" Scale="@(stop.State == "current" ? 4 : 3)" /></a>
+                }
+                else
+                {
+                    <span aria-label="@stop.Label" title="@stop.Label" role="img"><Sprite Name="@stop.Sprite" Scale="3" /></span>
+                }
+                <b>@stop.Short</b>
+            </li>
+        }
+    </ol>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LessonStatusView> Lessons { get; set; } = [];
+    [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public HeroClass HeroClass { get; set; }
+    [Parameter] public string AccentColor { get; set; } = "var(--gold)";
+
+    private sealed record Stop(string State, string Sprite, string Short, string Label, string? Href);
+
+    private List<Stop> Stops = [];
+    private int ClearedStops;
+
+    // Each stop sits 100 units apart; the road zig-zags between two lanes.
+    private int Width => Math.Max(1, Stops.Count) * 100;
+
+    protected override void OnParametersSet()
+    {
+        Stops = [];
+        foreach (var item in Lessons)
+        {
+            var l = item.Lesson;
+            var href = item.IsCompleted || item.IsNext ? $"/learn/{l.TrackSlug}/{l.Slug}" : null;
+            Stops.Add(item switch
+            {
+                { IsNext: true } => new("current", Sprite.ForClass(HeroClass), $"{l.Order} {l.Title}", $"Lesson {l.Order}: {l.Title}. You are here", href),
+                { IsCompleted: true } => new("done", "flag", l.Order.ToString(System.Globalization.CultureInfo.InvariantCulture), $"Lesson {l.Order}: {l.Title}. Cleared", href),
+                _ => new("locked", "lock", l.Order.ToString(System.Globalization.CultureInfo.InvariantCulture), $"Lesson {l.Order}: {l.Title}. Locked", null),
+            });
+        }
+        if (Boss is { } boss)
+        {
+            var state = boss.Status switch { BossStatus.Defeated => "done", BossStatus.Ready => "boss", _ => "locked" };
+            Stops.Add(new(state, "boss", "Boss", $"Boss: {boss.Name}. {boss.Status}", boss.Status == BossStatus.Locked ? null : $"/bosses/{boss.Slug}"));
+        }
+        ClearedStops = Lessons.TakeWhile(l => l.IsCompleted).Count();
+        if (ClearedStops >= Stops.Count) { ClearedStops = Stops.Count - 1; }
+    }
+
+    private static (double X, double Y) Point(int i) => (50 + i * 100, i % 4 < 2 ? 70 : 30);
+
+    private static string RoadPath(int count)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (var i = 0; i < count; i++)
+        {
+            var (x, y) = Point(i);
+            if (i == 0) { sb.Append("M").Append(Fmt(x)).Append(' ').Append(Fmt(y)); }
+            else { var (px, _) = Point(i - 1); sb.Append(" H").Append(Fmt((px + x) / 2)).Append(" V").Append(Fmt(y)).Append(" H").Append(Fmt(x)); }
+        }
+        return sb.ToString();
+    }
+
+    private static string Fmt(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Pct(double v) => (v * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

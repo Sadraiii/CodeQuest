@@ -3,7 +3,7 @@
 
 <PageTitle>Learn · CodeQuest</PageTitle>
 
-<PageHeader Title="Learn" Eyebrow="Choose your path"
+<PageHeader Title="Learn"
             Subtitle="Each region of the world teaches one technology. Each lesson walks you through the idea in short steps with quick checks, then ends in a trial: pass it to earn XP and gold and unlock the next lesson." />
 
 @if (tracks is null)
@@ -36,7 +36,7 @@ else
                         <li>
                         <a class="lesson-item @state" href="@(state == "locked" ? null : $"/learn/{p.Slug}/{item.Lesson.Slug}")" aria-disabled="@(state == "locked")">
                             <span class="lesson-status" aria-hidden="true">
-                                @if (item.IsCompleted) { <Icon Name="check" Size="14" StrokeWidth="3" /> }
+                                @if (item.IsCompleted) { <Icon Name="check" Size="14" /> }
                                 else if (item.IsNext) { <Icon Name="play" Size="12" /> }
                                 else { @item.Lesson.Order }
                             </span>

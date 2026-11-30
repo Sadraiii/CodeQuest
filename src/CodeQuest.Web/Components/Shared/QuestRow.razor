@@ -1,29 +1,20 @@
-@* One quest with progress and, when finished, a claim button. *@
+@* One quest as a checklist line: a box that fills when it's done, the reward, and a claim button. *@
 <li class="quest @(Quest.IsClaimed ? "claimed" : Quest.IsComplete ? "complete" : null)">
-    <span class="quest-icon">
-        <Icon Name="@(Quest.IsClaimed ? "check" : Quest.Icon)" Size="18" />
-    </span>
+    <span class="quest-box" aria-hidden="true">@if (Quest.IsComplete) { <Icon Name="check" Size="9" /> }</span>
     <div class="quest-body">
-        <div class="quest-top">
-            <strong>@Quest.Title</strong>
-            <span class="quest-reward">+@Quest.XpReward XP · <span class="gold-text">+@Quest.GoldReward g</span></span>
-        </div>
-        <span class="muted small">@Quest.Description</span>
-        <div class="quest-progress">
-            <ProgressBar Value="Quest.Fraction" Label="@($"{Quest.Title} progress")" Class="thin" />
-            @if (Quest.CanClaim)
-            {
-                <button class="btn btn-claim" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">Claim</button>
-            }
-            else if (Quest.IsClaimed)
-            {
-                <span class="small claimed-label">Claimed</span>
-            }
-            else
-            {
-                <span class="small">@Quest.Progress/@Quest.Target</span>
-            }
-        </div>
+        <strong>@Quest.Title</strong>
+        <span class="muted small">@Quest.Description <span class="quest-count">@Math.Min(Quest.Progress, Quest.Target)/@Quest.Target</span></span>
+    </div>
+    <div class="quest-end">
+        <span class="quest-reward">+@Quest.XpReward XP <span class="gold-text">+@Quest.GoldReward g</span></span>
+        @if (Quest.CanClaim)
+        {
+            <button class="btn btn-claim btn-sm" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">Claim</button>
+        }
+        else if (Quest.IsClaimed)
+        {
+            <span class="small claimed-label">Claimed</span>
+        }
     </div>
 </li>
 

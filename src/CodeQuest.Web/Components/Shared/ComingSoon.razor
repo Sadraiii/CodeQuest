@@ -1,10 +1,10 @@
 @* Placeholder for sections that arrive in a later roadmap phase. *@
 <PageTitle>@Title · CodeQuest</PageTitle>
 
-<PageHeader Title="@Title" Eyebrow="@Eyebrow" Subtitle="@Subtitle" />
+<PageHeader Title="@Title" Subtitle="@Subtitle" />
 
 <section class="card coming-soon">
-    <div class="coming-soon-icon"><Icon Name="@IconName" Size="36" StrokeWidth="1.6" /></div>
+    <div class="coming-soon-icon"><Icon Name="@IconName" Size="36" /></div>
     <div>
         <span class="chip chip-accent"><Icon Name="lock" Size="14" /> Unlocks in Phase @Phase</span>
         <h2>@Headline</h2>
@@ -20,7 +20,6 @@
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
-    [Parameter] public string? Eyebrow { get; set; }
     [Parameter] public string? Subtitle { get; set; }
     [Parameter, EditorRequired] public string IconName { get; set; } = "";
     [Parameter, EditorRequired] public int Phase { get; set; }

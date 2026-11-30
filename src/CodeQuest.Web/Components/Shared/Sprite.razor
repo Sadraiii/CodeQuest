@@ -1,0 +1,223 @@
+@* Hand-drawn pixel sprites. Each sprite is a grid of letters, one letter per colour ("." is empty).
+   Scale is the size of one sprite pixel in CSS pixels, so the art always stays sharp. *@
+<svg class="sprite sprite-@Name @Class" width="@(art.Width * Scale)" height="@(art.Height * Scale)"
+     viewBox="0 0 @art.Width @art.Height" shape-rendering="crispEdges"
+     role="@(Label is null ? null : "img")" aria-label="@Label" aria-hidden="@(Label is null ? "true" : null)" focusable="false">
+    @foreach (var (color, d) in art.Layers)
+    {
+        <path fill="@color" d="@d" />
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public int Scale { get; set; } = 3;
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>When set, the sprite is announced as an image with this name; otherwise it is decorative.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    private Art art = Art.Empty;
+
+    protected override void OnParametersSet() => art = Get(Name);
+
+    public static bool Exists(string name) => Maps.ContainsKey(name);
+
+    /// <summary>The sprite for a hero class, or a hooded stranger when no class is chosen yet.</summary>
+    public static string ForClass(CodeQuest.Core.Entities.HeroClass heroClass) => heroClass switch
+    {
+        CodeQuest.Core.Entities.HeroClass.CodeMage => "hero-mage",
+        CodeQuest.Core.Entities.HeroClass.SharpKnight => "hero-knight",
+        CodeQuest.Core.Entities.HeroClass.WebWeaver => "hero-weaver",
+        CodeQuest.Core.Entities.HeroClass.ApiRanger => "hero-ranger",
+        _ => "hero-none",
+    };
+
+    private sealed record Art(int Width, int Height, IReadOnlyList<(string Color, string D)> Layers)
+    {
+        public static readonly Art Empty = new(1, 1, []);
+    }
+
+    private static readonly Dictionary<string, Art> Cache = new();
+
+    private static Art Get(string name)
+    {
+        if (!Maps.TryGetValue(name, out var rows)) { return Art.Empty; }
+        lock (Cache)
+        {
+            if (Cache.TryGetValue(name, out var cached)) { return cached; }
+            var layers = new Dictionary<char, System.Text.StringBuilder>();
+            for (var y = 0; y < rows.Length; y++)
+            {
+                var row = rows[y];
+                for (var x = 0; x < row.Length; x++)
+                {
+                    var c = row[x];
+                    if (!Palette.ContainsKey(c)) { continue; }
+                    var start = x;
+                    while (x + 1 < row.Length && row[x + 1] == c) { x++; }
+                    if (!layers.TryGetValue(c, out var sb)) { layers[c] = sb = new System.Text.StringBuilder(); }
+                    sb.Append('M').Append(start).Append(' ').Append(y).Append('h').Append(x - start + 1).Append("v1h-").Append(x - start + 1).Append('z');
+                }
+            }
+            var art = new Art(rows.Max(r => r.Length), rows.Length, layers.Select(l => (Palette[l.Key], l.Value.ToString())).ToList());
+            Cache[name] = art;
+            return art;
+        }
+    }
+
+    private static readonly Dictionary<char, string> Palette = new()
+    {
+        ['k'] = "#0b0c14", // outline
+        ['w'] = "#f4efe0", ['l'] = "#a3a1bb", ['L'] = "#5a5e80",
+        ['s'] = "#e8b48e", ['S'] = "#b07b58", ['h'] = "#5a3a24",
+        ['y'] = "#f2c14e", ['Y'] = "#a8761c",
+        ['p'] = "#9a7be0", ['P'] = "#4f3790",
+        ['m'] = "#e86fa8", ['M'] = "#9c3a6a",
+        ['g'] = "#7cc45a", ['G'] = "#3f7a2a",
+        ['b'] = "#5ec8e5", ['B'] = "#2a7d98",
+        ['r'] = "#e8613c", ['R'] = "#9e2f1a",
+        ['t'] = "#c9a46a", ['T'] = "#7a5a33",
+    };
+
+    private static readonly Dictionary<string, string[]> Maps = new()
+    {
+        ["hero-mage"] =
+        [
+            ".....kk.....",
+            "....kyyk....",
+            "...kyyyyk...",
+            "..kyyYyyyk..",
+            ".kkkkkkkkkk.",
+            "..kssssssk..",
+            "..kskssksk..",
+            "..kssssssk..",
+            "...kwwwwk...",
+            "..kbwwwwbk..",
+            ".kbbbwwbbbk.",
+            ".kbbbbbbbbk.",
+            "..kkbbbbkk..",
+            "...kk..kk...",
+        ],
+        ["hero-knight"] =
+        [
+            ".....kkk....",
+            "....kpppk...",
+            "...kkkkpk...",
+            "..kllllllk..",
+            "..klLLLLlk..",
+            "..klkkkklk..",
+            "..klLLLLlk..",
+            "...kllllk...",
+            "..kkkkkkkk..",
+            ".klpppppplk.",
+            ".klppyypplk.",
+            ".klpppppplk.",
+            "..kkLkkLkk..",
+            "...kk..kk...",
+        ],
+        ["hero-weaver"] =
+        [
+            "............",
+            "...kkkkkk...",
+            "..khhhhhhk..",
+            "..kmmmmmmk..",
+            "..khsssshk..",
+            "..kskssksk..",
+            "..kssssssk..",
+            "...ksSSsk...",
+            "..kkmmmmkk..",
+            ".kmmMmmMmmk.",
+            ".kmmmmmmmmk.",
+            "..kTTTTTTk..",
+            "..kkTkkTkk..",
+            "...kk..kk...",
+        ],
+        ["hero-ranger"] =
+        [
+            "....kkkk....",
+            "...kggggk...",
+            "..kggGGggk..",
+            ".kggkkkkggk.",
+            ".kgksssskgk.",
+            ".kgskssksgk.",
+            ".kgssssssgk.",
+            "..kgsSSsgk..",
+            "..kkggggkk..",
+            ".kggGggGggk.",
+            ".kggggggggk.",
+            "..kTTTTTTk..",
+            "..kkGkkGkk..",
+            "...kk..kk...",
+        ],
+        ["hero-none"] =
+        [
+            "....kkkk....",
+            "...kllllk...",
+            "..kllLLllk..",
+            ".kllkkkkllk.",
+            ".klkLLLLklk.",
+            ".kllLLLLllk.",
+            ".kllLLLLllk.",
+            "..klLLLLlk..",
+            "..kkllllkk..",
+            ".kllLllLllk.",
+            ".kllllllllk.",
+            "..kLLLLLLk..",
+            "..kkLkkLkk..",
+            "...kk..kk...",
+        ],
+        ["sage"] =
+        [
+            "....kkkk....",
+            "...kPPPPk...",
+            "..kPPyPPPk..",
+            ".kkkkkkkkkk.",
+            "..kssssssk..",
+            "..kskssksk..",
+            "..kwwsswwk..",
+            ".kwwwwwwwwk.",
+            ".kwwwwwwwwk.",
+            "kPkwwwwwwkPk",
+            "kPPkwwwwkPPk",
+            ".kkkkkkkkkk.",
+        ],
+        ["flame"] = ["...k...", "..krk..", ".krrok.", ".kroyk.", "krroyrk", "kryyyrk", ".krrrk.", "..kkk.."],
+        ["coin"] = [".kkkkk.", "kywyyYk", "kyyYyYk", "kyyYyYk", "kyyyyYk", ".kkkkk."],
+        ["gem"] = [".kkkkk.", "kbwbbBk", "kbbbbBk", ".kbbBk.", "..kBk..", "...k..."],
+        ["star"] = ["...k...", "..kyk..", "kkkykkk", "kyywyyk", ".kyyyk.", ".kykyk.", "kk...kk"],
+        ["chest"] =
+        [
+            ".kkkkkkkkkkkk.",
+            "kTttttttttttTk",
+            "kttttttttttttk",
+            "kkkkkkkkkkkkkk",
+            "kYyyyyykyyyyYk",
+            "kkkkkkywkkkkkk",
+            "kTtttttkwtttTk",
+            "kttttttkktttTk",
+            "kttttttttttttk",
+            "kTttttttttttTk",
+            ".kkkkkkkkkkkk.",
+        ],
+        ["skull"] = [".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk."],
+        ["boss"] =
+        [
+            "..kk......kk..",
+            ".krrk....krrk.",
+            ".krrrkkkkrrrk.",
+            "..krrrrrrrrk..",
+            ".krrRrrrrRrrk.",
+            "krrkykrrkykrrk",
+            "krrkkkrrkkkrrk",
+            "krrrrrrrrrrrrk",
+            ".krrwkwkwkrrk.",
+            ".krrrrrrrrrrk.",
+            "..krRrrrrRrk..",
+            "...kkkkkkkk...",
+        ],
+        ["crest"] = ["kkkkkkkkk", "kyyyyyyyk", "kykyyykyk", "kyykykyyk", "kykyyykyk", "kyyyyyyyk", ".kyyyyyk.", "..kyyyk..", "...kkk..."],
+        ["flag"] = ["k......", "kgggk..", "kgggggk", "kgggk..", "k......", "k......", "kk....."],
+        ["lock"] = ["..kkk..", ".kLLLk.", ".kk.kk.", "kkkkkkk", "klllllk", "kllklLk", "klllllk", "kkkkkkk"],
+    };
+}
