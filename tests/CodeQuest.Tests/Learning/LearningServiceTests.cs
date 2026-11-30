@@ -4,7 +4,9 @@ using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Tests.TestSupport;
+using CodeQuest.Infrastructure.Content;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeQuest.Tests.Learning;
 
@@ -54,7 +56,10 @@ public class LearningServiceTests
     [Fact]
     public async Task A_lesson_without_notes_goes_straight_to_its_trial()
     {
-        await using var db = await NewHeroAsync(new FixedTimeProvider(Start));
+        // Every lesson ships with notes now, so stand in a provider that has none for this one.
+        await using var db = await TestDatabase.CreateAsync(demoProgress: false, new FixedTimeProvider(Start),
+            services => services.AddSingleton<ILessonContentProvider>(new WithoutNotes("python", "testing-with-pytest")));
+        Assert.True((await db.Get<IHeroService>().CreateHeroAsync("Ada", HeroClass.CodeMage, Ct)).Success);
 
         var view = await db.Get<ILearningService>().GetLessonAsync("python", "testing-with-pytest", Ct);
 
@@ -215,5 +220,13 @@ public class LearningServiceTests
         Assert.Equal(0, (await learning.GetReviewAsync(Ct)).TotalCards);
         await using var context = await db.Get<IDbContextFactory<CodeQuestDbContext>>().CreateDbContextAsync(Ct);
         Assert.False(await context.LessonProgress.AnyAsync(Ct));
+    }
+
+    private sealed class WithoutNotes(string track, string lesson) : ILessonContentProvider
+    {
+        private readonly EmbeddedLessonContentProvider inner = new();
+
+        public LessonContent? Find(string trackSlug, string lessonSlug) =>
+            trackSlug == track && lessonSlug == lesson ? null : inner.Find(trackSlug, lessonSlug);
     }
 }

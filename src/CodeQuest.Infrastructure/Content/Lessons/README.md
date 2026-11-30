@@ -27,6 +27,8 @@ hint: Python works out `40 + 2` before `print` ever sees it.
 why: Arguments are evaluated first, so `print` receives `"XP:"` and `42`, and joins them with a space.
 ````
 
+A check can show code: put a fenced code block straight after the `?>` line, before the options.
+
 Rules the tests enforce: the file starts with a `##` step, every step has text, a check has at
 least two options and exactly one `+`, and both `hint:` and `why:` are present. Raw HTML is escaped.
 

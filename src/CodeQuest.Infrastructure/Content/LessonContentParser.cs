@@ -90,8 +90,19 @@ public static class LessonContentParser
         var correct = new List<int>();
         string? hint = null;
         string? why = null;
+        string? code = null;
 
-        foreach (var raw in lines.Skip(1))
+        // An optional fenced code block may follow the prompt, before the options.
+        var rest = lines.Skip(1).SkipWhile(l => l.Trim().Length == 0).ToList();
+        if (rest.Count > 0 && rest[0].TrimStart().StartsWith("```", StringComparison.Ordinal))
+        {
+            var close = rest.FindIndex(1, l => l.Trim() == "```");
+            if (close < 0) { throw Error(source, "The quick check's code block is never closed."); }
+            code = RenderBlock(string.Join('\n', rest[..(close + 1)])).Trim();
+            rest = rest[(close + 1)..];
+        }
+
+        foreach (var raw in rest)
         {
             var line = raw.Trim();
             if (line.Length == 0) { continue; }
@@ -119,7 +130,7 @@ public static class LessonContentParser
         if (correct.Count != 1) { throw Error(source, "A quick check needs exactly one '+' (correct) option."); }
         if (hint is null || why is null) { throw Error(source, "A quick check needs 'hint:' and 'why:' lines."); }
 
-        return new QuickCheck(Inline(prompt), options, correct[0], hint, why);
+        return new QuickCheck(Inline(prompt), options, correct[0], hint, why, code);
     }
 
     /// <summary>Renders a Markdown block (paragraphs, code, tables) to HTML, with raw HTML escaped.</summary>
