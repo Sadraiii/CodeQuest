@@ -17,13 +17,17 @@
         @if (hero is { IsCreated: true })
         {
             <div class="hud">
-                <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak)">
+                <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak, hero.StreakFreezes)">
                     <Sprite Name="flame" Scale="3" /> @hero.Streak.Days
                     <span class="visually-hidden">day streak</span>
                 </span>
                 <span class="hud-stat gold" title="Gold">
                     <Sprite Name="coin" Scale="3" /> @Formatting.Number(hero.Gold)
                     <span class="visually-hidden">gold</span>
+                </span>
+                <span class="hud-stat gems" title="Gems: earned from code tasks, bosses and chapter chests">
+                    <Sprite Name="gem" Scale="3" /> @Formatting.Number(hero.Gems)
+                    <span class="visually-hidden">gems</span>
                 </span>
                 <a class="hud-hero" href="/character" title="@($"{hero.Name}, level {hero.Level.Level} {hero.Level.Title}. Open the character sheet")">
                     <span class="hud-level">Lv @hero.Level.Level</span>
@@ -82,12 +86,12 @@
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
 
-    private static string StreakTitle(StreakInfo streak) => streak.State switch
+    private static string StreakTitle(StreakInfo streak, int freezes) => streak.State switch
     {
         StreakState.Safe => $"{streak.Days}-day streak. You've practised today!",
         StreakState.AtRisk => $"{streak.Days}-day streak. Practise today to keep it going.",
         _ => "No streak yet. Clear a lesson to start one.",
-    };
+    } + (freezes > 0 ? $" Streak freezes: {freezes}." : "");
 
     public void Dispose()
     {

@@ -51,21 +51,32 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         return LessonContentParser.RenderInline(hint);
     }
 
-    public async Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default)
+    public async Task<GameResult> RevealSolutionAsync(string slug, bool spendGem = false, CancellationToken cancellationToken = default)
     {
-        _ = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
+        var outcome = new GameOutcome();
         if (!CanRevealSolution(progress))
         {
-            return GameResult.Fail($"Give it {ChallengeRules.FailuresBeforeSolution} real tries first, and use the hints.");
+            if (!spendGem)
+            {
+                return GameResult.Fail($"Give it {ChallengeRules.FailuresBeforeSolution} real tries first, and use the hints.");
+            }
+
+            if (learner.Gems < GemRules.SolutionPeekCost)
+            {
+                return GameResult.Fail($"Peeking early costs {GemRules.SolutionPeekCost} gem.");
+            }
+
+            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, $"Peeked at: {challenge.Title}", time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost);
         }
 
         progress.SolutionRevealed = true;
         await db.SaveChangesAsync(cancellationToken);
-        return GameResult.Ok(GameOutcome.Empty);
+        return GameResult.Ok(outcome);
     }
 
     public async Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default)
@@ -114,7 +125,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"{(LessonExerciseCatalog.Find(slug) is null ? "Challenge" : "Code task")}: {challenge.Title}", now, game);
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"{(LessonExerciseCatalog.Find(slug) is null ? "Challenge" : "Code task")}: {challenge.Title}", now, game,
+                gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems);
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
         }

@@ -35,7 +35,11 @@ public interface IChallengeService
     Task<IReadOnlyList<ChallengeSummaryView>> GetChallengesAsync(CancellationToken cancellationToken = default);
     Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default);
     Task<string?> RevealHintAsync(string slug, CancellationToken cancellationToken = default);
-    Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Reveals the solution once the learner has failed enough times. With <paramref name="spendGem"/>,
+    /// pays <see cref="GemRules.SolutionPeekCost"/> gems to see it sooner. Either way the task then pays no XP.
+    /// </summary>
+    Task<GameResult> RevealSolutionAsync(string slug, bool spendGem = false, CancellationToken cancellationToken = default);
     Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default);
 }
 

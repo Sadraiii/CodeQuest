@@ -43,6 +43,24 @@ public interface IGameService
 
     Task<IReadOnlyList<QuestStatusView>> GetQuestBoardAsync(CancellationToken cancellationToken = default);
     Task<GameResult> ClaimQuestAsync(int questId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every chapter chest in every region, in track and chapter order.</summary>
+    Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Opens a chest whose lessons are all cleared. Each chest opens once.</summary>
+    Task<GameResult> OpenChestAsync(string trackSlug, int chapter, CancellationToken cancellationToken = default);
+
+    /// <summary>Buys one streak freeze for gems, up to <see cref="GemRules.MaxStreakFreezes"/>.</summary>
+    Task<GameResult> BuyStreakFreezeAsync(CancellationToken cancellationToken = default);
+}
+
+/// <param name="Chapter">1-based chapter within the track.</param>
+/// <param name="Cleared">Lessons of this chapter the learner has cleared.</param>
+public sealed record ChestView(
+    string TrackSlug, string TrackName, string AccentColor, int Chapter,
+    IReadOnlyList<string> LessonTitles, int Cleared, bool Opened)
+{
+    public bool Ready => !Opened && Cleared >= LessonTitles.Count;
 }
 
 public sealed record AttributeView(string Name, string TrackName, string TrackSlug, string AccentColor, int Value, bool Home)

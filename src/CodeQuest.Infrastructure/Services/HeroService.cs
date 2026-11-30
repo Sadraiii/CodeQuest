@@ -66,6 +66,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         learner.EquippedFrameId = null;
         learner.TotalXp = 0;
         learner.Gold = 0;
+        learner.Gems = 0;
+        learner.StreakFreezes = 0;
         learner.CurrentStreak = 0;
         learner.LongestStreak = 0;
         learner.LastActiveOn = null;
@@ -80,6 +82,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await db.LessonProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ReviewCards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChallengeProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.ChestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         return GameResult.Ok(GameOutcome.Empty);
     }
 

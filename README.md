@@ -10,7 +10,7 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-206%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-217%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard in the pixel RPG look: the next lesson with your hero, the winding path of the current region, all paths, daily quests, the next boss and the adventure log" width="100%" />
@@ -129,11 +129,20 @@ dotnet test
 - **Code tasks.** After the notes, every lesson asks you to write a small program in a split view: the task on the left, the editor on the right. **Run** tries it on the first example; **Submit** checks it against every test, including hidden ones. Pass them all to unlock the trial. Hints and the solution work as in the forge.
 - **Lesson trials.** Each lesson ends with a trial question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
 - **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
+- **Gems and chests.** Gems are the rare currency. You earn 1 for each code task or forge challenge you pass without revealing the solution, 3 for a boss's first defeat, and 2 (plus 30 gold) from each chapter chest. Every region is split into chapters of three lessons, and clearing a chapter unlocks its chest on the dashboard. Spend gems on a **streak freeze** (3 gems, hold up to 2; each covers one missed day automatically) or to **peek at a solution early** (1 gem, and the task then pays no XP).
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
 - **Spaced review.** Every cleared lesson becomes a card in the **Training Grounds**. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
 - **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's new: gems and chapter chests
+
+- **Gems** sit next to gold in the top bar. They come only from real work: passing a code task or forge challenge without revealing its solution (+1), beating a boss for the first time (+3) and opening chapter chests (+2).
+- **Chapter chests**: every region is split into chapters of three lessons (14 chests in all). Clear a chapter and its chest appears, bobbing, on the dashboard. Each opens once, for 30 gold and 2 gems.
+- **Streak freezes** (Armory → Supplies, 3 gems, hold up to 2): miss a day and a freeze is used automatically the next time you practise, so the streak carries on. The flame in the top bar stays lit while your freezes still cover the gap.
+- **Peek early** (1 gem): see a task's solution before your two tries are up. As with any revealed solution, the task then pays no XP.
+- Every gem gained or spent is written to the reward ledger, and resetting progress clears gems, freezes and opened chests.
 
 ## What's new: code in every lesson
 
@@ -283,7 +292,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), next: gems and chests, a hint-asking Sage, weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
+| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), next: a hint-asking Sage, weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

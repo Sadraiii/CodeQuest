@@ -185,7 +185,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             var reward = RewardRules.ForBoss(boss, HeroClasses.IsHomeTrack(learner.Class, boss.Track!.Slug), firstVictory);
 
             db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = boss.Id, DefeatedAtUtc = now, HeartsLeft = hearts });
-            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Boss, $"Defeated {boss.Name}", now, outcome);
+            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Boss, $"Defeated {boss.Name}", now, outcome,
+                gems: firstVictory ? GemRules.BossFirstWinGems : 0);
 
             if (boss.LootItem is { } loot && !await db.Inventory.AnyAsync(i => i.LearnerId == learner.Id && i.ItemId == loot.Id, cancellationToken))
             {
@@ -226,6 +227,66 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         RewardEngine.Grant(db, learner, status.XpReward, status.GoldReward, RewardSource.Quest, $"Quest: {status.Title}", now, outcome);
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
         return GameResult.Ok(outcome);
+    }
+
+    // ---------- Chests and supplies ----------
+
+    public async Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        return await LoadChestsAsync(db, learner.Id, cancellationToken);
+    }
+
+    public async Task<GameResult> OpenChestAsync(string trackSlug, int chapter, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var chest = (await LoadChestsAsync(db, learner.Id, cancellationToken)).FirstOrDefault(c => c.TrackSlug == trackSlug && c.Chapter == chapter);
+
+        if (chest is null) { return GameResult.Fail("That chest doesn't exist."); }
+        if (chest.Opened) { return GameResult.Fail("You've already opened this chest."); }
+        if (!chest.Ready) { return GameResult.Fail("Clear every lesson in this chapter to open its chest."); }
+
+        var now = time.GetUtcNow().UtcDateTime;
+        var trackId = await db.Tracks.Where(t => t.Slug == trackSlug).Select(t => t.Id).SingleAsync(cancellationToken);
+        var outcome = new GameOutcome();
+        db.ChestClaims.Add(new ChestClaim { LearnerId = learner.Id, TrackId = trackId, Chapter = chapter, OpenedAtUtc = now });
+        RewardEngine.Grant(db, learner, 0, GemRules.ChestGold, RewardSource.Chest, $"Chest: {chest.TrackName}, chapter {chapter}", now, outcome, GemRules.ChestGems);
+        await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, LearnerClock.Today(time), now, outcome, cancellationToken);
+        return GameResult.Ok(outcome);
+    }
+
+    public async Task<GameResult> BuyStreakFreezeAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+
+        if (learner.StreakFreezes >= GemRules.MaxStreakFreezes) { return GameResult.Fail($"You can hold {GemRules.MaxStreakFreezes} streak freezes at most."); }
+        if (learner.Gems < GemRules.StreakFreezeCost) { return GameResult.Fail($"A streak freeze costs {GemRules.StreakFreezeCost} gems."); }
+
+        var outcome = new GameOutcome();
+        learner.StreakFreezes++;
+        RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, "Bought a streak freeze", time.GetUtcNow().UtcDateTime, outcome, -GemRules.StreakFreezeCost);
+        await db.SaveChangesAsync(cancellationToken);
+        return GameResult.Ok(outcome);
+    }
+
+    private static async Task<IReadOnlyList<ChestView>> LoadChestsAsync(CodeQuestDbContext db, int learnerId, CancellationToken ct)
+    {
+        var tracks = await db.Tracks.AsNoTracking().Include(t => t.Lessons).OrderBy(t => t.SortOrder).ToListAsync(ct);
+        var cleared = (await db.LessonCompletions.Where(c => c.LearnerId == learnerId).Select(c => c.LessonId).ToListAsync(ct)).ToHashSet();
+        var opened = (await db.ChestClaims.Where(c => c.LearnerId == learnerId).Select(c => new { c.TrackId, c.Chapter }).ToListAsync(ct))
+            .Select(c => (c.TrackId, c.Chapter)).ToHashSet();
+
+        return [.. tracks.SelectMany(track => track.Lessons
+            .OrderBy(l => l.Order)
+            .Chunk(GemRules.ChapterSize)
+            .Select((lessons, i) => new ChestView(
+                track.Slug, track.Name, track.AccentColor, i + 1,
+                [.. lessons.Select(l => l.Title)],
+                lessons.Count(l => cleared.Contains(l.Id)),
+                opened.Contains((track.Id, i + 1)))))];
     }
 
     internal static QuestionView ToQuestionView(Question question) =>

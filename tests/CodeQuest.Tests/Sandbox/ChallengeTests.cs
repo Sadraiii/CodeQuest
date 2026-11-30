@@ -115,10 +115,10 @@ public class ChallengeTests
         Assert.Contains("switch expression", await service.RevealHintAsync(slug, Ct), StringComparison.Ordinal);
         Assert.Single((await service.GetChallengeAsync(slug, Ct))!.RevealedHints);
 
-        Assert.False((await service.RevealSolutionAsync(slug, Ct)).Success);
+        Assert.False((await service.RevealSolutionAsync(slug, cancellationToken: Ct)).Success);
         await service.SubmitAsync(slug, challenge.StarterCode, Ct);
         await service.SubmitAsync(slug, challenge.StarterCode, Ct);
-        Assert.True((await service.RevealSolutionAsync(slug, Ct)).Success);
+        Assert.True((await service.RevealSolutionAsync(slug, cancellationToken: Ct)).Success);
         Assert.Equal(challenge.Solution, (await service.GetChallengeAsync(slug, Ct))!.Solution);
 
         // Passing after seeing the solution counts as cleared, but pays nothing.

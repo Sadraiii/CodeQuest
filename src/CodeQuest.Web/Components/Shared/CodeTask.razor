@@ -64,6 +64,10 @@
             else
             {
                 <p class="small muted"><Icon Name="lock" Size="12" /> The solution unlocks after @ChallengeRules.FailuresBeforeSolution tries (@failed so far).</p>
+                @if (!summary.IsCompleted && (Player.Hero?.Gems ?? 0) >= GemRules.SolutionPeekCost)
+                {
+                    <button class="btn btn-ghost btn-sm" @onclick="PeekAsync"><Sprite Name="gem" Scale="2" /> Peek now for @GemRules.SolutionPeekCost gem (no XP)</button>
+                }
             }
         </div>
     </aside>
@@ -258,6 +262,15 @@
         {
             hints.Add(hint);
         }
+    }
+
+    private async Task PeekAsync()
+    {
+        var peek = await Challenges.RevealSolutionAsync(Slug, spendGem: true);
+        if (!peek.Success) { return; }
+
+        solution = (await Challenges.GetChallengeAsync(Slug))?.Solution;
+        await Player.ApplyAsync(peek.Outcome);
     }
 
     private async Task SolutionAsync()
