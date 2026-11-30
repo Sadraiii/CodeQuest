@@ -799,6 +799,10 @@ kbd { display: inline-block; padding: 0 0.35rem; font-family: var(--font-mono); 
 .challenge-layout { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; }
 .challenge-brief { display: grid; gap: 0.75rem; box-shadow: inset 0 6px 0 var(--accent), var(--drop); padding-top: 1.6rem; }
 .challenge-brief h1 { font-size: 2.4rem; }
+.code-step-head { display: flex; align-items: center; gap: 0.9rem; }
+.code-step-head h1 { font-size: 2rem; }
+.code-step-head .eyebrow { margin: 0; }
+.challenge-work .lesson-nav { margin-top: 0.25rem; }
 .small-title { margin: 0.5rem 0 0; font-size: 1.3rem; display: flex; align-items: center; gap: 0.4rem; }
 .examples { display: grid; gap: 0.5rem; }
 .example, .test-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; }

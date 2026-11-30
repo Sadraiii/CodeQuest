@@ -290,5 +290,6 @@ public static class ChallengeCatalog
             ]),
     ];
 
-    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug);
+    /// <summary>Finds a forge challenge or a lesson code task by slug.</summary>
+    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug);
 }

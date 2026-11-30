@@ -1,13 +1,18 @@
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Game;
 
 namespace CodeQuest.Core.Learning;
 
 /// <summary>Everything the lesson player needs: the notes, the trial, and where the learner left off.</summary>
 /// <param name="Steps">The lesson's notes. Empty when notes haven't been written yet: the player goes straight to the trial.</param>
-/// <param name="ResumeStep">The step to open on. Equal to <c>Steps.Count</c> means the trial.</param>
-public sealed record LessonPlayerView(LessonTrialView Trial, IReadOnlyList<LessonStep> Steps, int ResumeStep)
+/// <param name="ResumeStep">The step to open on. Equal to <see cref="TrialStep"/> means the trial.</param>
+/// <param name="CodeTask">The lesson's code task, shown as the step after the notes. Null when the lesson has none.</param>
+public sealed record LessonPlayerView(LessonTrialView Trial, IReadOnlyList<LessonStep> Steps, int ResumeStep, ChallengeView? CodeTask = null)
 {
-    public int TrialStep => Steps.Count;
+    /// <summary>The code task's step, right after the notes. Only meaningful when <see cref="CodeTask"/> is set.</summary>
+    public int CodeStep => Steps.Count;
+
+    public int TrialStep => Steps.Count + (CodeTask is null ? 0 : 1);
 }
 
 public sealed record ReviewCardView(
