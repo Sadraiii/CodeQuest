@@ -55,7 +55,7 @@ public sealed class ToastService
     internal static Toast? ToToast(GameEvent gameEvent) => gameEvent switch
     {
         RewardGained r => new Toast(Guid.NewGuid(), ToastKind.Reward, Rewards(r.Xp, r.Gold), r.Reason, "star"),
-        LeveledUp l => new Toast(Guid.NewGuid(), ToastKind.LevelUp, $"Level {l.Level}!", $"You are now a{(StartsWithVowel(l.Title) ? "n" : "")} {l.Title}.", "crown"),
+        LeveledUp l => new Toast(Guid.NewGuid(), ToastKind.LevelUp, $"Level {l.Level}!", LevelUpMessage(l), "crown"),
         StreakExtended s => new Toast(Guid.NewGuid(), ToastKind.Streak, $"{s.Days}-day streak", "Your flame burns brighter.", "flame"),
         AchievementUnlocked a => new Toast(Guid.NewGuid(), ToastKind.Achievement, $"Achievement: {a.Name}", a.Description, a.Icon, a.Rarity),
         LootDropped d => new Toast(Guid.NewGuid(), ToastKind.Loot, $"New {d.Kind.ToString().ToLowerInvariant()}: {d.Name}", $"{d.Rarity} · find it in the Armory", "gem", d.Rarity),
@@ -70,4 +70,10 @@ public sealed class ToastService
     };
 
     private static bool StartsWithVowel(string text) => text.Length > 0 && "AEIOU".Contains(char.ToUpperInvariant(text[0]), StringComparison.Ordinal);
+
+    /// <summary>Announces a new rank only when the level-up actually reached one.</summary>
+    private static string LevelUpMessage(LeveledUp l) =>
+        l.Level > 1 && CodeQuest.Core.Progression.LevelCalculator.TitleFor(l.Level - 1) == l.Title
+            ? "Your power grows."
+            : $"You are now a{(StartsWithVowel(l.Title) ? "n" : "")} {l.Title}.";
 }

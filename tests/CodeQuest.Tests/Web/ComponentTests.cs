@@ -80,4 +80,16 @@ public class ToastServiceTests
         service.Dismiss(service.Toasts[0].Id);
         Assert.Equal(2, service.Toasts.Count);
     }
+
+    [Fact]
+    public void A_level_up_without_a_new_rank_does_not_claim_one()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        var outcome = new CodeQuest.Core.Game.GameOutcome();
+        outcome.Add(new CodeQuest.Core.Game.LeveledUp(2, "Novice"));
+
+        service.Show(outcome);
+
+        Assert.Equal("Your power grows.", Assert.Single(service.Toasts).Message);
+    }
 }
