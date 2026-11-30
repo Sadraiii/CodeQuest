@@ -32,22 +32,40 @@
             <p class="small muted"><Icon Name="lock" Size="12" /> Plus @view.HiddenTestCount hidden @(view.HiddenTestCount == 1 ? "test" : "tests"), so make it work for any input.</p>
         }
 
-        <div class="hint-box">
-            <h2 class="section-title small-title"><Icon Name="lightbulb" Size="16" /> Hints</h2>
-            @if (hints.Count == 0)
+        <div class="hint-box sage-box">
+            <div class="sage-head">
+                <Sprite Name="sage" Scale="4" Label="The Sage" />
+                <div>
+                    <h2 class="section-title small-title">Ask the Sage</h2>
+                    <ol class="sage-ladder" aria-label="How much help so far">
+                        <li class="@(Rung >= 1 ? "on" : null)">Look closer</li>
+                        <li class="@(Rung >= 2 ? "on" : null)">Hints @hints.Count/@view.HintCount</li>
+                        <li class="@(Rung >= 3 ? "on" : null)">Solution</li>
+                    </ol>
+                </div>
+            </div>
+            @if (talk.Count == 0)
             {
-                <p class="small muted">Stuck? Hints are free and don't cost XP.</p>
+                <p class="small muted">Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP.</p>
             }
-            <ol class="hint-list">
-                @foreach (var hint in hints)
+            <ol class="sage-talk" aria-live="polite">
+                @foreach (var line in talk)
                 {
-                    <li>@((MarkupString)hint)</li>
+                    <li class="sage-line @(line.Hint ? "is-hint" : null)">
+                        @if (line.Hint) { <span class="sage-tag">Hint</span> }
+                        <span>@((MarkupString)line.Html)</span>
+                    </li>
                 }
             </ol>
-            @if (hints.Count < view.HintCount)
-            {
-                <button class="btn btn-ghost btn-sm" @onclick="HintAsync"><Icon Name="lightbulb" Size="14" /> Show hint @(hints.Count + 1) of @view.HintCount</button>
-            }
+            <div class="sage-actions">
+                <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? "Change your code and Submit or Run again, then ask" : null)">
+                    <Sprite Name="sage" Scale="2" /> @(result is null ? "Where do I start?" : "What went wrong?")
+                </button>
+                @if (hints.Count < view.HintCount)
+                {
+                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync"><Icon Name="lightbulb" Size="14" /> Deeper hint @(hints.Count + 1) of @view.HintCount</button>
+                }
+            </div>
         </div>
 
         <div class="solution-box">
@@ -193,6 +211,9 @@
         view = View;
         hints.Clear();
         hints.AddRange(view.RevealedHints);
+        talk.Clear();
+        talk.AddRange(view.RevealedHints.Select(h => new SageLine(h, Hint: true)));
+        answeredFor = null;
         solution = view.Solution;
         canRevealSolution = view.CanRevealSolution;
         failed = view.FailedSubmissions;
@@ -261,8 +282,32 @@
         if (await Challenges.RevealHintAsync(Slug) is { } hint)
         {
             hints.Add(hint);
+            talk.Add(new SageLine(hint, Hint: true));
         }
     }
+
+    private sealed record SageLine(string Html, bool Hint = false);
+
+    private static readonly object NoAttempt = new();
+    private readonly List<SageLine> talk = [];
+    private object? answeredFor;
+
+    /// <summary>How far up the help ladder the learner has gone: look closer, then hints, then the solution.</summary>
+    private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : 1;
+
+    /// <summary>The Sage only comments once on each attempt, so asking again needs a new Submit.</summary>
+    private bool AlreadyAnswered => answeredFor is not null && answeredFor == (result ?? NoAttempt);
+
+    private void AskSage()
+    {
+        if (AlreadyAnswered) { return; }
+        answeredFor = result ?? NoAttempt;
+        talk.Add(new SageLine(SageHtml(Sage.Diagnose(result, view.Summary.Language))));
+    }
+
+    /// <summary>Encodes the Sage's plain text and turns `backticks` into code.</summary>
+    private static string SageHtml(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(System.Net.WebUtility.HtmlEncode(text), "`([^`]+)`", "<code>$1</code>");
 
     private async Task PeekAsync()
     {
