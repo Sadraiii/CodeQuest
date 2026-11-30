@@ -1,0 +1,280 @@
+@* A code task: the brief (description, examples, hints, solution) beside an editor with Run and Submit.
+   Used by forge challenges and by the code step of every lesson. *@
+@inject IChallengeService Challenges
+@inject ICodeRunner Runner
+@inject PlayerState Player
+
+@{ var summary = view.Summary; }
+<div class="challenge-layout" style="--accent: @summary.AccentColor">
+    <aside class="card challenge-brief">
+        @Header
+        <div class="meta-row">
+            <span class="chip difficulty-@summary.Difficulty.ToString().ToLowerInvariant()">@summary.Difficulty</span>
+            <span class="chip chip-xp"><Icon Name="star" Size="14" /> +@RewardRules.WithClassBonus(summary.XpReward, view.HomeTrack) XP</span>
+            @if (view.HomeTrack) { <span class="chip chip-accent">Class bonus +10%</span> }
+            @if (summary.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> @PassedLabel</span> }
+        </div>
+
+        <div class="lesson-prose">@((MarkupString)view.DescriptionHtml)</div>
+
+        <h2 class="section-title small-title">Examples</h2>
+        <div class="examples">
+            @foreach (var test in view.VisibleTests)
+            {
+                <div class="example">
+                    <div><span class="example-label">Input</span><pre>@Show(test.Input)</pre></div>
+                    <div><span class="example-label">Output</span><pre>@test.ExpectedOutput</pre></div>
+                </div>
+            }
+        </div>
+        @if (view.HiddenTestCount > 0)
+        {
+            <p class="small muted"><Icon Name="lock" Size="12" /> Plus @view.HiddenTestCount hidden @(view.HiddenTestCount == 1 ? "test" : "tests"), so make it work for any input.</p>
+        }
+
+        <div class="hint-box">
+            <h2 class="section-title small-title"><Icon Name="lightbulb" Size="16" /> Hints</h2>
+            @if (hints.Count == 0)
+            {
+                <p class="small muted">Stuck? Hints are free and don't cost XP.</p>
+            }
+            <ol class="hint-list">
+                @foreach (var hint in hints)
+                {
+                    <li>@((MarkupString)hint)</li>
+                }
+            </ol>
+            @if (hints.Count < view.HintCount)
+            {
+                <button class="btn btn-ghost btn-sm" @onclick="HintAsync"><Icon Name="lightbulb" Size="14" /> Show hint @(hints.Count + 1) of @view.HintCount</button>
+            }
+        </div>
+
+        <div class="solution-box">
+            @if (solution is not null)
+            {
+                <h2 class="section-title small-title"><Icon Name="scroll" Size="16" /> Solution</h2>
+                <pre class="code-block"><code>@solution</code></pre>
+                @if (!summary.IsCompleted) { <p class="small muted">Type it out yourself to make it stick. Passing now earns no XP.</p> }
+            }
+            else if (canRevealSolution)
+            {
+                <button class="btn btn-ghost btn-sm" @onclick="SolutionAsync"><Icon Name="scroll" Size="14" /> Reveal the solution (no XP)</button>
+            }
+            else
+            {
+                <p class="small muted"><Icon Name="lock" Size="12" /> The solution unlocks after @ChallengeRules.FailuresBeforeSolution tries (@failed so far).</p>
+            }
+        </div>
+    </aside>
+
+    <section class="card challenge-work" aria-labelledby="work-title">
+        <header class="card-header forge-toolbar">
+            <h2 id="work-title"><Icon Name="code" /> main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
+            <button class="btn btn-ghost btn-sm" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="14" /> Reset</button>
+        </header>
+
+        <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
+                    Height="340" OnRunRequested="SubmitAsync" />
+
+        <div class="forge-actions">
+            <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="Runs your code on the first example and shows the console"><Icon Name="play" Size="16" /> Run</button>
+            <button class="btn btn-primary" @onclick="SubmitAsync" disabled="@busy" title="Checks your code against every test (Ctrl+Enter)"><Icon Name="swords" Size="16" /> Submit</button>
+        </div>
+
+        @if (result is not null)
+        {
+            <div class="feedback @(result.Passed ? "feedback-success" : "feedback-hint")" role="status">
+                <Icon Name="@(result.Passed ? "check-circle" : "lightbulb")" Size="18" />
+                <div>
+                    @if (result.Passed)
+                    {
+                        <strong>@(result.FirstClear ? ClearedText : "All tests pass.")</strong>
+                        <span> Every test produced the right output.</span>
+                    }
+                    else if (result.Status == RunStatus.CompileError)
+                    {
+                        <strong>It doesn't compile yet.</strong> <span>Fix the errors marked in the editor, then try again.</span>
+                    }
+                    else if (result.Status == RunStatus.Unavailable)
+                    {
+                        <strong>Can't run code right now.</strong> <span>@result.Message</span>
+                    }
+                    else
+                    {
+                        <strong>@result.Tests.Count(t => t.Passed) of @result.Tests.Count tests pass.</strong>
+                        <span> Compare your output with what's expected below.</span>
+                    }
+                </div>
+            </div>
+
+            @foreach (var d in result.Compilation)
+            {
+                <button class="diag diag-@d.Severity.ToString().ToLowerInvariant()" @onclick="() => RevealAsync(d)">
+                    <Icon Name="x-circle" Size="14" /> <span>Line @d.Line, col @d.Column · @d.Code</span> <span class="diag-message">@d.Message</span>
+                </button>
+            }
+
+            @if (result.Tests.Count > 0 && result.Status != RunStatus.CompileError)
+            {
+                <ol class="test-results">
+                    @foreach (var test in result.Tests)
+                    {
+                        <li class="test-result @(test.Passed ? "pass" : "fail")">
+                            <div class="test-head">
+                                <Icon Name="@(test.Passed ? "check-circle" : "x-circle")" Size="16" />
+                                <strong>Test @test.Number@(test.Hidden ? " (hidden)" : "")</strong>
+                                @if (!test.Passed && test.Status != RunStatus.Success) { <span class="chip chip-warn">@StatusText(test.Status)</span> }
+                            </div>
+                            @if (!test.Passed && !test.Hidden)
+                            {
+                                <div class="test-diff">
+                                    <div><span class="example-label">Input</span><pre>@Show(test.Input ?? "")</pre></div>
+                                    <div><span class="example-label">Expected</span><pre>@test.Expected</pre></div>
+                                    <div><span class="example-label">Your output</span><pre>@(test.Actual.Length == 0 ? "(nothing)" : test.Actual)</pre></div>
+                                </div>
+                            }
+                            @if (!test.Passed && test.Stderr.Length > 0 && !test.Hidden)
+                            {
+                                <pre class="run-stderr">@test.Stderr</pre>
+                            }
+                        </li>
+                    }
+                </ol>
+            }
+        }
+        else
+        {
+            <RunConsole Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
+        }
+
+        @Footer
+    </section>
+</div>
+
+@code {
+    /// <summary>The task to show. Re-read whenever its slug changes.</summary>
+    [Parameter, EditorRequired] public ChallengeView View { get; set; } = default!;
+
+    /// <summary>Badge, eyebrow and title, shown at the top of the brief.</summary>
+    [Parameter] public RenderFragment? Header { get; set; }
+
+    /// <summary>Extra content under the results, such as the lesson's "on to the trial" button.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    [Parameter] public string PassedLabel { get; set; } = "Passed";
+    [Parameter] public string ClearedText { get; set; } = "Task cleared!";
+    [Parameter] public int EditorHeight { get; set; } = 340;
+
+    /// <summary>Raised the first time the learner passes every test.</summary>
+    [Parameter] public EventCallback<SubmissionResult> OnCleared { get; set; }
+
+    private string Slug => view.Summary.Slug;
+    private ChallengeView view = default!;
+    private string? shownSlug;
+    private CodeEditor? editor;
+    private readonly List<string> hints = [];
+    private string? solution;
+    private bool canRevealSolution;
+    private int failed;
+    private SubmissionResult? result;
+    private RunOutcome? tryOutcome;
+    private bool busy;
+
+    protected override void OnParametersSet()
+    {
+        // Only reset when a different task arrives, so a parent re-render keeps the learner's results.
+        if (shownSlug == View.Summary.Slug) { return; }
+        shownSlug = View.Summary.Slug;
+        view = View;
+        hints.Clear();
+        hints.AddRange(view.RevealedHints);
+        solution = view.Solution;
+        canRevealSolution = view.CanRevealSolution;
+        failed = view.FailedSubmissions;
+        result = null;
+        tryOutcome = null;
+    }
+
+    private static string Show(string input) => input.Length == 0 ? "(none)" : input.TrimEnd('\n');
+
+    private static string StatusText(RunStatus status) => status switch
+    {
+        RunStatus.RuntimeError => "Crashed",
+        RunStatus.TimedOut => "Too slow",
+        RunStatus.MemoryLimit => "Too much memory",
+        RunStatus.OutputLimit => "Too much output",
+        _ => status.ToString(),
+    };
+
+    private async Task SubmitAsync()
+    {
+        if (busy || editor is null) { return; }
+        busy = true;
+        StateHasChanged();
+        try
+        {
+            var code = await editor.GetCodeAsync();
+            result = await Challenges.SubmitAsync(Slug, code);
+            failed = result.FailedSubmissions;
+            canRevealSolution = result.CanRevealSolution;
+            await editor.ShowDiagnosticsAsync(result.Compilation);
+            if (result.FirstClear)
+            {
+                view = view with { Summary = view.Summary with { IsCompleted = true } };
+                solution ??= (await Challenges.GetChallengeAsync(Slug))?.Solution;
+                await Player.ApplyAsync(result.Outcome);
+                await OnCleared.InvokeAsync(result);
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task TryAsync()
+    {
+        if (busy || editor is null) { return; }
+        busy = true;
+        result = null;
+        StateHasChanged();
+        try
+        {
+            var code = await editor.GetCodeAsync();
+            var input = view.VisibleTests.FirstOrDefault()?.Input ?? "";
+            tryOutcome = await Runner.RunAsync(view.Summary.Language, code, [input]);
+            await editor.ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task HintAsync()
+    {
+        if (await Challenges.RevealHintAsync(Slug) is { } hint)
+        {
+            hints.Add(hint);
+        }
+    }
+
+    private async Task SolutionAsync()
+    {
+        if (!(await Challenges.RevealSolutionAsync(Slug)).Success) { return; }
+
+        solution = (await Challenges.GetChallengeAsync(Slug))?.Solution;
+    }
+
+    private async Task ResetAsync()
+    {
+        if (editor is null) { return; }
+        await editor.SetCodeAsync(view.StarterCode);
+        await editor.ShowDiagnosticsAsync([]);
+        result = null;
+        tryOutcome = null;
+    }
+
+    private Task RevealAsync(CodeDiagnostic d) => editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
+}

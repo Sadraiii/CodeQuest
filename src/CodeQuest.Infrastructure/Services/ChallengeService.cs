@@ -3,6 +3,7 @@ using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Content.Challenges;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -113,7 +114,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"Challenge: {challenge.Title}", now, game);
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"{(LessonExerciseCatalog.Find(slug) is null ? "Challenge" : "Code task")}: {challenge.Title}", now, game);
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
         }

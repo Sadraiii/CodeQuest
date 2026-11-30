@@ -1,13 +1,15 @@
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
 
 public sealed class LearningService(
-    IDbContextFactory<CodeQuestDbContext> dbFactory, IGameService game, ILessonContentProvider content, TimeProvider time) : ILearningService
+    IDbContextFactory<CodeQuestDbContext> dbFactory, IGameService game, ILessonContentProvider content, IChallengeService challenges, TimeProvider time) : ILearningService
 {
     // ---------- Lesson player ----------
 
@@ -20,6 +22,8 @@ public sealed class LearningService(
         }
 
         var steps = content.Find(trackSlug, lessonSlug)?.Steps ?? [];
+        var codeTask = trial.IsLocked ? null : await challenges.GetChallengeAsync(LessonExerciseCatalog.SlugFor(trackSlug, lessonSlug), cancellationToken);
+        var view = new LessonPlayerView(trial, steps, 0, codeTask);
 
         // A cleared lesson reopens at the start, for revision. Otherwise pick up where the learner stopped.
         var resume = 0;
@@ -31,10 +35,10 @@ public sealed class LearningService(
                 .Where(p => p.LearnerId == learner.Id && p.LessonId == trial.Lesson.Id)
                 .Select(p => (int?)p.Step)
                 .SingleOrDefaultAsync(cancellationToken);
-            resume = Math.Clamp(saved ?? 0, 0, steps.Count);
+            resume = Math.Clamp(saved ?? 0, 0, view.TrialStep);
         }
 
-        return new LessonPlayerView(trial, steps, resume);
+        return view with { ResumeStep = resume };
     }
 
     public async Task SaveStepAsync(int lessonId, int stepIndex, CancellationToken cancellationToken = default)

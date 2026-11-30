@@ -10,7 +10,7 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-168%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-206%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard in the pixel RPG look: the next lesson with your hero, the winding path of the current region, all paths, daily quests, the next boss and the adventure log" width="100%" />
@@ -51,6 +51,10 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   </tr>
   <tr>
     <td colspan="2"><img src="docs/images/lesson-code-check.webp" alt="A Python lesson step with a code example and a quick check that shows code" /><p align="center"><b>Every lesson has notes</b>: 36 lessons, 109 steps, each with a quick check (some with code)</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/lesson-code-task.webp" alt="A lesson's code task: the brief and examples on the left, the editor on the right, with one failing test showing expected and actual output" /><p align="center"><b>Code in every lesson</b>: Run, then Submit against the tests</p></td>
+    <td width="50%"><img src="docs/images/lesson-code-passed.webp" alt="The same code task with every test passing, XP and gold paid, and the trial unlocked" /><p align="center"><b>Tests pass</b>: the trial unlocks</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold, a level-up, and a new review card</p></td>
@@ -122,6 +126,7 @@ dotnet test
 
 - **Your hero.** On first launch you pick a name and one of four classes. Your class sets your home region (+10% XP there) and your emblem. You can rename or change class later in Settings.
 - **Lessons.** Each lesson is a few short steps: an explanation, a real code example, and a quick check. A wrong answer gets a hint; after two misses you see the answer. Quick checks earn nothing, so there's no pressure, but you can't skip them. Your place is saved, so you can stop mid-lesson.
+- **Code tasks.** After the notes, every lesson asks you to write a small program in a split view: the task on the left, the editor on the right. **Run** tries it on the first example; **Submit** checks it against every test, including hidden ones. Pass them all to unlock the trial. Hints and the solution work as in the forge.
 - **Lesson trials.** Each lesson ends with a trial question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
 - **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
@@ -129,6 +134,19 @@ dotnet test
 - **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's new: code in every lesson
+
+Reading about loops isn't the same as writing one, so every one of the 36 lessons now ends with a **code task** before its trial.
+
+- **Split view**: the task, examples, hints and solution on the left; the editor, console and test results on the right.
+- **Run and Submit**: Run shows what your program prints for the first example. Submit runs every test (Ctrl + Enter does the same) and shows expected against actual output for the ones that fail.
+- **One task per lesson**: 12 in Python, 24 in C#. Blazor and REST API tasks model the idea in a console program (a component's render output, a router, a JWT check, a paged response), because the sandbox runs programs, not web apps.
+- **Pass to continue**: the trial unlocks once every test passes. Lessons you cleared before this change stay open, and if this machine can't run code you can skip the task.
+- **Paid once**: a first clear pays XP (with your class bonus) and gold, and counts toward *Apprentice smith*. Revealing the solution (after 2 tries) means no XP.
+- **Checked**: a test runs every solution and every starter in the sandbox; each solution must pass and each starter must fail.
+
+The forge's challenge page now uses the same component, with the same Run and Submit buttons.
 
 ## What's new: the full curriculum
 
@@ -265,7 +283,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), next: code in every lesson with Run and Submit, gems and chests, a hint-asking Sage, weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
+| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), next: gems and chests, a hint-asking Sage, weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

@@ -2,6 +2,7 @@
 @inject ILearningService Learning
 @inject IGameService Game
 @inject PlayerState Player
+@inject ICodeRunner Runner
 
 <PageTitle>@(view?.Trial.Lesson.Title ?? "Lesson") · CodeQuest</PageTitle>
 
@@ -21,6 +22,39 @@ else if (view is not null)
         <a href="/learn#@lesson.TrackSlug"><Icon Name="arrow-left" Size="14" /> @trial.Region</a>
     </nav>
 
+    @if (view.CodeTask is { } task && current == view.CodeStep && !trial.IsLocked)
+    {
+        // The code step gets the whole width: the brief on the left, the editor on the right.
+        <CodeTask View="task" PassedLabel="Passed" ClearedText="Code task cleared!" OnCleared="CodeCleared">
+            <Header>
+                <div class="code-step-head">
+                    <TrackBadge Slug="@lesson.TrackSlug" Name="@lesson.TrackName" AccentColor="@lesson.AccentColor" Size="44" />
+                    <div>
+                        <p class="eyebrow">@lesson.Title · Code task</p>
+                        <h1 tabindex="-1" @ref="stepHeading">@task.Summary.Title</h1>
+                    </div>
+                </div>
+                <div class="lesson-progress">
+                    <span class="small muted">Step @(current + 1) of @(view.TrialStep + 1)</span>
+                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="Lesson progress" />
+                </div>
+            </Header>
+            <Footer>
+                @if (!codeRunnable && !CodeDone)
+                {
+                    <p class="small muted"><Icon Name="lock" Size="12" /> Code can't run on this machine right now, so you can skip this task and come back later.</p>
+                }
+                <div class="lesson-nav">
+                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> Notes</button>
+                    <button class="btn btn-primary" disabled="@(!CodeDone && codeRunnable)" title="@(CodeDone || !codeRunnable ? null : "Pass every test to unlock the trial")" @onclick="NextAsync">
+                        <Icon Name="swords" Size="16" /> <span>@(CodeDone ? "Start the trial" : codeRunnable ? "Pass the tests to continue" : "Skip to the trial")</span>
+                    </button>
+                </div>
+            </Footer>
+        </CodeTask>
+    }
+    else
+    {
     <div class="trial-layout" style="--accent: @lesson.AccentColor">
         <aside class="card trial-brief">
             <TrackBadge Slug="@lesson.TrackSlug" Name="@lesson.TrackName" AccentColor="@lesson.AccentColor" Size="52" />
@@ -41,15 +75,17 @@ else if (view is not null)
                     {
                         var index = i;
                         var isTrial = index == view.TrialStep;
+                        var isCode = view.CodeTask is not null && index == view.CodeStep;
                         var state = index == current ? "current" : index < reached || trial.IsCompleted ? "done" : "upcoming";
                         <li class="step-item @state">
                             <button disabled="@(index > reached && !trial.IsCompleted)" @onclick="() => GoTo(index)" aria-current="@(index == current ? "step" : null)">
                                 <span class="step-dot">
                                     @if (isTrial) { <Icon Name="swords" Size="13" /> }
+                                    else if (isCode && state != "done") { <Icon Name="code" Size="13" /> }
                                     else if (state == "done") { <Icon Name="check" Size="13" /> }
                                     else { @(index + 1) }
                                 </span>
-                                <span>@(isTrial ? "Trial" : view.Steps[index].Title)</span>
+                                <span>@(isTrial ? "Trial" : isCode ? "Code task" : view.Steps[index].Title)</span>
                             </button>
                         </li>
                     }
@@ -76,7 +112,7 @@ else if (view is not null)
                 </div>
             </section>
         }
-        else if (current < view.TrialStep)
+        else if (current < view.Steps.Count)
         {
             var step = view.Steps[current];
             <section class="card lesson-card" aria-labelledby="step-title">
@@ -97,6 +133,7 @@ else if (view is not null)
                     <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> Back</button>
                     <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
                         @if (current + 1 == view.TrialStep) { <Icon Name="swords" Size="16" /> <span>Start the trial</span> }
+                        else if (view.CodeTask is not null && current + 1 == view.CodeStep) { <Icon Name="code" Size="16" /> <span>Write the code</span> }
                         else { <span>Continue</span> <Icon Name="arrow-right" Size="16" /> }
                     </button>
                 </div>
@@ -165,15 +202,16 @@ else if (view is not null)
                         <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> Skill tree</a>
                     </div>
                 }
-                else if (view.Steps.Count > 0)
+                else if (view.TrialStep > 0)
                 {
                     <div class="lesson-nav">
-                        <button class="btn btn-ghost" @onclick="() => GoTo(view.TrialStep - 1)"><Icon Name="arrow-left" Size="16" /> Back to the notes</button>
+                        <button class="btn btn-ghost" @onclick="() => GoTo(view.TrialStep - 1)"><Icon Name="arrow-left" Size="16" /> @(view.CodeTask is null ? "Back to the notes" : "Back to the code")</button>
                     </div>
                 }
             </section>
         }
     </div>
+    }
 }
 
 @code {
@@ -193,6 +231,13 @@ else if (view is not null)
     private bool solved;
     private bool busy;
     private bool loaded;
+    private bool codeRunnable = true;
+
+    /// <summary>
+    /// The trial opens once the code task passes. Lessons cleared before code tasks existed, and machines
+    /// that can't run code, aren't held back by it.
+    /// </summary>
+    private bool CodeDone => view?.CodeTask is not { } task || task.Summary.IsCompleted || view.Trial.IsCompleted;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -205,6 +250,10 @@ else if (view is not null)
 
         view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
         current = reached = view?.ResumeStep ?? 0;
+        if (view?.CodeTask is { } task)
+        {
+            codeRunnable = (await Runner.GetRuntimesAsync()).Any(r => r.Language == task.Summary.Language && r.Available);
+        }
         loaded = true;
     }
 
@@ -229,9 +278,18 @@ else if (view is not null)
         }
     }
 
+    private void CodeCleared(SubmissionResult _)
+    {
+        if (view?.CodeTask is { } task)
+        {
+            view = view with { CodeTask = task with { Summary = task.Summary with { IsCompleted = true } } };
+        }
+    }
+
     private async Task NextAsync()
     {
         if (view is null || current >= view.TrialStep) { return; }
+        if (view.CodeTask is not null && current == view.CodeStep && !CodeDone && codeRunnable) { return; }
 
         current++;
         moved = true;
