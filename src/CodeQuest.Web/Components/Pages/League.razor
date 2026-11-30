@@ -1,0 +1,92 @@
+@page "/league"
+@inject IRecordsService Records
+
+<PageTitle>League · CodeQuest</PageTitle>
+
+<PageHeader Title="Weekly league"
+            Subtitle="Race your own past. Every point of XP you earn this week counts, and the league resets on Monday." />
+
+@if (league is null)
+{
+    <div class="loading">Gathering the league…</div>
+}
+else
+{
+    <div class="league-layout">
+        <section class="card league-tier tier-@league.Tier.ToString().ToLowerInvariant()" aria-labelledby="tier-title">
+            <Sprite Name="crest" Scale="6" Class="tier-crest" />
+            <div class="tier-text">
+                <p class="eyebrow">This week · @league.DaysLeft @(league.DaysLeft == 1 ? "day" : "days") left</p>
+                <h2 id="tier-title">@league.Tier league</h2>
+                <p class="tier-xp"><strong>@Formatting.Number(league.ThisWeekXp)</strong> XP</p>
+                @if (league.NextTierXp is { } next)
+                {
+                    var floor = LeagueRules.Thresholds[(int)league.Tier];
+                    <ProgressBar Value="@((league.ThisWeekXp - floor) / (double)(next - floor))" Label="Progress to the next tier" />
+                    <p class="small muted">@Formatting.Number(next - league.ThisWeekXp) XP to @((LeagueTier)((int)league.Tier + 1))</p>
+                }
+                else
+                {
+                    <p class="small muted">The top tier. Keep the flame lit.</p>
+                }
+            </div>
+        </section>
+
+        <section class="card league-table-card" aria-labelledby="table-title">
+            <header class="card-header">
+                <h2 id="table-title">Standings</h2>
+                <span class="chip">#@league.Rank of @league.Table.Count</span>
+            </header>
+            <ol class="league-table">
+                @foreach (var (entry, i) in league.Table.Select((e, i) => (e, i)))
+                {
+                    <li class="@(entry.IsYou ? "you" : "ghost")">
+                        <span class="league-pos">@(i + 1)</span>
+                        @if (entry.IsYou) { <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@Player.Hero?.Frame" Size="36" /> }
+                        else { <span class="ghost-mark" aria-hidden="true"><Sprite Name="@(Player.Hero is { } h ? Sprite.ForClass(h.Class) : "hero-none")" Scale="2" /></span> }
+                        <span class="league-name"><strong>@entry.Name</strong><span class="small muted">@entry.Note</span></span>
+                        <span class="league-xp">@Formatting.Number(entry.Xp) XP</span>
+                    </li>
+                }
+            </ol>
+            @if (league.Table.Count == 1)
+            {
+                <p class="small muted">Your past weeks join the table as ghosts once you have one. Next week, try to beat this one.</p>
+            }
+        </section>
+
+        <section class="card league-weeks" aria-labelledby="weeks-title">
+            <header class="card-header">
+                <h2 id="weeks-title">Last @LeagueRules.WeeksShown weeks</h2>
+                <span class="small muted">Lines mark the tiers</span>
+            </header>
+            @{ var top = Math.Max(LeagueRules.Thresholds[2], league.Weeks.Max(w => w.Xp)); }
+            <div class="week-chart" role="img" aria-label="@string.Join(", ", league.Weeks.Select(w => $"week of {w.Start:d MMM}: {w.Xp} XP"))">
+                @foreach (var t in LeagueRules.Thresholds.Skip(1).Where(t => t <= top))
+                {
+                    <span class="tier-line" style="bottom: @Pct(t, top)%"><span>@((LeagueTier)LeagueRules.Thresholds.ToList().IndexOf(t))</span></span>
+                }
+                @foreach (var week in league.Weeks)
+                {
+                    var isNow = week == league.Weeks[^1];
+                    <div class="week-col @(isNow ? "now" : null)">
+                        <span class="week-xp">@(week.Xp > 0 ? Formatting.Number(week.Xp) : "")</span>
+                        <span class="week-bar" style="height: @Pct(week.Xp, top)%"></span>
+                        <span class="week-label">@(isNow ? "Now" : week.Start.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture))</span>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    [Inject] private PlayerState Player { get; set; } = default!;
+
+    private LeagueView? league;
+
+    protected override async Task OnInitializedAsync() => league = await Records.GetLeagueAsync();
+
+    private static string Pct(int value, int top) =>
+        (top <= 0 ? 0 : Math.Min(100, value * 100.0 / top)).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}

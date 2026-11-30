@@ -14,7 +14,13 @@ public sealed record Challenge(
 
 public sealed record ChallengeSummaryView(
     string Slug, string Title, CodeLanguage Language, string TrackSlug, string TrackName, string AccentColor,
-    Difficulty Difficulty, int XpReward, bool IsCompleted, int Order);
+    Difficulty Difficulty, int XpReward, bool IsCompleted, int Order)
+{
+    /// <summary>Slug prefix for bug hunts: the starter is a complete program with a bug to find.</summary>
+    public const string BugHuntPrefix = "fix-";
+
+    public bool IsBugHunt => Slug.StartsWith(BugHuntPrefix, StringComparison.Ordinal);
+}
 
 /// <param name="DescriptionHtml">Rendered from Markdown with raw HTML disabled.</param>
 /// <param name="Solution">Only filled in once the learner has chosen to reveal it.</param>

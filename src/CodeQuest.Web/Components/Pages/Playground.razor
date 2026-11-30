@@ -61,15 +61,22 @@
                 <span class="chip">@challenges.Count(c => c.IsCompleted) / @challenges.Count</span>
             }
         </header>
-        <p class="small muted">Write a program that passes the tests. Hints are free; the solution unlocks after @ChallengeRules.FailuresBeforeSolution tries.</p>
+        <p class="small muted">Make the program pass the tests. Hints are free; the solution unlocks after @ChallengeRules.FailuresBeforeSolution tries.</p>
         @if (challenges is null)
         {
             <div class="loading">Stoking the forge…</div>
         }
         else
         {
+            @foreach (var (heading, note, list) in new[]
+            {
+                ("Challenges", "Write it from scratch.", challenges.Where(c => !c.IsBugHunt).ToList()),
+                ("Bug hunts", "The code is written but has a bug. Find it and fix it.", challenges.Where(c => c.IsBugHunt).ToList()),
+            })
+            {
+            <h3 class="challenge-group"><span>@heading</span> <span class="small muted">@note</span></h3>
             <ul class="challenge-list">
-                @foreach (var c in challenges)
+                @foreach (var c in list)
                 {
                     <li>
                         <a class="challenge-row @(c.IsCompleted ? "done" : null)" href="/playground/@c.Slug" style="--accent: @c.AccentColor">
@@ -84,6 +91,7 @@
                     </li>
                 }
             </ul>
+            }
         }
     </aside>
 </div>

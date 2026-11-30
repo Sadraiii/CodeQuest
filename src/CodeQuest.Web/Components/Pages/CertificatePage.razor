@@ -1,0 +1,56 @@
+@page "/certificates/{TrackSlug}"
+@inject IRecordsService Records
+@inject IJSRuntime JS
+
+<PageTitle>@(certificate?.TrackName ?? "Certificate") certificate · CodeQuest</PageTitle>
+
+@if (loaded && certificate is not { Earned: true })
+{
+    <section class="card empty-state">
+        <Sprite Name="lock" Scale="5" />
+        <h1 tabindex="-1">This certificate isn't earned yet</h1>
+        <a class="btn btn-primary" href="/certificates">See what's left</a>
+    </section>
+}
+else if (certificate is { } c)
+{
+    <nav class="breadcrumb no-print" aria-label="Breadcrumb">
+        <a href="/certificates"><Icon Name="arrow-left" Size="14" /> Certificates</a>
+    </nav>
+
+    <article class="certificate" style="--accent: @c.AccentColor">
+        <Sprite Name="crest" Scale="6" Class="cert-crest" />
+        <p class="cert-kicker">CodeQuest certifies that</p>
+        <h1 class="cert-name" tabindex="-1">@c.LearnerName</h1>
+        <p class="cert-kicker">has completed</p>
+        <h2 class="cert-track">@c.TrackName</h2>
+        <p class="cert-region">the @c.Region</p>
+        <dl class="cert-stats">
+            <div><dt>Lessons</dt><dd>@c.LessonsCleared / @c.LessonCount</dd></div>
+            @if (c.CodeTasksPassed > 0) { <div><dt>Code tasks</dt><dd>@c.CodeTasksPassed / @c.LessonCount</dd></div> }
+            <div><dt>Boss</dt><dd>@c.BossName</dd></div>
+            <div><dt>XP earned</dt><dd>@Formatting.Number(c.XpEarned)</dd></div>
+        </dl>
+        <p class="cert-date">Earned on @c.EarnedOn!.Value.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>
+        <p class="cert-note">Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.</p>
+    </article>
+
+    <div class="cert-actions no-print">
+        <button class="btn btn-primary" @onclick="PrintAsync"><Icon Name="scroll" Size="16" /> Print or save as PDF</button>
+    </div>
+}
+
+@code {
+    [Parameter] public string TrackSlug { get; set; } = "";
+
+    private CertificateView? certificate;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        certificate = (await Records.GetCertificatesAsync()).FirstOrDefault(c => c.TrackSlug == TrackSlug);
+        loaded = true;
+    }
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
+}

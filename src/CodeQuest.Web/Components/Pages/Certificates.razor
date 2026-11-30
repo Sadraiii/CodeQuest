@@ -1,0 +1,57 @@
+@page "/certificates"
+@inject IRecordsService Records
+
+<PageTitle>Certificates · CodeQuest</PageTitle>
+
+<PageHeader Title="Certificates"
+            Subtitle="Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF." />
+
+@if (certificates is null)
+{
+    <div class="loading">Unrolling the scrolls…</div>
+}
+else
+{
+    <div class="cert-grid">
+        @foreach (var c in certificates)
+        {
+            <article class="card cert-card @(c.Earned ? "earned" : "locked")" style="--accent: @c.AccentColor">
+                <div class="cert-card-head">
+                    <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="44" />
+                    <div>
+                        <p class="eyebrow">@c.Region</p>
+                        <h2>@c.TrackName</h2>
+                    </div>
+                    @if (c.Earned) { <Sprite Name="star" Scale="3" Label="Earned" /> }
+                    else { <Sprite Name="lock" Scale="3" Label="Not earned yet" /> }
+                </div>
+                <ul class="cert-checks">
+                    <li class="@(c.LessonsCleared >= c.LessonCount ? "met" : null)">
+                        <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "book-open")" Size="14" /> Lessons cleared: @c.LessonsCleared / @c.LessonCount
+                    </li>
+                    <li class="@(c.BossDefeated ? "met" : null)">
+                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> Boss defeated: @(c.BossName ?? "none")
+                    </li>
+                    <li class="small muted"><Icon Name="code" Size="14" /> Code tasks passed: @c.CodeTasksPassed / @c.LessonCount</li>
+                </ul>
+                @if (c.Earned)
+                {
+                    <a class="btn btn-primary btn-sm" href="/certificates/@c.TrackSlug"><Icon Name="scroll" Size="14" /> View certificate</a>
+                }
+                else
+                {
+                    <ProgressBar Value="@Progress(c)" Color="@c.AccentColor" Label="Progress to the certificate" Class="thin" />
+                }
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<CertificateView>? certificates;
+
+    protected override async Task OnInitializedAsync() => certificates = await Records.GetCertificatesAsync();
+
+    private static double Progress(CertificateView c) =>
+        (c.LessonsCleared + (c.BossDefeated ? 1 : 0)) / (double)(c.LessonCount + 1);
+}
