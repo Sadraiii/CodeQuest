@@ -10,7 +10,7 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-228%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-246%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
 <img src="docs/images/dashboard.webp" alt="CodeQuest dashboard in the pixel RPG look: the next lesson with your hero, the winding path of the current region, all paths, daily quests, the next boss and the adventure log" width="100%" />
@@ -76,6 +76,10 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
     <td width="50%"><img src="docs/images/battle.webp" alt="Battle screen with boss HP and hero hearts" /><p align="center"><b>Battle</b>: boss HP against your three hearts</p></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/images/league.webp" alt="Weekly league: Bronze tier with progress to Silver, standings against ghosts of past weeks, and an eight-week XP chart" /><p align="center"><b>Weekly league</b>: race your own past weeks</p></td>
+    <td width="50%"><img src="docs/images/certificate.webp" alt="A Python certificate naming the hero, with lessons, boss and XP" /><p align="center"><b>Certificates</b>: one per region, printable</p></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/images/quests.webp" alt="Quest board with daily, main, boss and side quests" /><p align="center"><b>Quest board</b>: story quests with XP and gold rewards</p></td>
     <td width="50%"><img src="docs/images/armory.webp" alt="Armory with titles and frames by rarity" /><p align="center"><b>Armory</b>: cosmetic titles and frames, by rarity</p></td>
   </tr>
@@ -137,8 +141,18 @@ dotnet test
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
 - **Spaced review.** Every cleared lesson becomes a card in the **Training Grounds**. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
 - **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
-- **Forge challenges.** 8 challenges (4 Python, 4 C#) where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
+- **Forge challenges.** 8 challenges (4 Python, 4 C#) plus 6 bug hunts where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
+- **Bug hunts.** Six forge challenges (3 Python, 3 C#) start from a finished program with one bug: an off-by-one, a missing `range` step, a tie broken the wrong way, an `if` chain in the wrong order. Read it, find it, fix it.
+- **Weekly league.** This week's XP sets your tier (Bronze 0, Silver 150, Gold 400, Sapphire 800, Diamond 1,500), and the standings race you against ghosts of yourself: last week, your best week and your 4-week average. It resets every Monday.
+- **Certificates.** Clear every lesson in a region and defeat its boss to earn its certificate, with your name, the date and your stats. Print it or save it as a PDF.
 - **Quests and achievements.** 15 story quests (daily, main, boss and side) and 12 achievements. Daily quests reset at local midnight. Every XP and gold change is written to a reward ledger.
+
+## What's new: league, bug hunts and certificates
+
+- **Weekly league** (new **League** tab): your tier for the week, the XP to the next one, days left, standings against your past weeks, and an 8-week chart with the tier lines. CodeQuest is a one-person app, so the rivals are you: last week, your best week and your recent average. Ties go to you.
+- **Bug hunts**: six new forge challenges listed under their own heading. The starter is a complete program with one realistic bug, and the tests (as always) check that the starter fails and the fix passes.
+- **Certificates** (Hero → **Certificates**): one per region, earned by clearing all its lessons and beating its boss. Each shows your name, the date you earned it, lessons, code tasks, the boss and XP, and has a clean print style.
+- Every README screenshot is refreshed for the new top bar (gems) and features.
 
 ## What's new: the Sage
 
@@ -193,7 +207,7 @@ The first dark-fantasy look leaned on gradients, glowing gold frames and a stock
 - **Flat panels, hard edges**: night-blue panels with black outlines and solid drop shadows. No glows, gradients or rounded corners.
 - **Pixel art, drawn by hand in code**: every icon sits on a 9 by 9 grid, and the heroes (one sprite per class), coins, flames, chests and bosses are small sprites in `Components/Shared/Sprite.razor`. They render as sharp SVG at whole-pixel sizes.
 - **Type**: headings, buttons and numbers use [Jersey 10](https://github.com/scfried/soft-type-jersey), a readable pixel face. Prose uses [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), and code uses [IBM Plex Mono](https://github.com/IBM/plex). All three are bundled, with no font CDN.
-- **Tabs across the top** replace the sidebar: Home, Learn, Review, Map, Quests, Bosses, Forge and Projects. Your streak, gold, level and hero sit on the right. Character, Armory, Achievements and Settings share a second row of tabs.
+- **Tabs across the top** replace the sidebar: Home, Learn, Review, Map, Quests, League, Bosses, Forge and Projects. Your streak, gold, gems, level and hero sit on the right. Character, Armory, Achievements, Certificates and Settings share a second row of tabs.
 - **A new dashboard**: a big Continue button for your next lesson, your current region drawn as a winding trail (flags for cleared lessons, your hero on the next one, padlocks ahead and the boss at the end), all four paths with their progress, and a checklist of today's quests.
 - **Bars in whole cells**, checkbox quests, and an editor theme to match.
 - Nothing about the rules changed: same XP, quests, bosses and saves.
@@ -306,7 +320,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Sage hint ladder (done), next: weekly league, bug-fix drills, certificates, then guided projects | 🚧 In progress |
+| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Sage hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

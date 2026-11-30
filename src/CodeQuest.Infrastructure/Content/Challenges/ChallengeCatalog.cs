@@ -288,6 +288,192 @@ public static class ChallengeCatalog
                 new("gold gem gold gem\n", "gem 2"),
                 new("Orc\n", "orc 1", Hidden: true),
             ]),
+
+        // ---------- Bug hunts: the code is written, but it has a bug. Find it and fix it. ----------
+        new(
+            "fix-average-damage", "Bug hunt: Average damage", CodeLanguage.Python, "python", Difficulty.Beginner, 25,
+            """
+            A scout wrote this to report the average damage of a volley. Read whole numbers separated by
+            spaces and print their average to one decimal place:
+
+            ```text
+            Average: 20.0
+            ```
+
+            It runs, but the numbers are wrong, and a single arrow crashes it. Find the bug.
+            """,
+            """
+            nums = [int(x) for x in input().split()]
+            total = 0
+            for n in nums:
+                total += n
+            print(f"Average: {total / (len(nums) - 1):.1f}")
+            """,
+            """
+            nums = [int(x) for x in input().split()]
+            total = 0
+            for n in nums:
+                total += n
+            print(f"Average: {total / len(nums):.1f}")
+            """,
+            [
+                "Work out the first example by hand: what should you divide the total by?",
+                "`len(nums)` is how many numbers there are. Is anything subtracted from it?",
+            ],
+            [new("10 20 30\n", "Average: 20.0"), new("1 2\n", "Average: 1.5"), new("5\n", "Average: 5.0", Hidden: true)]),
+
+        new(
+            "fix-battle-countdown", "Bug hunt: Battle countdown", CodeLanguage.Python, "python", Difficulty.Beginner, 25,
+            """
+            Read a whole number `n` and count down from `n` to 1, one number per line, then print
+            `Charge!`. This version only ever prints the last line. Why?
+            """,
+            """
+            n = int(input())
+            for i in range(n, 0):
+                print(i)
+            print("Charge!")
+            """,
+            """
+            n = int(input())
+            for i in range(n, 0, -1):
+                print(i)
+            print("Charge!")
+            """,
+            [
+                "Try `list(range(3, 0))` in the playground. What do you get?",
+                "`range` counts up unless you give it a third argument, the step.",
+            ],
+            [new("3\n", "3\n2\n1\nCharge!"), new("1\n", "1\nCharge!"), new("0\n", "Charge!", Hidden: true), new("5\n", "5\n4\n3\n2\n1\nCharge!", Hidden: true)]),
+
+        new(
+            "fix-longest-name", "Bug hunt: Longest name", CodeLanguage.Python, "python", Difficulty.Intermediate, 30,
+            """
+            Read names separated by spaces and print the longest one. If several names share the longest
+            length, print the **first** of them. This version picks the wrong one in a tie.
+            """,
+            """
+            names = input().split()
+            longest = names[0]
+            for name in names:
+                if len(name) >= len(longest):
+                    longest = name
+            print(longest)
+            """,
+            """
+            names = input().split()
+            longest = names[0]
+            for name in names:
+                if len(name) > len(longest):
+                    longest = name
+            print(longest)
+            """,
+            [
+                "In the first example, `linus` and `grace` are both 5 letters. Which one does the loop keep, and why?",
+                "Should a name of the *same* length replace the one you already have?",
+            ],
+            [new("ada linus grace\n", "linus"), new("x yy\n", "yy"), new("bob ann tom\n", "bob", Hidden: true)]),
+
+        new(
+            "fix-gold-total", "Bug hunt: Gold total", CodeLanguage.CSharp, "csharp", Difficulty.Beginner, 25,
+            """
+            Read amounts of gold separated by spaces and print their total:
+
+            ```text
+            Total: 60
+            ```
+
+            This version crashes every time. Read the error, then find the line.
+            """,
+            """
+            var parts = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var total = 0;
+            for (var i = 0; i <= parts.Length; i++)
+            {
+                total += int.Parse(parts[i]);
+            }
+
+            Console.WriteLine($"Total: {total}");
+            """,
+            """
+            var parts = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var total = 0;
+            for (var i = 0; i < parts.Length; i++)
+            {
+                total += int.Parse(parts[i]);
+            }
+
+            Console.WriteLine($"Total: {total}");
+            """,
+            [
+                "The crash is an `IndexOutOfRangeException`. If an array has 3 items, what are their indexes?",
+                "Look at the loop's condition. On its last pass, what is `i`?",
+            ],
+            [new("10 20 30\n", "Total: 60"), new("7\n", "Total: 7"), new("1 1 1 1\n", "Total: 4", Hidden: true)]),
+
+        new(
+            "fix-rank-check", "Bug hunt: Rank check", CodeLanguage.CSharp, "csharp", Difficulty.Intermediate, 30,
+            """
+            Read a score from 0 to 100 and print the hero's rank: `S` for 90 and up, `A` for 70 and up,
+            `B` for 50 and up, otherwise `C`. Everyone who passes seems to get a `B`.
+            """,
+            """
+            var score = int.Parse(Console.ReadLine()!);
+            string rank;
+            if (score >= 50) { rank = "B"; }
+            else if (score >= 70) { rank = "A"; }
+            else if (score >= 90) { rank = "S"; }
+            else { rank = "C"; }
+
+            Console.WriteLine(rank);
+            """,
+            """
+            var score = int.Parse(Console.ReadLine()!);
+            string rank;
+            if (score >= 90) { rank = "S"; }
+            else if (score >= 70) { rank = "A"; }
+            else if (score >= 50) { rank = "B"; }
+            else { rank = "C"; }
+
+            Console.WriteLine(rank);
+            """,
+            [
+                "Follow a score of 95 through the `if`s. Which condition is checked first, and is it true?",
+                "In an `if`/`else if` chain only the first true branch runs. Which order makes the strictest check come first?",
+            ],
+            [new("95\n", "S"), new("72\n", "A"), new("50\n", "B", Hidden: true), new("10\n", "C", Hidden: true)]),
+
+        new(
+            "fix-reverse-words", "Bug hunt: Reverse the words", CodeLanguage.CSharp, "csharp", Difficulty.Beginner, 25,
+            """
+            Read a sentence and print its words in reverse order, separated by single spaces. The words
+            come out in the right order but glued together.
+            """,
+            """
+            var words = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var result = new List<string>();
+            for (var i = words.Length - 1; i >= 0; i--)
+            {
+                result.Add(words[i]);
+            }
+
+            Console.WriteLine(string.Join("", result));
+            """,
+            """
+            var words = Console.ReadLine()!.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var result = new List<string>();
+            for (var i = words.Length - 1; i >= 0; i--)
+            {
+                result.Add(words[i]);
+            }
+
+            Console.WriteLine(string.Join(" ", result));
+            """,
+            [
+                "The order is right, so the loop is fine. What puts the words back together?",
+                "`string.Join(separator, values)` puts the separator between every pair of values.",
+            ],
+            [new("the dragon sleeps\n", "sleeps dragon the"), new("hello\n", "hello", Hidden: true), new("a b\n", "b a", Hidden: true)]),
     ];
 
     /// <summary>Finds a forge challenge or a lesson code task by slug.</summary>
