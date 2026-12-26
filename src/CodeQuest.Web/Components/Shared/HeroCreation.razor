@@ -1,5 +1,6 @@
 @inject IHeroService Heroes
 @inject PlayerState Player
+@inject IJSRuntime JS
 
 <PageTitle>@T("Create your hero") · CodeQuest</PageTitle>
 
@@ -59,6 +60,7 @@
         if (result.Success)
         {
             await Player.RefreshAsync();
+            await JS.InvokeVoidAsync("scrollTo", 0, 0); // the dashboard takes over the page: start at its top
         }
     }
 

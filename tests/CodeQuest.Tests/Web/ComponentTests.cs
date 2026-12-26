@@ -128,4 +128,49 @@ public class ToastServiceTests
 
         Assert.Equal("Your power grows.", Assert.Single(service.Toasts).Message);
     }
+
+    [Fact]
+    public void Adds_quick_xp_rewards_together_in_one_toast()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+        var first = Assert.Single(service.Toasts);
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+
+        var sum = Assert.Single(service.Toasts);
+        Assert.Equal("+9 XP", sum.Title);
+        Assert.Equal("Reviewed a card", sum.Message);
+
+        // The first toast's timer must not take the sum away early.
+        service.Dismiss(first.Id);
+        Assert.Single(service.Toasts);
+
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(20, 10, "Quest")));
+        Assert.Equal(["+9 XP", "+20 XP · +10 gold"], service.Toasts.Select(t => t.Title));
+    }
+
+    [Fact]
+    public void Shows_three_toasts_at_a_time_and_keeps_the_rest_waiting()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        service.Show(Outcome([.. Enumerable.Range(2, 5).Select(level => new CodeQuest.Core.Game.LeveledUp(level, "Novice"))]));
+
+        var seen = new List<string>();
+        while (service.Toasts.Count > 0)
+        {
+            Assert.InRange(service.Toasts.Count, 1, 3);
+            seen.Add(service.Toasts[0].Title);
+            service.Dismiss(service.Toasts[0].Id);
+        }
+
+        Assert.Equal(["Level 2!", "Level 3!", "Level 4!", "Level 5!", "Level 6!"], seen);
+    }
+
+    private static CodeQuest.Core.Game.GameOutcome Outcome(params CodeQuest.Core.Game.GameEvent[] events)
+    {
+        var outcome = new CodeQuest.Core.Game.GameOutcome();
+        foreach (var gameEvent in events) { outcome.Add(gameEvent); }
+        return outcome;
+    }
 }

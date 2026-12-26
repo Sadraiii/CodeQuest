@@ -15,7 +15,7 @@
             }
             <div class="toast-body">
                 <strong>@toast.Title</strong>
-                <span>@toast.Message</span>
+                @if (toast.Message.Length > 0) { <span>@toast.Message</span> }
             </div>
             <button class="toast-close" @onclick="() => ToastService.Dismiss(toast.Id)" aria-label="@T("Dismiss")"><Icon Name="close" Size="14" /></button>
         </div>
