@@ -262,6 +262,9 @@ internal sealed class ProcessSandbox(SandboxOptions options)
 
         public string File(string name) => System.IO.Path.Combine(Path, name);
 
+        /// <summary>Shortens paths in this folder to plain file names: "main.py", not a random temp folder.</summary>
+        public string Hide(string text) => text.Replace(Path + System.IO.Path.DirectorySeparatorChar, "", StringComparison.Ordinal);
+
         public void Dispose()
         {
             try { Directory.Delete(Path, recursive: true); }

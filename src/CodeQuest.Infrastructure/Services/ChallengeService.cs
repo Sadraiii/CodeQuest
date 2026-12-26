@@ -60,7 +60,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
         var outcome = new GameOutcome();
-        if (!CanRevealSolution(progress))
+        // Once it's revealed, asking again (or a double click) mustn't cost another gem.
+        if (!CanRevealSolution(progress) && !progress.SolutionRevealed)
         {
             if (!spendGem)
             {
@@ -97,7 +98,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
                 test.Hidden ? null : test.ExpectedOutput,
                 test.Hidden && !passed ? "" : actual,
                 passed,
-                run?.Status ?? outcome.Status,
+                run?.Status ?? (outcome.Status == RunStatus.TimedOut ? RunStatus.NotRun : outcome.Status),
                 run?.Stderr ?? "");
         }).ToList();
         var allPassed = outcome.Runs.Count == challenge.Tests.Count && tests.All(t => t.Passed);

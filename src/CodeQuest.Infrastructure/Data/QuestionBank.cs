@@ -1,4 +1,5 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Core.Learning;
 
 namespace CodeQuest.Infrastructure.Data;
 
@@ -9,7 +10,19 @@ namespace CodeQuest.Infrastructure.Data;
 /// </summary>
 internal static class QuestionBank
 {
-    public static IReadOnlyDictionary<string, Question> Create() => new Dictionary<string, Question>
+    public static IReadOnlyDictionary<string, Question> Create()
+    {
+        var bank = Write();
+        foreach (var (key, question) in bank)
+        {
+            (question.Options, question.CorrectIndex) = AnswerOrder.Arrange(key, question.Options, question.CorrectIndex);
+        }
+
+        return bank;
+    }
+
+    /// <summary>The questions as written, before the right answers are spread over A to D.</summary>
+    private static Dictionary<string, Question> Write() => new()
     {
         // ---------- Python ----------
         ["python/hello-python"] = Q(

@@ -39,8 +39,9 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
                     Environment = new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" },
                 },
                 cancellationToken);
-            runs.Add(result with { Diagnostics = ParseTraceback(result.Stderr) });
-            if (result.Status == RunStatus.Unavailable) { break; }
+            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseTraceback(result.Stderr) });
+            // A program stuck in a loop would use up the whole time limit again on every input.
+            if (result.Status is RunStatus.Unavailable or RunStatus.TimedOut) { break; }
         }
 
         return new RunOutcome(Worst(runs), [], runs);

@@ -149,13 +149,17 @@
     {
         if (busy) { return; }
         busy = true;
+        outcome = null;
         StateHasChanged();
         try
         {
-            var editor = Editors[language];
+            var ran = language;
+            var editor = Editors[ran];
             var code = await editor.GetCodeAsync();
-            outcome = await Runner.RunAsync(language, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
-            await editor.ShowDiagnosticsAsync(outcome.Compilation.Concat(outcome.Runs.SelectMany(r => r.Diagnostics)));
+            var result = await Runner.RunAsync(ran, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
+            // Switched to the other language meanwhile? Its console isn't the place for this output.
+            if (ran == language) { outcome = result; }
+            await editor.ShowDiagnosticsAsync(result.Compilation.Concat(result.Runs.SelectMany(r => r.Diagnostics)));
         }
         finally
         {

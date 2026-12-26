@@ -11,5 +11,8 @@ public class LessonProgress
     /// <summary>The step the learner is on (0-based). The trial counts as the step after the last note.</summary>
     public int Step { get; set; }
 
+    /// <summary>Wrong trial answers so far, so leaving and coming back doesn't wipe them.</summary>
+    public int TrialMisses { get; set; }
+
     public DateTime UpdatedAtUtc { get; set; }
 }

@@ -79,11 +79,21 @@ function clearDraft(key) {
 export async function create(host, options, dotnet) {
     const initial = readDraft(options.draftKey) ?? options.value ?? '';
     const monaco = await loadMonaco();
+    // Saves shortly after typing stops, and straight away when the page or the editor goes away.
     let saveTimer;
+    let pending;
+    const flush = () => {
+        clearTimeout(saveTimer);
+        if (pending) { writeDraft(options.draftKey, pending()); pending = null; }
+    };
     const scheduleSave = (getValue) => {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => writeDraft(options.draftKey, getValue()), 400);
+        pending = getValue;
+        saveTimer = setTimeout(flush, 400);
     };
+    const cancelSave = () => { clearTimeout(saveTimer); pending = null; };
+    window.addEventListener('pagehide', flush);
+    const stopSaving = () => { flush(); window.removeEventListener('pagehide', flush); };
 
     if (monaco) {
         host.classList.add('editor-monaco');
@@ -110,7 +120,7 @@ export async function create(host, options, dotnet) {
         return {
             kind: 'monaco',
             getValue: () => editor.getValue(),
-            setValue: (value) => editor.setValue(value ?? ''),
+            setValue: (value) => { editor.setValue(value ?? ''); cancelSave(); },
             setLanguage: (language) => monaco.editor.setModelLanguage(editor.getModel(), language),
             setMarkers: (markers) => monaco.editor.setModelMarkers(editor.getModel(), 'codequest', (markers ?? []).map((m) => ({
                 severity: m.severity === 'Warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Error,
@@ -121,7 +131,7 @@ export async function create(host, options, dotnet) {
                 endColumn: editor.getModel().getLineMaxColumn(Math.min(m.line, editor.getModel().getLineCount())),
             }))),
             reveal: (line, column) => { editor.revealLineInCenter(line); editor.setPosition({ lineNumber: line, column }); editor.focus(); },
-            dispose: () => { clearTimeout(saveTimer); editor.dispose(); },
+            dispose: () => { stopSaving(); editor.dispose(); },
         };
     }
 
@@ -147,7 +157,7 @@ export async function create(host, options, dotnet) {
     return {
         kind: 'plain',
         getValue: () => area.value,
-        setValue: (value) => { area.value = value ?? ''; },
+        setValue: (value) => { area.value = value ?? ''; cancelSave(); },
         setLanguage: () => { },
         setMarkers: () => { },
         reveal: (line) => {
@@ -156,7 +166,7 @@ export async function create(host, options, dotnet) {
             area.focus();
             area.setSelectionRange(offset, offset + (lines[line - 1]?.length ?? 0));
         },
-        dispose: () => { clearTimeout(saveTimer); area.remove(); },
+        dispose: () => { stopSaving(); area.remove(); },
     };
 }
 

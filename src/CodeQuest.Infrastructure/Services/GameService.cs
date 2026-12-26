@@ -28,6 +28,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var completed = (await db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId).ToListAsync(cancellationToken)).ToHashSet();
         var ordered = track.Lessons.OrderBy(l => l.Order).ToList();
         var next = ordered.FirstOrDefault(l => l.Order > lesson.Order);
+        var misses = completed.Contains(lesson.Id) ? 0 : await TrialMissesAsync(db, learner.Id, lesson.Id, cancellationToken);
 
         return new LessonTrialView(
             DashboardService.ToLessonView(lesson, track),
@@ -36,7 +37,25 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             completed.Contains(lesson.Id),
             IsLocked(lesson, ordered, completed),
             next is null ? null : DashboardService.ToLessonView(next, track),
-            HeroClasses.IsHomeTrack(learner.Class, track.Slug));
+            HeroClasses.IsHomeTrack(learner.Class, track.Slug),
+            misses);
+    }
+
+    private static Task<int> TrialMissesAsync(CodeQuestDbContext db, int learnerId, int lessonId, CancellationToken ct) =>
+        db.LessonProgress.AsNoTracking().Where(p => p.LearnerId == learnerId && p.LessonId == lessonId).Select(p => p.TrialMisses).SingleOrDefaultAsync(ct);
+
+    private async Task SaveTrialMissesAsync(CodeQuestDbContext db, int learnerId, int lessonId, int misses, CancellationToken ct)
+    {
+        var progress = await db.LessonProgress.SingleOrDefaultAsync(p => p.LearnerId == learnerId && p.LessonId == lessonId, ct);
+        if (progress is null)
+        {
+            progress = new LessonProgress { LearnerId = learnerId, LessonId = lessonId };
+            db.LessonProgress.Add(progress);
+        }
+
+        progress.TrialMisses = misses;
+        progress.UpdatedAtUtc = time.GetUtcNow().UtcDateTime;
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task<AnswerResult> AnswerLessonAsync(int lessonId, int choice, int previousMisses, CancellationToken cancellationToken = default)
@@ -49,12 +68,25 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             ?? throw new KeyNotFoundException($"Lesson {lessonId} does not exist.");
         var question = lesson.Question ?? throw new InvalidOperationException($"Lesson {lessonId} has no trial.");
 
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
+        var alreadyDone = await db.LessonCompletions.AnyAsync(c => c.LearnerId == learner.Id && c.LessonId == lessonId, cancellationToken);
+        if (!alreadyDone)
+        {
+            // Misses from an earlier visit still count: reloading the page mustn't bring back the full reward.
+            previousMisses = Math.Max(previousMisses, await TrialMissesAsync(db, learner.Id, lessonId, cancellationToken));
+        }
+
         var correct = choice == question.CorrectIndex;
         var misses = correct ? previousMisses : previousMisses + 1;
         var revealed = misses >= RewardRules.MissesBeforeReveal;
 
         if (!correct)
         {
+            if (!alreadyDone)
+            {
+                await SaveTrialMissesAsync(db, learner.Id, lessonId, misses, cancellationToken);
+            }
+
             return new AnswerResult(
                 false, misses, T(question.Hint),
                 revealed ? question.CorrectIndex : null,
@@ -62,9 +94,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
                 LessonCleared: false, GameOutcome.Empty);
         }
 
-        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var outcome = new GameOutcome();
-        var alreadyDone = await db.LessonCompletions.AnyAsync(c => c.LearnerId == learner.Id && c.LessonId == lessonId, cancellationToken);
         var siblings = await db.Lessons.Where(l => l.TrackId == lesson.TrackId).OrderBy(l => l.Order).ToListAsync(cancellationToken);
         var completedIds = (await db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId).ToListAsync(cancellationToken)).ToHashSet();
 

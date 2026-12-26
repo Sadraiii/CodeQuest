@@ -28,6 +28,9 @@ public enum RunStatus
 
     /// <summary>The language's runtime isn't installed or couldn't be started.</summary>
     Unavailable = 7,
+
+    /// <summary>Skipped, because an earlier run already hit the time limit.</summary>
+    NotRun = 8,
 }
 
 public enum DiagnosticSeverity

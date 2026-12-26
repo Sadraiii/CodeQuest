@@ -46,7 +46,7 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
             key = key[Prefix.Length..^3];
             using var stream = assembly.GetManifestResourceStream(name)!;
             using var reader = new StreamReader(stream);
-            var content = LessonContentParser.Parse(reader.ReadToEnd(), key);
+            var content = SpreadAnswers(LessonContentParser.Parse(reader.ReadToEnd(), key), key);
             if (key.EndsWith(DanishSuffix, StringComparison.Ordinal))
             {
                 danish[key[..^DanishSuffix.Length]] = content;
@@ -58,5 +58,17 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
         }
 
         return (english, danish);
+    }
+
+    private static LessonContent SpreadAnswers(LessonContent lesson, string key)
+    {
+        // "blazor/routing.da" is a translation of "blazor/routing": keep both in the same order.
+        var lessonKey = key.Split('.')[0];
+        return new LessonContent([.. lesson.Steps.Select((step, i) =>
+        {
+            if (step.Check is not { } check) { return step; }
+            var (options, correct) = AnswerOrder.Arrange($"{lessonKey}#{i}", check.Options, check.CorrectIndex);
+            return step with { Check = check with { Options = options, CorrectIndex = correct } };
+        })]);
     }
 }
