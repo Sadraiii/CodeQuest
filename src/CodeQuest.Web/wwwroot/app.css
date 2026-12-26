@@ -780,6 +780,7 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
     .poster { flex-direction: column; aspect-ratio: auto; max-height: none; min-height: 0; }
     .poster > .trail { position: static; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); margin-top: -0.25rem; order: 2; }
     .trail-wide { display: none; }
+    .trail, .trail-near { overflow: visible; }
     .trail-near { display: block; }
     .stat-grid, .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .banner { min-height: 300px; }
