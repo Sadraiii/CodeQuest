@@ -10,7 +10,7 @@
                 <strong>@toast.Title</strong>
                 <span>@toast.Message</span>
             </div>
-            <button class="toast-close" @onclick="() => ToastService.Dismiss(toast.Id)" aria-label="Dismiss"><Icon Name="close" Size="14" /></button>
+            <button class="toast-close" @onclick="() => ToastService.Dismiss(toast.Id)" aria-label="@T("Dismiss")"><Icon Name="close" Size="14" /></button>
         </div>
     }
 </div>

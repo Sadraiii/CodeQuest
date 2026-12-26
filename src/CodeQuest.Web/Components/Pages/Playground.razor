@@ -2,16 +2,16 @@
 @inject ICodeRunner Runner
 @inject IChallengeService Challenges
 
-<PageTitle>Coding Playground · CodeQuest</PageTitle>
+<PageTitle>@T("Coding Playground") · CodeQuest</PageTitle>
 
-<PageHeader Title="Coding Playground"
-            Subtitle="Write real Python and C#, run it, and see what happens. Your code runs in a separate, time- and memory-limited process. Ready for a test? Take on a forge challenge." />
+<PageHeader Title="@T("Coding Playground")"
+            Subtitle="@T("Write real Python and C#, run it, and see what happens. Your code runs in a separate, time- and memory-limited process. Ready for a test? Take on a forge challenge.")" />
 
 <div class="forge-layout">
     <section class="card forge-editor" aria-labelledby="scratch-title">
         <header class="card-header forge-toolbar">
-            <h2 id="scratch-title"><Icon Name="code" /> Scratchpad</h2>
-            <div class="lang-tabs" role="tablist" aria-label="Language">
+            <h2 id="scratch-title"><Icon Name="code" /> @T("Scratchpad")</h2>
+            <div class="lang-tabs" role="tablist" aria-label="@T("Language")">
                 @foreach (var lang in Languages)
                 {
                     <button role="tab" aria-selected="@(lang == language)" class="lang-tab @(lang == language ? "active" : null)"
@@ -40,14 +40,14 @@
         }
 
         <details class="stdin-box">
-            <summary>Input <span class="muted small">(what <code>@(language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()")</code> reads)</span></summary>
-            <textarea class="input stdin-input" rows="3" @bind="stdin" placeholder="One line per input() call" spellcheck="false"></textarea>
+            <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
+            <textarea class="input stdin-input" rows="3" @bind="stdin" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
         </details>
 
         <div class="forge-actions">
-            <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> Run</button>
-            <button class="btn btn-ghost" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> Reset</button>
-            <span class="small muted kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too</span>
+            <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> @T("Run")</button>
+            <button class="btn btn-ghost" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+            <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too"))</span>
         </div>
 
         <RunConsole Outcome="outcome" Busy="busy" Language="language" OnDiagnosticClick="RevealAsync" />
@@ -55,23 +55,23 @@
 
     <aside class="card forge-challenges" aria-labelledby="challenges-title">
         <header class="card-header">
-            <h2 id="challenges-title"><Icon Name="hammer" /> Forge challenges</h2>
+            <h2 id="challenges-title"><Icon Name="hammer" /> @T("Forge challenges")</h2>
             @if (challenges is not null)
             {
                 <span class="chip">@challenges.Count(c => c.IsCompleted) / @challenges.Count</span>
             }
         </header>
-        <p class="small muted">Make the program pass the tests. Hints are free; the solution unlocks after @ChallengeRules.FailuresBeforeSolution tries.</p>
+        <p class="small muted">@T("Make the program pass the tests. Hints are free; the solution unlocks after {0} tries.", ChallengeRules.FailuresBeforeSolution)</p>
         @if (challenges is null)
         {
-            <div class="loading">Stoking the forge…</div>
+            <div class="loading">@T("Stoking the forge…")</div>
         }
         else
         {
             @foreach (var (heading, note, list) in new[]
             {
-                ("Challenges", "Write it from scratch.", challenges.Where(c => !c.IsBugHunt).ToList()),
-                ("Bug hunts", "The code is written but has a bug. Find it and fix it.", challenges.Where(c => c.IsBugHunt).ToList()),
+                (T("Challenges"), T("Write it from scratch."), challenges.Where(c => !c.IsBugHunt).ToList()),
+                (T("Bug hunts"), T("The code is written but has a bug. Find it and fix it."), challenges.Where(c => c.IsBugHunt).ToList()),
             })
             {
             <h3 class="challenge-group"><span>@heading</span> <span class="small muted">@note</span></h3>
@@ -83,9 +83,9 @@
                             <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="32" />
                             <span class="challenge-row-body">
                                 <strong>@c.Title</strong>
-                                <span class="small muted">@c.TrackName · @c.Difficulty</span>
+                                <span class="small muted">@c.TrackName · @T(c.Difficulty)</span>
                             </span>
-                            @if (c.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> Forged</span> }
+                            @if (c.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> @T("Forged")</span> }
                             else { <span class="chip chip-xp"><Icon Name="star" Size="12" /> +@c.XpReward</span> }
                         </a>
                     </li>

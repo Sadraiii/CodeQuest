@@ -4,28 +4,28 @@
 @inject PlayerState Player
 @inject ToastService Toasts
 
-<PageTitle>Armory · CodeQuest</PageTitle>
+<PageTitle>@T("Armory") · CodeQuest</PageTitle>
 
-<PageHeader Title="Armory"
-            Subtitle="Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning.">
+<PageHeader Title="@T("Armory")"
+            Subtitle="@T("Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning.")">
     <Actions>
         <span class="purse">
-            <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @Formatting.Number(Player.Hero?.Gold ?? 0) gold</span>
-            <span class="stat-chip gems big"><Sprite Name="gem" Scale="2" /> @Formatting.Number(Player.Hero?.Gems ?? 0) gems</span>
+            <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @T("{0} gold", Formatting.Number(Player.Hero?.Gold ?? 0))</span>
+            <span class="stat-chip gems big"><Sprite Name="gem" Scale="2" /> @T("{0} gems", Formatting.Number(Player.Hero?.Gems ?? 0))</span>
         </span>
     </Actions>
 </PageHeader>
 
 <section aria-labelledby="supplies-title">
-    <h2 id="supplies-title" class="section-title">Supplies</h2>
+    <h2 id="supplies-title" class="section-title">@T("Supplies")</h2>
     <div class="supply-grid">
         <article class="card item-card supply-card" style="--rarity: var(--gem)">
             <div class="item-preview"><Sprite Name="flame" Scale="8" /></div>
             <div class="item-head">
-                <strong>Streak freeze</strong>
-                <span class="chip">@(Player.Hero?.StreakFreezes ?? 0) / @GemRules.MaxStreakFreezes held</span>
+                <strong>@T("Streak freeze")</strong>
+                <span class="chip">@T("{0} / {1} held", Player.Hero?.StreakFreezes ?? 0, GemRules.MaxStreakFreezes)</span>
             </div>
-            <p class="muted small">Covers one day you miss, so your streak survives. Used up automatically the next time you practise.</p>
+            <p class="muted small">@T("Covers one day you miss, so your streak survives. Used up automatically the next time you practise.")</p>
             <div class="item-actions">
                 <button class="btn btn-buy btn-sm" @onclick="BuyFreezeAsync"
                         disabled="@(busy || (Player.Hero?.Gems ?? 0) < GemRules.StreakFreezeCost || (Player.Hero?.StreakFreezes ?? 0) >= GemRules.MaxStreakFreezes)">
@@ -38,14 +38,14 @@
 
 @if (items is null)
 {
-    <div class="loading">Opening the armory…</div>
+    <div class="loading">@T("Opening the armory…")</div>
 }
 else
 {
     @foreach (var group in items.GroupBy(i => i.Kind))
     {
         <section aria-labelledby="kind-@group.Key">
-            <h2 id="kind-@group.Key" class="section-title">@(group.Key == ItemKind.Title ? "Titles" : "Emblem frames")</h2>
+            <h2 id="kind-@group.Key" class="section-title">@(group.Key == ItemKind.Title ? T("Titles") : T("Emblem frames"))</h2>
             <div class="item-grid">
                 @foreach (var item in group)
                 {
@@ -68,12 +68,12 @@ else
                         <div class="item-actions">
                             @if (item.Equipped)
                             {
-                                <span class="chip chip-accent"><Icon Name="check" Size="14" /> Equipped</span>
-                                <button class="btn btn-ghost btn-sm" @onclick="() => UnequipAsync(item.Kind)" disabled="@busy">Unequip</button>
+                                <span class="chip chip-accent"><Icon Name="check" Size="14" /> @T("Equipped")</span>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => UnequipAsync(item.Kind)" disabled="@busy">@T("Unequip")</button>
                             }
                             else if (item.Owned)
                             {
-                                <button class="btn btn-primary btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy">Equip</button>
+                                <button class="btn btn-primary btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy">@T("Equip")</button>
                             }
                             else if (item.Price is { } price)
                             {
@@ -83,7 +83,7 @@ else
                             }
                             else
                             {
-                                <span class="small muted"><Icon Name="skull" Size="14" /> Dropped by @item.DroppedBy</span>
+                                <span class="small muted"><Icon Name="skull" Size="14" /> @T("Dropped by {0}", item.DroppedBy)</span>
                             }
                         </div>
                     </article>

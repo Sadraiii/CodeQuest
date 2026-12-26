@@ -2,14 +2,14 @@
    because it earns nothing. *@
 
 <div class="quick-check" role="group" aria-labelledby="@headingId">
-    <p class="quick-check-label" id="@headingId"><Icon Name="lightbulb" Size="16" /> Quick check</p>
+    <p class="quick-check-label" id="@headingId"><Icon Name="lightbulb" Size="16" /> @T("Quick check")</p>
     <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
     @if (Check.CodeHtml is { } code)
     {
         <div class="lesson-prose quick-check-code">@((MarkupString)code)</div>
     }
 
-    <div class="options" role="group" aria-label="Answers">
+    <div class="options" role="group" aria-label="@T("Answers")">
         @for (var i = 0; i < Check.Options.Count; i++)
         {
             var index = i;
@@ -24,7 +24,7 @@
     {
         <div class="feedback feedback-success" role="status">
             <Icon Name="check-circle" Size="18" />
-            <div><strong>@(wrong.Count == 0 && !Done ? "Spot on!" : "That's it.")</strong> @((MarkupString)Check.Explanation)</div>
+            <div><strong>@(wrong.Count == 0 && !Done ? T("Spot on!") : T("That's it."))</strong> @((MarkupString)Check.Explanation)</div>
         </div>
     }
     else if (wrong.Count > 0)
@@ -32,10 +32,10 @@
         <div class="feedback feedback-hint" role="status">
             <Icon Name="lightbulb" Size="18" />
             <div>
-                <strong>Not quite.</strong> @((MarkupString)Check.Hint)
+                <strong>@T("Not quite.")</strong> @((MarkupString)Check.Hint)
                 @if (Revealed)
                 {
-                    <p class="feedback-reveal">The answer is <strong>@((char)('A' + Check.CorrectIndex))</strong>. @((MarkupString)Check.Explanation) Select it to continue.</p>
+                    <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + Check.CorrectIndex))) @((MarkupString)Check.Explanation) @T("Select it to continue.")</p>
                 }
             </div>
         </div>

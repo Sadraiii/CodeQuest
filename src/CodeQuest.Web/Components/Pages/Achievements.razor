@@ -1,18 +1,18 @@
 @page "/achievements"
 @inject IHeroService Heroes
 
-<PageTitle>Achievements · CodeQuest</PageTitle>
+<PageTitle>@T("Achievements") · CodeQuest</PageTitle>
 
-<PageHeader Title="Achievements"
-            Subtitle="Every achievement marks a real milestone in your learning, and pays out XP and gold the moment it unlocks." />
+<PageHeader Title="@T("Achievements")"
+            Subtitle="@T("Every achievement marks a real milestone in your learning, and pays out XP and gold the moment it unlocks.")" />
 
 @if (achievements is null)
 {
-    <div class="loading">Polishing the trophies…</div>
+    <div class="loading">@T("Polishing the trophies…")</div>
 }
 else
 {
-    <p class="achievement-summary"><strong>@achievements.Count(a => a.IsUnlocked)</strong> of @achievements.Count unlocked</p>
+    <p class="achievement-summary">@((MarkupString)T("<strong>{0}</strong> of {1} unlocked", achievements.Count(a => a.IsUnlocked), achievements.Count))</p>
     <div class="achievement-grid">
         @foreach (var a in achievements)
         {
@@ -23,13 +23,13 @@ else
                     <p class="muted small">@a.Description</p>
                     @if (a.IsUnlocked)
                     {
-                        <span class="small unlocked-label"><Icon Name="check" Size="12" /> Unlocked @a.UnlockedAtUtc!.Value.ToLocalTime().ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</span>
+                        <span class="small unlocked-label"><Icon Name="check" Size="12" /> @T("Unlocked {0}", Formatting.LongDate(a.UnlockedAtUtc!.Value))</span>
                     }
                     else
                     {
-                        <ProgressBar Value="a.Progress" Class="thin" Label="@($"{a.Name} progress")" />
+                        <ProgressBar Value="a.Progress" Class="thin" Label="@(T("{0} progress", a.Name))" />
                     }
-                    <span class="small reward-line">+@a.XpReward XP @(a.GoldReward > 0 ? $"· +{a.GoldReward} gold" : "")</span>
+                    <span class="small reward-line">+@a.XpReward XP @(a.GoldReward > 0 ? "· " + T("+{0} gold", a.GoldReward) : "")</span>
                 </div>
             </article>
         }

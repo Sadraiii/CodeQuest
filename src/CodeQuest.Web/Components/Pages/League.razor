@@ -1,14 +1,14 @@
 @page "/league"
 @inject IRecordsService Records
 
-<PageTitle>League · CodeQuest</PageTitle>
+<PageTitle>@T("League") · CodeQuest</PageTitle>
 
-<PageHeader Title="Weekly league"
-            Subtitle="Race your own past. Every point of XP you earn this week counts, and the league resets on Monday." />
+<PageHeader Title="@T("Weekly league")"
+            Subtitle="@T("Race your own past. Every point of XP you earn this week counts, and the league resets on Monday.")" />
 
 @if (league is null)
 {
-    <div class="loading">Gathering the league…</div>
+    <div class="loading">@T("Gathering the league…")</div>
 }
 else
 {
@@ -16,26 +16,26 @@ else
         <section class="card league-tier tier-@league.Tier.ToString().ToLowerInvariant()" aria-labelledby="tier-title">
             <Sprite Name="crest" Scale="6" Class="tier-crest" />
             <div class="tier-text">
-                <p class="eyebrow">This week · @league.DaysLeft @(league.DaysLeft == 1 ? "day" : "days") left</p>
-                <h2 id="tier-title">@league.Tier league</h2>
+                <p class="eyebrow">@T("This week") · @T(league.DaysLeft == 1 ? "{0} day left" : "{0} days left", league.DaysLeft)</p>
+                <h2 id="tier-title">@T("{0} league", T(league.Tier))</h2>
                 <p class="tier-xp"><strong>@Formatting.Number(league.ThisWeekXp)</strong> XP</p>
                 @if (league.NextTierXp is { } next)
                 {
                     var floor = LeagueRules.Thresholds[(int)league.Tier];
-                    <ProgressBar Value="@((league.ThisWeekXp - floor) / (double)(next - floor))" Label="Progress to the next tier" />
-                    <p class="small muted">@Formatting.Number(next - league.ThisWeekXp) XP to @((LeagueTier)((int)league.Tier + 1))</p>
+                    <ProgressBar Value="@((league.ThisWeekXp - floor) / (double)(next - floor))" Label="@T("Progress to the next tier")" />
+                    <p class="small muted">@T("{0} XP to {1}", Formatting.Number(next - league.ThisWeekXp), T((LeagueTier)((int)league.Tier + 1)))</p>
                 }
                 else
                 {
-                    <p class="small muted">The top tier. Keep the flame lit.</p>
+                    <p class="small muted">@T("The top tier. Keep the flame lit.")</p>
                 }
             </div>
         </section>
 
         <section class="card league-table-card" aria-labelledby="table-title">
             <header class="card-header">
-                <h2 id="table-title">Standings</h2>
-                <span class="chip">#@league.Rank of @league.Table.Count</span>
+                <h2 id="table-title">@T("Standings")</h2>
+                <span class="chip">@T("#{0} of {1}", league.Rank, league.Table.Count)</span>
             </header>
             <ol class="league-table">
                 @foreach (var (entry, i) in league.Table.Select((e, i) => (e, i)))
@@ -51,20 +51,20 @@ else
             </ol>
             @if (league.Table.Count == 1)
             {
-                <p class="small muted">Your past weeks join the table as ghosts once you have one. Next week, try to beat this one.</p>
+                <p class="small muted">@T("Your past weeks join the table as ghosts once you have one. Next week, try to beat this one.")</p>
             }
         </section>
 
         <section class="card league-weeks" aria-labelledby="weeks-title">
             <header class="card-header">
-                <h2 id="weeks-title">Last @LeagueRules.WeeksShown weeks</h2>
-                <span class="small muted">Lines mark the tiers</span>
+                <h2 id="weeks-title">@T("Last {0} weeks", LeagueRules.WeeksShown)</h2>
+                <span class="small muted">@T("Lines mark the tiers")</span>
             </header>
             @{ var top = Math.Max(LeagueRules.Thresholds[2], league.Weeks.Max(w => w.Xp)); }
-            <div class="week-chart" role="img" aria-label="@string.Join(", ", league.Weeks.Select(w => $"week of {w.Start:d MMM}: {w.Xp} XP"))">
+            <div class="week-chart" role="img" aria-label="@string.Join(", ", league.Weeks.Select(w => T("week of {0}: {1} XP", ShortDate(w.Start), w.Xp)))">
                 @foreach (var t in LeagueRules.Thresholds.Skip(1).Where(t => t <= top))
                 {
-                    <span class="tier-line" style="bottom: @Pct(t, top)%"><span>@((LeagueTier)LeagueRules.Thresholds.ToList().IndexOf(t))</span></span>
+                    <span class="tier-line" style="bottom: @Pct(t, top)%"><span>@T((LeagueTier)LeagueRules.Thresholds.ToList().IndexOf(t))</span></span>
                 }
                 @foreach (var week in league.Weeks)
                 {
@@ -72,7 +72,7 @@ else
                     <div class="week-col @(isNow ? "now" : null)">
                         <span class="week-xp">@(week.Xp > 0 ? Formatting.Number(week.Xp) : "")</span>
                         <span class="week-bar" style="height: @Pct(week.Xp, top)%"></span>
-                        <span class="week-label">@(isNow ? "Now" : week.Start.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture))</span>
+                        <span class="week-label">@(isNow ? T("Now") : ShortDate(week.Start))</span>
                     </div>
                 }
             </div>

@@ -1,27 +1,27 @@
 @page "/playground/{Slug}"
 @inject IChallengeService Challenges
 
-<PageTitle>@(view?.Summary.Title ?? "Challenge") · CodeQuest</PageTitle>
+<PageTitle>@(view?.Summary.Title ?? T("Challenge")) · CodeQuest</PageTitle>
 
 @if (loaded && view is null)
 {
     <section class="card empty-state">
         <Icon Name="hammer" Size="40" />
-        <h1 tabindex="-1">This challenge isn't in the forge</h1>
-        <a class="btn btn-primary" href="/playground">Back to the playground</a>
+        <h1 tabindex="-1">@T("This challenge isn't in the forge")</h1>
+        <a class="btn btn-primary" href="/playground">@T("Back to the playground")</a>
     </section>
 }
 else if (view is not null)
 {
     var summary = view.Summary;
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/playground"><Icon Name="arrow-left" Size="14" /> Coding Playground</a>
+    <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+        <a href="/playground"><Icon Name="arrow-left" Size="14" /> @T("Coding Playground")</a>
     </nav>
 
-    <CodeTask View="view" PassedLabel="Forged" ClearedText="Challenge forged!">
+    <CodeTask View="view" PassedLabel="@T("Forged")" ClearedText="@T("Challenge forged!")">
         <Header>
             <TrackBadge Slug="@summary.TrackSlug" Name="@summary.TrackName" AccentColor="@summary.AccentColor" Size="52" />
-            <p class="eyebrow">Forge challenge · @summary.TrackName</p>
+            <p class="eyebrow">@T("Forge challenge") · @summary.TrackName</p>
             <h1 tabindex="-1">@summary.Title</h1>
         </Header>
     </CodeTask>

@@ -7,6 +7,8 @@ namespace CodeQuest.Tests.Web;
 
 public class ComponentTests : BunitContext
 {
+    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis"];
+
     [Theory]
     [InlineData(0.5, "50")]
     [InlineData(1.7, "100")]
@@ -40,28 +42,32 @@ public class ComponentTests : BunitContext
         Assert.Equal(monogram, cut.Find(".track-badge").TextContent);
     }
 
-    [Theory]
-    [InlineData(12, "9")]
-    [InlineData(18, "18")]
-    [InlineData(40, "36")]
-    public void Icon_snaps_to_whole_pixels(int size, string expected)
+    [Fact]
+    public void Sprite_draws_from_the_art_sheet_and_can_be_labelled()
     {
-        var cut = Render<Icon>(p => p.Add(c => c.Name, "star").Add(c => c.Size, size));
+        var cut = Render<Sprite>(p => p.Add(c => c.Name, "coin").Add(c => c.Height, 28).Add(c => c.Label, "Gold"));
 
-        Assert.Equal(expected, cut.Find("svg").GetAttribute("width"));
-        Assert.Equal("crispEdges", cut.Find("svg").GetAttribute("shape-rendering"));
+        var svg = cut.Find("svg");
+        Assert.Equal("28", svg.GetAttribute("height"));
+        Assert.Equal("img", svg.GetAttribute("role"));
+        Assert.Equal("Gold", svg.GetAttribute("aria-label"));
+        Assert.Equal("#prop-coin", cut.Find("use").GetAttribute("href"));
     }
 
     [Fact]
-    public void Sprite_draws_one_path_per_colour_and_can_be_labelled()
+    public void Every_drawing_and_landscape_is_on_the_art_sheet()
     {
-        var cut = Render<Sprite>(p => p.Add(c => c.Name, "coin").Add(c => c.Scale, 4).Add(c => c.Label, "Gold"));
+        var sheet = Render<ArtSheet>().FindAll("symbol").Select(s => s.Id).ToHashSet();
 
-        var svg = cut.Find("svg");
-        Assert.Equal("28", svg.GetAttribute("width")); // 7 pixels wide at 4x
-        Assert.Equal("img", svg.GetAttribute("role"));
-        Assert.Equal("Gold", svg.GetAttribute("aria-label"));
-        Assert.Equal(4, cut.FindAll("path").Count); // outline, gold, shade, shine
+        string[] names =
+        [
+            "crest", "chest", "flame", "coin", "gem", "star", "flag", "lock", "skull", "sage", "hero-none",
+            .. Enum.GetValues<CodeQuest.Core.Entities.HeroClass>().Select(Sprite.ForClass),
+            .. Regions.Select(Sprite.ForBoss),
+        ];
+        Assert.All(names, name => Assert.True(Sprite.Exists(name), name));
+        Assert.All(names, name => Assert.Contains(Sprite.Find(name).Symbol, sheet));
+        Assert.All(Regions, region => Assert.Contains($"land-{region}", sheet));
     }
 
     [Fact]
@@ -74,16 +80,18 @@ public class ComponentTests : BunitContext
             100, 3, 1, 200, 50, null, null, BossStatus.Locked, 0);
 
         var cut = Render<PathTrail>(p => p
+            .Add(c => c.Region, "python")
             .Add(c => c.Lessons, [Lesson(1, true, false), Lesson(2, false, true), Lesson(3, false, false)])
             .Add(c => c.Boss, boss)
             .Add(c => c.HeroClass, CodeQuest.Core.Entities.HeroClass.CodeMage));
 
-        var stops = cut.FindAll("li.stop");
-        Assert.Equal(["stop stop-done", "stop stop-current", "stop stop-locked", "stop stop-locked"], stops.Select(s => s.ClassName));
-        Assert.Equal("/learn/python/l1", stops[0].QuerySelector("a")!.GetAttribute("href"));
-        Assert.Equal("Lesson 2: Lesson 2. You are here", stops[1].QuerySelector("a")!.GetAttribute("aria-label"));
-        Assert.Null(stops[2].QuerySelector("a")); // locked lessons aren't links
-        Assert.Contains("Boss", stops[3].TextContent, StringComparison.Ordinal);
+        var stops = cut.FindAll(".trail-wide .stop");
+        Assert.Equal(["stop stop-done", "stop stop-current", "stop stop-locked", "stop stop-boss locked"], stops.Select(s => s.GetAttribute("class")));
+        Assert.Equal("/learn/python/l1", stops[0].GetAttribute("href"));
+        Assert.Equal("Lesson 2: Lesson 2. You are here", stops[1].GetAttribute("aria-label"));
+        Assert.Null(stops[2].GetAttribute("href")); // locked lessons aren't links
+        Assert.Equal("Boss: The Indentation Hydra. Locked", stops[3].GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll(".trail-near a")); // the phone close-up is decorative
     }
 }
 
