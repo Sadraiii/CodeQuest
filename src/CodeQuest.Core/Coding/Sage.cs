@@ -111,6 +111,8 @@ public static class Sage
     private static string CompileQuestion(CodeDiagnostic error) => error.Code switch
     {
         "CS0103" => T("The compiler says: {0}. Is the name spelled exactly the same, capitals included, where you declared it? Was it declared before this line?", error.Message),
+        // After "var total = 0" without a semicolon the compiler expects a comma: another variable could follow.
+        "CS1003" when error.Message.Contains("','", StringComparison.Ordinal) => T("A statement isn't finished. What does every C# statement end with?"),
         "CS1002" => T("A statement isn't finished. What does every C# statement end with?"),
         "CS1513" or "CS1026" or "CS1003" => T("The compiler says: {0}. Count your brackets: does every `(` and `{{` have its partner?", error.Message),
         "CS0029" or "CS0266" => T("The compiler says: {0}. What type do you have on the right, and what type does the left side need? How could you convert it?", error.Message),
