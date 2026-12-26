@@ -1,28 +1,34 @@
-@* Placeholder for sections that arrive in a later roadmap phase. *@
+@* A section that isn't built yet: says so, says what will be here, and points at what works today. *@
 <PageTitle>@Title · CodeQuest</PageTitle>
 
-<PageHeader Title="@Title" Subtitle="@Subtitle" />
-
-<section class="card coming-soon">
-    <div class="coming-soon-icon"><Icon Name="@IconName" Size="36" /></div>
-    <div>
-        <span class="chip chip-accent"><Icon Name="lock" Size="14" /> @T("Unlocks in Phase {0}", Phase)</span>
-        <h2>@Headline</h2>
-        <ul class="feature-list">
-            @foreach (var feature in Features)
-            {
-                <li><Icon Name="sparkles" Size="16" /> @feature</li>
-            }
-        </ul>
-        <a class="btn btn-primary" href="/">@T("Back to dashboard") <Icon Name="arrow-right" Size="16" /></a>
+<section class="banner full-bleed coming-soon" data-region="@Region">
+    <Landscape Region="@Region" />
+    <div class="banner-text">
+        <h1 tabindex="-1">@Title</h1>
+        <p>@T("Still under construction. You can practise in the Forge until it opens.")</p>
+        <a class="btn btn-primary" href="/playground">@T("Open the Forge") <Icon Name="arrow-right" Size="18" /></a>
     </div>
+    <Sprite Name="@Figure" Height="210" Class="coming-soon-figure" />
+</section>
+
+<section class="coming-soon-plan" aria-labelledby="plan-title">
+    <header class="section-head"><h2 id="plan-title">@Headline</h2></header>
+    <ul class="feature-list">
+        @foreach (var feature in Features)
+        {
+            <li>@feature</li>
+        }
+    </ul>
 </section>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
-    [Parameter] public string? Subtitle { get; set; }
-    [Parameter, EditorRequired] public string IconName { get; set; } = "";
-    [Parameter, EditorRequired] public int Phase { get; set; }
+
+    /// <summary>The region whose landscape the page stands in.</summary>
+    [Parameter, EditorRequired] public string Region { get; set; } = "";
+
+    /// <summary>The drawing standing in the landscape.</summary>
+    [Parameter, EditorRequired] public string Figure { get; set; } = "";
     [Parameter, EditorRequired] public string Headline { get; set; } = "";
     [Parameter] public IReadOnlyList<string> Features { get; set; } = [];
 }
