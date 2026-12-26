@@ -1,15 +1,15 @@
 ﻿@page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error</PageTitle>
+<PageTitle>@T("Error") · CodeQuest</PageTitle>
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<h1 class="text-danger">@T("Error.")</h1>
+<h2 class="text-danger">@T("An error occurred while processing your request.")</h2>
 
 @if (ShowRequestId)
 {
     <p>
-        <strong>Request ID:</strong> <code>@RequestId</code>
+        <strong>@T("Request ID:")</strong> <code>@RequestId</code>
     </p>
 }
 

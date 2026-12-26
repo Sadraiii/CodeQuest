@@ -3,14 +3,14 @@
 @inject PlayerState Player
 @inject TimeProvider Time
 
-<PageTitle>Training Grounds · CodeQuest</PageTitle>
+<PageTitle>@T("Training Grounds") · CodeQuest</PageTitle>
 
-<PageHeader Title="Training Grounds"
-            Subtitle="Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp." />
+<PageHeader Title="@T("Training Grounds")"
+            Subtitle="@T("Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp.")" />
 
 @if (session is null)
 {
-    <div class="loading">Setting up the training dummies…</div>
+    <div class="loading">@T("Setting up the training dummies…")</div>
 }
 else
 {
@@ -19,10 +19,10 @@ else
             @if (card is not null)
             {
                 <header class="card-header">
-                    <h2 id="review-title"><Icon Name="refresh" /> Card @(position + 1) of @session.Due.Count</h2>
+                    <h2 id="review-title"><Icon Name="refresh" /> @T("Card {0} of {1}", position + 1, session.Due.Count)</h2>
                     <span class="chip" style="--accent: @card.AccentColor"><TrackBadge Slug="@card.TrackSlug" Name="@card.TrackName" AccentColor="@card.AccentColor" Size="18" /> @card.LessonTitle</span>
                 </header>
-                <ProgressBar Value="@((double)position / session.Due.Count)" Label="Review progress" />
+                <ProgressBar Value="@((double)position / session.Due.Count)" Label="@T("Review progress")" />
 
                 <p class="question-prompt">@card.Question.Prompt</p>
                 @if (card.Question.Code is { } snippet)
@@ -30,7 +30,7 @@ else
                     <pre class="code-block"><code>@snippet</code></pre>
                 }
 
-                <div class="options" role="group" aria-label="Answers">
+                <div class="options" role="group" aria-label="@T("Answers")">
                     @for (var i = 0; i < card.Question.Options.Count; i++)
                     {
                         var index = i;
@@ -46,14 +46,14 @@ else
                     <div class="feedback feedback-hint" role="status">
                         <Icon Name="lightbulb" Size="18" />
                         <div>
-                            <strong>Not quite.</strong> @result.Hint
+                            <strong>@T("Not quite.")</strong> @result.Hint
                             @if (result.CorrectIndex is { } shown)
                             {
-                                <p class="feedback-reveal">The answer is <strong>@((char)('A' + shown))</strong>. @result.Explanation Select it to continue.</p>
+                                <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + shown))) @result.Explanation @T("Select it to continue.")</p>
                             }
                             else
                             {
-                                <p class="feedback-reveal small muted">Try again. This card is back in the <strong>New</strong> box and returns tomorrow.</p>
+                                <p class="feedback-reveal small muted">@((MarkupString)T("Try again. This card is back in the <strong>New</strong> box and returns tomorrow."))</p>
                             }
                         </div>
                     </div>
@@ -64,15 +64,15 @@ else
                     <div class="feedback feedback-success" role="status">
                         <Icon Name="check-circle" Size="18" />
                         <div>
-                            <strong>@(firstTry ? "Correct!" : "Got it.")</strong> @result.Explanation
+                            <strong>@(firstTry ? T("Correct!") : T("Got it."))</strong> @result.Explanation
                             <p class="feedback-reveal small muted">
-                                Now in <strong>@ReviewRules.BoxName(result.Box)</strong>. Next review @DueLabel(result.DueOn).
+                                @((MarkupString)T("Now in <strong>{0}</strong>. Next review {1}.", ReviewRules.BoxName(result.Box), DueLabel(result.DueOn)))
                             </p>
                         </div>
                     </div>
                     <div class="trial-actions">
                         <button class="btn btn-primary" @onclick="Next">
-                            @(position + 1 < session.Due.Count ? "Next card" : "Finish") <Icon Name="arrow-right" Size="16" />
+                            @(position + 1 < session.Due.Count ? T("Next card") : T("Finish")) <Icon Name="arrow-right" Size="16" />
                         </button>
                     </div>
                 }
@@ -83,43 +83,43 @@ else
                     <Icon Name="@(reviewed > 0 ? "check-circle" : "refresh")" Size="40" />
                     @if (reviewed > 0)
                     {
-                        <h2 id="review-title">Training complete</h2>
-                        <p>You reviewed @reviewed @(reviewed == 1 ? "card" : "cards") and got @correct right first time.</p>
+                        <h2 id="review-title">@T("Training complete")</h2>
+                        <p>@T(reviewed == 1 ? "You reviewed {0} card and got {1} right first time." : "You reviewed {0} cards and got {1} right first time.", reviewed, correct)</p>
                     }
                     else if (session.TotalCards == 0)
                     {
-                        <h2 id="review-title">No cards yet</h2>
-                        <p>Clear a lesson and its trial question becomes your first card.</p>
+                        <h2 id="review-title">@T("No cards yet")</h2>
+                        <p>@T("Clear a lesson and its trial question becomes your first card.")</p>
                     }
                     else
                     {
-                        <h2 id="review-title">All caught up</h2>
-                        <p>Nothing is due today.</p>
+                        <h2 id="review-title">@T("All caught up")</h2>
+                        <p>@T("Nothing is due today.")</p>
                     }
                     @if (session.NextDueOn is { } nextDue)
                     {
-                        <p class="small muted">Next card due @DueLabel(nextDue).</p>
+                        <p class="small muted">@T("Next card due {0}.", DueLabel(nextDue))</p>
                     }
-                    <a class="btn btn-primary" href="/learn"><Icon Name="learn" Size="16" /> Back to learning</a>
+                    <a class="btn btn-primary" href="/learn"><Icon Name="learn" Size="16" /> @T("Back to learning")</a>
                 </div>
             }
         </section>
 
         <aside class="card review-boxes" aria-labelledby="boxes-title">
-            <h2 id="boxes-title" class="card-title"><Icon Name="layers" /> Your deck</h2>
-            <p class="small muted">@session.TotalCards @(session.TotalCards == 1 ? "card" : "cards"), @(Math.Max(session.Due.Count - reviewed, 0)) due today.</p>
+            <h2 id="boxes-title" class="card-title"><Icon Name="layers" /> @T("Your deck")</h2>
+            <p class="small muted">@T(session.TotalCards == 1 ? "{0} card, {1} due today." : "{0} cards, {1} due today.", session.TotalCards, Math.Max(session.Due.Count - reviewed, 0))</p>
             <ol class="box-list">
                 @for (var b = 0; b < session.BoxCounts.Count; b++)
                 {
                     var count = session.BoxCounts[b];
                     <li class="box-row box-@(b + 1)">
                         <span class="box-name">@ReviewRules.BoxNames[b]</span>
-                        <ProgressBar Value="@(session.TotalCards == 0 ? 0 : (double)count / session.TotalCards)" Label="@($"{ReviewRules.BoxNames[b]} cards")" />
+                        <ProgressBar Value="@(session.TotalCards == 0 ? 0 : (double)count / session.TotalCards)" Label="@(T("{0} cards", ReviewRules.BoxNames[b]))" />
                         <span class="box-count">@count</span>
                     </li>
                 }
             </ol>
-            <p class="small muted">Right answers move a card up one box: back in 1, 3, 7, 14 or 30 days. Each due card you get right first time earns +@ReviewRules.XpPerCorrectReview XP.</p>
+            <p class="small muted">@T("Right answers move a card up one box: back in 1, 3, 7, 14 or 30 days. Each due card you get right first time earns +{0} XP.", ReviewRules.XpPerCorrectReview)</p>
         </aside>
     </div>
 }
@@ -202,9 +202,9 @@ else
         var days = due.DayNumber - DateOnly.FromDateTime(Time.GetLocalNow().DateTime).DayNumber;
         return days switch
         {
-            <= 0 => "today",
-            1 => "tomorrow",
-            _ => $"in {days} days",
+            <= 0 => T("today"),
+            1 => T("tomorrow"),
+            _ => T("in {0} days", days),
         };
     }
 }

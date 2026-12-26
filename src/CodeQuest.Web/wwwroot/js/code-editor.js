@@ -93,7 +93,7 @@ export async function create(host, options, dotnet) {
             renderLineHighlight: 'all',
             padding: { top: 12, bottom: 12 },
             readOnly: !!options.readOnly,
-            ariaLabel: 'Code editor. Press Control+Enter to run.',
+            ariaLabel: options.label,
         });
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => dotnet?.invokeMethodAsync('RunFromEditor'));
         editor.onDidChangeModelContent(() => scheduleSave(() => editor.getValue()));
@@ -122,7 +122,7 @@ export async function create(host, options, dotnet) {
     area.spellcheck = false;
     area.value = initial;
     area.readOnly = !!options.readOnly;
-    area.setAttribute('aria-label', 'Code editor. Press Control+Enter to run.');
+    area.setAttribute('aria-label', options.label);
     area.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dotnet?.invokeMethodAsync('RunFromEditor'); }
         if (e.key === 'Tab' && !e.shiftKey) {

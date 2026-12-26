@@ -1,14 +1,14 @@
 @page "/certificates"
 @inject IRecordsService Records
 
-<PageTitle>Certificates · CodeQuest</PageTitle>
+<PageTitle>@T("Certificates") · CodeQuest</PageTitle>
 
-<PageHeader Title="Certificates"
-            Subtitle="Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF." />
+<PageHeader Title="@T("Certificates")"
+            Subtitle="@T("Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF.")" />
 
 @if (certificates is null)
 {
-    <div class="loading">Unrolling the scrolls…</div>
+    <div class="loading">@T("Unrolling the scrolls…")</div>
 }
 else
 {
@@ -22,25 +22,25 @@ else
                         <p class="eyebrow">@c.Region</p>
                         <h2>@c.TrackName</h2>
                     </div>
-                    @if (c.Earned) { <Sprite Name="star" Scale="3" Label="Earned" /> }
-                    else { <Sprite Name="lock" Scale="3" Label="Not earned yet" /> }
+                    @if (c.Earned) { <Sprite Name="star" Scale="3" Label="@T("Earned")" /> }
+                    else { <Sprite Name="lock" Scale="3" Label="@T("Not earned yet")" /> }
                 </div>
                 <ul class="cert-checks">
                     <li class="@(c.LessonsCleared >= c.LessonCount ? "met" : null)">
-                        <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "book-open")" Size="14" /> Lessons cleared: @c.LessonsCleared / @c.LessonCount
+                        <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "book-open")" Size="14" /> @T("Lessons cleared: {0} / {1}", c.LessonsCleared, c.LessonCount)
                     </li>
                     <li class="@(c.BossDefeated ? "met" : null)">
-                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> Boss defeated: @(c.BossName ?? "none")
+                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> @T("Boss defeated: {0}", c.BossName ?? T("none"))
                     </li>
-                    <li class="small muted"><Icon Name="code" Size="14" /> Code tasks passed: @c.CodeTasksPassed / @c.LessonCount</li>
+                    <li class="small muted"><Icon Name="code" Size="14" /> @T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</li>
                 </ul>
                 @if (c.Earned)
                 {
-                    <a class="btn btn-primary btn-sm" href="/certificates/@c.TrackSlug"><Icon Name="scroll" Size="14" /> View certificate</a>
+                    <a class="btn btn-primary btn-sm" href="/certificates/@c.TrackSlug"><Icon Name="scroll" Size="14" /> @T("View certificate")</a>
                 }
                 else
                 {
-                    <ProgressBar Value="@Progress(c)" Color="@c.AccentColor" Label="Progress to the certificate" Class="thin" />
+                    <ProgressBar Value="@Progress(c)" Color="@c.AccentColor" Label="@T("Progress to the certificate")" Class="thin" />
                 }
             </article>
         }

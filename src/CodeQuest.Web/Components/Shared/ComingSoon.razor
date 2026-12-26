@@ -6,7 +6,7 @@
 <section class="card coming-soon">
     <div class="coming-soon-icon"><Icon Name="@IconName" Size="36" /></div>
     <div>
-        <span class="chip chip-accent"><Icon Name="lock" Size="14" /> Unlocks in Phase @Phase</span>
+        <span class="chip chip-accent"><Icon Name="lock" Size="14" /> @T("Unlocks in Phase {0}", Phase)</span>
         <h2>@Headline</h2>
         <ul class="feature-list">
             @foreach (var feature in Features)
@@ -14,7 +14,7 @@
                 <li><Icon Name="sparkles" Size="16" /> @feature</li>
             }
         </ul>
-        <a class="btn btn-primary" href="/">Back to dashboard <Icon Name="arrow-right" Size="16" /></a>
+        <a class="btn btn-primary" href="/">@T("Back to dashboard") <Icon Name="arrow-right" Size="16" /></a>
     </div>
 </section>
 

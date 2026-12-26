@@ -1,14 +1,14 @@
 @page "/learn"
 @inject ITrackService Tracks
 
-<PageTitle>Learn · CodeQuest</PageTitle>
+<PageTitle>@T("Learn") · CodeQuest</PageTitle>
 
-<PageHeader Title="Learn"
-            Subtitle="Each region of the world teaches one technology. Each lesson walks you through the idea in short steps with quick checks, then ends in a trial: pass it to earn XP and gold and unlock the next lesson." />
+<PageHeader Title="@T("Learn")"
+            Subtitle="@T("Each region of the world teaches one technology. Each lesson walks you through the idea in short steps with quick checks, then ends in a trial: pass it to earn XP and gold and unlock the next lesson.")" />
 
 @if (tracks is null)
 {
-    <div class="loading">Loading tracks…</div>
+    <div class="loading">@T("Loading tracks…")</div>
 }
 else
 {
@@ -24,7 +24,7 @@ else
                         <h2 id="track-@p.Slug">@p.Name</h2>
                         <p class="muted">@p.Tagline</p>
                     </div>
-                    <ProgressRing Value="p.Fraction" Size="56" Color="@p.AccentColor" Label="@($"{p.Name} progress")">
+                    <ProgressRing Value="p.Fraction" Size="56" Color="@p.AccentColor" Label="@(T("{0} progress", p.Name))">
                         <span class="small"><strong>@p.Percent%</strong></span>
                     </ProgressRing>
                 </header>
@@ -45,10 +45,10 @@ else
                                 <span class="muted small">@item.Lesson.Summary</span>
                             </div>
                             <span class="lesson-meta small">
-                                @if (item.IsNext) { <span class="chip chip-accent">Up next</span> }
+                                @if (item.IsNext) { <span class="chip chip-accent">@T("Up next")</span> }
                                 <span class="muted">+@item.Lesson.XpReward XP</span>
                             </span>
-                            <span class="visually-hidden">@(item.IsCompleted ? "Cleared" : item.IsNext ? "Up next" : "Locked")</span>
+                            <span class="visually-hidden">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
                         </a>
                         </li>
                     }

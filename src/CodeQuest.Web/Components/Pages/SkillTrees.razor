@@ -2,14 +2,14 @@
 @inject ITrackService Tracks
 @inject IGameService Game
 
-<PageTitle>Skill Trees · CodeQuest</PageTitle>
+<PageTitle>@T("Skill Trees") · CodeQuest</PageTitle>
 
-<PageHeader Title="Skill Trees"
-            Subtitle="Every lesson is a node on the road through a region. Clear its trial to light it up, and face the region's boss at the end." />
+<PageHeader Title="@T("Skill Trees")"
+            Subtitle="@T("Every lesson is a node on the road through a region. Clear its trial to light it up, and face the region's boss at the end.")" />
 
 @if (tracks is null)
 {
-    <div class="loading">Loading skill trees…</div>
+    <div class="loading">@T("Loading skill trees…")</div>
 }
 else
 {
@@ -23,7 +23,7 @@ else
                         <TrackBadge Slug="@p.Slug" Name="@p.Name" AccentColor="@p.AccentColor" />
                         <div>
                             <h2 id="tree-@p.Slug">@p.Region</h2>
-                            <span class="muted small">@p.Name · @p.LessonsCompleted / @p.LessonCount nodes · @Formatting.Number(p.XpEarned) XP</span>
+                            <span class="muted small">@p.Name · @T("{0} / {1} nodes", p.LessonsCompleted, p.LessonCount) · @Formatting.Number(p.XpEarned) XP</span>
                         </div>
                     </div>
                     <span class="chip">@p.Percent%</span>
@@ -41,9 +41,9 @@ else
                             </span>
                             <span class="node-label">
                                 <strong>@item.Lesson.Title</strong>
-                                <span class="small muted">@item.Lesson.Difficulty · +@item.Lesson.XpReward XP</span>
+                                <span class="small muted">@T(item.Lesson.Difficulty) · +@item.Lesson.XpReward XP</span>
                             </span>
-                            <span class="visually-hidden">@(item.IsCompleted ? "Cleared" : item.IsNext ? "Available" : "Locked")</span>
+                            <span class="visually-hidden">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Available") : T("Locked"))</span>
                             </a>
                         </li>
                     }
@@ -55,7 +55,7 @@ else
                                 <span class="node-orb" aria-hidden="true"><Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="20" /></span>
                                 <span class="node-label">
                                     <strong>@boss.Name</strong>
-                                    <span class="small muted">Boss · @(boss.Status switch { BossStatus.Defeated => "defeated", BossStatus.Ready => "ready to fight", _ => $"unlocks after {boss.UnlockAfterLessons} lessons" })</span>
+                                    <span class="small muted">@T("Boss") · @(boss.Status switch { BossStatus.Defeated => T("defeated"), BossStatus.Ready => T("ready to fight"), _ => T("unlocks after {0} lessons", boss.UnlockAfterLessons) })</span>
                                 </span>
                             </a>
                         </li>

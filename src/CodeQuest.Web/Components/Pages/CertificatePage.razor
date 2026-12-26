@@ -2,41 +2,41 @@
 @inject IRecordsService Records
 @inject IJSRuntime JS
 
-<PageTitle>@(certificate?.TrackName ?? "Certificate") certificate · CodeQuest</PageTitle>
+<PageTitle>@(certificate is null ? T("Certificate") : T("{0} certificate", certificate.TrackName)) · CodeQuest</PageTitle>
 
 @if (loaded && certificate is not { Earned: true })
 {
     <section class="card empty-state">
         <Sprite Name="lock" Scale="5" />
-        <h1 tabindex="-1">This certificate isn't earned yet</h1>
-        <a class="btn btn-primary" href="/certificates">See what's left</a>
+        <h1 tabindex="-1">@T("This certificate isn't earned yet")</h1>
+        <a class="btn btn-primary" href="/certificates">@T("See what's left")</a>
     </section>
 }
 else if (certificate is { } c)
 {
-    <nav class="breadcrumb no-print" aria-label="Breadcrumb">
-        <a href="/certificates"><Icon Name="arrow-left" Size="14" /> Certificates</a>
+    <nav class="breadcrumb no-print" aria-label="@T("Breadcrumb")">
+        <a href="/certificates"><Icon Name="arrow-left" Size="14" /> @T("Certificates")</a>
     </nav>
 
     <article class="certificate" style="--accent: @c.AccentColor">
         <Sprite Name="crest" Scale="6" Class="cert-crest" />
-        <p class="cert-kicker">CodeQuest certifies that</p>
+        <p class="cert-kicker">@T("CodeQuest certifies that")</p>
         <h1 class="cert-name" tabindex="-1">@c.LearnerName</h1>
-        <p class="cert-kicker">has completed</p>
+        <p class="cert-kicker">@T("has completed")</p>
         <h2 class="cert-track">@c.TrackName</h2>
-        <p class="cert-region">the @c.Region</p>
+        <p class="cert-region">@T("the {0}", c.Region)</p>
         <dl class="cert-stats">
-            <div><dt>Lessons</dt><dd>@c.LessonsCleared / @c.LessonCount</dd></div>
-            @if (c.CodeTasksPassed > 0) { <div><dt>Code tasks</dt><dd>@c.CodeTasksPassed / @c.LessonCount</dd></div> }
-            <div><dt>Boss</dt><dd>@c.BossName</dd></div>
-            <div><dt>XP earned</dt><dd>@Formatting.Number(c.XpEarned)</dd></div>
+            <div><dt>@T("Lessons")</dt><dd>@c.LessonsCleared / @c.LessonCount</dd></div>
+            @if (c.CodeTasksPassed > 0) { <div><dt>@T("Code tasks")</dt><dd>@c.CodeTasksPassed / @c.LessonCount</dd></div> }
+            <div><dt>@T("Boss")</dt><dd>@c.BossName</dd></div>
+            <div><dt>@T("XP earned")</dt><dd>@Formatting.Number(c.XpEarned)</dd></div>
         </dl>
-        <p class="cert-date">Earned on @c.EarnedOn!.Value.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>
-        <p class="cert-note">Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.</p>
+        <p class="cert-date">@T("Earned on {0}", LongDate(c.EarnedOn!.Value))</p>
+        <p class="cert-note">@T("Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.")</p>
     </article>
 
     <div class="cert-actions no-print">
-        <button class="btn btn-primary" @onclick="PrintAsync"><Icon Name="scroll" Size="16" /> Print or save as PDF</button>
+        <button class="btn btn-primary" @onclick="PrintAsync"><Icon Name="scroll" Size="16" /> @T("Print or save as PDF")</button>
     </div>
 }
 

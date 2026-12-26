@@ -4,50 +4,50 @@
 @inject PlayerState Player
 @inject ICodeRunner Runner
 
-<PageTitle>@(view?.Trial.Lesson.Title ?? "Lesson") · CodeQuest</PageTitle>
+<PageTitle>@(view?.Trial.Lesson.Title ?? T("Lesson")) · CodeQuest</PageTitle>
 
 @if (loaded && view is null)
 {
     <section class="card empty-state">
         <Icon Name="map" Size="40" />
-        <h1 tabindex="-1">This lesson isn't on the map</h1>
-        <a class="btn btn-primary" href="/learn">Back to Learn</a>
+        <h1 tabindex="-1">@T("This lesson isn't on the map")</h1>
+        <a class="btn btn-primary" href="/learn">@T("Back to Learn")</a>
     </section>
 }
 else if (view is not null)
 {
     var trial = view.Trial;
     var lesson = trial.Lesson;
-    <nav class="breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
         <a href="/learn#@lesson.TrackSlug"><Icon Name="arrow-left" Size="14" /> @trial.Region</a>
     </nav>
 
     @if (view.CodeTask is { } task && current == view.CodeStep && !trial.IsLocked)
     {
         // The code step gets the whole width: the brief on the left, the editor on the right.
-        <CodeTask View="task" PassedLabel="Passed" ClearedText="Code task cleared!" OnCleared="CodeCleared">
+        <CodeTask View="task" PassedLabel="@T("Passed")" ClearedText="@T("Code task cleared!")" OnCleared="CodeCleared">
             <Header>
                 <div class="code-step-head">
                     <TrackBadge Slug="@lesson.TrackSlug" Name="@lesson.TrackName" AccentColor="@lesson.AccentColor" Size="44" />
                     <div>
-                        <p class="eyebrow">@lesson.Title · Code task</p>
+                        <p class="eyebrow">@lesson.Title · @T("Code task")</p>
                         <h1 tabindex="-1" @ref="stepHeading">@task.Summary.Title</h1>
                     </div>
                 </div>
                 <div class="lesson-progress">
-                    <span class="small muted">Step @(current + 1) of @(view.TrialStep + 1)</span>
-                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="Lesson progress" />
+                    <span class="small muted">@T("Step {0} of {1}", current + 1, view.TrialStep + 1)</span>
+                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="@T("Lesson progress")" />
                 </div>
             </Header>
             <Footer>
                 @if (!codeRunnable && !CodeDone)
                 {
-                    <p class="small muted"><Icon Name="lock" Size="12" /> Code can't run on this machine right now, so you can skip this task and come back later.</p>
+                    <p class="small muted"><Icon Name="lock" Size="12" /> @T("Code can't run on this machine right now, so you can skip this task and come back later.")</p>
                 }
                 <div class="lesson-nav">
-                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> Notes</button>
-                    <button class="btn btn-primary" disabled="@(!CodeDone && codeRunnable)" title="@(CodeDone || !codeRunnable ? null : "Pass every test to unlock the trial")" @onclick="NextAsync">
-                        <Icon Name="swords" Size="16" /> <span>@(CodeDone ? "Start the trial" : codeRunnable ? "Pass the tests to continue" : "Skip to the trial")</span>
+                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Notes")</button>
+                    <button class="btn btn-primary" disabled="@(!CodeDone && codeRunnable)" title="@(CodeDone || !codeRunnable ? null : T("Pass every test to unlock the trial"))" @onclick="NextAsync">
+                        <Icon Name="swords" Size="16" /> <span>@(CodeDone ? T("Start the trial") : codeRunnable ? T("Pass the tests to continue") : T("Skip to the trial"))</span>
                     </button>
                 </div>
             </Footer>
@@ -58,19 +58,19 @@ else if (view is not null)
     <div class="trial-layout" style="--accent: @lesson.AccentColor">
         <aside class="card trial-brief">
             <TrackBadge Slug="@lesson.TrackSlug" Name="@lesson.TrackName" AccentColor="@lesson.AccentColor" Size="52" />
-            <p class="eyebrow">@lesson.TrackName · Lesson @lesson.Order</p>
+            <p class="eyebrow">@lesson.TrackName · @T("Lesson {0}", lesson.Order)</p>
             <h1 tabindex="-1">@lesson.Title</h1>
             <p class="muted">@lesson.Summary</p>
             <div class="meta-row">
-                <span class="chip difficulty-@lesson.Difficulty.ToString().ToLowerInvariant()">@lesson.Difficulty</span>
+                <span class="chip difficulty-@lesson.Difficulty.ToString().ToLowerInvariant()">@T(lesson.Difficulty)</span>
                 <span class="chip"><Icon Name="clock" Size="14" /> @lesson.EstimatedMinutes min</span>
                 <span class="chip chip-xp"><Icon Name="star" Size="14" /> +@RewardRules.WithClassBonus(lesson.XpReward, trial.HomeTrack) XP</span>
-                @if (trial.HomeTrack) { <span class="chip chip-accent">Class bonus +10%</span> }
+                @if (trial.HomeTrack) { <span class="chip chip-accent">@T("Class bonus +10%")</span> }
             </div>
 
             @if (!trial.IsLocked)
             {
-                <ol class="step-list" aria-label="Lesson steps">
+                <ol class="step-list" aria-label="@T("Lesson steps")">
                     @for (var i = 0; i <= view.TrialStep; i++)
                     {
                         var index = i;
@@ -85,7 +85,7 @@ else if (view is not null)
                                     else if (state == "done") { <Icon Name="check" Size="13" /> }
                                     else { @(index + 1) }
                                 </span>
-                                <span>@(isTrial ? "Trial" : isCode ? "Code task" : view.Steps[index].Title)</span>
+                                <span>@(isTrial ? T("Trial") : isCode ? T("Code task") : view.Steps[index].Title)</span>
                             </button>
                         </li>
                     }
@@ -95,9 +95,9 @@ else if (view is not null)
             @if (current == view.TrialStep)
             {
                 <div class="trial-rules">
-                    <p><Icon Name="check-circle" Size="16" /> Right first time: full XP and a gold bonus</p>
-                    <p><Icon Name="lightbulb" Size="16" /> A wrong answer gives you a hint</p>
-                    <p><Icon Name="refresh" Size="16" /> After @RewardRules.MissesBeforeReveal misses the answer is revealed, for half XP</p>
+                    <p><Icon Name="check-circle" Size="16" /> @T("Right first time: full XP and a gold bonus")</p>
+                    <p><Icon Name="lightbulb" Size="16" /> @T("A wrong answer gives you a hint")</p>
+                    <p><Icon Name="refresh" Size="16" /> @T("After {0} misses the answer is revealed, for half XP", RewardRules.MissesBeforeReveal)</p>
                 </div>
             }
         </aside>
@@ -107,8 +107,8 @@ else if (view is not null)
             <section class="card trial-card">
                 <div class="empty-inline">
                     <Icon Name="lock" Size="32" />
-                    <p>This lesson is sealed. Clear the earlier lessons in @trial.Region first.</p>
-                    <a class="btn btn-ghost" href="/learn#@lesson.TrackSlug">Back to the region</a>
+                    <p>@T("This lesson is sealed. Clear the earlier lessons in {0} first.", trial.Region)</p>
+                    <a class="btn btn-ghost" href="/learn#@lesson.TrackSlug">@T("Back to the region")</a>
                 </div>
             </section>
         }
@@ -117,8 +117,8 @@ else if (view is not null)
             var step = view.Steps[current];
             <section class="card lesson-card" aria-labelledby="step-title">
                 <div class="lesson-progress">
-                    <span class="small muted">Step @(current + 1) of @view.Steps.Count</span>
-                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="Lesson progress" />
+                    <span class="small muted">@T("Step {0} of {1}", current + 1, view.Steps.Count)</span>
+                    <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="@T("Lesson progress")" />
                 </div>
 
                 <h2 id="step-title" class="lesson-step-title" tabindex="-1" @ref="stepHeading">@step.Title</h2>
@@ -130,11 +130,11 @@ else if (view is not null)
                 }
 
                 <div class="lesson-nav">
-                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> Back</button>
+                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>
                     <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
-                        @if (current + 1 == view.TrialStep) { <Icon Name="swords" Size="16" /> <span>Start the trial</span> }
-                        else if (view.CodeTask is not null && current + 1 == view.CodeStep) { <Icon Name="code" Size="16" /> <span>Write the code</span> }
-                        else { <span>Continue</span> <Icon Name="arrow-right" Size="16" /> }
+                        @if (current + 1 == view.TrialStep) { <Icon Name="swords" Size="16" /> <span>@T("Start the trial")</span> }
+                        else if (view.CodeTask is not null && current + 1 == view.CodeStep) { <Icon Name="code" Size="16" /> <span>@T("Write the code")</span> }
+                        else { <span>@T("Continue")</span> <Icon Name="arrow-right" Size="16" /> }
                     </button>
                 </div>
             </section>
@@ -143,15 +143,15 @@ else if (view is not null)
         {
             <section class="card trial-card" aria-labelledby="question-title">
                 <header class="card-header">
-                    <h2 id="question-title" tabindex="-1" @ref="stepHeading"><Icon Name="swords" /> Trial</h2>
-                    @if (result?.LessonCleared == true) { <span class="chip chip-accent"><Icon Name="check" Size="14" /> Cleared</span> }
-                    else if (trial.IsCompleted) { <span class="chip">Practice: already cleared</span> }
-                    else if (misses > 0) { <span class="chip chip-warn">@misses @(misses == 1 ? "miss" : "misses")</span> }
+                    <h2 id="question-title" tabindex="-1" @ref="stepHeading"><Icon Name="swords" /> @T("Trial")</h2>
+                    @if (result?.LessonCleared == true) { <span class="chip chip-accent"><Icon Name="check" Size="14" /> @T("Cleared")</span> }
+                    else if (trial.IsCompleted) { <span class="chip">@T("Practice: already cleared")</span> }
+                    else if (misses > 0) { <span class="chip chip-warn">@T(misses == 1 ? "{0} miss" : "{0} misses", misses)</span> }
                 </header>
 
                 @if (view.Steps.Count == 0)
                 {
-                    <p class="small muted notes-pending"><Icon Name="book-open" Size="14" /> Notes for this lesson are still being written. Read the summary and give the trial a go.</p>
+                    <p class="small muted notes-pending"><Icon Name="book-open" Size="14" /> @T("Notes for this lesson are still being written. Read the summary and give the trial a go.")</p>
                 }
 
                 <p class="question-prompt">@trial.Question.Prompt</p>
@@ -160,7 +160,7 @@ else if (view is not null)
                     <pre class="code-block"><code>@snippet</code></pre>
                 }
 
-                <div class="options" role="group" aria-label="Answers">
+                <div class="options" role="group" aria-label="@T("Answers")">
                     @for (var i = 0; i < trial.Question.Options.Count; i++)
                     {
                         var index = i;
@@ -176,10 +176,10 @@ else if (view is not null)
                     <div class="feedback feedback-hint" role="status">
                         <Icon Name="lightbulb" Size="18" />
                         <div>
-                            <strong>Not quite.</strong> @result.Hint
+                            <strong>@T("Not quite.")</strong> @result.Hint
                             @if (result.CorrectIndex is { } shown)
                             {
-                                <p class="feedback-reveal">The answer is <strong>@((char)('A' + shown))</strong>. @result.Explanation Select it to continue.</p>
+                                <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + shown))) @result.Explanation @T("Select it to continue.")</p>
                             }
                         </div>
                     </div>
@@ -190,22 +190,22 @@ else if (view is not null)
                     <div class="feedback feedback-success" role="status">
                         <Icon Name="check-circle" Size="18" />
                         <div>
-                            <strong>@(result.LessonCleared ? "Trial cleared!" : "Correct!")</strong> @result.Explanation
-                            @if (result.LessonCleared) { <p class="feedback-reveal small muted"><Icon Name="refresh" Size="13" /> Added to your review deck. It comes back tomorrow.</p> }
+                            <strong>@(result.LessonCleared ? T("Trial cleared!") : T("Correct!"))</strong> @result.Explanation
+                            @if (result.LessonCleared) { <p class="feedback-reveal small muted"><Icon Name="refresh" Size="13" /> @T("Added to your review deck. It comes back tomorrow.")</p> }
                         </div>
                     </div>
                     <div class="trial-actions">
                         @if (trial.NextLesson is { } next)
                         {
-                            <a class="btn btn-primary" href="/learn/@next.TrackSlug/@next.Slug">Next: @next.Title <Icon Name="arrow-right" Size="16" /></a>
+                            <a class="btn btn-primary" href="/learn/@next.TrackSlug/@next.Slug">@T("Next: {0}", next.Title) <Icon Name="arrow-right" Size="16" /></a>
                         }
-                        <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> Skill tree</a>
+                        <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> @T("Skill tree")</a>
                     </div>
                 }
                 else if (view.TrialStep > 0)
                 {
                     <div class="lesson-nav">
-                        <button class="btn btn-ghost" @onclick="() => GoTo(view.TrialStep - 1)"><Icon Name="arrow-left" Size="16" /> @(view.CodeTask is null ? "Back to the notes" : "Back to the code")</button>
+                        <button class="btn btn-ghost" @onclick="() => GoTo(view.TrialStep - 1)"><Icon Name="arrow-left" Size="16" /> @(view.CodeTask is null ? T("Back to the notes") : T("Back to the code"))</button>
                     </div>
                 }
             </section>

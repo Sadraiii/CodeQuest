@@ -3,41 +3,47 @@
 @inject PlayerState Player
 @inject ToastService Toasts
 
-<PageTitle>Settings · CodeQuest</PageTitle>
+<PageTitle>@T("Settings") · CodeQuest</PageTitle>
 
-<PageHeader Title="Settings" />
+<PageHeader Title="@T("Settings")" />
 
 <div class="settings-grid">
     <section class="card">
-        <header class="card-header"><h2><Icon Name="user" /> Hero</h2></header>
+        <header class="card-header"><h2><Icon Name="user" /> @T("Hero")</h2></header>
         <EditForm Model="this" OnSubmit="SaveAsync" FormName="hero-settings" class="settings-form">
             <label class="field">
-                <span>Hero name</span>
+                <span>@T("Hero name")</span>
                 <InputText @bind-Value="name" maxlength="24" class="input" />
             </label>
             <label class="field">
-                <span>Class</span>
+                <span>@T("Class")</span>
                 <InputSelect @bind-Value="heroClass" class="input">
-                    @if (heroClass == HeroClass.None) { <option value="@HeroClass.None">Choose a class…</option> }
+                    @if (heroClass == HeroClass.None) { <option value="@HeroClass.None">@T("Choose a class…")</option> }
                     @foreach (var info in HeroClasses.All)
                     {
-                        <option value="@info.Class">@info.Name (+10% XP in @info.Attribute)</option>
+                        <option value="@info.Class">@T("{0} (+10% XP in {1})", info.Name, info.Attribute)</option>
                     }
                 </InputSelect>
             </label>
-            <button type="submit" class="btn btn-primary" disabled="@busy">Save hero</button>
-            @if (saved) { <span class="small muted">Saved.</span> }
+            <button type="submit" class="btn btn-primary" disabled="@busy">@T("Save hero")</button>
+            @if (saved) { <span class="small muted">@T("Saved.")</span> }
         </EditForm>
     </section>
 
+    <section class="card">
+        <header class="card-header"><h2><Icon Name="map" /> @T("Language")</h2></header>
+        <p class="muted">@T("Changes menus, lessons, quests and hints. Your progress stays the same.")</p>
+        <LanguageSwitch />
+    </section>
+
     <section class="card danger-zone">
-        <header class="card-header"><h2><Icon Name="refresh" /> Start over</h2></header>
-        <p class="muted">Reset XP, gold, streak, lessons, loot, achievements and quest claims. Your hero's name and class stay. This can't be undone.</p>
+        <header class="card-header"><h2><Icon Name="refresh" /> @T("Start over")</h2></header>
+        <p class="muted">@T("Reset XP, gold, streak, lessons, loot, achievements and quest claims. Your hero's name and class stay. This can't be undone.")</p>
         <label class="field">
-            <span>Type <strong>RESET</strong> to confirm</span>
+            <span>@((MarkupString)T("Type <strong>RESET</strong> to confirm"))</span>
             <input class="input" @bind="confirm" @bind:event="oninput" autocomplete="off" />
         </label>
-        <button class="btn btn-danger" @onclick="ResetAsync" disabled="@(busy || confirm != "RESET")">Reset my progress</button>
+        <button class="btn btn-danger" @onclick="ResetAsync" disabled="@(busy || confirm != "RESET")">@T("Reset my progress")</button>
     </section>
 </div>
 
