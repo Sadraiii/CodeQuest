@@ -1,7 +1,7 @@
 @implements IDisposable
 @inject ToastService ToastService
 
-<div class="toast-stack" role="status" aria-live="polite">
+<div class="toast-stack @(ToastService.Toasts.Count > 2 ? "many" : null)" role="status" aria-live="polite">
     @foreach (var toast in ToastService.Toasts)
     {
         <div class="toast toast-@toast.Kind.ToString().ToLowerInvariant() @(toast.Rarity is { } r ? $"rarity-{r.ToString().ToLowerInvariant()}" : null)" @key="toast.Id">

@@ -80,7 +80,7 @@ else if (view is not null)
                         <li class="step-item @state">
                             <button disabled="@(index > reached && !trial.IsCompleted)" @onclick="() => GoTo(index)" aria-current="@(index == current ? "step" : null)">
                                 <span class="step-dot">
-                                    @if (isTrial) { <Icon Name="swords" Size="13" /> }
+                                    @if (isTrial && !trial.IsCompleted) { <Icon Name="swords" Size="13" /> }
                                     else if (isCode && state != "done") { <Icon Name="code" Size="13" /> }
                                     else if (state == "done") { <Icon Name="check" Size="13" /> }
                                     else { @(index + 1) }

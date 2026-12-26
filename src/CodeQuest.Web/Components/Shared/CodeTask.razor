@@ -142,11 +142,11 @@
                 <ol class="test-results">
                     @foreach (var test in result.Tests)
                     {
-                        <li class="test-result @(test.Passed ? "pass" : "fail")">
+                        <li class="test-result @(test.Passed ? "pass" : test.Status == RunStatus.NotRun ? "skipped" : "fail")">
                             <div class="test-head">
-                                <Icon Name="@(test.Passed ? "check-circle" : "x-circle")" Size="16" />
+                                <Icon Name="@(test.Passed ? "check-circle" : test.Status == RunStatus.NotRun ? "minus-circle" : "x-circle")" Size="16" />
                                 <strong>@T(test.Hidden ? "Test {0} (hidden)" : "Test {0}", test.Number)</strong>
-                                @if (!test.Passed && test.Status != RunStatus.Success) { <span class="chip chip-warn">@StatusText(test.Status)</span> }
+                                @if (!test.Passed && test.Status != RunStatus.Success) { <span class="chip @(test.Status == RunStatus.NotRun ? null : "chip-warn")">@StatusText(test.Status)</span> }
                             </div>
                             @if (!test.Passed && !test.Hidden)
                             {

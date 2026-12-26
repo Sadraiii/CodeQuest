@@ -13,15 +13,15 @@
         <EditForm Model="this" OnSubmit="SaveAsync" FormName="hero-settings" class="settings-form">
             <label class="field">
                 <span>@T("Hero name")</span>
-                <InputText @bind-Value="name" maxlength="24" class="input" />
+                <InputText @bind-Value="name" @bind-Value:after="() => saved = false" maxlength="24" class="input" />
             </label>
             <label class="field">
                 <span>@T("Class")</span>
-                <InputSelect @bind-Value="heroClass" class="input">
+                <InputSelect @bind-Value="heroClass" @bind-Value:after="() => saved = false" class="input">
                     @if (heroClass == HeroClass.None) { <option value="@HeroClass.None">@T("Choose a class…")</option> }
                     @foreach (var info in HeroClasses.All)
                     {
-                        <option value="@info.Class">@T("{0} (+10% XP in {1})", info.Name, info.Attribute)</option>
+                        <option value="@info.Class">@T("{0} (+10% XP in {1})", info.Name, HomeTrack(info))</option>
                     }
                 </InputSelect>
             </label>
@@ -64,6 +64,14 @@
         name = hero.Name;
         heroClass = hero.Class;
     }
+
+    private static string HomeTrack(HeroClassInfo info) => info.HomeTrackSlug switch
+    {
+        "python" => "Python",
+        "csharp" => "C#",
+        "blazor" => "Blazor",
+        _ => T("REST APIs"),
+    };
 
     private async Task SaveAsync()
     {
