@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using CodeQuest.Web.Components.Shared;
+using CodeQuest.Web.Game;
 
 namespace CodeQuest.Tests.Web;
 

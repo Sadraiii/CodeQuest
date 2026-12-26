@@ -1,4 +1,4 @@
-namespace CodeQuest.Web.Components.Shared;
+namespace CodeQuest.Web.Game;
 
 /// <summary>
 /// Places a region's stops on a road that winds back and forth: left to right, a bend, right to left, and so on.
