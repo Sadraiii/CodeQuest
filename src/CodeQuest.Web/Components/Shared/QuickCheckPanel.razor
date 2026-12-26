@@ -2,13 +2,17 @@
    because it earns nothing. *@
 
 <div class="quick-check" role="group" aria-labelledby="@headingId">
-    <p class="quick-check-label" id="@headingId"><Icon Name="lightbulb" Size="16" /> @T("Quick check")</p>
+    <h3 class="quick-check-label" id="@headingId">@T("Quick check")</h3>
+    <div class="ask-answer">
+    <div class="ask">
     <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
     @if (Check.CodeHtml is { } code)
     {
         <div class="lesson-prose quick-check-code">@((MarkupString)code)</div>
     }
+    </div>
 
+    <div class="answer">
     <div class="options" role="group" aria-label="@T("Answers")">
         @for (var i = 0; i < Check.Options.Count; i++)
         {
@@ -40,6 +44,8 @@
             </div>
         </div>
     }
+    </div>
+    </div>
 </div>
 
 @code {

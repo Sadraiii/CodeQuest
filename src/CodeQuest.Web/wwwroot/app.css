@@ -460,20 +460,61 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 
 /* ---------- Lessons, trials and checks ---------- */
 
-.trial-layout { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-.trial-brief { display: grid; gap: 0.75rem; }
-.trial-brief h1 { font-size: 1.9rem; }
-.trial-rules { display: grid; gap: 0.5rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); font-size: 0.96rem; color: var(--text-muted); }
-.trial-rules p { display: flex; gap: 0.5rem; align-items: flex-start; }
-.trial-rules .icon { flex: none; margin-top: 4px; }
-.trial-card, .lesson-card, .review-card { display: grid; gap: 1.25rem; padding: 0; background: none; border-radius: 0; }
+/* A strip of the region above the work. The picture is lowered so that its hills meet the road we draw. */
+.lesson-band { --picture: max(43.4vw, 340px); --road-height: 38px; position: relative; min-height: 292px; overflow: hidden; background: var(--sky); color: var(--sky-ink); }
+.lesson-band.slim { min-height: 212px; }
+.content > .lesson-band:first-child { margin-top: -2.25rem; }
+.lesson-band > .landscape { position: absolute; left: 0; bottom: calc(var(--picture) * -0.34); height: var(--picture); }
+.lesson-band::after { content: ""; position: absolute; inset: auto 0 0; height: var(--road-height); background: var(--road); }
+.lesson-band-text { position: relative; display: grid; gap: 0.55rem; justify-items: start; max-width: 40rem; padding-top: 1.25rem; padding-bottom: calc(var(--road-height) + 1.25rem); }
+.lesson-band .breadcrumb { margin: 0; }
+.lesson-band .breadcrumb a, .lesson-band .breadcrumb a:hover { color: inherit; }
+.lesson-band .breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lesson-band.slim h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.lesson-summary { font-size: 1.1rem; }
+.lesson-facts { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; font-weight: 600; }
+
+/* The lesson's steps are stops on that road. The hero stands at the one you're on. */
+.step-road { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1rem; margin-top: calc(var(--road-height, 38px) * -1); }
+.step-item button { position: relative; display: grid; justify-items: start; gap: 0.6rem; width: 100%; min-height: 44px; padding: 3px 0 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 1rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.step-item button:disabled { cursor: default; }
+.step-item button:hover:not(:disabled) .step-name { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.step-dot { display: grid; place-items: center; width: 32px; height: 32px; font-size: 1rem; color: #1c1a17; border: 3px solid rgb(0 0 0 / .28); border-radius: 50%; }
+.step-item.done .step-dot { color: var(--on-accent); background: var(--accent); border-color: transparent; }
+.step-item.current .step-dot { background: var(--yellow); border-color: #1c1a17; }
+.step-item.current .step-name { color: var(--text); font-weight: 700; }
+.step-hero { position: absolute; left: 16px; top: -76px; transform: translateX(-50%); pointer-events: none; animation: step-hero 260ms ease-out; }
+@keyframes step-hero { from { transform: translate(-90%, -6px); } }
+.step-count { display: none; font-weight: 600; color: var(--text-muted); }
+
+.lesson-step { display: grid; gap: 1.75rem; margin-top: 2.75rem; }
+.lesson-step-title { font-size: clamp(1.75rem, 3vw, 2.3rem); }
+.lesson-sealed { display: grid; justify-items: start; gap: 1rem; max-width: 34rem; padding-top: 2.5rem; font-size: 1.15rem; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.notes-pending { display: flex; align-items: center; gap: 0.4rem; }
+
+/* Words on the left, the code they talk about on the right */
+.passage { display: grid; gap: 1rem clamp(2rem, 4vw, 3.5rem); }
+.passage.has-code, .ask-answer { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.passage.has-code { grid-template-rows: auto 1fr; }
+.passage.has-code > .lesson-prose { grid-column: 1; }
+.passage.has-code > .passage-code { grid-column: 2; grid-row: 1 / span 2; align-content: start; }
+.ask-answer { display: grid; gap: 1rem clamp(2rem, 4vw, 3.5rem); align-items: start; }
+.ask, .answer { display: grid; gap: 1rem; min-width: 0; }
+
+.quick-check { display: grid; gap: 1rem; margin-top: 0.75rem; padding-top: 1.25rem; border-top: 2px solid var(--text); }
+.quick-check-label { font-size: 1.35rem; }
+.trial-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.trial-rules { display: grid; gap: 0.3rem; padding-left: 1.2rem; list-style: disc; font-size: 0.98rem; color: var(--text-muted); }
+
+.trial-card, .review-card { display: grid; gap: 1.25rem; padding: 0; background: none; border-radius: 0; }
 .trial-card .card-header, .review-card .card-header { margin-bottom: 0; }
 .trial-card.battle-question { max-width: 50rem; }
 .trial-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .question-prompt { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
 
-.code-block, .lesson-prose pre { margin: 0; padding: 1rem 1.15rem; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; color: var(--text); background: var(--well); border-radius: var(--round-sm); border-left: 5px solid var(--accent, var(--wood)); overflow-x: auto; white-space: pre; }
-.card .code-block, .card.challenge-brief .lesson-prose pre { background: var(--bg); }
+.code-block, .lesson-prose pre { margin: 0; padding: 1rem 1.15rem; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; color: var(--text); background: var(--well); border-radius: var(--round-sm); overflow-x: auto; white-space: pre; }
+.card .code-block { background: var(--bg); }
 
 .options { display: grid; gap: 0.6rem; }
 .option { display: flex; align-items: center; gap: 0.9rem; width: 100%; min-height: 56px; padding: 0.65rem 0.9rem; font: inherit; text-align: left; color: var(--text); background: var(--field); border: 2px solid transparent; border-radius: var(--round-sm); cursor: pointer; }
@@ -492,35 +533,18 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 .feedback-success { background: var(--good-field); }
 .feedback-reveal { margin-top: 0.5rem; }
 
-.step-list { display: grid; margin-top: 0.25rem; }
-.step-item button { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0.4rem 0.5rem; margin-inline: -0.5rem; border: 0; border-radius: var(--round-sm); background: transparent; color: var(--text-muted); font: inherit; font-size: 1rem; line-height: 1.3; text-align: left; cursor: pointer; }
-.step-item button:hover:not(:disabled) { color: var(--text); background: var(--field-2); }
-.step-item button:disabled { cursor: default; }
-.step-dot { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; font-size: 0.95rem; color: var(--text-muted); background: var(--field-2); border-radius: 50%; }
-.step-item.done .step-dot { color: var(--on-accent); background: var(--accent, var(--green)); }
-.step-item.current button { color: var(--text); font-weight: 700; }
-.step-item.current .step-dot { color: var(--ink); background: var(--yellow); }
-
-.lesson-progress { display: grid; gap: 0.4rem; }
-.lesson-step-title { font-size: clamp(1.9rem, 3.4vw, 2.5rem); }
-.lesson-nav { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding-top: 0.5rem; }
-.notes-pending { display: flex; align-items: center; gap: 0.4rem; }
-
 .lesson-prose { display: grid; gap: 1rem; line-height: 1.65; max-width: 70ch; min-width: 0; }
 .lesson-prose > * { margin: 0; min-width: 0; }
 .lesson-prose ul, .lesson-prose ol { padding-left: 1.3rem; display: grid; gap: 0.35rem; list-style: disc; }
 .lesson-prose ol { list-style: decimal; }
 .lesson-prose a { text-decoration: underline; text-underline-offset: 3px; }
-.lesson-prose code, .quick-check code, .question-prompt code, .hint-list code, .sage-line code, .option code, .feedback code, .challenge-brief .small code { font-family: var(--font-mono); font-size: 0.9em; font-weight: 400; padding: 0.1em 0.35em; background: color-mix(in srgb, var(--text) 9%, transparent); border-radius: 5px; overflow-wrap: anywhere; }
+.lesson-prose code, .quick-check code, .question-prompt code, .sage-line code, .option code, .feedback code { font-family: var(--font-mono); font-size: 0.9em; font-weight: 400; padding: 0.1em 0.35em; background: color-mix(in srgb, var(--text) 9%, transparent); border-radius: 5px; overflow-wrap: anywhere; }
 .lesson-prose pre code, .quick-check pre code, .code-block code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
 .lesson-prose blockquote { padding: 0.9rem 1.1rem; background: var(--hint-field); border-radius: var(--round-sm); }
 .lesson-prose blockquote > * { margin: 0; }
 .lesson-prose table { width: 100%; border-collapse: collapse; font-size: 1rem; display: block; overflow-x: auto; }
 .lesson-prose th, .lesson-prose td { padding: 0.5rem 0.9rem 0.5rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .lesson-prose th { border-bottom: 2px solid var(--text); }
-
-.quick-check { display: grid; gap: 0.9rem; padding-top: 1.25rem; border-top: 2px solid var(--text); }
-.quick-check-label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--accent, var(--text)); }
 
 .review-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .review-boxes { display: grid; gap: 0.75rem; }
@@ -610,32 +634,43 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 
 /* ---------- Coding playground and forge challenges ---------- */
 
-.forge-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.9fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
-.forge-editor, .challenge-work { display: grid; gap: 1rem; min-width: 0; padding: 0; background: none; border-radius: 0; }
-.forge-toolbar { margin-bottom: 0; align-items: center; }
-.lang-tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--field); border-radius: var(--round-sm); }
-.lang-tab { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 38px; padding: 0.3rem 0.9rem; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); font: inherit; font-weight: 700; cursor: pointer; }
-.lang-tab:hover { color: var(--text); }
-.lang-tab.active { background: var(--text); color: var(--bg); }
-.runtime-line { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; color: var(--text-muted); }
-.runtime-line.missing { color: var(--red-text); }
+/* The workbench: a wooden bar with the file and its tools, the editor below, then what you can do with it */
+.bench { overflow: hidden; background: var(--field); border-radius: var(--round); min-width: 0; }
+.bench-bar { display: flex; align-items: center; gap: 0.35rem 1.25rem; min-height: 52px; padding: 0.3rem 0.5rem 0.3rem 1rem; color: var(--ink); background: var(--wood); }
+.bench-bar h2 { font-size: 1.15rem; }
+.bench-tool { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; margin-left: auto; padding: 0 0.75rem; border: 0; border-radius: var(--round-sm); background: none; color: inherit; font-family: var(--font-display); font-size: 1rem; font-weight: 700; cursor: pointer; }
+.bench-tool:hover:not(:disabled) { background: rgb(0 0 0 / .12); }
+.bench-tool:disabled { cursor: default; opacity: 0.6; }
+.bench-bar :focus-visible { outline-color: var(--ink); outline-offset: -3px; }
+.bench-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--rule); }
+.lang-tabs { display: flex; align-self: stretch; margin: -0.3rem 0 -0.3rem -1rem; }
+.lang-tab { min-width: 5rem; min-height: 52px; padding: 0 1.15rem; border: 0; background: none; color: inherit; font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.lang-tab:hover { background: rgb(0 0 0 / .12); }
+.lang-tab.active { color: var(--text); background: var(--well); }
+.lang-tab.active:focus-visible { outline-color: var(--focus); }
+.runtime-line { font-size: 0.95rem; font-weight: 500; }
 
-.code-editor { position: relative; width: 100%; overflow: hidden; background: var(--well); border-radius: var(--round-sm); }
-.code-editor:focus-within { outline: 2px solid var(--focus); }
+.playground-bench { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin-top: 2rem; }
+.playground-bench > .bench-bar { grid-column: 1 / -1; }
+.playground-side { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--rule); }
+.playground-side .run-console { flex: 1; border-radius: 0; }
+.playground-side .run-console-body { max-height: 26rem; }
+
+.code-editor { position: relative; width: 100%; overflow: hidden; background: var(--well); border-radius: 0; }
+.code-editor:focus-within { outline: 2px solid var(--focus); outline-offset: -2px; }
 .editor-textarea { width: 100%; height: 100%; resize: none; border: 0; outline: none; padding: 0.9rem 1rem; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; tab-size: 4; }
 .editor-slot[hidden] { display: none; }
-.stdin-box summary { cursor: pointer; font-weight: 700; color: var(--text-muted); }
+.stdin-box { padding: 0.75rem 1rem; background: var(--well); border-bottom: 1px solid var(--rule); }
+.stdin-box summary { cursor: pointer; font-weight: 700; }
 .stdin-box[open] summary { margin-bottom: 0.5rem; }
-.stdin-input { font-family: var(--font-mono); font-size: 0.95rem; resize: vertical; }
-.forge-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-.kbd-hint { margin-left: auto; font-size: 0.92rem; color: var(--text-muted); }
-kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mono); font-size: 0.88em; background: var(--field-2); border-radius: 5px; color: var(--text); }
+.stdin-input { font-family: var(--font-mono); font-size: 0.95rem; resize: vertical; background: var(--bg); }
+.kbd-hint { font-size: 0.92rem; color: var(--text-muted); }
 
 .run-console { background: var(--well); border-radius: var(--round-sm); overflow: hidden; }
 .run-console-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 1rem; border-bottom: 1px solid var(--rule); }
 .run-console-title { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; }
 .run-console-body { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; min-height: 5rem; max-height: 22rem; overflow: auto; }
-.run-console pre, .test-results pre, .example pre { margin: 0; font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.run-console pre, .test-results pre, .examples pre { margin: 0; font-family: var(--font-mono); font-size: 0.92rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .run-stderr, .run-message { color: var(--red-text); }
 .run-placeholder { color: var(--text-muted); }
 .run-chip.status-ok { color: var(--green); }
@@ -649,37 +684,42 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
 .diag-warning .icon { color: inherit; }
 .diag:hover .diag-message { text-decoration: underline; }
 
-.forge-challenges { display: grid; gap: 0.5rem; align-content: start; }
-.challenge-group { display: grid; margin: 0.9rem 0 0.3rem; }
-.challenge-group .small { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0; }
-.challenge-list { display: grid; }
+.forge-challenges { margin-top: 3.5rem; }
+.challenge-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 4vw, 3.5rem); margin-top: 1.5rem; }
+.challenge-list { display: grid; margin-top: 0.75rem; }
 .challenge-row { display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); }
 .challenge-row:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .challenge-row-body { display: grid; flex: 1; min-width: 0; line-height: 1.4; }
+.challenge-done { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: var(--green); }
 
-.challenge-layout { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
-.challenge-brief { display: grid; gap: 1rem; }
-.challenge-brief h1, .code-step-head h1 { font-size: 1.9rem; }
-.code-step-head { display: flex; align-items: center; gap: 0.9rem; }
-.small-title { margin: 0.25rem 0 0; font-size: 1.15rem; display: flex; align-items: center; gap: 0.4rem; }
-.examples { display: grid; gap: 0.6rem; }
-.example, .test-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; }
-.example > div, .test-diff > div { padding: 0.6rem 0.8rem; background: var(--bg); border-radius: var(--round-sm); min-width: 0; }
+/* A code task: the brief and the Sage on the left, the bench on the right. On phones the Sage comes after the bench. */
+.challenge-layout { display: grid; grid-template: "brief work" auto "help work" 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 1.75rem clamp(2rem, 4vw, 3.5rem); margin-top: 2.5rem; }
+.challenge-brief { grid-area: brief; display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.challenge-work { grid-area: work; display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.challenge-help { grid-area: help; display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+.challenge-work > .run-console { border-radius: var(--round); }
+.task-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; }
+.small-title { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 0.4rem; }
+.examples { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.examples th { padding: 0 1rem 0.35rem 0; border-bottom: 2px solid var(--text); font-size: 0.95rem; font-weight: 600; text-align: left; color: var(--text-muted); }
+.examples td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.test-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.6rem; }
+.test-diff > div { padding: 0.6rem 0.8rem; background: var(--bg); border-radius: var(--round-sm); min-width: 0; }
 .example-label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
-.hint-box, .solution-box { display: grid; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.solution-box { display: grid; gap: 0.6rem; }
 .solution-box .btn { justify-self: start; }
-.hint-list { padding-left: 1.2rem; display: grid; gap: 0.4rem; list-style: disc; }
 
 /* The Sage, a wooden owl who answers in speech bubbles */
-.sage-head { display: flex; align-items: center; gap: 0.9rem; }
-.sage-head .section-title { margin: 0; }
-.sage-ladder { margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.95rem; font-weight: 600; color: var(--text-faint); }
+.sage-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1.25rem; align-content: start; }
+.sage-box > * { grid-column: 2; }
+.sage-box > .sage-figure { grid-column: 1; grid-row: 1 / span 4; margin-top: 0.25rem; }
+.sage-ladder { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.95rem; font-weight: 600; color: var(--text-faint); }
 .sage-ladder li.on { color: var(--text); text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 4px; text-underline-offset: 4px; }
-.sage-talk { display: grid; gap: 0.6rem; }
-.sage-line { position: relative; padding: 0.8rem 1rem; background: var(--bg); border-radius: var(--round-sm); line-height: 1.5; }
-.sage-line:first-child::before { content: ""; position: absolute; left: 22px; top: -9px; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--bg); }
+.sage-talk { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.sage-line { position: relative; padding: 0.8rem 1rem; background: var(--field); border-radius: var(--round-sm); line-height: 1.5; }
+.sage-line:first-child::before { content: ""; position: absolute; left: -9px; top: 14px; border: 10px solid transparent; border-left: 0; border-right-color: var(--field); }
 .sage-tag { font-weight: 700; margin-right: 0.3rem; }
-.sage-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sage-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
 
 .test-results { display: grid; gap: 0.6rem; }
 .test-result { display: grid; gap: 0.6rem; padding: 0.8rem 1rem; background: var(--good-field); border-radius: var(--round-sm); }
@@ -688,6 +728,31 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
 .test-result.fail { background: var(--bad-field); }
 .test-result.skipped { color: var(--text-muted); background: var(--field-2); }
 .test-result.fail .test-head .icon { color: var(--red-text); }
+
+@media (max-width: 1000px) {
+    .passage.has-code, .ask-answer, .playground-bench, .challenge-groups { grid-template-columns: minmax(0, 1fr); }
+    .passage.has-code { grid-template-rows: none; }
+    .passage.has-code > .lesson-prose, .passage.has-code > .passage-code { grid-column: 1; grid-row: auto; }
+    .playground-side { border-left: 0; border-top: 1px solid var(--rule); }
+    .challenge-layout { grid-template: "brief" auto "work" auto "help" auto / minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+    .lesson-band, .lesson-band.slim { --picture: 216px; min-height: 0; }
+    .lesson-band > .landscape { bottom: calc(var(--picture) * -0.3); }
+    .lesson-band-text { padding-top: 0.9rem; padding-bottom: calc(var(--road-height) + 4.5rem); }
+    /* The road is a short row of stops; the step you're on is named by its heading below. */
+    .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .step-road { gap: 0; }
+    .step-hero { width: 48px; height: 68px; top: -60px; }
+    .step-count { display: block; margin-top: 0.25rem; }
+    .lesson-step { margin-top: 1.25rem; gap: 1.25rem; }
+    .challenge-layout { margin-top: 1.25rem; }
+    .playground-bench { margin-top: 1.25rem; }
+    .runtime-line { display: none; }
+    .sage-box { gap: 0.4rem 0.9rem; }
+    .sage-box > .sage-figure { width: 52px; height: 74px; }
+}
 
 /* ---------- League ---------- */
 
