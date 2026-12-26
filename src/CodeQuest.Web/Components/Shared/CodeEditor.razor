@@ -31,7 +31,7 @@
             self = DotNetObjectReference.Create(this);
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/code-editor.js");
             editor = await module.InvokeAsync<IJSObjectReference>("create", host,
-                new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run.") }, self);
+                new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave.") }, self);
             renderedLanguage = Language;
         }
         else if (editor is not null && module is not null && renderedLanguage != Language)

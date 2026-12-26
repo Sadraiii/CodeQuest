@@ -4,7 +4,7 @@
 @inject PlayerState Player
 
 <div class="shell">
-    <a class="skip-link" href="#main">@T("Skip to content")</a>
+    <a class="skip-link" href="@SkipTarget" onclick="document.getElementById('main').focus(); return false">@T("Skip to content")</a>
 
     <header class="topbar">
         <a class="brand" href="/" aria-label="@T("CodeQuest home")">
@@ -38,7 +38,7 @@
         </div>
     </header>
 
-    <main id="main" class="content @(RelativePath.Split('?', '#')[0].Length == 0 ? "content-home" : null)">
+    <main id="main" tabindex="-1" class="content @(RelativePath.Split('?', '#')[0].Length == 0 ? "content-home" : null)">
         @if (hero is null)
         {
             <div class="loading">@T("Loading your adventure…")</div>
@@ -70,6 +70,9 @@
     private HeroView? hero => Player.Hero;
 
     private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    // The base address is "/", so a bare "#main" would lead to the dashboard.
+    private string SkipTarget => $"/{RelativePath.Split('#')[0]}#main";
 
     private bool IsSettings => RelativePath.StartsWith("settings", StringComparison.OrdinalIgnoreCase);
 

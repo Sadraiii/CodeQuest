@@ -33,6 +33,8 @@ The drawings are symbols in `Components/Shared/ArtSheet.razor`. Fonts are Gabari
 
 Tokens are at the top of `wwwroot/app.css`. Use a token instead of a hex colour: they hold a light and a dark value through `light-dark()`. Text on `--accent` is `--on-accent`; text on yellow, wood or a tier colour is `--ink`; text on a sky is `--sky-ink`.
 
+Bands that reach both edges use `cqw`, not `vw`: `.shell` is a container, and `100vw` would include the scrollbar.
+
 Styles for one page go in that page's own section of `app.css`.
 
 ## Before a page is done
@@ -40,4 +42,6 @@ Styles for one page go in that page's own section of `app.css`.
 - Light and dark, English and Danish, at 1360, 1000 and 390 pixels wide.
 - No sideways scrolling and nothing clipped. Danish words are longer.
 - Every action works with the keyboard and shows where the focus is.
+- On a phone, the next question or answer comes into view by itself, also with the phone on its side.
+- Text never crosses the sun, the moon or the hero, in either theme.
 - Text goes through `T("English text")`, numbers through `Formatting.Number`, and numbers in styles through `Formatting.Css`.

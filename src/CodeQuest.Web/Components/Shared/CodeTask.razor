@@ -100,6 +100,7 @@
             <div class="bench-actions">
                 <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
                 <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
+                <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
         </div>
 

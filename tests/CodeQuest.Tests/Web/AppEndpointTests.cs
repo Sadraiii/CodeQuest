@@ -106,4 +106,16 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Contains("on the map", html, StringComparison.Ordinal);
     }
+
+    /// <summary>With the base address "/", a bare "#main" would leave the page for the dashboard.</summary>
+    [Theory]
+    [InlineData("/settings", "/settings#main")]
+    [InlineData("/learn/python/hello-python", "/learn/python/hello-python#main")]
+    [InlineData("/", "/#main")]
+    public async Task Skip_link_stays_on_the_page(string page, string target)
+    {
+        using var client = factory.CreateClient();
+
+        Assert.Contains($"class=\"skip-link\" href=\"{target}\"", await client.GetStringAsync(page, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
 }
