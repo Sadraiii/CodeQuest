@@ -68,7 +68,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     [InlineData("/learn", "Each region of the world teaches one technology")]
     [InlineData("/learn/python/dictionaries-and-sets", "Safe lookups and looping")]
     [InlineData("/learn/python/hello-python", "Your first program")]
-    [InlineData("/review", "Training Grounds")]
+    [InlineData("/review", "Your deck")]
     [InlineData("/skill-trees", "The Indentation Hydra")]
     [InlineData("/quests", "Into the Serpent Woods")]
     [InlineData("/bosses", "The Null Reference Wraith")]

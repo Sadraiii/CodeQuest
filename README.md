@@ -56,14 +56,14 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/trial-cleared.webp" alt="A cleared trial with XP, gold and an achievement" /><p align="center"><b>Trials</b>: XP, gold, and a new review card</p></td>
-    <td width="50%"><img src="docs/images/playground.webp" alt="The playground with Python code and its output" /><p align="center"><b>Coding Playground</b>: run real Python and C#</p></td>
+    <td width="50%"><img src="docs/images/playground.webp" alt="The playground with Python code and its output" /><p align="center"><b>Forge</b>: run real Python and C#</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/bosses.webp" alt="The Null Reference Wraith standing in front of the Sharp Citadel" /><p align="center"><b>Bosses</b>: one guardian per region</p></td>
     <td width="50%"><img src="docs/images/battle.webp" alt="A battle: the mage faces the wraith above a question with four answers" /><p align="center"><b>Battle</b>: the boss's health against your three hearts</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/review-answered.webp" alt="A review card answered correctly beside the deck" /><p align="center"><b>Training Grounds</b>: lessons come back just before you forget them</p></td>
+    <td width="50%"><img src="docs/images/review-answered.webp" alt="A review card answered correctly beside the deck" /><p align="center"><b>Review</b>: lessons come back just before you forget them</p></td>
     <td width="50%"><img src="docs/images/quests.webp" alt="The quest page with daily and side quests as checklists" /><p align="center"><b>Quests</b>: daily, side, main and boss quests</p></td>
   </tr>
   <tr>
@@ -126,7 +126,7 @@ dotnet test
 - **The Sage.** Every code task and forge challenge has a help ladder. First the Sage reads your last attempt and asks a question that points at the problem: the line that differs, what an error means, or which input might break your code. Then come the task's written hints, one at a time, and the solution last. Asking is always free.
 - **Gems and chests.** Gems are the rare currency. You earn 1 for each code task or forge challenge you pass without revealing the solution, 3 for a boss's first defeat, and 2 (plus 30 gold) from each chapter chest. Every region is split into chapters of three lessons, and clearing a chapter unlocks its chest on the dashboard. Spend gems on a **streak freeze** (3 gems, hold up to 2; each covers one missed day automatically) or to **peek at a solution early** (1 gem, and the task then pays no XP).
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
-- **Spaced review.** Every cleared lesson becomes a card in the **Training Grounds**. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
+- **Spaced review.** Every cleared lesson becomes a card on the **Review** page. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
 - **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) plus 6 bug hunts where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Bug hunts.** Six forge challenges (3 Python, 3 C#) start from a finished program with one bug: an off-by-one, a missing `range` step, a tie broken the wrong way, an `if` chain in the wrong order. Read it, find it, fix it.

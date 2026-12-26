@@ -12,7 +12,7 @@ Et REST API stiller **ressourcer** til rådighed på URL'er, og HTTP-**metoden**
 
 Brug navneord i URL'en (`/quests`), og lad metoden være udsagnsordet. Undgå URL'er som `/getQuests` eller `/deleteQuest?id=7`.
 
-?> Du vil kun ændre titlen på en quest. Hvilken metode passer bedst?
+?> Du vil kun ændre titlen på en mission. Hvilken metode passer bedst?
 - `PUT`
 + `PATCH`
 - `POST`
@@ -27,7 +27,7 @@ To egenskaber fortæller klienter, hvad de trygt kan gøre med en request:
 - **Sikre** metoder (*safe*) ændrer ikke noget på serveren: `GET`, `HEAD`, `OPTIONS`.
 - **Idempotente** metoder har samme effekt, uanset om du sender dem én eller ti gange: alle de sikre samt `PUT` og `DELETE`.
 
-`POST` er ingen af delene: Sender du `POST /quests` to gange, får du to quests. Derfor advarer browseren, før den sender en formular igen, og derfor er kode, der automatisk prøver igen, forsigtig med `POST`. `PATCH` er heller ikke garanteret idempotent.
+`POST` er ingen af delene: sender du `POST /quests` to gange, får du to missioner. Derfor advarer browseren, før den sender en formular igen, og derfor er kode, der automatisk prøver igen, forsigtig med `POST`. `PATCH` er heller ikke garanteret idempotent.
 
 ?> På grund af en netværksfejl ved du ikke, om din request nåede frem. Hvilken kan du trygt bare sende igen?
 - `POST /orders`

@@ -50,7 +50,7 @@ public static partial class Danish
         // Running code
         ["The dotnet host wasn't found. Set Sandbox:DotnetPath."] = "Programmet dotnet blev ikke fundet. Angiv Sandbox:DotnetPath.",
         ["C# {0} on .NET {1}"] = "C# {0} på .NET {1}",
-        ["Python 3 wasn't found. Install it from python.org (tick \"Add to PATH\" on Windows), or set Sandbox:PythonPath."] = "Python 3 blev ikke fundet. Installer det fra python.org (sæt flueben ved \"Add to PATH\" på Windows), eller angiv Sandbox:PythonPath.",
+        ["Python 3 wasn't found. Install it from python.org (tick \"Add to PATH\" on Windows), or set Sandbox:PythonPath."] = "Python 3 blev ikke fundet. Installér det fra python.org (sæt flueben ved \"Add to PATH\" på Windows), eller angiv Sandbox:PythonPath.",
         ["That's a lot of code! The limit is {0:N0} characters."] = "Det er meget kode! Grænsen er {0:N0} tegn.",
         ["Couldn't start {0}."] = "Kunne ikke starte {0}.",
         ["Couldn't start {0}: {1}"] = "Kunne ikke starte {0}: {1}",
@@ -58,8 +58,10 @@ public static partial class Danish
         ["Program output"] = "Programmets output",
         ["Console"] = "Konsol",
         ["Running…"] = "Kører…",
-        ["Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints."] = "Tryk på <kbd>Kør</kbd> eller <kbd>Ctrl</kbd> + <kbd>Enter</kbd> for at se, hvad dit program skriver.",
-        ["Your program ran but didn't print anything. Try <code>{0}</code>."] = "Dit program kørte, men skrev ikke noget. Prøv <code>{0}</code>.",
+        ["Press <kbd>Run</kbd> to see what your program prints."] = "Tryk på <kbd>Kør</kbd> for at se, hvad dit program udskriver.",
+        ["Run tries the first example. Submit checks every test."] = "Kør prøver det første eksempel. Aflever tjekker alle tests.",
+        ["Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints."] = "Tryk på <kbd>Kør</kbd> eller <kbd>Ctrl</kbd> + <kbd>Enter</kbd> for at se, hvad dit program udskriver.",
+        ["Your program ran but didn't print anything. Try <code>{0}</code>."] = "Dit program kørte, men udskrev ikke noget. Prøv <code>{0}</code>.",
         ["Line {0}"] = "Linje {0}",
         ["Line {0}, col {1}"] = "Linje {0}, kolonne {1}",
         ["Exited normally"] = "Afsluttet normalt",
@@ -68,7 +70,7 @@ public static partial class Danish
         ["Crashed · exit code {0}"] = "Gik ned · afslutningskode {0}",
         ["Stopped: took too long"] = "Stoppet: tog for lang tid",
         ["Stopped: used too much memory"] = "Stoppet: brugte for meget hukommelse",
-        ["Stopped: printed too much"] = "Stoppet: skrev for meget",
+        ["Stopped: printed too much"] = "Stoppet: udskrev for meget",
         ["Runtime not available"] = "Kan ikke køres på denne maskine",
 
         // Connection to the server
@@ -93,6 +95,7 @@ public static partial class Danish
         ["Armory"] = "Rustkammer",
         ["Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning."] = "Udstyr er kun til pynt, og forsyninger beskytter kun din streak. Intet her gør lektionerne lettere, så XP får du kun ved at lære.",
         ["{0} gold"] = "{0} guld",
+        ["{0} gem"] = "{0} ædelsten",
         ["{0} gems"] = "{0} ædelsten",
         ["Streak freeze"] = "Streak-beskyttelse",
         ["{0} / {1} held"] = "Du har {0} / {1}",
@@ -110,8 +113,7 @@ public static partial class Danish
         ["This boss won't fight you yet"] = "Denne boss vil ikke kæmpe mod dig endnu",
         ["Clear more lessons in its region to unlock the battle."] = "Gennemfør flere lektioner i dens region for at låse kampen op.",
         ["Back to bosses"] = "Tilbage til bosserne",
-        ["Breadcrumb"] = "Brødkrumme",
-        ["Boss Battles"] = "Bosskampe",
+        ["Breadcrumb"] = "Brødkrummesti",
         ["Boss health"] = "Bossens liv",
         ["{0} heart left"] = "{0} hjerte tilbage",
         ["{0} hearts left"] = "{0} hjerter tilbage",
@@ -126,7 +128,7 @@ public static partial class Danish
         ["You won with {0} heart to spare."] = "Du vandt med {0} hjerte i behold.",
         ["You won with {0} hearts to spare."] = "Du vandt med {0} hjerter i behold.",
         ["Visit the Armory"] = "Besøg rustkammeret",
-        ["Defeated"] = "Besejret",
+        ["Defeated"] = "Nederlag",
         ["You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice."] = "Du ramte {0} af {1} gange. Læs forklaringerne igen, og prøv så på ny. Hvert forsøg er øvelse.",
         ["Fight again"] = "Kæmp igen",
         ["Train first"] = "Træn først",
@@ -134,7 +136,7 @@ public static partial class Danish
         ["Level up! You reached level {0}"] = "Nyt niveau! Du nåede niveau {0}",
         ["Achievement unlocked: {0}"] = "Bedrift låst op: {0}",
         ["Streak extended to {0} days"] = "Din streak er nu på {0} dage",
-        ["Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart."] = "Hver region bevogtes af en boss. Gennemfør nok lektioner til at møde den, og vind ved at svare på spørgsmål om det, du har lært. Hvert rigtigt svar er et slag, og hvert forkert koster et hjerte.",
+        ["Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart."] = "Hver region bevogtes af en boss. Gennemfør nok lektioner til at møde den, og vind ved at svare på spørgsmål om det, du har lært. Hvert rigtigt svar er en træffer, og hvert forkert koster et hjerte.",
         ["Scouting the bosses…"] = "Spejder efter bosserne…",
         ["Drops"] = "Giver",
         ["Progress to unlock"] = "Fremskridt mod at låse op",
@@ -170,8 +172,7 @@ public static partial class Danish
 
         // Playground and forge challenges
         ["This challenge isn't in the forge"] = "Den udfordring findes ikke i smedjen",
-        ["Back to the playground"] = "Tilbage til kodeværkstedet",
-        ["Coding Playground"] = "Kodeværksted",
+        ["Back to the playground"] = "Tilbage til smedjen",
         ["Forged"] = "Smedet",
         ["Challenge forged!"] = "Udfordringen er smedet!",
         ["Scratchpad"] = "Kladde",
@@ -207,7 +208,7 @@ public static partial class Danish
         ["Change your code and Submit or Run again, then ask"] = "Ret din kode, tryk på Aflever eller Kør igen, og spørg så",
         ["Where do I start?"] = "Hvor skal jeg begynde?",
         ["What went wrong?"] = "Hvad gik galt?",
-        ["Deeper hint {0} of {1}"] = "Tydeligere hint {0} af {1}",
+        ["Hint {0} of {1}"] = "Hint {0} af {1}",
         ["Type it out yourself to make it stick. Passing now earns no XP."] = "Skriv den selv af, så den sætter sig fast. Du får ikke XP for at bestå nu.",
         ["Reveal the solution (no XP)"] = "Vis løsningen (ingen XP)",
         ["The solution unlocks after {0} tries ({1} so far)."] = "Løsningen låses op efter {0} forsøg ({1} indtil nu).",
@@ -234,7 +235,7 @@ public static partial class Danish
         ["Too much output"] = "For meget output",
 
         // Character sheet
-        ["Character"] = "Karakter",
+        ["Character"] = "Din helt",
         ["Loading your hero…"] = "Henter din helt…",
         ["Level {0}"] = "Niveau {0}",
         ["Level progress"] = "Fremskridt mod næste niveau",
@@ -252,7 +253,7 @@ public static partial class Danish
         ["Streak"] = "Streak",
         ["best {0}"] = "bedste {0}",
         ["Bosses"] = "Bosser",
-        ["First tries"] = "Rigtigt i første forsøg",
+        ["Right first time"] = "Rigtigt i første forsøg",
         ["Items"] = "Genstande",
 
         // League
@@ -268,10 +269,10 @@ public static partial class Danish
         ["Sapphire"] = "Safir",
         ["Diamond"] = "Diamant",
         ["{0} XP to {1}"] = "{0} XP til {1}",
-        ["The top tier. Keep the flame lit."] = "Den øverste række. Hold ilden ved lige.",
+        ["The top tier. Keep the flame lit."] = "Den øverste liga. Hold ilden ved lige.",
         ["Standings"] = "Stilling",
         ["#{0} of {1}"] = "Nr. {0} af {1}",
-        ["Your past weeks join the table as ghosts once you have one. Next week, try to beat this one."] = "Dine tidligere uger kommer med i tabellen som spøgelser, når du har nogen. Prøv at slå denne uge i næste uge.",
+        ["Your past weeks join the table as ghosts once you have one. Next week, try to beat this one."] = "Dine tidligere uger kommer med i tabellen som spøgelser, når du har nogen. Prøv at slå denne uges resultat i næste uge.",
         ["Last {0} weeks"] = "Seneste {0} uger",
 
         // Lessons
@@ -296,6 +297,9 @@ public static partial class Danish
         ["Skip to the trial"] = "Gå direkte til prøven",
         ["Lesson {0}"] = "Lektion {0}",
         ["Class bonus +10%"] = "Klassebonus +10 %",
+        ["+10% XP"] = "+10 % XP",
+        ["{0}%"] = "{0}\u00A0%",
+        ["{0} min"] = "{0} min.",
         ["Lesson steps"] = "Lektionens trin",
         ["Trial"] = "Prøve",
         ["Right first time: full XP and a gold bonus"] = "Rigtigt i første forsøg: fuld XP og guldbonus",
@@ -319,7 +323,6 @@ public static partial class Danish
         ["Correct!"] = "Rigtigt!",
         ["Added to your review deck. It comes back tomorrow."] = "Lagt i din bunke til repetition. Den kommer igen i morgen.",
         ["Next: {0}"] = "Næste: {0}",
-        ["Skill tree"] = "Færdighedstræ",
         ["Back to the notes"] = "Tilbage til noterne",
         ["Back to the code"] = "Tilbage til koden",
         ["Beginner"] = "Begynder",
@@ -329,11 +332,11 @@ public static partial class Danish
         // Error pages
         ["Error"] = "Fejl",
         ["An error occurred while processing your request."] = "Der opstod en fejl under behandlingen af din forespørgsel.",
-        ["Request ID:"] = "Forespørgsels-id:",
+        ["Request ID:"] = "Request-id:",
         ["Not found"] = "Ikke fundet",
         ["This path isn't on the map"] = "Den vej findes ikke på kortet",
         ["The page you were looking for doesn't exist. Head back to base and pick another quest."] = "Siden, du ledte efter, findes ikke. Gå tilbage til basen, og vælg en anden mission.",
-        ["Back to dashboard"] = "Tilbage til oversigten",
+        ["Back to dashboard"] = "Tilbage til forsiden",
 
         // Projects
         ["Projects"] = "Projekter",
@@ -352,7 +355,6 @@ public static partial class Danish
         ["Boss hunts"] = "Bossjagter",
 
         // Spaced review
-        ["Training Grounds"] = "Træningspladsen",
         ["Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp."] = "Hver lektion, du gennemfører, bliver til et kort. Svarer du rigtigt, kommer det igen senere, og svarer du forkert, kommer det igen i morgen. Et par minutter her holder gamle lektioner friske.",
         ["Setting up the training dummies…"] = "Stiller træningsdukkerne op…",
         ["Card {0} of {1}"] = "Kort {0} af {1}",
@@ -399,9 +401,8 @@ public static partial class Danish
         ["Begin the adventure"] = "Begynd eventyret",
 
         // Skill trees
-        ["Skill Trees"] = "Færdighedstræer",
-        ["Every lesson is a node on the road through a region. Clear its trial to light it up, and face the region's boss at the end."] = "Hver lektion er et punkt på vejen gennem en region. Bestå prøven for at tænde det, og mød regionens boss til sidst.",
-        ["Loading skill trees…"] = "Henter færdighedstræer…",
+        ["Every lesson is a stop on the road through a region. Clear its trial to light it up, and face the region's boss at the end."] = "Hver lektion er et punkt på vejen gennem en region. Bestå prøven for at tænde det, og mød regionens boss til sidst.",
+        ["Loading skill trees…"] = "Henter landkortet…",
         ["defeated"] = "besejret",
         ["ready to fight"] = "klar til kamp",
         ["unlocks after {0} lessons"] = "låses op efter {0} lektioner",
@@ -450,7 +451,7 @@ public static partial class Danish
         ["gold"] = "guld",
         ["gems"] = "ædelsten",
         ["Gems: earned from code tasks, bosses and chapter chests"] = "Ædelsten: dem får du fra kodeopgaver, bosser og kapitelkister",
-        ["{0}, level {1} {2}. Open the character sheet"] = "{0}, niveau {1}, {2}. Åbn karakterarket",
+        ["{0}, level {1} {2}. Open the character sheet"] = "{0}, niveau {1}, {2}. Åbn siden om din helt",
         ["Lv {0}"] = "Niv. {0}",
         ["Loading your adventure…"] = "Henter dit eventyr…",
         ["Something went wrong."] = "Noget gik galt.",
@@ -466,7 +467,6 @@ public static partial class Danish
         ["Dark"] = "Mørkt",
 
         // Dashboard
-        ["Dashboard"] = "Overblik",
         ["{0} path · Lesson {1}"] = "{0}-forløbet · Lektion {1}",
         ["{0} path · Lesson {1} of {2}"] = "{0}-forløbet · Lektion {1} af {2}",
         ["+{0} XP · about {1} min"] = "+{0} XP · ca. {1} min.",

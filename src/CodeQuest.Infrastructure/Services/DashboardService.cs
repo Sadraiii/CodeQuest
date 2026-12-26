@@ -52,7 +52,7 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
         var bosses = await GameService.LoadBossViewsAsync(db, learner.Id, cancellationToken);
         var nextBoss = bosses.FirstOrDefault(b => b.Status == BossStatus.Ready && b.TrackSlug == currentTrack?.Slug)
             ?? bosses.FirstOrDefault(b => b.Status == BossStatus.Ready)
-            ?? bosses.Where(b => b.Status == BossStatus.Locked).OrderByDescending(b => b.UnlockFraction).FirstOrDefault();
+            ?? bosses.Where(b => b.Status == BossStatus.Locked).OrderByDescending(b => b.UnlockFraction).ThenByDescending(b => b.TrackSlug == currentTrack?.Slug).FirstOrDefault();
 
         var today = LearnerClock.Today(time);
         var reviewsDue = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.DueOn <= today && c.LastReviewedOn != today, cancellationToken);

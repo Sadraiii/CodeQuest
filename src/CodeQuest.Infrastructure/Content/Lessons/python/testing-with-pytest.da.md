@@ -60,7 +60,7 @@ why: Testen siger, at koden skal udløse en `ValueError`. Hvis der ikke bliver u
 
 ## Hvad er en god test?
 
-Gode tests er **små, hurtige og fokuserede**. En nyttig opbygning er *arrange, act, assert*: Gør data klar, kald koden én gang, og tjek så resultatet.
+Gode tests er **små, hurtige og fokuserede**. En nyttig opbygning er *arrange, act, assert*: gør data klar, kald koden én gang, og tjek så resultatet.
 
 ```python
 def test_buying_reduces_gold():

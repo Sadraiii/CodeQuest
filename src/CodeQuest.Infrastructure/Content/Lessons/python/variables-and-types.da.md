@@ -54,7 +54,7 @@ Python gætter ikke for dig: `"7" + 3` giver en `TypeError`. Du skal selv konver
 
 ```python
 age = int("7") + 3        # 10
-label = "Level " + str(5) # 'Level 5'
+label = "Niveau " + str(5) # 'Niveau 5'
 ratio = float(3)          # 3.0
 ```
 

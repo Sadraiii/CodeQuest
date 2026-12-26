@@ -1,6 +1,7 @@
 @page "/learn"
 @inject ITrackService Tracks
 @inject IDashboardService Snapshots
+@inject PlayerState Player
 
 <PageTitle>@T("Learn") · CodeQuest</PageTitle>
 
@@ -16,7 +17,7 @@ else
     <nav class="course-nav" aria-label="@T("All paths")">
         @foreach (var track in tracks)
         {
-            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@track.Progress.Percent%</span></a>
+            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@T("{0}%", track.Progress.Percent)</span></a>
         }
     </nav>
 
@@ -87,9 +88,9 @@ else
         tracks = await Tracks.GetTracksAsync();
     }
 
-    private static string Facts(LessonView lesson) => $"{T(lesson.Difficulty)} · {T("+{0} XP · about {1} min", lesson.XpReward, lesson.EstimatedMinutes)}";
+    private string Facts(LessonView lesson) => $"{T(lesson.Difficulty)} · {T("+{0} XP · about {1} min", Player.XpFor(lesson.XpReward, lesson.TrackSlug), lesson.EstimatedMinutes)}";
 
-    private static RenderFragment Row(LessonView lesson, string state) => @<text>
+    private RenderFragment Row(LessonView lesson, string state) => @<text>
         <strong>@lesson.Title</strong>
         <span class="course-summary">@lesson.Summary</span>
         <span class="course-facts">@Facts(lesson)</span>

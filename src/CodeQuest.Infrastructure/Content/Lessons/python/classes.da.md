@@ -68,7 +68,7 @@ why: `Mage` arver fra `Hero`, så uden sin egen `attack` bruger den `Hero.attack
 
 ## Dataclasses
 
-Når en klasse mest indeholder data, kan `@dataclass` skrive `__init__`, `__repr__` og `__eq__` for dig ud fra felterne og deres typeangivelser:
+Når en klasse mest indeholder data, kan `@dataclass` skrive `__init__`, `__repr__` og `__eq__` for dig ud fra felterne og deres typeannotationer:
 
 ```python
 from dataclasses import dataclass, field

@@ -58,7 +58,7 @@ En **f-string** (en streng med et `f` foran anførselstegnet) lader dig skrive u
 ```python
 hero, xp = "Ada", 1250
 print(f"{hero} har {xp} XP")          # Ada har 1250 XP
-print(f"Næste level ved {xp + 250}")  # Næste level ved 1500
+print(f"Næste niveau ved {xp + 250}")  # Næste niveau ved 1500
 print(f"{xp:,} XP")                   # 1,250 XP
 print(f"{2 / 3:.2f}")                 # 0.67
 ```

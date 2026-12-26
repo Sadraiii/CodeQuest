@@ -63,11 +63,11 @@ why: I en klasse kan parametrene til en primary constructor kun bruges inde i kl
 En **record** er en type, der er lavet til data. `record` giver dig sammenligning på værdier, en læsbar `ToString()` og kopier med ændringer via `with`, uden at originalen bliver rørt:
 
 ```csharp
-var sword = new Item("Sword", 50);
+var sword = new Item("Sværd", 50);
 var sale = sword with { Price = 40 };   // en kopi med én ændring
 
-Console.WriteLine(sword);                          // Item { Name = Sword, Price = 50 }
-Console.WriteLine(sword == new Item("Sword", 50)); // True: samme værdier
+Console.WriteLine(sword);                          // Item { Name = Sværd, Price = 50 }
+Console.WriteLine(sword == new Item("Sværd", 50)); // True: samme værdier
 Console.WriteLine(sale.Price);                     // 40
 
 public record Item(string Name, int Price);

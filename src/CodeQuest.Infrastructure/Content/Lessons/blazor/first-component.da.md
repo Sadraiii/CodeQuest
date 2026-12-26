@@ -6,7 +6,7 @@ En Blazor-app er bygget af **Razor-komponenter**: `.razor`-filer, der blander HT
 @* HeroCard.razor *@
 <div class="card">
     <h2>Ada</h2>
-    <p>Kodemager på level 3</p>
+    <p>Kodetroldmand på niveau 3</p>
 </div>
 ```
 
@@ -66,7 +66,7 @@ En komponent får data fra sin parent gennem **parametre**: public properties ma
 @* HeroCard.razor *@
 <div class="card">
     <h2>@Name</h2>
-    <p>Level @Level</p>
+    <p>Niveau @Level</p>
 </div>
 
 @code {
@@ -86,6 +86,6 @@ Parametre går **nedad**, fra parent til child. Når parent-komponenten renderer
 - `0`
 + `1`
 - `null`
-- Koden kompilerer ikke, før `Level` er sat
+- Koden kan ikke kompileres, før `Level` er sat
 hint: Se på, hvordan propertyen er erklæret i child-komponenten.
 why: Parametre, som parent-komponenten ikke sætter, beholder deres startværdi, og `Level` starter på `1`.

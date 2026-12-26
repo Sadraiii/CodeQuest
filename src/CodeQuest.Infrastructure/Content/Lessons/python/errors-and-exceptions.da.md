@@ -1,6 +1,6 @@
 ## Læs en traceback
 
-Når noget går galt, stopper Python og udskriver en **traceback**. Læs den **nedefra og op**: Den sidste linje viser, hvilken exception der er tale om, og giver en besked. Linjerne ovenover viser, hvor det skete.
+Når noget går galt, stopper Python og udskriver en **traceback**. Læs den **nedefra og op**: den sidste linje viser, hvilken exception der er tale om, og giver en besked. Linjerne ovenover viser, hvor det skete.
 
 ```text
 Traceback (most recent call last):
@@ -13,13 +13,13 @@ ZeroDivisionError: division by zero
 
 Nyere versioner af Python markerer også den del af linjen, der fejlede, med `^`-tegn. Her er fejlen en `ZeroDivisionError`, der opstod på linje 2 i `share`, som blev kaldt fra linje 4. Andre almindelige exceptions er `NameError` (ukendt navn), `TypeError` (forkert type, for eksempel `"3" + 4`), `ValueError` (rigtig type, men ugyldig værdi, for eksempel `int("abc")`), `KeyError` og `IndexError`.
 
-?> Hvilken exception udløser `"Level " + 3`?
+?> Hvilken exception udløser `"Niveau " + 3`?
 + `TypeError`
 - `ValueError`
 - `NameError`
 - `SyntaxError`
 hint: Python laver ikke automatisk et tal om til tekst, når du bruger `+`.
-why: `+` kan ikke sætte en `str` og en `int` sammen. Problemet er typerne, så det er en `TypeError`. Brug `f"Level {3}"` eller `"Level " + str(3)`.
+why: `+` kan ikke sætte en `str` og en `int` sammen. Problemet er typerne, så det er en `TypeError`. Brug `f"Niveau {3}"` eller `"Niveau " + str(3)`.
 
 ## Håndtér fejl med try/except
 
@@ -88,6 +88,6 @@ except KeyError as e:
 - `Mangler kort`
 + `Mangler KeyError`
 - `Mangler e`
-- Ingenting: Fejlen bliver ikke fanget
+- Ingenting: fejlen bliver ikke fanget
 hint: `type(e).__name__` er navnet på den klasse, din exception tilhører.
 why: Den exception, der bliver udløst, er en `KeyError`, så den bliver fanget, og `type(e).__name__` er `"KeyError"`.

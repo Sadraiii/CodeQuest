@@ -27,7 +27,7 @@ why: Når en entitet serialiseres, bliver alle dens public properties sendt med,
 
 ## Validering af input
 
-I .NET 10 kan minimal APIs validere DTO'er i en request med data annotations. Slå det til med `AddValidation()`:
+I .NET 10 kan minimal API'er validere DTO'er i en request med data annotations. Slå det til med `AddValidation()`:
 
 ```csharp
 using System.ComponentModel.DataAnnotations;

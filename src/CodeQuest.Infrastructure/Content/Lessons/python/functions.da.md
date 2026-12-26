@@ -46,13 +46,13 @@ Navngivne argumenter gør kald lettere at læse, især ved flag som `critical=Tr
 - `"Ulven tager 3 i skade"`
 + `"Ulven tager 6 i skade"`
 - `"Ulven tager 20 i skade"`
-- En fejl: Navngivne argumenter skal stå i samme rækkefølge som i definitionen
+- En fejl: navngivne argumenter skal stå i samme rækkefølge som i definitionen
 hint: Navngivne argumenter bliver matchet på navn, ikke på position.
 why: `damage` er 3, og `critical` er True, så resultatet er `3 * 2 = 6`. Rækkefølgen er ligegyldig for navngivne argumenter.
 
 ## Scope og flere returværdier
 
-Variabler, der bliver oprettet inde i en funktion, er **lokale**: De findes kun, mens kaldet kører, og kan ikke ses udefra. Det område, hvor et navn er synligt, kaldes dets *scope*. Skal du have resultater ud, skal du returnere dem. Returnerer du flere værdier adskilt af kommaer, får du en tuple, som du kan pakke ud:
+Variabler, der bliver oprettet inde i en funktion, er **lokale**: de findes kun, mens kaldet kører, og kan ikke ses udefra. Det område, hvor et navn er synligt, kaldes dets *scope*. Skal du have resultater ud, skal du returnere dem. Returnerer du flere værdier adskilt af kommaer, får du en tuple, som du kan pakke ud:
 
 ```python
 def split_loot(gold, heroes):

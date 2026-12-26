@@ -5,9 +5,9 @@ public static partial class TaskTranslations
     private static readonly Dictionary<string, TaskText> RestApis = new()
     {
         ["rest-apis.how-http-works"] = new(
-            "Læs forespørgslen",
+            "Læs requesten",
             """
-            Her er en rå HTTP-forespørgsel, som en server modtager den: en request line, derefter headers og
+            Her er en rå HTTP-request, som en server modtager den: en request line, derefter headere og
             så en tom linje.
 
             ```text
@@ -26,7 +26,7 @@ public static partial class TaskTranslations
             ```
 
             Udskriv `Query: (none)`, når der ikke er noget `?`. Store og små bogstaver er ligegyldige i navne
-            på headers, så `host:` tæller også.
+            på headere, så `host:` tæller også.
             """,
             [
                 "Request line er `METHOD target VERSION`, og target kan indeholde en `?query`.",
@@ -59,14 +59,14 @@ public static partial class TaskTranslations
             Et minimal API knytter hver metode og rute til en handler. Skriv `Handle` til et lager af helte i
             hukommelsen, som starter med `1 Ada` og `2 Linus`:
 
-            | Forespørgsel | Svar |
+            | Request | Svar |
             |---|---|
             | `GET /heroes` | `200 Ada, Linus` (navne i rækkefølge efter id) |
             | `GET /heroes/{id}` | `200 <name>`, eller `404` |
             | `POST /heroes <name>` | `201 /heroes/<nyt id>` (id'er tæller hele tiden opad) |
             | `DELETE /heroes/{id}` | `204`, eller `404` |
 
-            Hver linje i inputtet er én forespørgsel. Udskriv hvert svar.
+            Hver linje i inputtet er én request. Udskriv hvert svar.
             """,
             [
                 "I ASP.NET Core ville det være `app.MapGet(\"/heroes/{id}\", ...)` og de andre Map-metoder. Her spiller én metode rollen som router.",
@@ -88,7 +88,7 @@ public static partial class TaskTranslations
             Brug web-standarderne for JSON, så navnene på properties er i camelCase.
             """,
             [
-                "Validér først, og giv kun et id ud, når forespørgslen er gyldig.",
+                "Validér først, og giv kun et id ud, når requesten er gyldig.",
                 "Lav selv entiteten om til DTO'en: `new HeroResponse(hero.Id, hero.Name, hero.Level)`.",
                 "`request.Level is < 1 or > 99` tjekker intervallet i ét pattern.",
             ]),

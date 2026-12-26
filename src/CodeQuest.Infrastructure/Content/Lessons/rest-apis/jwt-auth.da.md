@@ -10,7 +10,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZGEiLCJyb
 
 Et **JWT** (JSON Web Token) har tre Base64URL-kodede dele adskilt af punktummer: en **header**, en **payload** med *claims* (f.eks. `sub`, brugerens id, og `exp`, udløbstidspunktet) og en **signatur**. Serveren kontrollerer signaturen for at sikre sig, at tokenet er ægte og uændret.
 
-Payloaden er kun kodet, **ikke krypteret**: Alle, der har tokenet, kan læse den. Læg aldrig hemmeligheder i et JWT, brug altid HTTPS, og giv dine tokens kort levetid.
+Payloaden er kun kodet, **ikke krypteret**: alle, der har tokenet, kan læse den. Læg aldrig hemmeligheder i et JWT, brug altid HTTPS, og giv dine tokens kort levetid.
 
 ?> Kan en klient læse claims i et JWT, den har modtaget?
 + Ja, payloaden er bare Base64URL-kodet JSON
@@ -22,7 +22,7 @@ why: Et almindeligt JWT er signeret, ikke krypteret. Signaturen forhindrer, at n
 
 ## Beskyt endpoints i ASP.NET Core
 
-Tilføj pakken `Microsoft.AspNetCore.Authentication.JwtBearer`, registrer JWT bearer-handleren, og markér de endpoints, der kræver, at brugeren er logget ind:
+Tilføj pakken `Microsoft.AspNetCore.Authentication.JwtBearer`, registrér JWT bearer-handleren, og markér de endpoints, der kræver, at brugeren er logget ind:
 
 ```csharp
 using System.Security.Claims;

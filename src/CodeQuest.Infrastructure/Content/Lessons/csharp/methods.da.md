@@ -29,19 +29,19 @@ Parametre kan have **standardværdier**, og du kan angive argumenter **ved navn*
 string Attack(string target, int damage = 10, bool critical = false)
 {
     var total = critical ? damage * 2 : damage;
-    return $"{target} takes {total} damage";
+    return $"{target} tager {total} i skade";
 }
 
-Console.WriteLine(Attack("slime"));                 // slime takes 10 damage
-Console.WriteLine(Attack("dragon", critical: true)); // dragon takes 20 damage
+Console.WriteLine(Attack("Slimen"));                 // Slimen tager 10 i skade
+Console.WriteLine(Attack("Dragen", critical: true)); // Dragen tager 20 i skade
 ```
 
 Valgfrie parametre skal stå efter de påkrævede. Navngivne argumenter som `critical: true` gør kald med flag meget lettere at læse.
 
-?> Hvad returnerer `Attack("bat", 3, true)`?
-- `"bat takes 3 damage"`
-+ `"bat takes 6 damage"`
-- `"bat takes 20 damage"`
+?> Hvad returnerer `Attack("Ulven", 3, true)`?
+- `"Ulven tager 3 i skade"`
++ `"Ulven tager 6 i skade"`
+- `"Ulven tager 20 i skade"`
 - Det kan ikke kompileres
 hint: Argumenter uden navn udfylder parametrene i rækkefølge.
 why: `3` går til `damage` og `true` til `critical`, så den samlede skade er `3 * 2 = 6`.
@@ -51,18 +51,18 @@ why: `3` går til `damage` og `true` til `critical`, så den samlede skade er `3
 To metoder kan have samme navn, hvis deres **parameterlister** er forskellige. Det kaldes **overloading**. Compileren vælger det bedste match ud fra argumenternes typer:
 
 ```csharp
-Console.WriteLine(Format.Gold(1500));    // 1,500 gold
-Console.WriteLine(Format.Gold(2.5m));    // 2.50 gold
+Console.WriteLine(Format.Gold(1500));    // 1,500 guld
+Console.WriteLine(Format.Gold(2.5m));    // 2.50 guld
 
 // I et program med top-level statements står typeerklæringer efter resten af koden.
 static class Format
 {
-    public static string Gold(int amount) => $"{amount:N0} gold";
-    public static string Gold(decimal amount) => $"{amount:N2} gold";
+    public static string Gold(int amount) => $"{amount:N0} guld";
+    public static string Gold(decimal amount) => $"{amount:N2} guld";
 }
 ```
 
-`=>` definerer et **expression-bodied member**: en metode, hvis krop er ét enkelt udtryk. Det er en kort måde at skrive `{ return ...; }` på. (De præcise skilletegn i outputtet afhænger af den aktuelle kultur. Med dansk kultur får du `1.500 gold` og `2,50 gold`.)
+`=>` definerer et **expression-bodied member**: en metode, hvis krop er ét enkelt udtryk. Det er en kort måde at skrive `{ return ...; }` på. (De præcise skilletegn i outputtet afhænger af den aktuelle kultur. Med dansk kultur får du `1.500 guld` og `2,50 guld`.)
 
 ?> Hvilke to metoder kan IKKE findes i den samme klasse?
 - `int Heal(int hp)` og `int Heal(int hp, int bonus)`

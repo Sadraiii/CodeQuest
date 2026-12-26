@@ -197,7 +197,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return all.Select(a => new AchievementView(
             a.Id, T(a.Name), T(a.Description), a.Icon, a.Rarity, a.XpReward, a.GoldReward,
             unlocked.TryGetValue(a.Id, out var at) ? at : null,
-            unlocked.ContainsKey(a.Id) ? 1 : AchievementEvaluator.Progress(a, stats)))
+            unlocked.ContainsKey(a.Id) ? 1 : AchievementEvaluator.Progress(a, stats),
+            Math.Min(stats.Get(a.Criterion), a.Threshold), a.Threshold))
             .ToList();
     }
 }

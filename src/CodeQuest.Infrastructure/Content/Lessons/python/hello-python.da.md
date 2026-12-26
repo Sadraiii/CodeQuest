@@ -6,7 +6,7 @@ Et Python-program er en tekstfil med instruktioner, som Python kører **oppefra 
 print("Hej, verden!")
 ```
 
-`print()` er en indbygget **funktion**: Du kalder den ved at skrive dens navn efterfulgt af parenteser, og det, du skriver i parenteserne, bliver vist på skærmen. Tekst i anførselstegn er en **streng** (på engelsk *string*). Du kan bruge både enkelte og dobbelte anførselstegn, så længe de passer sammen.
+`print()` er en indbygget **funktion**: du kalder den ved at skrive dens navn efterfulgt af parenteser, og det, du skriver i parenteserne, bliver vist på skærmen. Tekst i anførselstegn er en **streng** (på engelsk *string*). Du kan bruge både enkelte og dobbelte anførselstegn, så længe de passer sammen.
 
 > **Prøv selv:** Gem linjen som `hello.py`, og kør `python hello.py` i en terminal (på nogle systemer hedder kommandoen `python3`). Du kan også køre Python-kode direkte her i appen.
 
@@ -23,7 +23,7 @@ why: Strenge står i anførselstegn, og kald kræver parenteser (Python 3 har in
 `print()` tager imod lige så mange argumenter, du vil, adskilt af kommaer. Den sætter et mellemrum mellem dem og slutter med et linjeskift.
 
 ```python
-print("Level", 3)        # Level 3
+print("Niveau", 3)       # Niveau 3
 print("XP:", 40 + 2)     # XP: 42
 print()                  # en tom linje
 ```
@@ -65,4 +65,4 @@ NameError: name 'prnt' is not defined. Did you mean: 'print'?
 - `print` kan kun kaldes to gange
 - Der mangler kommentarer
 hint: Python kører én linje ad gangen. Hvad sker der, når en af dem fejler?
-why: En fejl, der ikke bliver håndteret, afslutter programmet med det samme, og linjerne efter den bliver ikke kørt. (Syntaksfejl er anderledes: Dem finder Python, før noget bliver kørt.)
+why: En fejl, der ikke bliver håndteret, afslutter programmet med det samme, og linjerne efter den bliver ikke kørt. (Syntaksfejl er anderledes: dem finder Python, før noget bliver kørt.)

@@ -36,6 +36,13 @@ public static class Lang
         return IsDanish ? Danish.Find(english) ?? english : english;
     }
 
+    /// <summary>Translates an answer option, leaving code and program output alone.</summary>
+    public static string TAnswer(string english)
+    {
+        ArgumentNullException.ThrowIfNull(english);
+        return IsDanish ? Danish.FindAnswer(english) ?? english : english;
+    }
+
     /// <summary>Translates a text with <c>{0}</c> placeholders, then fills them in: <c>T("Lesson {0}", 3)</c>.</summary>
     public static string T(string english, params object?[] values) =>
         string.Format(CultureInfo.CurrentCulture, T(english), values);

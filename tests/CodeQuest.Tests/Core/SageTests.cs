@@ -45,6 +45,17 @@ public class SageTests
         Assert.Contains("FormatException", Sage.Diagnose(Result(RunStatus.RuntimeError, Visible("3", "", RunStatus.RuntimeError, "Unhandled exception. System.FormatException: bad")), CodeLanguage.CSharp), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("CS1003", "Syntax error, ',' expected", "end with")]
+    [InlineData("CS1003", "Syntax error, ']' expected", "brackets")]
+    public void A_missing_semicolon_after_a_declaration_is_not_a_bracket_problem(string code, string message, string expected)
+    {
+        var compile = new SubmissionResult(false, RunStatus.CompileError, null,
+            [new CodeDiagnostic(DiagnosticSeverity.Error, message, 1, 14, code)], [], false, 1, false, GameOutcome.Empty);
+
+        Assert.Contains(expected, Sage.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void It_reads_compile_errors_and_time_outs()
     {

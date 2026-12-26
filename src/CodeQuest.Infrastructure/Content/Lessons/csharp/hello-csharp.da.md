@@ -26,15 +26,15 @@ why: Compileren laver dine top-level statements om til indholdet af en genereret
 
 ## Skriv til konsollen
 
-`Console.WriteLine` udskriver en værdi efterfulgt af et linjeskift, mens `Console.Write` ikke tilføjer linjeskiftet. Med **string interpolation** (et `$` før anførselstegnet) kan du sætte udtryk ind mellem `{}`:
+`Console.WriteLine` udskriver en værdi efterfulgt af et linjeskift, mens `Console.Write` ikke tilføjer linjeskiftet. Med **strenginterpolation** (et `$` før anførselstegnet) kan du sætte udtryk ind mellem `{}`:
 
 ```csharp
 var hero = "Ada";
 var xp = 1250;
-Console.WriteLine($"{hero} has {xp} XP");    // Ada has 1250 XP
+Console.WriteLine($"{hero} har {xp} XP");    // Ada har 1250 XP
 Console.WriteLine($"{xp:N0} XP");            // 1.250 XP på en dansk computer, 1,250 XP på en engelsk
-Console.Write("No new line ");
-Console.Write("here");
+Console.Write("Intet linjeskift ");
+Console.Write("her");
 ```
 
 Statements slutter med **semikolon**, og C# skelner mellem store og små bogstaver: `console.writeline` kan ikke kompileres.
@@ -58,7 +58,7 @@ Program.cs --(kompilering)--> HelloQuest.dll (IL) --(runtime + JIT)--> maskinkod
 Kompileringsfejl stopper buildet, så intet bliver kørt. Læs dem i outputtet: de viser filen, linjen og kolonnen samt en kode som `CS0103`, som du kan søge efter på learn.microsoft.com.
 
 ?> Du kommer til at skrive `Consle` i stedet for `Console`. Hvad sker der, når du kører `dotnet run`?
-- Programmet starter og crasher, når det når til linjen
+- Programmet starter og går ned, når det når til linjen
 + Buildet fejler med en kompileringsfejl, og intet bliver kørt
 - .NET retter automatisk stavefejlen
 - Linjen bliver sprunget over
