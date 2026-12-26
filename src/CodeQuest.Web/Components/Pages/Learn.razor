@@ -1,5 +1,6 @@
 @page "/learn"
 @inject ITrackService Tracks
+@inject IDashboardService Snapshots
 
 <PageTitle>@T("Learn") · CodeQuest</PageTitle>
 
@@ -12,54 +13,86 @@
 }
 else
 {
-    <div class="track-grid">
+    <nav class="course-nav" aria-label="@T("All paths")">
         @foreach (var track in tracks)
         {
-            var p = track.Progress;
-            <section class="card track-card" id="@p.Slug" style="--accent: @p.AccentColor" aria-labelledby="track-@p.Slug">
-                <header class="track-card-header">
-                    <TrackBadge Slug="@p.Slug" Name="@p.Name" AccentColor="@p.AccentColor" Size="52" />
-                    <div>
-                        <p class="eyebrow">@p.Region</p>
-                        <h2 id="track-@p.Slug">@p.Name</h2>
-                        <p class="muted">@p.Tagline</p>
-                    </div>
-                    <ProgressRing Value="p.Fraction" Size="56" Color="@p.AccentColor" Label="@(T("{0} progress", p.Name))">
-                        <span class="small"><strong>@p.Percent%</strong></span>
-                    </ProgressRing>
-                </header>
-                <p class="track-description">@track.Description</p>
-                <ol class="lesson-list">
-                    @foreach (var item in track.Lessons)
-                    {
-                        var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
-                        <li>
-                        <a class="lesson-item @state" href="@(state == "locked" ? null : $"/learn/{p.Slug}/{item.Lesson.Slug}")" aria-disabled="@(state == "locked")">
-                            <span class="lesson-status" aria-hidden="true">
-                                @if (item.IsCompleted) { <Icon Name="check" Size="14" /> }
-                                else if (item.IsNext) { <Icon Name="play" Size="12" /> }
-                                else { @item.Lesson.Order }
-                            </span>
-                            <div class="lesson-text">
-                                <strong>@item.Lesson.Title</strong>
-                                <span class="muted small">@item.Lesson.Summary</span>
-                            </div>
-                            <span class="lesson-meta small">
-                                @if (item.IsNext) { <span class="chip chip-accent">@T("Up next")</span> }
-                                <span class="muted">+@item.Lesson.XpReward XP</span>
-                            </span>
-                            <span class="visually-hidden">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
-                        </a>
-                        </li>
-                    }
-                </ol>
-            </section>
+            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@track.Progress.Percent%</span></a>
         }
-    </div>
+    </nav>
+
+    @foreach (var track in tracks)
+    {
+        var p = track.Progress;
+        <section class="course" id="@p.Slug" data-region="@p.Slug" aria-labelledby="track-@p.Slug">
+            <header class="banner full-bleed">
+                @* The top of the poster: its open sky holds the words. *@
+                <Landscape Region="@p.Slug" Align="xMaxYMin" />
+                <div class="banner-text">
+                    <p class="eyebrow">@p.Region</p>
+                    <h2 id="track-@p.Slug">@p.Name</h2>
+                    <p>@track.Description</p>
+                </div>
+            </header>
+            <div class="course-progress">
+                <span>@T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</span>
+                <ProgressBar Value="p.Fraction" Label="@T("{0} progress", p.Name)" />
+            </div>
+            <ol class="course-lessons">
+                @foreach (var item in track.Lessons)
+                {
+                    var lesson = item.Lesson;
+                    <li>
+                        @if (item.IsNext)
+                        {
+                            <a class="course-row next" href="/learn/@p.Slug/@lesson.Slug">
+                                <span class="course-mark" aria-hidden="true">@lesson.Order</span>
+                                <span class="course-next-text">
+                                    <span class="eyebrow">@T("Up next")</span>
+                                    <strong>@lesson.Title</strong>
+                                    <span>@lesson.Summary</span>
+                                    <span class="course-facts">@Facts(lesson)</span>
+                                </span>
+                                @* One red button on the page: the lesson the dashboard recommends too. *@
+                                <span class="btn btn-lg @(lesson.Id == recommendedId ? "btn-primary" : "btn-ghost")">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></span>
+                            </a>
+                        }
+                        else if (item.IsCompleted)
+                        {
+                            <a class="course-row done" href="/learn/@p.Slug/@lesson.Slug">
+                                <span class="course-mark" aria-hidden="true"><Icon Name="check" Size="18" /></span>
+                                @Row(lesson, T("Cleared"))
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="course-row locked">
+                                <span class="course-mark" aria-hidden="true">@lesson.Order</span>
+                                @Row(lesson, T("Locked"))
+                            </div>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
 }
 
 @code {
     private IReadOnlyList<TrackDetail>? tracks;
+    private int? recommendedId;
 
-    protected override async Task OnInitializedAsync() => tracks = await Tracks.GetTracksAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        recommendedId = (await Snapshots.GetSnapshotAsync()).RecommendedNext?.Id;
+        tracks = await Tracks.GetTracksAsync();
+    }
+
+    private static string Facts(LessonView lesson) => $"{T(lesson.Difficulty)} · {T("+{0} XP · about {1} min", lesson.XpReward, lesson.EstimatedMinutes)}";
+
+    private static RenderFragment Row(LessonView lesson, string state) => @<text>
+        <strong>@lesson.Title</strong>
+        <span class="course-summary">@lesson.Summary</span>
+        <span class="course-facts">@Facts(lesson)</span>
+        <span class="visually-hidden">@state</span>
+    </text>;
 }
