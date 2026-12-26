@@ -21,7 +21,7 @@
             </div>
             @if (runtimes?.FirstOrDefault(r => r.Language == language) is { } runtime)
             {
-                <p class="runtime-line">
+                <p class="runtime-line @(runtime.Available ? null : "missing")">
                     @if (!runtime.Available) { <Icon Name="x-circle" Size="16" /> }
                     @runtime.Description
                 </p>

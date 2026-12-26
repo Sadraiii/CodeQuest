@@ -466,7 +466,7 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 .content > .lesson-band:first-child { margin-top: -2.25rem; }
 .lesson-band > .landscape { position: absolute; left: 0; bottom: calc(var(--picture) * -0.34); height: var(--picture); }
 .lesson-band::after { content: ""; position: absolute; inset: auto 0 0; height: var(--road-height); background: var(--road); }
-.lesson-band-text { position: relative; display: grid; gap: 0.55rem; justify-items: start; max-width: 40rem; padding-top: 1.25rem; padding-bottom: calc(var(--road-height) + 1.25rem); }
+.lesson-band-text { position: relative; display: grid; gap: 0.55rem; justify-items: start; max-width: min(40rem, 44vw); padding-top: 1.25rem; padding-bottom: calc(var(--road-height) + 1.25rem); }
 .lesson-band .breadcrumb { margin: 0; }
 .lesson-band .breadcrumb a, .lesson-band .breadcrumb a:hover { color: inherit; }
 .lesson-band .breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -738,9 +738,10 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 }
 
 @media (max-width: 700px) {
-    .lesson-band, .lesson-band.slim { --picture: 216px; min-height: 0; }
+    .lesson-band, .lesson-band.slim { --picture: max(43.4vw, 184px); min-height: 0; }
     .lesson-band > .landscape { bottom: calc(var(--picture) * -0.3); }
-    .lesson-band-text { padding-top: 0.9rem; padding-bottom: calc(var(--road-height) + 4.5rem); }
+    .lesson-band-text { padding-top: 0.9rem; padding-bottom: calc(var(--picture) * 0.69); max-width: none; }
+    .playground-code .code-editor { height: 280px !important; }
     /* The road is a short row of stops; the step you're on is named by its heading below. */
     .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .step-road { gap: 0; }
@@ -749,7 +750,10 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
     .lesson-step { margin-top: 1.25rem; gap: 1.25rem; }
     .challenge-layout { margin-top: 1.25rem; }
     .playground-bench { margin-top: 1.25rem; }
-    .runtime-line { display: none; }
+    .runtime-line:not(.missing) { display: none; }
+    .bench-bar { flex-wrap: wrap; }
+    .diag { grid-template-columns: auto minmax(0, 1fr); }
+    .diag-message { grid-column: 2; overflow-wrap: anywhere; }
     .sage-box { gap: 0.4rem 0.9rem; }
     .sage-box > .sage-figure { width: 52px; height: 74px; }
 }
