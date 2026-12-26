@@ -15,7 +15,7 @@
             {
                 var selected = info.Class == heroClass;
                 <button type="button" class="lineup-hero @(selected ? "selected" : null)" data-region="@info.HomeTrackSlug"
-                        aria-pressed="@(selected ? "true" : "false")" @onclick="() => heroClass = info.Class">
+                        aria-pressed="@(selected ? "true" : "false")" @onclick="() => Choose(info.Class)">
                     <span class="lineup-text">
                         <span class="lineup-name"><span class="lineup-mark"><Icon Name="check" Size="16" /></span> <strong>@info.Name</strong></span>
                         <span>@info.Tagline</span>
@@ -50,6 +50,12 @@
     private bool busy;
 
     protected override void OnInitialized() => name = Player.Hero?.Name is { } n && n != "Adventurer" ? n : "";
+
+    private void Choose(HeroClass choice)
+    {
+        heroClass = choice;
+        error = null;
+    }
 
     private async Task CreateAsync()
     {

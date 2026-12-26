@@ -13,6 +13,10 @@ public sealed class PlayerState(IHeroService heroes, ToastService toasts)
 
     public event Action? Changed;
 
+    /// <summary>What a reward in this region pays this hero, class bonus included.</summary>
+    public int XpFor(int xp, string trackSlug) =>
+        RewardRules.WithClassBonus(xp, Hero is not null && HeroClasses.IsHomeTrack(Hero.Class, trackSlug));
+
     public async Task RefreshAsync()
     {
         Hero = await heroes.GetHeroAsync();

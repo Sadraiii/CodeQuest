@@ -7,7 +7,7 @@
 @inject ToastService Toasts
 @inject TimeProvider Time
 
-<PageTitle>@T("Dashboard") · CodeQuest</PageTitle>
+<PageTitle>@T("Home") · CodeQuest</PageTitle>
 
 @if (snapshot is null)
 {
@@ -26,8 +26,8 @@ else
                 <h1 id="next-title" tabindex="-1">@next.Title</h1>
                 <p>@next.Summary</p>
                 <div class="poster-actions">
-                    <a class="btn btn-primary btn-lg" href="/learn/@next.TrackSlug/@next.Slug">@T("Continue") <Icon Name="arrow-right" Size="20" /></a>
-                    <span>@T("+{0} XP · about {1} min", next.XpReward, next.EstimatedMinutes)</span>
+                    <a class="btn btn-primary btn-lg" href="/learn/@next.TrackSlug/@next.Slug">@(path?.Progress.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>
+                    <span>@T("+{0} XP · about {1} min", Player.XpFor(next.XpReward, next.TrackSlug), next.EstimatedMinutes)</span>
                 </div>
             }
             else
@@ -79,11 +79,11 @@ else
                         }
                         else
                         {
-                            <span>@(boss.LootName is null ? T("+{0} XP", boss.XpReward) : T("+{0} XP · drops {1}", boss.XpReward, boss.LootName))</span>
+                            <span>@(boss.LootName is null ? T("+{0} XP", Player.XpFor(boss.XpReward, boss.TrackSlug)) : T("+{0} XP · drops {1}", Player.XpFor(boss.XpReward, boss.TrackSlug), boss.LootName))</span>
                         }
                         @if (boss.Status == BossStatus.Ready)
                         {
-                            <a class="btn btn-danger" href="/bosses/@boss.Slug">@T("Fight")</a>
+                            <a class="btn btn-ghost" href="/bosses/@boss.Slug">@T("Fight")</a>
                         }
                     </div>
                     <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="170" Class="boss-sprite" />
@@ -157,7 +157,7 @@ else
                             </div>
                             @if (chest.Ready)
                             {
-                                <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => OpenChestAsync(chest)">@T("Open")</button>
+                                <button class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => OpenChestAsync(chest)">@T("Open")</button>
                             }
                             else if (chest.Opened)
                             {

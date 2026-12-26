@@ -57,12 +57,15 @@
                 }
             </ol>
             <div class="sage-actions">
-                <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
-                    @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
-                </button>
+                @if (result?.Passed != true)
+                {
+                    <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
+                        @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
+                    </button>
+                }
                 @if (hints.Count < view.HintCount)
                 {
-                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync">@T("Deeper hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
+                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync">@T("Hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
                 }
             </div>
         </div>
@@ -100,6 +103,7 @@
             <div class="bench-actions">
                 <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
                 <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
+                <p class="small muted">@T("Run tries the first example. Submit checks every test.")</p>
             </div>
         </div>
 
@@ -166,7 +170,7 @@
         }
         else
         {
-            <RunConsole Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
+            <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
         }
 
         @Footer
@@ -299,7 +303,7 @@
     private object? answeredFor;
 
     /// <summary>How far up the help ladder the learner has gone: look closer, then hints, then the solution.</summary>
-    private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : 1;
+    private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : talk.Count > 0 ? 1 : 0;
 
     /// <summary>The Sage only comments once on each attempt, so asking again needs a new Submit.</summary>
     private bool AlreadyAnswered => answeredFor is not null && answeredFor == (LastAttempt ?? NoAttempt);

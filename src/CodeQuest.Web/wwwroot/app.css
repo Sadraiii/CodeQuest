@@ -20,6 +20,7 @@
 
 :root {
     color-scheme: light dark;
+    --unpainted: grayscale(1) brightness(0.6); /* how a boss you can't fight yet looks, on every screen */
 
     /* Ground and fields */
     --bg: light-dark(#ffffff, #161a18);
@@ -201,8 +202,8 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--field-2), var(--text) 12%); }
 .btn:active:not(:disabled) { transform: translateY(2px); }
 .btn:disabled { cursor: not-allowed; color: var(--text-faint); background: var(--field-2); }
-.btn-primary, .btn-claim, .btn-danger { color: #fff; background: var(--red); }
-.btn-primary:hover:not(:disabled), .btn-claim:hover:not(:disabled), .btn-danger:hover:not(:disabled) { background: var(--red-dark); }
+.btn-primary, .btn-claim { color: #fff; background: var(--red); }
+.btn-primary:hover:not(:disabled), .btn-claim:hover:not(:disabled) { background: var(--red-dark); }
 .btn-lg { min-height: 54px; padding: 0.75rem 1.6rem; font-size: 1.25rem; }
 .btn-sm { min-height: 38px; padding: 0.4rem 0.85rem; font-size: 0.98rem; }
 
@@ -272,7 +273,7 @@ a.stop:hover .bead, a.stop:focus-visible .bead { r: 21px; }
 a.stop:focus-visible .bead { stroke: #1c1a17; stroke-width: 5; }
 .stop-boss { transition: transform 160ms; transform-box: fill-box; transform-origin: 50% 100%; }
 a.stop-boss:hover, a.stop-boss:focus-visible { transform: scale(1.06); }
-.stop-boss.locked { filter: brightness(0) opacity(0.42); }
+.stop-boss.locked { filter: var(--unpainted); }
 .walker { animation: bob 1.8s ease-in-out infinite; pointer-events: none; }
 @keyframes bob { 50% { transform: translateY(-5px); } }
 
@@ -303,7 +304,7 @@ a.stop-boss:hover, a.stop-boss:focus-visible { transform: scale(1.06); }
 .boss-banner-text { align-self: start; display: grid; justify-items: start; gap: 0.5rem; padding-bottom: 3.2rem; }
 .boss-banner .progress { width: 100%; max-width: 16rem; background: rgb(0 0 0 / .18); --bar-color: currentColor; }
 .boss-banner .boss-sprite { margin-bottom: 8px; max-width: 46vw; }
-.boss-banner.status-locked .boss-sprite { filter: brightness(0) opacity(0.4); }
+.boss-banner.status-locked .boss-sprite { filter: var(--unpainted); }
 .unlock-row { display: grid; gap: 0.4rem; margin-top: 0.4rem; }
 
 .review-strip { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.25rem; padding: 0.9rem 1.2rem; font-weight: 600; background: var(--yellow); color: var(--ink); border-radius: var(--round); }
@@ -360,8 +361,8 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 .course-next-text { display: grid; gap: 0.15rem; }
 .course-row.next strong { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; }
 .course-row.next .eyebrow, .course-row.next .course-facts { color: inherit; }
-.course-row.next .btn-ghost { color: var(--sky); background: var(--sky-ink); }
-.course-row.next .btn-ghost:hover { background: color-mix(in srgb, var(--sky-ink), var(--sky) 18%); }
+.course-row.next .btn-ghost, .boss-banner .btn-ghost { color: var(--sky); background: var(--sky-ink); }
+.course-row.next .btn-ghost:hover, .boss-banner .btn-ghost:hover { background: color-mix(in srgb, var(--sky-ink), var(--sky) 18%); }
 .course-row.next:hover .btn-primary { background: var(--red-dark); }
 
 @media (max-width: 1000px) {
@@ -423,7 +424,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .map-boss .sprite { max-width: 100%; margin-top: -34px; }
 .map-boss strong { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.1; }
 /* Not painted yet. Solid, so the road doesn't show through. */
-.map-boss.locked .sprite { filter: grayscale(1) brightness(0.6); }
+.map-boss.locked .sprite { filter: var(--unpainted); }
 
 @media (max-width: 1000px) {
     .map-road { --out: 14px; }
@@ -456,7 +457,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .quest-region { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: 1.25rem clamp(1.5rem, 3.5vw, 3rem); align-items: center; margin-top: 2rem; }
 .quest-scene { position: relative; height: 270px; overflow: hidden; border-radius: var(--round); background: var(--sky); }
 .quest-scene .sprite { position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%); }
-.quest-scene.locked .sprite { filter: brightness(0) opacity(0.72); }
+.quest-scene.locked .sprite { filter: var(--unpainted); }
 .quest-region-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.6rem; }
 .quest-region-head h3 { font-size: 1.45rem; }
 .quest-region .quest:last-child { border-bottom: 0; }
@@ -517,7 +518,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .boss-poster h2 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); font-weight: 800; line-height: 1; }
 .boss-figure { position: relative; max-width: 100%; }
 .boss-poster .boss-figure { align-self: end; margin: 0 1.5rem 14px 0; }
-.status-locked .boss-figure { filter: brightness(0) opacity(0.82); }
+.status-locked .boss-figure { filter: var(--unpainted); }
 
 .boss-facts { font-weight: 600; }
 .boss-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; margin-top: 0.4rem; }
@@ -845,10 +846,10 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 /* Not found, error and the unearned certificate: lost somewhere in a region */
 .subtabs + .banner { margin-top: -2rem; }
 .banner.lost { min-height: max(480px, calc(100vh - var(--topbar-height))); margin-bottom: -4.5rem; }
-.lost .banner-text { gap: 0.9rem; padding-top: clamp(1.75rem, 5vw, 3.5rem); }
-.lost p { max-width: 20rem; }
-.lost h1 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1; }
-.lost code { overflow-wrap: anywhere; }
+.banner.lost .banner-text { gap: 0.9rem; padding-top: clamp(1.75rem, 5vw, 3.5rem); }
+.banner.lost p { max-width: 20rem; }
+.banner.lost h1 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1; }
+.banner.lost code { overflow-wrap: anywhere; }
 .lost-figure { position: absolute; left: 52%; bottom: 14%; }
 
 @media (max-width: 1000px) {
@@ -883,8 +884,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .setting-hero .setting-body { width: 100%; }
     .setting-figure { height: 140px; margin-right: 0; }
     /* Words on the sky, the landscape below them */
-    .lost { grid-template-rows: 1fr auto; }
-    .lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
+    .banner.lost { grid-template-rows: 1fr auto; }
+    .banner.lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
     .lost-figure { left: 50%; bottom: 45px; translate: -50% 0; height: 170px; }
 }
 
@@ -1081,7 +1082,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .cert-list { display: grid; border-top: 2px solid var(--text); }
 .cert-row { display: grid; grid-template-columns: 260px minmax(0, 1fr) 15rem; align-items: center; gap: 1.25rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
 .cert-art { position: relative; height: 170px; overflow: hidden; border-radius: var(--round); }
-.cert-boss { position: absolute; right: 14px; bottom: 20px; filter: brightness(0) opacity(0.65); }
+.cert-boss { position: absolute; right: 14px; bottom: 20px; filter: var(--unpainted); }
 .cert-boss.defeated { filter: none; }
 .cert-about h2 { font-size: 1.75rem; }
 .cert-checks { display: grid; gap: 0.3rem; margin-top: 0.7rem; }

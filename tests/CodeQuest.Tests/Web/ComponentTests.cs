@@ -22,6 +22,16 @@ public class ComponentTests : BunitContext
         Assert.Contains($"--progress: {expected}%", bar.GetAttribute("style"), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RunConsole_only_offers_the_shortcut_where_it_runs_the_code(bool ctrlEnterRuns)
+    {
+        var cut = Render<RunConsole>(p => p.Add(c => c.CtrlEnterRuns, ctrlEnterRuns));
+
+        Assert.Equal(ctrlEnterRuns, cut.Find(".run-placeholder").TextContent.Contains("Ctrl", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Icon_falls_back_for_unknown_names()
     {

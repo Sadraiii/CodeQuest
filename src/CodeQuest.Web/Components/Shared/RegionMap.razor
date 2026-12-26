@@ -13,7 +13,7 @@
         <p>@p.Name · @T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</p>
         @if (HeroIsHere && Next is { } next)
         {
-            <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@T("Continue") <Icon Name="arrow-right" Size="20" /></a>
+            <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>
         }
     </header>
     <ol class="map-road">

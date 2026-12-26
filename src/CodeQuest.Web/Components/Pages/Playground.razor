@@ -1,12 +1,13 @@
 @page "/playground"
 @inject ICodeRunner Runner
 @inject IChallengeService Challenges
+@inject PlayerState Player
 
-<PageTitle>@T("Coding Playground") · CodeQuest</PageTitle>
+<PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
 @* The landscape follows the language: the woods for Python, the citadel for C#. *@
 <LessonBand Region="@Region(language)" Slim="true">
-    <h1 tabindex="-1">@T("Coding Playground")</h1>
+    <h1 tabindex="-1">@T("Forge")</h1>
 </LessonBand>
 
 <div class="lesson" data-region="@Region(language)">
@@ -89,7 +90,7 @@
                                             <span class="small muted">@c.TrackName · @T(c.Difficulty)</span>
                                         </span>
                                         @if (c.IsCompleted) { <span class="challenge-done"><Icon Name="check" Size="16" /> @T("Forged")</span> }
-                                        else { <span class="xp-text">+@c.XpReward XP</span> }
+                                        else { <span class="xp-text">+@Player.XpFor(c.XpReward, c.TrackSlug) XP</span> }
                                     </a>
                                 </li>
                             }

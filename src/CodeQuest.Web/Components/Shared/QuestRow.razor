@@ -9,7 +9,7 @@
         <span class="quest-reward">+@Quest.XpReward XP <span class="gold-text"><Sprite Name="coin" Height="14" /> @Quest.GoldReward<span class="visually-hidden"> @T("gold")</span></span></span>
         @if (Quest.CanClaim)
         {
-            <button class="btn btn-claim btn-sm" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">@T("Claim")</button>
+            <button class="btn btn-ghost btn-sm" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">@T("Claim")</button>
         }
         else if (Quest.IsClaimed)
         {

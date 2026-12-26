@@ -32,6 +32,20 @@ public class DashboardServiceTests
         Assert.Equal(1, snapshot.RecommendedNext.Order);
     }
 
+    [Theory]
+    [InlineData(CodeQuest.Core.Entities.HeroClass.CodeMage, "indentation-hydra")]
+    [InlineData(CodeQuest.Core.Entities.HeroClass.SharpKnight, "null-reference-wraith")]
+    public async Task New_hero_meets_the_boss_of_their_own_region(CodeQuest.Core.Entities.HeroClass heroClass, string boss)
+    {
+        await using var db = await TestDatabase.CreateAsync(demoProgress: false, Clock);
+        await db.Get<CodeQuest.Core.Game.IHeroService>().CreateHeroAsync("Robin", heroClass, TestContext.Current.CancellationToken);
+
+        var snapshot = await db.Get<IDashboardService>().GetSnapshotAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(boss, snapshot.NextBoss?.Slug);
+        Assert.Equal(snapshot.RecommendedNext?.TrackSlug, snapshot.NextBoss?.TrackSlug);
+    }
+
     [Fact]
     public async Task Demo_progress_drives_every_dashboard_section()
     {

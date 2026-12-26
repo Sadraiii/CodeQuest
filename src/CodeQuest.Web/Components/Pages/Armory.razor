@@ -11,7 +11,7 @@
     <Actions>
         <span class="purse">
             <span class="stat-chip"><Sprite Name="coin" Height="26" /> @T("{0} gold", Formatting.Number(Gold))</span>
-            <span class="stat-chip"><Sprite Name="gem" Height="26" /> @T("{0} gems", Formatting.Number(Player.Hero?.Gems ?? 0))</span>
+            <span class="stat-chip"><Sprite Name="gem" Height="26" /> @T(Player.Hero?.Gems == 1 ? "{0} gem" : "{0} gems", Formatting.Number(Player.Hero?.Gems ?? 0))</span>
         </span>
     </Actions>
 </PageHeader>

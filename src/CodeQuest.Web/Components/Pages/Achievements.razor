@@ -44,7 +44,7 @@ else
                         <span class="to-earn-icon"><Icon Name="@a.Icon" Size="24" /></span>
                         <div>
                             <strong>@a.Name</strong> <RarityChip Rarity="a.Rarity" />
-                            <span class="small muted">@a.Description</span>
+                            <span class="small muted">@a.Description @if (a.Target > 1) { <span class="quest-count">@a.Current/@a.Target</span> }</span>
                         </div>
                         <ProgressBar Value="a.Progress" Class="thin" Label="@(T("{0} progress", a.Name))" />
                         <span class="to-earn-reward">@Reward(a)</span>
