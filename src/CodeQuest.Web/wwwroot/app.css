@@ -890,7 +890,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 /* ---------- Toasts ---------- */
 
-.toast-stack { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 200; display: grid; gap: 0.6rem; width: min(390px, calc(100vw - 2rem)); }
+/* Under the top bar: at the bottom they would cover the next button */
+.toast-stack { position: fixed; right: 1.25rem; top: calc(var(--topbar-height) + 1rem); z-index: 200; display: grid; gap: 0.6rem; width: min(390px, calc(100vw - 2rem)); }
 .toast { --toast-color: var(--yellow); --toast-ink: var(--ink); display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 0.9rem; color: var(--bg); background: var(--text); border-radius: var(--round); animation: toast-in 260ms cubic-bezier(.2, 1.3, .4, 1); }
 .toast-prop { margin: 2px; }
 .toast-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; color: var(--toast-ink); background: var(--toast-color); border-radius: 50%; }
@@ -904,7 +905,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .toast-stack.many .toast-icon, .toast-stack.many .toast-prop { width: 30px; height: 30px; margin: 0; }
 .toast-stack.many .toast-body span { display: none; }
 .toast-error { --toast-color: var(--red); --toast-ink: #fff; }
-@keyframes toast-in { from { transform: translateY(20px); opacity: 0; } }
+@keyframes toast-in { from { transform: translateY(-20px); opacity: 0; } }
 
 /* ---------- Coding playground and forge challenges ---------- */
 
@@ -1182,7 +1183,7 @@ article.certificate { padding: 0; color-scheme: light; position: relative; max-w
     .subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter) 3rem; mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
     .subtab { flex: none; margin-bottom: 0; }
     .kbd-hint { display: none; }
-    .toast-stack { right: 1rem; bottom: 1rem; }
+    .toast-stack { right: 1rem; top: calc(var(--topbar-height) + 0.5rem); }
     .lesson-nav .btn { flex: 1; }
 }
 
