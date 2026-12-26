@@ -49,7 +49,7 @@ else if (battle is not null)
     {
         <section class="battle-question" data-region="@boss.TrackSlug" aria-labelledby="round-title">
             <div class="battle-ask">
-                <h2 id="round-title">@T("Round {0}", round + 1)</h2>
+                <h2 id="round-title" tabindex="-1" @ref="roundHeading">@T("Round {0}", round + 1)</h2>
                 <p class="question-prompt">@question.Prompt</p>
                 @if (question.Code is { } snippet)
                 {
@@ -86,7 +86,7 @@ else if (battle is not null)
     {
         <section class="battle-end" aria-labelledby="end-title">
             <div class="battle-end-text">
-                <h2 id="end-title">@T("Victory!")</h2>
+                <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Victory!")</h2>
                 <p>@T("{0} falls.", boss.Name) @(hearts == BattleRules.HeroHearts ? T("Flawless!") : T(hearts == 1 ? "You won with {0} heart to spare." : "You won with {0} hearts to spare.", hearts))</p>
                 <div class="trial-actions">
                     <a class="btn btn-primary" href="/armory">@T("Visit the Armory")</a>
@@ -105,7 +105,7 @@ else if (battle is not null)
     {
         <section class="battle-end" aria-labelledby="end-title">
             <div class="battle-end-text">
-                <h2 id="end-title">@T("Defeated")</h2>
+                <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Defeated")</h2>
                 <p>@T("You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice.", hits, boss.Hp)</p>
                 <div class="trial-actions">
                     <button class="btn btn-primary" @onclick="StartAsync"><Icon Name="refresh" Size="16" /> @T("Fight again")</button>
@@ -132,6 +132,8 @@ else if (battle is not null)
     private bool shake;
 
     private int round;
+    private ElementReference roundHeading;
+    private bool moved;
 
     private QuestionView? Current => battle is null || round >= battle.Questions.Count ? null : battle.Questions[round];
 
@@ -164,6 +166,16 @@ else if (battle is not null)
         busy = false;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The next round, or the end: put focus and the scroll position on its heading, as a lesson step does.
+        if (moved && !busy)
+        {
+            moved = false;
+            await roundHeading.FocusAsync();
+        }
+    }
+
     private async Task ContinueAsync()
     {
         if (busy || checkedAnswer is null) { return; }
@@ -172,6 +184,7 @@ else if (battle is not null)
         chosen = null;
         shake = false;
         round++;
+        moved = true;
 
         if (battle is null || (hits < battle.Boss.Hp && hearts > 0)) { return; }
 

@@ -41,7 +41,7 @@
             }
             <div class="bench-actions">
                 <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> @T("Run")</button>
-                <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too"))</span>
+                <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too")). @((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
         </div>
 

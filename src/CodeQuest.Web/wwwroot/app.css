@@ -120,7 +120,7 @@ p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 dl, dd { margin: 0; }
-h1:focus, h2:focus { outline: none; }
+h1:focus, h2:focus, main:focus { outline: none; }
 strong { font-weight: 700; }
 button { font-family: inherit; }
 fieldset { min-width: 0; }
@@ -142,7 +142,8 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 
 /* ---------- Shell ---------- */
 
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* A container, so that bands can measure it with cqw. 100vw would include the scrollbar and cut off their edges. */
+.shell { container-type: inline-size; min-height: 100vh; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.25rem); min-height: var(--topbar-height); padding: 0 var(--gutter); background: var(--bg); border-bottom: 1px solid var(--rule); }
 .brand { display: flex; align-items: center; gap: 0.6rem; flex: none; }
 .brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -175,7 +176,7 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 .content { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 2.25rem var(--gutter) 4.5rem; }
 .content-home { padding-top: 0; }
 /* Lets a band reach both edges of the window from inside .content */
-.full-bleed { margin-inline: calc(50% - 50vw); padding-inline: max(var(--gutter), calc(50vw - var(--page) / 2)); }
+.full-bleed { margin-inline: calc(50% - 50cqw); padding-inline: max(var(--gutter), calc(50cqw - var(--page) / 2)); }
 .shell { overflow-x: clip; }
 .loading { padding: 5rem 1rem; text-align: center; color: var(--text-muted); font-size: 1.15rem; }
 
@@ -252,7 +253,7 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 
 /* ---------- Dashboard ---------- */
 
-.poster { position: relative; display: flex; min-height: 440px; aspect-ratio: 1200 / 520; max-height: 640px; width: 100vw; overflow: hidden; background: var(--sky); color: var(--sky-ink); }
+.poster { position: relative; display: flex; min-height: 440px; aspect-ratio: 1200 / 520; max-height: 640px; width: 100cqw; overflow: hidden; background: var(--sky); color: var(--sky-ink); }
 .poster > .trail { position: absolute; inset: 0; }
 .poster-text { position: relative; z-index: 1; display: grid; align-content: start; justify-items: start; gap: 0.6rem; max-width: 36rem; padding-top: clamp(1.25rem, 3vw, 2.75rem); pointer-events: none; }
 .poster-text > * { pointer-events: auto; }
@@ -376,7 +377,7 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
     /* Words on the sky, then the landscape */
     .course .banner { min-height: 0; }
     .course .banner-text { padding-bottom: 0; }
-    .course .banner > .landscape { position: static; order: 1; width: 100vw; height: max(230px, 34vw); margin-inline: calc(-1 * var(--gutter)); }
+    .course .banner > .landscape { position: static; order: 1; width: 100cqw; height: max(230px, 34vw); margin-inline: calc(-1 * var(--gutter)); }
 }
 @media (max-width: 640px) {
     .course-row:not(.next) { grid-template-columns: 32px minmax(0, 1fr); }
@@ -394,7 +395,7 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 .world-map { margin-bottom: -4.5rem; }
 .region-map { --ground-ink: #fff; position: relative; overflow: hidden; padding-bottom: 3.5rem; color: var(--ground-ink); background: var(--near); }
 .region-map[data-region="rest-apis"] { --ground-ink: light-dark(#1c1a17, #fff); }
-.region-map-scene { width: 100vw; height: auto; aspect-ratio: 1200 / 410; min-height: 330px; max-height: 480px; margin-inline: calc(-1 * max(var(--gutter), 50vw - var(--page) / 2)); }
+.region-map-scene { width: 100cqw; height: auto; aspect-ratio: 1200 / 410; min-height: 330px; max-height: 480px; margin-inline: calc(-1 * max(var(--gutter), 50cqw - var(--page) / 2)); }
 .region-map-title { position: absolute; top: clamp(1.25rem, 3vw, 2.5rem); display: grid; justify-items: start; gap: 0.5rem; color: var(--sky-ink); font-weight: 600; font-size: 1.08rem; }
 .region-map-title h2 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); font-weight: 800; line-height: 1; }
 .region-map-title .btn { margin-top: 0.5rem; }
@@ -446,7 +447,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 /* The hero stands on the road with the chest that holds the rewards */
 .quest-banner { min-height: clamp(300px, 33vw, 640px); }
-.quest-party { position: absolute; right: max(var(--gutter), calc(50vw - var(--page) / 2 + 6rem)); bottom: 7vw; display: flex; align-items: flex-end; gap: 0.75rem; }
+.quest-party { position: absolute; right: max(var(--gutter), calc(50cqw - var(--page) / 2 + 6rem)); bottom: 7vw; display: flex; align-items: flex-end; gap: 0.75rem; }
 .quest-board { --accent: var(--green); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 4.5vw, 4rem); padding-top: clamp(2rem, 4vw, 3.25rem); }
 .quest-board .quest, .quest-region .quest { align-items: start; }
 .quest-board .quest-body > strong, .quest-region .quest-body > strong { font-size: 1.12rem; line-height: 1.3; }
@@ -486,7 +487,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 .coming-soon { min-height: clamp(320px, 38vw, 700px); }
 .coming-soon .btn { margin-top: 0.6rem; }
-.coming-soon-figure { position: absolute; right: max(var(--gutter), calc(50vw - var(--page) / 2 + 8rem)); bottom: 7vw; }
+.coming-soon-figure { position: absolute; right: max(var(--gutter), calc(50cqw - var(--page) / 2 + 8rem)); bottom: 7vw; }
 .coming-soon-plan { max-width: 46rem; padding-top: clamp(2rem, 4vw, 3.25rem); }
 .feature-list { border-top: 2px solid var(--text); }
 .feature-list li { padding: 0.95rem 0; font-size: 1.12rem; border-bottom: 1px solid var(--rule); }
@@ -703,6 +704,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .option.reveal { border: 2px dashed var(--text); }
 
 .feedback { display: flex; gap: 0.75rem; padding: 0.95rem 1.1rem; border-radius: var(--round-sm); }
+.feedback, .battle-verdict { scroll-margin-bottom: 1rem; }
 .feedback > .icon { flex: none; margin-top: 4px; }
 .feedback-hint { background: var(--hint-field); }
 .feedback-success { background: var(--good-field); }
@@ -818,7 +820,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .achievement-summary strong { font-family: var(--font-display); font-size: 1.6rem; }
 .medal-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 2.5rem; margin-bottom: 3rem; overflow: hidden; }
 /* The rail runs on past the last medal */
-.medal-spot:last-child::after { content: ""; position: absolute; left: 100%; top: -14px; width: 100vw; height: 14px; background: var(--wood); }
+.medal-spot:last-child::after { content: ""; position: absolute; left: 100%; top: -14px; width: 100cqw; height: 14px; background: var(--wood); }
 .medal-spot { position: relative; display: grid; justify-items: start; align-content: start; gap: 0.2rem; padding-right: 1.5rem; border-top: 14px solid var(--wood); }
 .medal-spot h2 { margin-top: 0.7rem; font-size: 1.3rem; }
 .medal { position: relative; display: grid; place-items: center; width: 88px; height: 88px; margin: 44px 0 0 4px; color: var(--ink); background: var(--yellow); border-radius: 50%; }
@@ -858,6 +860,10 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .shelf, .medal-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sheet { grid-template-columns: minmax(0, 1fr); }
     .to-earn { grid-template-columns: 44px minmax(0, 1fr) 11rem; }
+    /* Words on the sky, the landscape below them: the text stays clear of the sun and the clouds */
+    .banner.lost { grid-template-rows: 1fr auto; }
+    .banner.lost > .landscape { position: static; order: 2; width: 100cqw; height: max(330px, 43.4cqw); margin-inline: calc(-1 * var(--gutter)); }
+    .lost-figure { left: 50%; bottom: 45px; translate: -50% 0; height: 170px; }
     .to-earn .progress { grid-column: 2 / -1; grid-row: 2; }
 }
 
@@ -883,10 +889,6 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .setting-hero { flex-direction: column-reverse; align-items: start; }
     .setting-hero .setting-body { width: 100%; }
     .setting-figure { height: 140px; margin-right: 0; }
-    /* Words on the sky, the landscape below them */
-    .banner.lost { grid-template-rows: 1fr auto; }
-    .banner.lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
-    .lost-figure { left: 50%; bottom: 45px; translate: -50% 0; height: 170px; }
 }
 
 /* ---------- Toasts ---------- */
@@ -1011,6 +1013,11 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .passage.has-code > .lesson-prose, .passage.has-code > .passage-code { grid-column: 1; grid-row: auto; }
     .playground-side { border-left: 0; border-top: 1px solid var(--rule); }
     .challenge-layout { grid-template: "brief" auto "work" auto "help" auto / minmax(0, 1fr); }
+}
+
+@media (min-width: 701px) and (max-width: 1100px) {
+    /* The facts wrap here, so leave room for the hero on the road below them */
+    .lesson-band:not(.slim) .lesson-band-text { padding-bottom: calc(var(--road-height) + 5rem); }
 }
 
 @media (max-width: 700px) {
@@ -1157,7 +1164,7 @@ article.certificate { padding: 0; color-scheme: light; position: relative; max-w
 @media (max-width: 820px) {
     /* The poster stacks: words on the sky, then a close-up of the hero on the road */
     .poster { flex-direction: column; aspect-ratio: auto; max-height: none; min-height: 0; }
-    .poster > .trail { position: static; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); margin-top: -0.25rem; order: 2; }
+    .poster > .trail { position: static; width: 100cqw; height: 330px; margin-inline: calc(-1 * var(--gutter)); margin-top: -0.25rem; order: 2; }
     .trail-wide { display: none; }
     .trail, .trail-near { overflow: visible; }
     .trail-near { display: block; }
@@ -1186,6 +1193,35 @@ article.certificate { padding: 0; color-scheme: light; position: relative; max-w
     .kbd-hint { display: none; }
     .toast-stack { right: 1rem; top: calc(var(--topbar-height) + 0.5rem); }
     .lesson-nav .btn { flex: 1; }
+}
+
+@media (max-width: 360px) {
+    /* The smallest phones: keep the hero's numbers on the same row as the owl */
+    .topbar { column-gap: 0.5rem; }
+    .hud { gap: 0.4rem; }
+    .hud-stat { gap: 0.2rem; font-size: 0.92rem; }
+    .language-option { padding-inline: 0.35rem; }
+}
+
+/* A phone on its side: the bar would cover a third of the screen, so it scrolls away with the page */
+@media (max-height: 500px) {
+    html { scroll-padding-top: 1rem; }
+    .topbar { position: relative; }
+    .arena { min-height: 0; }
+    .arena-hero .arena-figure { height: 120px; }
+    .arena-boss .arena-figure { height: 140px; }
+}
+
+/* Fingers need more room than a mouse pointer */
+@media (pointer: coarse) {
+    .link, .breadcrumb a, .stdin-box summary { min-height: 44px; }
+    .stdin-box summary { padding-block: 0.6rem; }
+    .btn-sm, .language-option { min-height: 44px; }
+    .language-option { display: grid; place-items: center; }
+    .toast-close { width: 44px; height: 44px; }
+    .kbd-hint { display: none; }
+    /* Phones zoom in on a field with smaller text than this */
+    .editor-textarea, .stdin-input { font-size: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

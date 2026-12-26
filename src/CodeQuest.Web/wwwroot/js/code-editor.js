@@ -1,5 +1,6 @@
 // The code editor: Monaco when it's available (served from /lib/monaco), otherwise a plain textarea,
-// so the playground always works. Blazor talks to it through the functions exported below.
+// so the playground always works. Touch screens get the textarea too: Monaco doesn't support mobile browsers,
+// and there it swallows swipes, so the page can't be scrolled past it. Blazor talks to it through the functions exported below.
 
 const MONACO_BASE = '/lib/monaco/vs';
 let monacoPromise;
@@ -57,6 +58,17 @@ function defineThemes(monaco) {
 
 const themeName = () => (window.codequestTheme?.isDark() ? 'codequest-dark' : 'codequest-light');
 
+/** Follows the keys pressed in an editor. True for a Tab that comes right after Escape: that one moves the focus. */
+function tabLeavesAfterEscape() {
+    let escaped = false;
+    return (e) => {
+        if (e.key === 'Shift') { return false; }
+        const leaves = escaped && e.key === 'Tab';
+        escaped = e.key === 'Escape';
+        return leaves;
+    };
+}
+
 const draftKey = (key) => `codequest:draft:${key}`;
 
 function readDraft(key) {
@@ -78,7 +90,8 @@ function clearDraft(key) {
  */
 export async function create(host, options, dotnet) {
     const initial = readDraft(options.draftKey) ?? options.value ?? '';
-    const monaco = await loadMonaco();
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const monaco = touch ? null : await loadMonaco();
     // Saves shortly after typing stops, and straight away when the page or the editor goes away.
     let saveTimer;
     let pending;
@@ -116,6 +129,9 @@ export async function create(host, options, dotnet) {
             ariaLabel: options.label,
         });
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => dotnet?.invokeMethodAsync('RunFromEditor'));
+        // Tab indents, so a keyboard user needs a way out: Escape makes the next Tab leave the editor.
+        const leave = tabLeavesAfterEscape();
+        editor.onKeyDown((e) => { if (leave(e.browserEvent)) { e.stopPropagation(); } });
         editor.onDidChangeModelContent(() => scheduleSave(() => editor.getValue()));
         return {
             kind: 'monaco',
@@ -140,10 +156,16 @@ export async function create(host, options, dotnet) {
     const area = document.createElement('textarea');
     area.className = 'editor-textarea';
     area.spellcheck = false;
+    area.autocapitalize = 'off';
+    area.autocomplete = 'off';
+    area.setAttribute('autocorrect', 'off');
+    area.wrap = 'off';
     area.value = initial;
     area.readOnly = !!options.readOnly;
     area.setAttribute('aria-label', options.label);
+    const leave = tabLeavesAfterEscape();
     area.addEventListener('keydown', (e) => {
+        if (leave(e)) { return; }
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dotnet?.invokeMethodAsync('RunFromEditor'); }
         if (e.key === 'Tab' && !e.shiftKey) {
             e.preventDefault();
@@ -151,6 +173,15 @@ export async function create(host, options, dotnet) {
             area.setRangeText('    ', s, end, 'end');
             scheduleSave(() => area.value);
         }
+    });
+    // Phones have no Tab key: a new line starts at the indentation of the line above, one step in after : or {
+    area.addEventListener('beforeinput', (e) => {
+        if (e.inputType !== 'insertLineBreak' || e.isComposing) { return; }
+        const line = area.value.slice(0, area.selectionStart).split('\n').at(-1);
+        const indent = line.match(/^[ \t]*/)[0] + (/[:{]\s*$/.test(line) ? '    ' : '');
+        if (!indent) { return; }
+        e.preventDefault();
+        document.execCommand('insertText', false, `\n${indent}`); // unlike setRangeText, this keeps undo working
     });
     area.addEventListener('input', () => scheduleSave(() => area.value));
     host.appendChild(area);

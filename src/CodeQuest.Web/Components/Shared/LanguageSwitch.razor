@@ -8,7 +8,7 @@
     {
         var active = language.Code == Lang.Current;
         <a class="language-option @(active ? "active" : null)" href="@LanguageEndpoint.Url(language.Code, ReturnUrl)"
-           data-enhance-nav="false" hreflang="@language.Code" lang="@language.Code" title="@language.Name" aria-label="@language.Name"
+           data-enhance-nav="false" hreflang="@language.Code" lang="@language.Code" title="@language.Name" aria-label="@(Compact ? $"{language.Code.ToUpperInvariant()}, {language.Name}" : null)"
            aria-current="@(active ? "true" : null)">@(Compact ? language.Code.ToUpperInvariant() : language.Name)</a>
     }
 </nav>
