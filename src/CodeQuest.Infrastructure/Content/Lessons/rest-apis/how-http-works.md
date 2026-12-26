@@ -27,7 +27,7 @@ The response starts with a **status line** holding a three-digit status code, th
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
-Content-Length: 46
+Content-Length: 45
 
 [{"title":"Warm-up","target":1,"progress":0}]
 ```
