@@ -1,0 +1,50 @@
+@* A step's notes, laid out so each piece of code stands beside the words about it. On narrow screens the parts
+   follow each other in the order they were written. *@
+@using System.Text.RegularExpressions
+
+@foreach (var passage in Split(Html))
+{
+    <div class="passage @(passage.Code.Length > 0 ? "has-code" : null)">
+        @if (passage.Before.Length > 0) { <div class="lesson-prose">@((MarkupString)passage.Before)</div> }
+        @if (passage.Code.Length > 0) { <div class="lesson-prose passage-code">@((MarkupString)passage.Code)</div> }
+        @if (passage.After.Length > 0) { <div class="lesson-prose passage-after">@((MarkupString)passage.After)</div> }
+    </div>
+}
+
+@code {
+    /// <summary>The step's rendered Markdown. Code blocks are always at the top level of it.</summary>
+    [Parameter, EditorRequired] public string Html { get; set; } = "";
+
+    public sealed record Passage(string Before, string Code, string After = "");
+
+    /// <summary>One passage per code block, with the words before it. Words after the last block join that block's passage.</summary>
+    public static IReadOnlyList<Passage> Split(string html)
+    {
+        var passages = new List<Passage>();
+        var words = "";
+        foreach (var part in Regex.Split(html, "(<pre.*?</pre>)", RegexOptions.Singleline).Select(p => p.Trim()).Where(p => p.Length > 0))
+        {
+            if (!part.StartsWith("<pre", StringComparison.Ordinal))
+            {
+                words = part;
+            }
+            else if (words.Length == 0 && passages.Count > 0)
+            {
+                passages[^1] = passages[^1] with { Code = passages[^1].Code + part };
+            }
+            else
+            {
+                passages.Add(new Passage(words, part));
+                words = "";
+            }
+        }
+
+        if (words.Length > 0)
+        {
+            if (passages.Count > 0) { passages[^1] = passages[^1] with { After = words }; }
+            else { passages.Add(new Passage(words, "")); }
+        }
+
+        return passages;
+    }
+}

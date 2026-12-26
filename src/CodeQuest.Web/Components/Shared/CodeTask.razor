@@ -6,49 +6,48 @@
 
 @{ var summary = view.Summary; }
 <div class="challenge-layout" style="--accent: @summary.AccentColor">
-    <aside class="card challenge-brief">
+    <div class="challenge-brief">
         @Header
-        <div class="meta-row">
+        <div class="task-facts">
             <span class="chip difficulty-@summary.Difficulty.ToString().ToLowerInvariant()">@T(summary.Difficulty)</span>
-            <span class="chip chip-xp"><Icon Name="star" Size="14" /> +@RewardRules.WithClassBonus(summary.XpReward, view.HomeTrack) XP</span>
-            @if (view.HomeTrack) { <span class="chip chip-accent">@T("Class bonus +10%")</span> }
+            <span class="chip">+@RewardRules.WithClassBonus(summary.XpReward, view.HomeTrack) XP</span>
+            @if (view.HomeTrack) { <span class="chip">@T("Class bonus +10%")</span> }
             @if (summary.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> @(PassedLabel ?? T("Passed"))</span> }
         </div>
 
         <div class="lesson-prose">@((MarkupString)view.DescriptionHtml)</div>
 
         <h2 class="section-title small-title">@T("Examples")</h2>
-        <div class="examples">
-            @foreach (var test in view.VisibleTests)
-            {
-                <div class="example">
-                    <div><span class="example-label">@T("Input")</span><pre>@Show(test.Input)</pre></div>
-                    <div><span class="example-label">@T("Output")</span><pre>@test.ExpectedOutput</pre></div>
-                </div>
-            }
-        </div>
+        <table class="examples">
+            <thead><tr><th>@T("Input")</th><th>@T("Output")</th></tr></thead>
+            <tbody>
+                @foreach (var test in view.VisibleTests)
+                {
+                    <tr><td><pre>@Show(test.Input)</pre></td><td><pre>@test.ExpectedOutput</pre></td></tr>
+                }
+            </tbody>
+        </table>
         @if (view.HiddenTestCount > 0)
         {
             <p class="small muted"><Icon Name="lock" Size="12" /> @T(view.HiddenTestCount == 1 ? "Plus {0} hidden test, so make it work for any input." : "Plus {0} hidden tests, so make it work for any input.", view.HiddenTestCount)</p>
         }
 
-        <div class="hint-box sage-box">
-            <div class="sage-head">
-                <Sprite Name="sage" Scale="4" Label="@T("The Sage")" />
-                <div>
-                    <h2 class="section-title small-title">@T("Ask the Sage")</h2>
-                    <ol class="sage-ladder" aria-label="@T("How much help so far")">
-                        <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
-                        <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
-                        <li class="@(Rung >= 3 ? "on" : null)">@T("Solution")</li>
-                    </ol>
-                </div>
-            </div>
-            @if (talk.Count == 0)
-            {
-                <p class="small muted">@T("Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP.")</p>
-            }
+    </div>
+
+    <aside class="challenge-help">
+        <div class="sage-box">
+            <Sprite Name="sage" Height="104" Label="@T("The Sage")" Class="sage-figure" />
+            <h2 class="section-title small-title">@T("Ask the Sage")</h2>
+            <ol class="sage-ladder" aria-label="@T("How much help so far")">
+                <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
+                <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
+                <li class="@(Rung >= 3 ? "on" : null)">@T("Solution")</li>
+            </ol>
             <ol class="sage-talk" aria-live="polite">
+                @if (talk.Count == 0)
+                {
+                    <li class="sage-line">@T("Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP.")</li>
+                }
                 @foreach (var line in talk)
                 {
                     <li class="sage-line @(line.Hint ? "is-hint" : null)">
@@ -59,11 +58,11 @@
             </ol>
             <div class="sage-actions">
                 <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
-                    <Sprite Name="sage" Scale="2" /> @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
+                    @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
                 </button>
                 @if (hints.Count < view.HintCount)
                 {
-                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync"><Icon Name="lightbulb" Size="14" /> @T("Deeper hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
+                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync">@T("Deeper hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
                 }
             </div>
         </div>
@@ -90,18 +89,18 @@
         </div>
     </aside>
 
-    <section class="card challenge-work" aria-labelledby="work-title">
-        <header class="card-header forge-toolbar">
-            <h2 id="work-title"><Icon Name="code" /> main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
-            <button class="btn btn-ghost btn-sm" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="14" /> @T("Reset")</button>
-        </header>
-
-        <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
-                    Height="340" OnRunRequested="SubmitAsync" />
-
-        <div class="forge-actions">
-            <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
-            <button class="btn btn-primary" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")"><Icon Name="swords" Size="16" /> @T("Submit")</button>
+    <section class="challenge-work" aria-labelledby="work-title">
+        <div class="bench">
+            <header class="bench-bar">
+                <h2 id="work-title">main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
+                <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+            </header>
+            <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
+                        Height="EditorHeight" OnRunRequested="SubmitAsync" />
+            <div class="bench-actions">
+                <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
+                <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
+            </div>
         </div>
 
         @if (result is not null)
