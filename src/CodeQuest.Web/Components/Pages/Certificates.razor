@@ -30,7 +30,7 @@ else
                         <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "book-open")" Size="14" /> @T("Lessons cleared: {0} / {1}", c.LessonsCleared, c.LessonCount)
                     </li>
                     <li class="@(c.BossDefeated ? "met" : null)">
-                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> @T("Boss defeated: {0}", c.BossName ?? T("none"))
+                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> @(c.BossDefeated ? T("Boss defeated: {0}", c.BossName) : T("Boss to defeat: {0}", c.BossName ?? T("none")))
                     </li>
                     <li class="small muted"><Icon Name="code" Size="14" /> @T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</li>
                 </ul>

@@ -147,7 +147,8 @@ internal static class RewardEngine
             completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             reviewedToday,
-            challenges);
+            challenges,
+            learner.LongestStreak);
     }
 
     public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(

@@ -61,6 +61,9 @@ else
 
     private async Task ClaimAsync(QuestStatusView quest)
     {
+        // The second half of a double-click: already claimed.
+        if (busy || quests?.Any(q => q.Id == quest.Id && q.CanClaim) != true) { return; }
+
         busy = true;
         var result = await Game.ClaimQuestAsync(quest.Id);
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }

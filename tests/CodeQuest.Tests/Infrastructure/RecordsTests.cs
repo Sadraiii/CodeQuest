@@ -66,10 +66,26 @@ public class RecordsTests
         Assert.Equal(league.ThisWeekXp, league.Weeks[^1].Xp);
         Assert.True(league.Weeks[^2].Xp > league.ThisWeekXp);
         Assert.Equal(5, league.DaysLeft);
-        Assert.Equal(4, league.Table.Count);
+        // Last week is also the best week, and four weeks haven't passed yet, so there's one ghost.
+        Assert.Equal(2, league.Table.Count);
         Assert.Contains(league.Table, e => e is { Name: "Last week's you", IsYou: false } && e.Xp == league.Weeks[^2].Xp);
         Assert.Equal(league.Table.OrderByDescending(e => e.Xp).Select(e => e.Xp), league.Table.Select(e => e.Xp));
         Assert.True(league.Rank > 1);
+    }
+
+    [Fact]
+    public async Task The_best_week_and_the_average_join_once_there_is_enough_history()
+    {
+        var clock = new FixedTimeProvider(Wednesday.AddDays(-28));
+        await using var db = await NewHeroAsync(clock);
+        await ClearAsync(db, "python", 3);
+
+        clock.Now = Wednesday;
+        var league = await db.Get<IRecordsService>().GetLeagueAsync(Ct);
+
+        var best = league.Weeks[^5].Xp;
+        Assert.Equal(["Your best week", "Your 4-week average", "Ada", "Last week's you"], league.Table.Select(e => e.Name));
+        Assert.Equal([best, best / 4, 0, 0], league.Table.Select(e => e.Xp));
     }
 
     [Fact]

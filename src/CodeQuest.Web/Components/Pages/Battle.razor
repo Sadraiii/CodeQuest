@@ -150,7 +150,8 @@ else if (battle is not null)
 
     private async Task AttackAsync(int choice)
     {
-        if (Current is not { } question) { return; }
+        // A double-click arrives as two clicks, so ignore any after the first.
+        if (busy || checkedAnswer is not null || Current is not { } question) { return; }
 
         busy = true;
         chosen = choice;
@@ -162,6 +163,8 @@ else if (battle is not null)
 
     private async Task ContinueAsync()
     {
+        if (busy || checkedAnswer is null) { return; }
+
         checkedAnswer = null;
         chosen = null;
         shake = false;
@@ -181,7 +184,7 @@ else if (battle is not null)
 
     private static string? Describe(GameEvent gameEvent) => gameEvent switch
     {
-        RewardGained r => T("+{0} XP and +{1} gold", r.Xp, r.Gold) + $" · {r.Reason}",
+        RewardGained r => $"{ToastService.Rewards(r.Xp, r.Gold, r.Gems)} · {r.Reason}",
         LootDropped d => T("Loot: {0} ({1})", d.Name, T(d.Rarity)),
         LeveledUp l => T("Level up! You reached level {0}", l.Level),
         AchievementUnlocked a => T("Achievement unlocked: {0}", a.Name),

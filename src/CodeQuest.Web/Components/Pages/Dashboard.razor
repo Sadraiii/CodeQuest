@@ -206,18 +206,25 @@ else
 
     private async Task ClaimAsync(QuestStatusView quest)
     {
+        // The second half of a double-click: already claimed.
+        if (busy || snapshot?.DailyQuests.Any(q => q.Id == quest.Id && q.CanClaim) != true) { return; }
+
         busy = true;
         var result = await Game.ClaimQuestAsync(quest.Id);
         busy = false;
-        if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
+        if (!result.Success) { Toasts.Error(result.Error!); }
+        await Player.ApplyAsync(result.Outcome); // reloads the page, which was out of date if the claim was refused
     }
 
     private async Task OpenChestAsync(ChestView chest)
     {
+        if (busy || !chests.Any(c => c.TrackSlug == chest.TrackSlug && c.Chapter == chest.Chapter && c.Ready)) { return; }
+
         busy = true;
         var result = await Game.OpenChestAsync(chest.TrackSlug, chest.Chapter);
         busy = false;
-        if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
+        if (!result.Success) { Toasts.Error(result.Error!); }
+        await Player.ApplyAsync(result.Outcome); // reloads the page, which was out of date if the claim was refused
     }
 
     public void Dispose() => Player.Changed -= OnPlayerChanged;

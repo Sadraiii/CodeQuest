@@ -33,11 +33,21 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
         var table = new List<LeagueEntry> { new(learner.DisplayName, T("This week"), current, IsYou: true) };
         if (past.Count > 0)
         {
+            var lastWeek = thisWeek.AddDays(-7);
             var best = past.MaxBy(w => w.Value);
-            table.Add(new(T("Last week's you"), T("Week of {0}", ShortDate(thisWeek.AddDays(-7))), byWeek.GetValueOrDefault(thisWeek.AddDays(-7)), IsYou: false));
-            table.Add(new(T("Your best week"), T("Week of {0}", ShortDate(best.Key)), best.Value, IsYou: false));
+            table.Add(new(T("Last week's you"), T("Week of {0}", ShortDate(lastWeek)), byWeek.GetValueOrDefault(lastWeek), IsYou: false));
+
+            // The same week never races twice, and the average waits until there are four weeks to average.
+            if (best.Key != lastWeek)
+            {
+                table.Add(new(T("Your best week"), T("Week of {0}", ShortDate(best.Key)), best.Value, IsYou: false));
+            }
+
             var recent = weeks.Take(weeks.Count - 1).TakeLast(4).ToList();
-            table.Add(new(T("Your 4-week average"), T("Recent form"), recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
+            if (past.Min(w => w.Key) <= recent[0].Start)
+            {
+                table.Add(new(T("Your 4-week average"), T("Recent form"), recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
+            }
         }
 
         // Ties go to you: matching a ghost counts as catching it.
