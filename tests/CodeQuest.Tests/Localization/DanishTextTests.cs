@@ -36,6 +36,20 @@ public partial class DanishTextTests
         Assert.True(missing.Count == 0, "Add these to Danish.*.cs:\n" + string.Join('\n', missing));
     }
 
+    /// <summary>These components keep their labels in a list and call <c>T(label)</c>, which the test above can't see.</summary>
+    [Theory]
+    [InlineData("Layout/NavMenu.razor")]
+    [InlineData("Shared/HeroTabs.razor")]
+    [InlineData("Shared/ThemePicker.razor")]
+    public void Every_label_kept_in_a_list_has_a_Danish_entry(string component)
+    {
+        var source = File.ReadAllText(Path.Combine(SourceRoot(), "CodeQuest.Web", "Components", component));
+        var labels = LabelRegex().Matches(source[source.IndexOf("@code", StringComparison.Ordinal)..]).Select(m => m.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(labels);
+        Assert.All(labels, label => Assert.True(Danish.Find(label) is not null, $"Add to Danish.*.cs: {label}"));
+    }
+
     [Fact]
     public void All_game_and_curriculum_content_is_translated()
     {
@@ -145,6 +159,9 @@ public partial class DanishTextTests
 
     [GeneratedRegex(@"\{\d+(:[^}]*)?\}")]
     private static partial Regex PlaceholderRegex();
+
+    [GeneratedRegex("\"([A-Z][^\"]*)\"")]
+    private static partial Regex LabelRegex();
 
     [GeneratedRegex("```.*?```", RegexOptions.Singleline)]
     private static partial Regex CodeBlockRegex();

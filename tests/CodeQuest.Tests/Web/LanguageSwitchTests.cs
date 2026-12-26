@@ -29,6 +29,17 @@ public sealed class LanguageSwitchTests(CodeQuestAppFactory factory) : IClassFix
         Assert.Contains("<html lang=\"da\"", await client.GetStringAsync("/settings", Ct), StringComparison.Ordinal);
     }
 
+    /// <summary>Enhanced navigation would keep the page's circuit, which still renders in the old language.</summary>
+    [Fact]
+    public async Task Language_links_reload_the_whole_page()
+    {
+        using var client = factory.CreateClient();
+        var links = (await client.GetStringAsync("/settings", Ct)).Split("<a ").Where(a => a.Contains("/language/", StringComparison.Ordinal)).ToList();
+
+        Assert.NotEmpty(links);
+        Assert.All(links, link => Assert.Contains("data-enhance-nav=\"false\"", link[..link.IndexOf('>', StringComparison.Ordinal)], StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("/learn/python/loops?x=1", "/learn/python/loops?x=1")]
     [InlineData("https://example.com", "/")]
