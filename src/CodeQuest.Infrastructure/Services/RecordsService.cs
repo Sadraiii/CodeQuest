@@ -1,5 +1,6 @@
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -29,14 +30,14 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
         var current = weeks[^1].Xp;
         var past = byWeek.Where(w => w.Key < thisWeek).ToList();
 
-        var table = new List<LeagueEntry> { new(learner.DisplayName, "This week", current, IsYou: true) };
+        var table = new List<LeagueEntry> { new(learner.DisplayName, T("This week"), current, IsYou: true) };
         if (past.Count > 0)
         {
             var best = past.MaxBy(w => w.Value);
-            table.Add(new("Last week's you", $"Week of {thisWeek.AddDays(-7):d MMM}", byWeek.GetValueOrDefault(thisWeek.AddDays(-7)), IsYou: false));
-            table.Add(new("Your best week", $"Week of {best.Key:d MMM}", best.Value, IsYou: false));
+            table.Add(new(T("Last week's you"), T("Week of {0}", ShortDate(thisWeek.AddDays(-7))), byWeek.GetValueOrDefault(thisWeek.AddDays(-7)), IsYou: false));
+            table.Add(new(T("Your best week"), T("Week of {0}", ShortDate(best.Key)), best.Value, IsYou: false));
             var recent = weeks.Take(weeks.Count - 1).TakeLast(4).ToList();
-            table.Add(new("Your 4-week average", "Recent form", recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
+            table.Add(new(T("Your 4-week average"), T("Recent form"), recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
         }
 
         // Ties go to you: matching a ghost counts as catching it.
@@ -77,9 +78,9 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
                 : null;
 
             return new CertificateView(
-                track.Slug, track.Name, track.Region, track.AccentColor, learner.DisplayName,
+                track.Slug, T(track.Name), T(track.Region), track.AccentColor, learner.DisplayName,
                 mine.Count, track.Lessons.Count, tasks.Count(s => s.StartsWith(track.Slug + ".", StringComparison.Ordinal)),
-                won is not null, boss?.Name, mine.Sum(c => c.XpEarned), earnedOn);
+                won is not null, boss is null ? null : T(boss.Name), mine.Sum(c => c.XpEarned), earnedOn);
         })];
     }
 

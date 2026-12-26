@@ -2,6 +2,7 @@ using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -43,7 +44,7 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             {
                 var lesson = lessonsById[c.LessonId];
                 var track = tracksById[lesson.TrackId];
-                return new RecentLessonView(lesson.Title, track.Name, track.Slug, track.AccentColor, c.XpEarned, c.CompletedAtUtc);
+                return new RecentLessonView(T(lesson.Title), T(track.Name), track.Slug, track.AccentColor, c.XpEarned, c.CompletedAtUtc);
             })
             .ToList();
 
@@ -89,14 +90,14 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
     }
 
     internal static LessonView ToLessonView(Lesson lesson, Track track) => new(
-        lesson.Id, lesson.Slug, lesson.Title, lesson.Summary, track.Name, track.Slug, track.AccentColor, track.Icon,
+        lesson.Id, lesson.Slug, T(lesson.Title), T(lesson.Summary), T(track.Name), track.Slug, track.AccentColor, track.Icon,
         lesson.XpReward, lesson.EstimatedMinutes, lesson.Difficulty, lesson.Order);
 
     internal static TrackProgressView ToProgressView(Track track, IEnumerable<LessonCompletion> completions, IReadOnlyDictionary<int, Lesson> lessonsById)
     {
         var mine = completions.Where(c => lessonsById[c.LessonId].TrackId == track.Id).ToList();
         return new TrackProgressView(
-            track.Id, track.Slug, track.Name, track.Tagline, track.AccentColor, track.Icon, track.Region,
+            track.Id, track.Slug, T(track.Name), T(track.Tagline), track.AccentColor, track.Icon, T(track.Region),
             mine.Count, track.Lessons.Count, mine.Sum(c => c.XpEarned));
     }
 }

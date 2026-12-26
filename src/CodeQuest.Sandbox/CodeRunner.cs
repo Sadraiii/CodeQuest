@@ -1,4 +1,5 @@
 using CodeQuest.Core.Coding;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.Extensions.Options;
 
 namespace CodeQuest.Sandbox;
@@ -28,7 +29,7 @@ public sealed class CodeRunner : ICodeRunner, IDisposable
 
         if (code.Length > options.MaxCodeChars)
         {
-            return new RunOutcome(RunStatus.CompileError, [], [], $"That's a lot of code! The limit is {options.MaxCodeChars:N0} characters.");
+            return new RunOutcome(RunStatus.CompileError, [], [], T("That's a lot of code! The limit is {0:N0} characters.", options.MaxCodeChars));
         }
 
         if (inputs.Count == 0)

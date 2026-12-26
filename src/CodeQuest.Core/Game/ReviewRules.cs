@@ -1,3 +1,5 @@
+using CodeQuest.Core.Localization;
+
 namespace CodeQuest.Core.Game;
 
 /// <summary>
@@ -14,7 +16,8 @@ public static class ReviewRules
     /// <summary>XP for a due card answered right on the first try. Small: reviewing keeps knowledge fresh, it isn't a grind.</summary>
     public const int XpPerCorrectReview = 3;
 
-    public static readonly IReadOnlyList<string> BoxNames = ["New", "Learning", "Familiar", "Strong", "Mastered"];
+    public static IReadOnlyList<string> BoxNames =>
+        [Lang.T("New"), Lang.T("Learning"), Lang.T("Familiar"), Lang.T("Strong"), Lang.T("Mastered")];
 
     public static string BoxName(int box) => BoxNames[Math.Clamp(box, 1, MaxBox) - 1];
 

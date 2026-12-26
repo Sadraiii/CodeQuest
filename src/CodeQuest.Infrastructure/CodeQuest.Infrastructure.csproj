@@ -9,9 +9,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
   </ItemGroup>
 
-  <!-- Lesson notes ship inside the assembly, named "lessons/<track>/<lesson>.md". -->
+  <!-- Lesson notes ship inside the assembly, named "lessons/<track>/<lesson>.md", with translations in
+       "<lesson>.da.md". WithCulture="false" stops MSBuild moving those to a satellite assembly. -->
   <ItemGroup>
-    <EmbeddedResource Include="Content\Lessons\**\*.md" Exclude="Content\Lessons\README.md" LogicalName="lessons/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Content\Lessons\**\*.md" Exclude="Content\Lessons\README.md" WithCulture="false" LogicalName="lessons/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

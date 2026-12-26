@@ -1,5 +1,6 @@
 using CodeQuest.Core.Tracks;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -29,7 +30,7 @@ public sealed class TrackService(IDbContextFactory<CodeQuestDbContext> dbFactory
             var lessons = ordered
                 .Select(l => new LessonStatusView(DashboardService.ToLessonView(l, track), completedIds.Contains(l.Id), l.Id == nextId))
                 .ToList();
-            return new TrackDetail(DashboardService.ToProgressView(track, completions, lessonsById), track.Description, lessons);
+            return new TrackDetail(DashboardService.ToProgressView(track, completions, lessonsById), T(track.Description), lessons);
         }).ToList();
     }
 }
