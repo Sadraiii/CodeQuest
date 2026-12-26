@@ -16,7 +16,7 @@
     <div class="run-console-body">
         @if (Outcome is null && !Busy)
         {
-            <p class="run-placeholder">@((MarkupString)T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints."))</p>
+            <p class="run-placeholder">@((MarkupString)(CtrlEnterRuns ? T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.") : T("Press <kbd>Run</kbd> to see what your program prints.")))</p>
         }
         else if (Outcome is not null)
         {
@@ -58,6 +58,9 @@
     [Parameter] public bool Busy { get; set; }
     [Parameter] public CodeLanguage Language { get; set; }
     [Parameter] public EventCallback<CodeDiagnostic> OnDiagnosticClick { get; set; }
+
+    /// <summary>False where Ctrl+Enter submits the code instead of running it.</summary>
+    [Parameter] public bool CtrlEnterRuns { get; set; } = true;
 
     private ExecutionResult? Run => Outcome?.Runs.Count > 0 ? Outcome.Runs[0] : null;
 

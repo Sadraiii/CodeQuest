@@ -60,7 +60,7 @@ else if (view is not null)
                         <span class="step-dot">
                             @if (isTrial && !trial.IsCompleted) { <Icon Name="swords" Size="15" /> }
                             else if (isCode && state != "done") { <Icon Name="code" Size="15" /> }
-                            else if (state == "done") { <Icon Name="check" Size="15" /> }
+                            else if (state == "done" || isTrial) { <Icon Name="check" Size="15" /> }
                             else { @(index + 1) }
                         </span>
                         <span class="step-name">@(isTrial ? T("Trial") : isCode ? T("Code task") : view.Steps[index].Title)</span>
@@ -181,7 +181,7 @@ else if (view is not null)
                                 {
                                     <a class="btn btn-primary" href="/learn/@next.TrackSlug/@next.Slug">@T("Next: {0}", next.Title) <Icon Name="arrow-right" Size="16" /></a>
                                 }
-                                <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> @T("Skill tree")</a>
+                                <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug"><Icon Name="map" Size="16" /> @T("Open the map")</a>
                             </div>
                         }
                     </div>

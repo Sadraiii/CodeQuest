@@ -189,7 +189,7 @@ public static partial class TaskTranslations
             Denne version udskriver kun den sidste linje. Hvorfor?
             """,
             [
-                "Prøv `list(range(3, 0))` i kodeværkstedet. Hvad får du?",
+                "Prøv `list(range(3, 0))` i smedjen. Hvad får du?",
                 "`range` tæller opad, medmindre du giver den et tredje argument, step.",
             ]),
 

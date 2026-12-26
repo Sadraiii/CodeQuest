@@ -12,7 +12,11 @@
             <span class="brand-name">CodeQuest</span>
         </a>
 
-        <NavMenu />
+        @* Until there is a hero, every page shows hero creation, so the menu would lead nowhere. *@
+        @if (hero is not { IsCreated: false })
+        {
+            <NavMenu />
+        }
 
         <div class="hud">
             @if (hero is { IsCreated: true })

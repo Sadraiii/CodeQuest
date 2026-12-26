@@ -1,7 +1,9 @@
 @page "/bosses"
 @inject IGameService Game
+@inject IDashboardService Snapshots
+@inject PlayerState Player
 
-<PageTitle>@T("Boss Battles") · CodeQuest</PageTitle>
+<PageTitle>@T("Bosses") · CodeQuest</PageTitle>
 
 @if (bosses is null)
 {
@@ -14,7 +16,7 @@ else
         <section class="boss-poster full-bleed status-@next.Status.ToString().ToLowerInvariant()" data-region="@next.TrackSlug" aria-labelledby="featured-boss">
             <Landscape Region="@next.TrackSlug" />
             <div class="boss-poster-text">
-                <h1 class="boss-page-title" tabindex="-1">@T("Boss Battles")</h1>
+                <h1 class="boss-page-title" tabindex="-1">@T("Bosses")</h1>
                 <h2 id="featured-boss">@next.Name</h2>
                 <p>@next.Lore</p>
                 @Facts(next)
@@ -49,18 +51,21 @@ else
 @code {
     private IReadOnlyList<BossView>? bosses;
 
-    /// <summary>The boss to face next: one that is ready, or else the locked one closest to opening.</summary>
-    private BossView? Featured =>
-        bosses?.FirstOrDefault(b => b.Status == BossStatus.Ready)
-        ?? bosses?.Where(b => b.Status == BossStatus.Locked).MaxBy(b => b.UnlockFraction)
-        ?? bosses?.FirstOrDefault();
+    private string? nextSlug;
 
-    protected override async Task OnInitializedAsync() => bosses = await Game.GetBossesAsync();
+    /// <summary>The boss to face next, the same one the dashboard shows.</summary>
+    private BossView? Featured => bosses?.FirstOrDefault(b => b.Slug == nextSlug) ?? bosses?.FirstOrDefault();
 
-    private static RenderFragment Facts(BossView boss) =>
+    protected override async Task OnInitializedAsync()
+    {
+        nextSlug = (await Snapshots.GetSnapshotAsync()).NextBoss?.Slug;
+        bosses = await Game.GetBossesAsync();
+    }
+
+    private RenderFragment Facts(BossView boss) =>
         @<div class="meta-row boss-facts">
             <span>@T("{0} hits to win", boss.Hp)</span>
-            <span>+@boss.NextXpReward XP</span>
+            <span>+@Player.XpFor(boss.NextXpReward, boss.TrackSlug) XP</span>
             <span class="gold-text"><Sprite Name="coin" Height="18" /> +@boss.NextGoldReward <span class="visually-hidden">@T("gold")</span></span>
             @if (boss.LootName is not null)
             {

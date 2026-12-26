@@ -79,7 +79,7 @@ public sealed record ItemView(
 
 public sealed record AchievementView(
     int Id, string Name, string Description, string Icon, Rarity Rarity, int XpReward, int GoldReward,
-    DateTime? UnlockedAtUtc, double Progress)
+    DateTime? UnlockedAtUtc, double Progress, int Current, int Target)
 {
     public bool IsUnlocked => UnlockedAtUtc is not null;
 }
