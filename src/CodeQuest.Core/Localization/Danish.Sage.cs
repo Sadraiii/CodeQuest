@@ -47,5 +47,8 @@ public static partial class Danish
         ["In test {0}, line {1} should be `{2}`, but yours is `{3}`. Which part of your code makes that line, and what does it do with this input?"] = "I test {0} skal linje {1} være `{2}`, men din er `{3}`. Hvilken del af din kode laver den linje, og hvad gør den med dette input?",
         ["Test {0} expects {1} lines and you printed {2}. The next one should be `{3}`. What's missing after your last `{4}`?"] = "Test {0} forventer {1} linjer, og du skrev {2}. Den næste skal være `{3}`. Hvad mangler der efter din sidste `{4}`?",
         ["Test {0} expects {1} lines, but you printed {2}. Where does the extra `{3}` come from?"] = "Test {0} forventer {1} linjer, men du skrev {2}. Hvor kommer den ekstra `{3}` fra?",
+        ["The first example comes out right. Would it work for any other input? Press Submit to try every test."] = "Det første eksempel er rigtigt. Virker det også med alt andet input? Tryk på Aflever for at prøve alle tests.",
+        ["{0} Which parts does the task really need?"] = "{0} Hvilke dele har opgaven egentlig brug for?",
+        ["Your answer is there, but `{0}` comes before it. Does your code print a question, like `{1}`? The tests read everything you print, so what should be left out?"] = "Dit svar er der, men `{0}` står foran det. Udskriver din kode et spørgsmål, som `{1}`? Testene læser alt, hvad du udskriver, så hvad skal udelades?",
     };
 }
