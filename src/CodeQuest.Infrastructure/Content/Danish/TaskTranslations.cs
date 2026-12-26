@@ -12,7 +12,11 @@ public sealed record TaskText(string Title, string Description, IReadOnlyList<st
 /// </summary>
 public static partial class TaskTranslations
 {
-    private static readonly Lazy<Dictionary<string, TaskText>> danish = new(() => []);
+    // Lazy: the tables live in other partial files, whose static initialisers may run later.
+    private static readonly Lazy<Dictionary<string, TaskText>> danish = new(Merge);
+
+    private static Dictionary<string, TaskText> Merge() =>
+        Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis).ToDictionary();
 
     public static IReadOnlyDictionary<string, TaskText> Danish => danish.Value;
 
