@@ -79,7 +79,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     [InlineData("/league", "Weekly league")]
     [InlineData("/certificates", "Certificates")]
     [InlineData("/certificates/python", "earned yet")]
-    [InlineData("/projects", "Unlocks in Phase 5")]
+    [InlineData("/projects", "Still under construction")]
     [InlineData("/character", "Arcana")]
     [InlineData("/profile", "Arcana")]
     [InlineData("/armory", "Hydra Tamer")]
