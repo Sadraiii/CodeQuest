@@ -1,4 +1,5 @@
-@* English | Dansk. Plain links to the language endpoint, so switching reloads the page in the new language. *@
+@* English | Dansk. Plain links to the language endpoint, so switching reloads the page in the new language.
+   Enhanced navigation is off: it would keep a circuit that still renders in the old language. *@
 @implements IDisposable
 @inject NavigationManager Navigation
 
@@ -7,7 +8,7 @@
     {
         var active = language.Code == Lang.Current;
         <a class="language-option @(active ? "active" : null)" href="@LanguageEndpoint.Url(language.Code, ReturnUrl)"
-           hreflang="@language.Code" lang="@language.Code" title="@language.Name" aria-label="@language.Name"
+           data-enhance-nav="false" hreflang="@language.Code" lang="@language.Code" title="@language.Name" aria-label="@language.Name"
            aria-current="@(active ? "true" : null)">@(Compact ? language.Code.ToUpperInvariant() : language.Name)</a>
     }
 </nav>
