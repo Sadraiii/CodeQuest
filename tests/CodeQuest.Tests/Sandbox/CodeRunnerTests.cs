@@ -157,4 +157,25 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.Equal(RunStatus.CompileError, outcome.Status);
         Assert.NotNull(outcome.Message);
     }
+
+    [Fact]
+    public async Task A_loop_that_never_ends_only_costs_one_time_limit()
+    {
+        await RequirePythonAsync();
+
+        var outcome = await runner.RunAsync(CodeLanguage.Python, "while True:\n    pass", ["", "", ""], Ct);
+
+        Assert.Equal(RunStatus.TimedOut, outcome.Status);
+        Assert.Single(outcome.Runs);
+    }
+
+    [Fact]
+    public async Task Tracebacks_name_the_file_without_the_temp_folder()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "prnt('two')");
+
+        Assert.Contains("File \"main.py\", line 1", run.Stderr, StringComparison.Ordinal);
+    }
 }

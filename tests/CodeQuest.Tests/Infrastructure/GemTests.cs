@@ -128,4 +128,17 @@ public class GemTests
         Assert.True(peeked.FirstClear);
         Assert.DoesNotContain(peeked.Outcome.Events, e => e is RewardGained);
     }
+
+    [Fact]
+    public async Task Peeking_at_the_same_solution_twice_costs_one_gem()
+    {
+        await using var db = await NewHeroAsync(new FixedTimeProvider(Start));
+        await SetGemsAsync(db, 3);
+        var challenges = db.Get<IChallengeService>();
+
+        Assert.True((await challenges.RevealSolutionAsync("xp-to-level", spendGem: true, Ct)).Success);
+        Assert.True((await challenges.RevealSolutionAsync("xp-to-level", spendGem: true, Ct)).Success);
+
+        Assert.Equal(3 - GemRules.SolutionPeekCost, (await db.Get<IHeroService>().GetHeroAsync(Ct)).Gems);
+    }
 }

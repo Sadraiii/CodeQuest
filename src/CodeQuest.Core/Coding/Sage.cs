@@ -1,3 +1,5 @@
+using CodeQuest.Core.Game;
+
 namespace CodeQuest.Core.Coding;
 
 /// <summary>What the Sage says, and which rung of the ladder it came from.</summary>
@@ -29,6 +31,24 @@ public static class Sage
     private static readonly string[] CSharpErrors =
         ["FormatException", "NullReferenceException", "IndexOutOfRangeException", "ArgumentOutOfRangeException", "KeyNotFoundException", "InvalidOperationException", "DivideByZeroException", "OverflowException"];
 
+    /// <summary>Reads a Run on the task's first example, by treating it as a submission with that one test.</summary>
+    public static string Diagnose(RunOutcome run, ChallengeTest? example, CodeLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+
+        var result = run.Runs.Count > 0 ? run.Runs[0] : null;
+        var passed = result is { Status: RunStatus.Success } && example is not null && ChallengeRules.OutputMatches(example.ExpectedOutput, result.Stdout);
+        if (passed)
+        {
+            return "The first example comes out right. Would it work for any other input? Press Submit to try every test.";
+        }
+
+        IReadOnlyList<TestResultView> tests = result is null || example is null
+            ? []
+            : [new(1, false, example.Input, example.ExpectedOutput, result.Stdout, false, result.Status, result.Stderr)];
+        return Diagnose(new SubmissionResult(false, run.Status, run.Message, run.Compilation, tests, false, 0, false, GameOutcome.Empty), language);
+    }
+
     public static string Diagnose(SubmissionResult? last, CodeLanguage language)
     {
         var print = language == CodeLanguage.Python ? "print" : "Console.WriteLine";
@@ -50,6 +70,11 @@ public static class Sage
         if (last.Status == RunStatus.CompileError && last.Compilation.FirstOrDefault(d => d.Severity == DiagnosticSeverity.Error) is { } error)
         {
             return $"Line {error.Line} doesn't compile yet. {CompileQuestion(error)}";
+        }
+
+        if (last.Status == RunStatus.CompileError && last.Message is { } refusal)
+        {
+            return $"{refusal} Which parts does the task really need?";
         }
 
         var failing = last.Tests.Where(t => !t.Passed).ToList();
@@ -79,7 +104,7 @@ public static class Sage
             return "The examples pass, but a hidden test doesn't. What inputs haven't you tried? Think about zero, empty input, negatives, one item, repeats and ties.";
         }
 
-        return OutputQuestion(visible.Expected ?? "", visible.Actual, visible.Number, print);
+        return OutputQuestion(visible.Expected ?? "", visible.Actual, visible.Number, language);
     }
 
     private static string CompileQuestion(CodeDiagnostic error) => error.Code switch
@@ -122,8 +147,9 @@ public static class Sage
         };
     }
 
-    private static string OutputQuestion(string expected, string actual, int number, string print)
+    private static string OutputQuestion(string expected, string actual, int number, CodeLanguage language)
     {
+        var print = language == CodeLanguage.Python ? "print" : "Console.WriteLine";
         var want = Lines(expected);
         var got = Lines(actual);
 
@@ -140,6 +166,17 @@ public static class Sage
         if (Squash(want) == Squash(got))
         {
             return "The words are right but the spacing isn't. Look at spaces and line breaks: what does `print` or `Console.WriteLine` add between values?";
+        }
+
+        // input("Name? ") prints its question too, and lands in front of the first line of real output.
+        if (want.Count > 0 && want[0].Length > 0 && got[0].EndsWith(want[0], StringComparison.Ordinal))
+        {
+            var before = got[0][..^want[0].Length];
+            if (before.Any(char.IsLetter) && !char.IsLetterOrDigit(before[^1]))
+            {
+                var question = language == CodeLanguage.Python ? "input(\"...\")" : "Console.Write(\"...\")";
+                return $"Your answer is there, but `{before.Trim()}` comes before it. Does your code print a question, like `{question}`? The tests read everything you print, so what should be left out?";
+            }
         }
 
         if (want.Count == got.Count && want.Order(StringComparer.Ordinal).SequenceEqual(got.Order(StringComparer.Ordinal)))

@@ -6,9 +6,10 @@ namespace CodeQuest.Core.Game;
 /// <summary>A question as the player sees it: never includes the answer.</summary>
 public sealed record QuestionView(int Id, string Prompt, string? Code, IReadOnlyList<string> Options);
 
+/// <param name="Misses">Wrong answers from earlier visits to a trial that isn't cleared yet.</param>
 public sealed record LessonTrialView(
     LessonView Lesson, string Region, QuestionView Question, bool IsCompleted, bool IsLocked,
-    LessonView? NextLesson, bool HomeTrack);
+    LessonView? NextLesson, bool HomeTrack, int Misses = 0);
 
 /// <param name="Misses">Wrong answers so far, including this one.</param>
 /// <param name="CorrectIndex">Only revealed once the answer is right or the learner has missed enough times.</param>

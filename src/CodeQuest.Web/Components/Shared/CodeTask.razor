@@ -59,7 +59,7 @@
             </ol>
             <div class="sage-actions">
                 <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? "Change your code and Submit or Run again, then ask" : null)">
-                    <Sprite Name="sage" Scale="2" /> @(result is null ? "Where do I start?" : "What went wrong?")
+                    <Sprite Name="sage" Scale="2" /> @(LastAttempt is null ? "Where do I start?" : "What went wrong?")
                 </button>
                 @if (hints.Count < view.HintCount)
                 {
@@ -116,7 +116,7 @@
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {
-                        <strong>It doesn't compile yet.</strong> <span>Fix the errors marked in the editor, then try again.</span>
+                        <strong>It doesn't compile yet.</strong> <span>@result.Message @(result.Compilation.Count == 0 ? null : "Fix the errors marked in the editor, then try again.")</span>
                     }
                     else if (result.Status == RunStatus.Unavailable)
                     {
@@ -221,7 +221,10 @@
         tryOutcome = null;
     }
 
-    private static string Show(string input) => input.Length == 0 ? "(none)" : input.TrimEnd('\n');
+    /// <summary>Input as separate lines, with empty ones spelled out so they can't be missed.</summary>
+    private static string Show(string input) => input.Length == 0
+        ? "(none)"
+        : string.Join('\n', (input.EndsWith('\n') ? input[..^1] : input).Split('\n').Select(l => l.Length == 0 ? "(empty line)" : l));
 
     private static string StatusText(RunStatus status) => status switch
     {
@@ -229,6 +232,7 @@
         RunStatus.TimedOut => "Too slow",
         RunStatus.MemoryLimit => "Too much memory",
         RunStatus.OutputLimit => "Too much output",
+        RunStatus.NotRun => "Not run",
         _ => status.ToString(),
     };
 
@@ -240,6 +244,7 @@
         try
         {
             var code = await editor.GetCodeAsync();
+            tryOutcome = null;
             result = await Challenges.SubmitAsync(Slug, code);
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
@@ -263,6 +268,7 @@
         if (busy || editor is null) { return; }
         busy = true;
         result = null;
+        tryOutcome = null;
         StateHasChanged();
         try
         {
@@ -279,6 +285,7 @@
 
     private async Task HintAsync()
     {
+        if (hints.Count >= view.HintCount) { return; }
         if (await Challenges.RevealHintAsync(Slug) is { } hint)
         {
             hints.Add(hint);
@@ -296,13 +303,19 @@
     private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : 1;
 
     /// <summary>The Sage only comments once on each attempt, so asking again needs a new Submit.</summary>
-    private bool AlreadyAnswered => answeredFor is not null && answeredFor == (result ?? NoAttempt);
+    private bool AlreadyAnswered => answeredFor is not null && answeredFor == (LastAttempt ?? NoAttempt);
+
+    /// <summary>What Submit or Run last came back with, whichever was pressed last.</summary>
+    private object? LastAttempt => (object?)result ?? tryOutcome;
 
     private void AskSage()
     {
         if (AlreadyAnswered) { return; }
-        answeredFor = result ?? NoAttempt;
-        talk.Add(new SageLine(SageHtml(Sage.Diagnose(result, view.Summary.Language))));
+        answeredFor = LastAttempt ?? NoAttempt;
+        var advice = result is null && tryOutcome is not null
+            ? Sage.Diagnose(tryOutcome, view.VisibleTests.FirstOrDefault(), view.Summary.Language)
+            : Sage.Diagnose(result, view.Summary.Language);
+        talk.Add(new SageLine(SageHtml(advice)));
     }
 
     /// <summary>Encodes the Sage's plain text and turns `backticks` into code.</summary>

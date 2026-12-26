@@ -83,8 +83,9 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
                     },
                 },
                 cancellationToken);
-            runs.Add(result with { Diagnostics = ParseException(result.Stderr) });
-            if (result.Status == RunStatus.Unavailable) { break; }
+            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseException(result.Stderr) });
+            // A program stuck in a loop would use up the whole time limit again on every input.
+            if (result.Status is RunStatus.Unavailable or RunStatus.TimedOut) { break; }
         }
 
         return new RunOutcome(PythonRunner.Worst(runs), diagnostics, runs);

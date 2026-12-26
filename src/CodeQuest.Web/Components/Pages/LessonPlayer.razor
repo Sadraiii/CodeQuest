@@ -117,7 +117,7 @@ else if (view is not null)
             var step = view.Steps[current];
             <section class="card lesson-card" aria-labelledby="step-title">
                 <div class="lesson-progress">
-                    <span class="small muted">Step @(current + 1) of @view.Steps.Count</span>
+                    <span class="small muted">Step @(current + 1) of @(view.TrialStep + 1)</span>
                     <ProgressBar Value="@((current + 1) / (double)(view.TrialStep + 1))" Label="Lesson progress" />
                 </div>
 
@@ -245,10 +245,10 @@ else if (view is not null)
         result = null;
         wrong.Clear();
         solvedChecks.Clear();
-        misses = 0;
         solved = false;
 
         view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
+        misses = view?.Trial.Misses ?? 0;
         current = reached = view?.ResumeStep ?? 0;
         if (view?.CodeTask is { } task)
         {
@@ -305,7 +305,7 @@ else if (view is not null)
 
     private async Task AnswerAsync(int choice)
     {
-        if (view is null || wrong.Contains(choice)) { return; }
+        if (view is null || busy || solved || wrong.Contains(choice)) { return; }
 
         busy = true;
         result = await Game.AnswerLessonAsync(view.Trial.Lesson.Id, choice, misses);

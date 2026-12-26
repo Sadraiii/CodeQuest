@@ -35,9 +35,21 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
             key = key[Prefix.Length..^3];
             using var stream = assembly.GetManifestResourceStream(name)!;
             using var reader = new StreamReader(stream);
-            result[key] = LessonContentParser.Parse(reader.ReadToEnd(), key);
+            result[key] = SpreadAnswers(LessonContentParser.Parse(reader.ReadToEnd(), key), key);
         }
 
         return result;
+    }
+
+    private static LessonContent SpreadAnswers(LessonContent lesson, string key)
+    {
+        // "blazor/routing.da" is a translation of "blazor/routing": keep both in the same order.
+        var lessonKey = key.Split('.')[0];
+        return new LessonContent([.. lesson.Steps.Select((step, i) =>
+        {
+            if (step.Check is not { } check) { return step; }
+            var (options, correct) = AnswerOrder.Arrange($"{lessonKey}#{i}", check.Options, check.CorrectIndex);
+            return step with { Check = check with { Options = options, CorrectIndex = correct } };
+        })]);
     }
 }

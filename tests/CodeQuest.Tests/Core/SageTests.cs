@@ -66,4 +66,31 @@ public class SageTests
         Assert.Contains("hidden test", advice, StringComparison.Ordinal);
         Assert.Contains("zero", advice, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Welcome, Ada!", "Name? Welcome, Ada!", true)]
+    [InlineData("7", "17", false)]
+    [InlineData("5", "-5", false)]
+    public void It_spots_a_question_printed_in_front_of_the_answer(string expected, string actual, bool spotted) =>
+        Assert.Equal(spotted, Python(Result(RunStatus.Success, Visible(expected, actual))).Contains("print a question", StringComparison.Ordinal));
+
+    [Fact]
+    public void It_reads_a_Run_as_well_as_a_Submit()
+    {
+        var example = new ChallengeTest("Ada\n", "Welcome, Ada!");
+        static RunOutcome Run(RunStatus status, string stdout, string stderr = "") =>
+            new(status, [], [new ExecutionResult(status, stdout, stderr, 0, TimeSpan.Zero, [])]);
+
+        Assert.Contains("NameError", Sage.Diagnose(Run(RunStatus.RuntimeError, "", "NameError: name 'x' is not defined"), example, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.Contains("capital letters", Sage.Diagnose(Run(RunStatus.Success, "welcome, ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.Contains("Press Submit", Sage.Diagnose(Run(RunStatus.Success, "Welcome, Ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Code_that_was_refused_gets_the_reason()
+    {
+        var refused = new SubmissionResult(false, RunStatus.CompileError, "That's a lot of code!", [], [Visible("3", "", RunStatus.CompileError)], false, 1, false, GameOutcome.Empty);
+
+        Assert.Contains("a lot of code", Python(refused), StringComparison.Ordinal);
+    }
 }
