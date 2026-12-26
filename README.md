@@ -10,10 +10,10 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-246%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-293%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
-<img src="docs/images/dashboard.webp" alt="CodeQuest dashboard in the pixel RPG look: the next lesson with your hero, the winding path of the current region, all paths, daily quests, the next boss and the adventure log" width="100%" />
+<img src="docs/images/dashboard.webp" alt="The CodeQuest dashboard: a mage walks a road through a forest towards a hydra, above today's quests, the next boss and all four paths" width="100%" />
 
 </div>
 
@@ -29,7 +29,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
 | 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), each drawn as a winding trail of lessons |
-| 🛡️ **Looks the part** | Gilded frames, region crests, a hero HUD with your XP bar, and a night landscape behind it all |
+| 🎨 **Its own look** | Painted wooden heroes and bosses in poster landscapes, with a light and a dark theme |
+| 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
 | 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
@@ -42,53 +43,39 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/hero-creation.webp" alt="Hero creation with four class cards" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
-    <td width="50%"><img src="docs/images/character.webp" alt="Character sheet with emblem, attributes, title and frame" /><p align="center"><b>Character sheet</b>: class, attributes, equipped title and frame</p></td>
+    <td width="50%"><img src="docs/images/dashboard-danish-dark.webp" alt="The dashboard in Danish with the dark theme" /><p align="center"><b>Danish and dark</b>: switch language in the top bar and theme in Settings</p></td>
+    <td width="50%"><img src="docs/images/hero-creation.webp" alt="Four heroes standing in their own regions, with a name field below" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/lesson.webp" alt="Lesson player showing a step with an explanation, a code example and a quick check" /><p align="center"><b>Lesson player</b>: short steps with real code</p></td>
-    <td width="50%"><img src="docs/images/lesson-hint.webp" alt="A quick check showing a hint after a wrong answer" /><p align="center"><b>Quick checks</b>: a wrong answer gets a hint, not the answer</p></td>
+    <td width="50%"><img src="docs/images/learn.webp" alt="The Learn page with a landscape above each region's lessons" /><p align="center"><b>Learn</b>: every region and lesson, with the next one marked</p></td>
+    <td width="50%"><img src="docs/images/skill-trees.webp" alt="A road through the Serpent Woods with a stop for each lesson and the hydra at its end" /><p align="center"><b>Skill trees</b>: the road through each region, ending at its boss</p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/images/lesson-code-check.webp" alt="A Python lesson step with a code example and a quick check that shows code" /><p align="center"><b>Every lesson has notes</b>: 36 lessons, 109 steps, each with a quick check (some with code)</p></td>
+    <td width="50%"><img src="docs/images/lesson.webp" alt="A lesson step with the explanation beside its code, and a quick check below" /><p align="center"><b>Lessons</b>: short steps, each with real code and a quick check</p></td>
+    <td width="50%"><img src="docs/images/challenge.webp" alt="A code task with the brief, examples and the Sage's question on the left, and the editor and failing test on the right" /><p align="center"><b>Code tasks and the Sage</b>: a question about your own mistake first, hints after, the solution last</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/lesson-code-task.webp" alt="A lesson's code task: the brief and examples on the left, the editor on the right, with one failing test showing expected and actual output" /><p align="center"><b>Code in every lesson</b>: Run, then Submit against the tests</p></td>
-    <td width="50%"><img src="docs/images/lesson-code-passed.webp" alt="The same code task with every test passing, XP and gold paid, and the trial unlocked" /><p align="center"><b>Tests pass</b>: the trial unlocks</p></td>
+    <td width="50%"><img src="docs/images/trial-cleared.webp" alt="A cleared trial with XP, gold and an achievement" /><p align="center"><b>Trials</b>: XP, gold, and a new review card</p></td>
+    <td width="50%"><img src="docs/images/playground.webp" alt="The playground with Python code and its output" /><p align="center"><b>Coding Playground</b>: run real Python and C#</p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/images/lesson-sage.webp" alt="A failing code task with the Sage panel: a question pointing at the line that differs, then a written hint, and the help ladder Look closer, Hints, Solution" /><p align="center"><b>Ask the Sage</b>: a question about your own mistake first, hints after, the solution last</p></td>
+    <td width="50%"><img src="docs/images/bosses.webp" alt="The Null Reference Wraith standing in front of the Sharp Citadel" /><p align="center"><b>Bosses</b>: one guardian per region</p></td>
+    <td width="50%"><img src="docs/images/battle.webp" alt="A battle: the mage faces the wraith above a question with four answers" /><p align="center"><b>Battle</b>: the boss's health against your three hearts</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/trial-cleared.webp" alt="Cleared trial with XP, gold and level-up toasts" /><p align="center"><b>Trial cleared</b>: XP, gold, a level-up, and a new review card</p></td>
-    <td width="50%"><img src="docs/images/review-answered.webp" alt="Training Grounds review card answered correctly, with the deck's boxes" /><p align="center"><b>Training Grounds</b>: spaced review with Leitner boxes</p></td>
+    <td width="50%"><img src="docs/images/review-answered.webp" alt="A review card answered correctly beside the deck" /><p align="center"><b>Training Grounds</b>: lessons come back just before you forget them</p></td>
+    <td width="50%"><img src="docs/images/quests.webp" alt="The quest page with daily and side quests as checklists" /><p align="center"><b>Quests</b>: daily, side, main and boss quests</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/playground.webp" alt="Coding Playground with the Monaco editor, Python output and the forge challenge list" /><p align="center"><b>Coding Playground</b>: run real Python and C#</p></td>
-    <td width="50%"><img src="docs/images/playground-error.webp" alt="A C# compile error underlined in the editor and listed in the console" /><p align="center"><b>Errors in place</b>: compile errors and crashes marked on the line</p></td>
+    <td width="50%"><img src="docs/images/league.webp" alt="Your hero racing last week's you past signs for each league" /><p align="center"><b>Weekly league</b>: race your own past weeks</p></td>
+    <td width="50%"><img src="docs/images/character.webp" alt="The character page with the hero in the home region, attributes and equipment" /><p align="center"><b>Character</b>: class, attributes, title and frame</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/challenge.webp" alt="A forge challenge with failing tests showing expected and actual output" /><p align="center"><b>Forge challenge</b>: see exactly which test failed and why</p></td>
-    <td width="50%"><img src="docs/images/challenge-passed.webp" alt="A forge challenge with every test passing and XP toasts" /><p align="center"><b>Challenge forged</b>: every test passes, XP and gold paid once</p></td>
+    <td width="50%"><img src="docs/images/armory.webp" alt="The Armory with titles and frames standing on shelves" /><p align="center"><b>Armory</b>: titles and frames that change your look, not your strength</p></td>
+    <td width="50%"><img src="docs/images/achievements.webp" alt="Achievements as medals on ribbons, with the rest listed below" /><p align="center"><b>Achievements</b>: earned and still to earn</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/bosses.webp" alt="Boss list for the four regions" /><p align="center"><b>Boss battles</b>: one guardian per region</p></td>
-    <td width="50%"><img src="docs/images/battle.webp" alt="Battle screen with boss HP and hero hearts" /><p align="center"><b>Battle</b>: boss HP against your three hearts</p></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/league.webp" alt="Weekly league: Bronze tier with progress to Silver, standings against ghosts of past weeks, and an eight-week XP chart" /><p align="center"><b>Weekly league</b>: race your own past weeks</p></td>
-    <td width="50%"><img src="docs/images/certificate.webp" alt="A Python certificate naming the hero, with lessons, boss and XP" /><p align="center"><b>Certificates</b>: one per region, printable</p></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/quests.webp" alt="Quest board with daily, main, boss and side quests" /><p align="center"><b>Quest board</b>: story quests with XP and gold rewards</p></td>
-    <td width="50%"><img src="docs/images/armory.webp" alt="Armory with titles and frames by rarity" /><p align="center"><b>Armory</b>: cosmetic titles and frames, by rarity</p></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/skill-trees.webp" alt="Skill trees with lesson nodes and a boss node" /><p align="center"><b>Skill trees</b>: lesson nodes leading to the region boss</p></td>
-    <td width="50%"><img src="docs/images/achievements.webp" alt="Achievements with progress bars" /><p align="center"><b>Achievements</b>: unlocked and in progress</p></td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/images/learn.webp" alt="Learn page listing regions and lessons" /><p align="center"><b>Learn</b>: every region and lesson, with what's next</p></td>
+    <td colspan="2"><img src="docs/images/certificate.webp" alt="A Python certificate with the hero in the Serpent Woods" /><p align="center"><b>Certificates</b>: one per region, ready to print</p></td>
   </tr>
 </table>
 
@@ -200,17 +187,17 @@ Every one of the 36 lessons now has notes: **109 short steps, each ending in a q
 - **Quick checks can show code.** Put a fenced code block under the `?>` line (see `Content/Lessons/README.md`).
 - **No overlap with trials.** Quick checks practise the idea; the trial at the end asks something different.
 
-## What's new: the pixel RPG look
+## What's new: painted wooden toys, in English and Danish
 
-The first dark-fantasy look leaned on gradients, glowing gold frames and a stock dashboard layout, and it read as generic. Phase 5 replaces it with a hand-made pixel RPG style.
+The app has a new look on every screen. Heroes and bosses are painted wooden toys, and the four regions are poster landscapes they stand in. The rules are in [docs/design.md](docs/design.md).
 
-- **Flat panels, hard edges**: night-blue panels with black outlines and solid drop shadows. No glows, gradients or rounded corners.
-- **Pixel art, drawn by hand in code**: every icon sits on a 9 by 9 grid, and the heroes (one sprite per class), coins, flames, chests and bosses are small sprites in `Components/Shared/Sprite.razor`. They render as sharp SVG at whole-pixel sizes.
-- **Type**: headings, buttons and numbers use [Jersey 10](https://github.com/scfried/soft-type-jersey), a readable pixel face. Prose uses [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), and code uses [IBM Plex Mono](https://github.com/IBM/plex). All three are bundled, with no font CDN.
-- **Tabs across the top** replace the sidebar: Home, Learn, Review, Map, Quests, League, Bosses, Forge and Projects. Your streak, gold, gems, level and hero sit on the right. Character, Armory, Achievements, Certificates and Settings share a second row of tabs.
-- **A new dashboard**: a big Continue button for your next lesson, your current region drawn as a winding trail (flags for cleared lessons, your hero on the next one, padlocks ahead and the boss at the end), all four paths with their progress, and a checklist of today's quests.
-- **Bars in whole cells**, checkbox quests, and an editor theme to match.
-- Nothing about the rules changed: same XP, quests, bosses and saves.
+- **Pictures do the work.** Bosses stand in their own region, battles are a scene with your hero on one side, the skill trees are roads you travel, and the league is a race against last week's you.
+- **Lists instead of cards.** Quests, lessons and records are plain rows, and each screen has one red button for the next thing to do.
+- **Light and dark themes**, following your device or picked in Settings.
+- **Danish as well as English.** Switch with EN and DA in the top bar. All 36 lessons, the questions, code tasks, quests and Sage hints are translated. Code and its output stay in English.
+- **Type**: [Gabarito](https://fonts.google.com/specimen/Gabarito) for headings, [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) for text and [IBM Plex Mono](https://github.com/IBM/plex) for code, all bundled.
+- **The drawings are code**: SVG symbols in `Components/Shared/ArtSheet.razor`, so they stay sharp at any size and change colour with the theme.
+- The game's rules and your saved progress are unchanged.
 
 ## What's in Phase 4
 
@@ -280,7 +267,7 @@ flowchart LR
 Design decisions:
 
 - **.NET 10 LTS, not .NET 11.** .NET 11 shipped in November 2026 as a standard-term release. .NET 10 is the current long-term support release, and every package used here supports it. Moving up later is a small change.
-- **The theme is tokens plus one ornament layer.** Colors live in CSS variables at the top of `app.css`. The RPG layer adds frames and type on top, and the ornaments are small SVG files in `wwwroot/img`, so there are no image assets to keep in sync.
+- **The look is a set of tokens.** Colours live in CSS variables at the top of `app.css`, each with a light and a dark value, and `data-region` swaps in the colours of a region. See [docs/design.md](docs/design.md).
 - **Interactive Server render mode.** The app runs locally, so a server circuit is simple and fast. It also suits the Monaco editor and code runner that come next.
 - **`IDbContextFactory`** instead of a scoped `DbContext`, as Microsoft recommends for Blazor Server, because components live longer than a request.
 - **Daily quest progress is derived** from today's activity, and claims are stored per day, so daily quests reset without a background job.
@@ -320,9 +307,9 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **Pixel RPG look, curriculum and boot.dev-style features**: pixel RPG UI (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Sage hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
+| 5 | **New look, Danish, curriculum and boot.dev-style features**: wooden-toy look with light and dark themes (done), Danish (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Sage hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits
 
-The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Fonts are [Jersey 10](https://github.com/scfried/soft-type-jersey), [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) and [IBM Plex Mono](https://github.com/IBM/plex), all under the SIL Open Font License and bundled in `wwwroot/fonts` with their licences. Icons and sprites are original pixel art made for CodeQuest. Region crests use monograms, not official logos.
+The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Fonts are [Gabarito](https://fonts.google.com/specimen/Gabarito), [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) and [IBM Plex Mono](https://github.com/IBM/plex), all under the SIL Open Font License and bundled in `wwwroot/fonts` with their licences. Icons are from [Phosphor](https://phosphoricons.com) (MIT). Heroes, bosses and landscapes are original drawings made for CodeQuest. Track badges use monograms, not official logos.
