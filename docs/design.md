@@ -19,6 +19,8 @@ CodeQuest is a set of painted wooden toys standing in poster landscapes. The her
 | --- | --- |
 | `.banner.full-bleed` with `<Landscape Region="python" />` and `.banner-text` | A page or section header standing in a region |
 | `<Sprite Name="fig-mage" Height="160" />` | Any drawing. `Sprite.ForClass(class)` and `Sprite.ForBoss(trackSlug)` pick heroes and bosses |
+| `<LessonBand Region="python" />` | A low strip of landscape above reading and code pages |
+| `<RegionMap />` | A region's lessons as stops on a winding road |
 | `<PathTrail />` | The road through a region |
 | `<Icon Name="check" Size="16" />` | Small interface signs only |
 | `.section-head` | A section heading with a link or a count at the end |
