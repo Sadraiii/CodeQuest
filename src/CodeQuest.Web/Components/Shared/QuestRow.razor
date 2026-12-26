@@ -1,19 +1,19 @@
 @* One quest as a checklist line: a box that fills when it's done, the reward, and a claim button. *@
 <li class="quest @(Quest.IsClaimed ? "claimed" : Quest.IsComplete ? "complete" : null)">
-    <span class="quest-box" aria-hidden="true">@if (Quest.IsComplete) { <Icon Name="check" Size="9" /> }</span>
+    <span class="quest-box" aria-hidden="true">@if (Quest.IsComplete) { <Icon Name="check" Size="14" /> }</span>
     <div class="quest-body">
         <strong>@Quest.Title</strong>
         <span class="muted small">@Quest.Description <span class="quest-count">@Math.Min(Quest.Progress, Quest.Target)/@Quest.Target</span></span>
     </div>
     <div class="quest-end">
-        <span class="quest-reward">+@Quest.XpReward XP <span class="gold-text">+@Quest.GoldReward g</span></span>
+        <span class="quest-reward">+@Quest.XpReward XP <span class="gold-text"><Sprite Name="coin" Height="14" /> @Quest.GoldReward<span class="visually-hidden"> @T("gold")</span></span></span>
         @if (Quest.CanClaim)
         {
-            <button class="btn btn-claim btn-sm" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">Claim</button>
+            <button class="btn btn-claim btn-sm" @onclick="() => OnClaim.InvokeAsync(Quest)" disabled="@Busy">@T("Claim")</button>
         }
         else if (Quest.IsClaimed)
         {
-            <span class="small claimed-label">Claimed</span>
+            <span class="small claimed-label">@T("Claimed")</span>
         }
     </div>
 </li>

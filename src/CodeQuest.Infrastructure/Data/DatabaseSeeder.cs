@@ -119,6 +119,9 @@ public static class DatabaseSeeder
                 track.Region = seed.Region;
                 track.RegionLore = seed.RegionLore;
             }
+
+            // The colour is presentation, not progress: always use the current one.
+            if (seed is not null) { track.AccentColor = seed.AccentColor; }
         }
 
         if (!await db.Questions.AnyAsync(ct))

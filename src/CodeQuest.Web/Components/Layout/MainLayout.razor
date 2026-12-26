@@ -4,44 +4,44 @@
 @inject PlayerState Player
 
 <div class="shell">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">@T("Skip to content")</a>
 
     <header class="topbar">
-        <a class="brand" href="/" aria-label="CodeQuest home">
-            <Crest Scale="3" />
+        <a class="brand" href="/" aria-label="@T("CodeQuest home")">
+            <Crest Size="34" />
             <span class="brand-name">CodeQuest</span>
         </a>
 
         <NavMenu />
 
-        @if (hero is { IsCreated: true })
-        {
-            <div class="hud">
+        <div class="hud">
+            @if (hero is { IsCreated: true })
+            {
                 <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak, hero.StreakFreezes)">
-                    <Sprite Name="flame" Scale="3" /> @hero.Streak.Days
-                    <span class="visually-hidden">day streak</span>
+                    <Sprite Name="flame" Height="20" /> @hero.Streak.Days
+                    <span class="visually-hidden">@T("day streak")</span>
                 </span>
-                <span class="hud-stat gold" title="Gold">
-                    <Sprite Name="coin" Scale="3" /> @Formatting.Number(hero.Gold)
-                    <span class="visually-hidden">gold</span>
+                <span class="hud-stat gold" title="@T("Gold")">
+                    <Sprite Name="coin" Height="20" /> @Formatting.Number(hero.Gold)
+                    <span class="visually-hidden">@T("gold")</span>
                 </span>
-                <span class="hud-stat gems" title="Gems: earned from code tasks, bosses and chapter chests">
-                    <Sprite Name="gem" Scale="3" /> @Formatting.Number(hero.Gems)
-                    <span class="visually-hidden">gems</span>
+                <span class="hud-stat gems" title="@T("Gems: earned from code tasks, bosses and chapter chests")">
+                    <Sprite Name="gem" Height="20" /> @Formatting.Number(hero.Gems)
+                    <span class="visually-hidden">@T("gems")</span>
                 </span>
-                <a class="hud-hero" href="/character" title="@($"{hero.Name}, level {hero.Level.Level} {hero.Level.Title}. Open the character sheet")">
-                    <span class="hud-level">Lv @hero.Level.Level</span>
-                    <ProgressBar Value="hero.Level.Progress" Label="Level progress" Class="hud-bar" />
-                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="40" />
+                <a class="hud-hero" href="/character" title="@T("{0}, level {1} {2}. Open the character sheet", hero.Name, hero.Level.Level, hero.Level.Title)">
+                    <span class="hud-level">@T("Lv {0}", hero.Level.Level)<ProgressBar Value="hero.Level.Progress" Label="@T("Level progress")" Class="hud-bar" /></span>
+                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="42" />
                 </a>
-            </div>
-        }
+            }
+            <LanguageSwitch Compact />
+        </div>
     </header>
 
-    <main id="main" class="content">
+    <main id="main" class="content @(RelativePath.Split('?', '#')[0].Length == 0 ? "content-home" : null)">
         @if (hero is null)
         {
-            <div class="loading">Loading your adventure…</div>
+            <div class="loading">@T("Loading your adventure…")</div>
         }
         else if (!hero.IsCreated && !IsSettings)
         {
@@ -61,8 +61,8 @@
 <Toasts />
 
 <div id="blazor-error-ui" data-nosnippet>
-    Something went wrong.
-    <a href="." class="reload">Reload</a>
+    @T("Something went wrong.")
+    <a href="." class="reload">@T("Reload")</a>
     <span class="dismiss">✕</span>
 </div>
 
@@ -88,10 +88,10 @@
 
     private static string StreakTitle(StreakInfo streak, int freezes) => streak.State switch
     {
-        StreakState.Safe => $"{streak.Days}-day streak. You've practised today!",
-        StreakState.AtRisk => $"{streak.Days}-day streak. Practise today to keep it going.",
-        _ => "No streak yet. Clear a lesson to start one.",
-    } + (freezes > 0 ? $" Streak freezes: {freezes}." : "");
+        StreakState.Safe => T("{0}-day streak. You've practised today!", streak.Days),
+        StreakState.AtRisk => T("{0}-day streak. Practise today to keep it going.", streak.Days),
+        _ => T("No streak yet. Clear a lesson to start one."),
+    } + (freezes > 0 ? " " + T("Streak freezes: {0}.", freezes) : "");
 
     public void Dispose()
     {

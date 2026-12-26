@@ -10,7 +10,7 @@ internal static class CurriculumSeed
 {
     public static IReadOnlyList<Track> CreateTracks() =>
     [
-        Track(1, "python", "Python", "#facc15", "python", "Serpent Woods", "An ancient forest where every path is indented just so.",
+        Track(1, "python", "Python", "var(--python)", "python", "Serpent Woods", "An ancient forest where every path is indented just so.",
             "From your first print() to idiomatic, tested Python.",
             "Learn Python by writing real code: values and control flow first, then functions, data structures, errors, classes and testing.",
             ("hello-python", "Hello, Python", "Run your first program and learn how Python reads your code.", Difficulty.Beginner),
@@ -26,7 +26,7 @@ internal static class CurriculumSeed
             ("classes", "Classes & Objects", "Model things with classes, methods and dataclasses.", Difficulty.Intermediate),
             ("testing-with-pytest", "Testing with pytest", "Prove your code works with small, fast tests.", Difficulty.Advanced)),
 
-        Track(2, "csharp", "C#", "#a78bfa", "csharp", "Sharp Citadel", "A fortress of strong types, guarded by the compiler itself.",
+        Track(2, "csharp", "C#", "var(--csharp)", "csharp", "Sharp Citadel", "A fortress of strong types, guarded by the compiler itself.",
             "Modern C# on .NET, from types to async and LINQ.",
             "Write modern C#: types and control flow, classes and records, collections and LINQ, generics, async/await, dependency injection and testing.",
             ("hello-csharp", "Hello, C#", "Top-level statements, Console output and how a .NET program runs.", Difficulty.Beginner),
@@ -40,7 +40,7 @@ internal static class CurriculumSeed
             ("async-await", "Async & Await", "Do I/O without blocking using Task, async and await.", Difficulty.Advanced),
             ("dependency-injection", "Dependency Injection", "Wire services together with Microsoft.Extensions.DependencyInjection.", Difficulty.Advanced)),
 
-        Track(3, "blazor", "Blazor", "#f472b6", "blazor", "Ember Forge", "Smiths here hammer components into living interfaces.",
+        Track(3, "blazor", "Blazor", "var(--blazor)", "blazor", "Ember Forge", "Smiths here hammer components into living interfaces.",
             "Build interactive web UI with C# and Razor components.",
             "Build web apps with Blazor: components, data binding, forms and validation, routing, dependency injection, state, render modes and JS interop.",
             ("first-component", "Your First Component", "Razor syntax, parameters and rendering a component.", Difficulty.Beginner),
@@ -51,7 +51,7 @@ internal static class CurriculumSeed
             ("render-modes", "Render Modes", "Static SSR, Interactive Server, WebAssembly and Auto.", Difficulty.Advanced),
             ("js-interop", "JavaScript Interop", "Call JavaScript from .NET and .NET from JavaScript.", Difficulty.Advanced)),
 
-        Track(4, "rest-apis", "REST APIs", "#34d399", "api", "Gateway Plains", "Open roads where every request hopes for a 200.",
+        Track(4, "rest-apis", "REST APIs", "var(--rest-apis)", "api", "Gateway Plains", "Open roads where every request hopes for a 200.",
             "Design, build and test HTTP APIs with ASP.NET Core.",
             "Understand HTTP and build REST APIs with ASP.NET Core: resources, methods and status codes, minimal APIs, DTOs and validation, auth with JWT, OpenAPI and testing.",
             ("how-http-works", "How HTTP Works", "Requests, responses, headers and the request/response cycle.", Difficulty.Beginner),

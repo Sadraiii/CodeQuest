@@ -1,0 +1,42 @@
+@* The landscape with every stop and the boss on its road. Drawn inside an <svg> by PathTrail. *@
+<use href="#land-@Region" width="1200" height="520" />
+@for (var i = 0; i < Lessons.Count; i++)
+{
+    var item = Lessons[i];
+    var x = TrailRoad.X(i, Lessons.Count);
+    var css = $"stop stop-{TrailRoad.State(item)}";
+    @if (Links && (item.IsCompleted || item.IsNext))
+    {
+        <a class="@css" href="/learn/@item.Lesson.TrackSlug/@item.Lesson.Slug" aria-label="@TrailRoad.Describe(item)"><TrailStop Item="item" HeroClass="HeroClass" X="x" /></a>
+    }
+    else
+    {
+        <g class="@css" role="@(Links ? "img" : null)" aria-label="@(Links ? TrailRoad.Describe(item) : null)"><TrailStop Item="item" HeroClass="HeroClass" X="x" /></g>
+    }
+}
+@if (Boss is { } boss)
+{
+    var locked = boss.Status == BossStatus.Locked;
+    var art = Sprite.Find(Sprite.ForBoss(boss.TrackSlug));
+    var width = 150.0 * art.Width / art.Height;
+    var left = Formatting.Css(TrailRoad.BossX - (width / 2));
+    var top = Formatting.Css(TrailRoad.Y(TrailRoad.BossX) - 138);
+    @if (Links && !locked)
+    {
+        <a class="stop stop-boss" href="/bosses/@boss.Slug" aria-label="@T("Boss: {0}", boss.Name)"><title>@boss.Name</title><use href="#@art.Symbol" x="@left" y="@top" width="@Formatting.Css(width)" height="150" /></a>
+    }
+    else
+    {
+        <g class="stop stop-boss @(locked ? "locked" : null)" role="@(Links ? "img" : null)" aria-label="@(Links ? T("Boss: {0}. Locked", boss.Name) : null)"><use href="#@art.Symbol" x="@left" y="@top" width="@Formatting.Css(width)" height="150" /></g>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string Region { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<LessonStatusView> Lessons { get; set; } = [];
+    [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public HeroClass HeroClass { get; set; }
+
+    /// <summary>False for the decorative close-up on phones.</summary>
+    [Parameter] public bool Links { get; set; }
+}

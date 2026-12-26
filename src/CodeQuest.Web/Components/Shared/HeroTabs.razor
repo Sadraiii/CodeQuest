@@ -1,8 +1,8 @@
 @* Second row of tabs for everything about the hero: sheet, gear, badges and settings. *@
-<nav class="subtabs" aria-label="Hero">
+<nav class="subtabs" aria-label="@T("Hero")">
     @foreach (var (label, href) in Items)
     {
-        <NavLink class="subtab" href="@href" Match="NavLinkMatch.Prefix">@label</NavLink>
+        <NavLink class="subtab" href="@href" Match="NavLinkMatch.Prefix">@T(label)</NavLink>
     }
 </nav>
 

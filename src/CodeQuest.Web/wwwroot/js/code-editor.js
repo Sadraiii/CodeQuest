@@ -13,7 +13,7 @@ function loadMonaco() {
         script.onload = () => {
             window.require.config({ paths: { vs: MONACO_BASE } });
             window.require(['vs/editor/editor.main'], () => {
-                defineTheme(window.monaco);
+                defineThemes(window.monaco);
                 resolve(window.monaco);
             }, () => resolve(null));
         };
@@ -23,29 +23,39 @@ function loadMonaco() {
     return monacoPromise;
 }
 
-function defineTheme(monaco) {
-    monaco.editor.defineTheme('codequest', {
-        base: 'vs-dark',
-        inherit: true,
-        rules: [
-            { token: 'comment', foreground: '6a6f93', fontStyle: 'italic' },
-            { token: 'keyword', foreground: 'e08bd6' },
-            { token: 'string', foreground: 'a7d77b' },
-            { token: 'number', foreground: 'f2b26b' },
-            { token: 'type', foreground: '5ec8e5' },
-        ],
-        colors: {
-            'editor.background': '#12131e',
-            'editor.lineHighlightBackground': '#1b1d2e',
-            'editorLineNumber.foreground': '#474b6b',
-            'editorLineNumber.activeForeground': '#a3a1bb',
-            'editorCursor.foreground': '#f2c14e',
-            'editor.selectionBackground': '#5ec8e544',
-            'editorIndentGuide.background1': '#23263b',
-            'editorWidget.background': '#23263b',
-        },
-    });
+const palettes = {
+    light: { base: 'vs', bg: '#f3f3ee', line: '#e9e9e2', number: '#8b897f', active: '#1c1a17', cursor: '#c8301b', select: '#f5c43366', comment: '6d6b62', keyword: 'b3261e', string: '1d6b43', num: '8a4b00', type: '2447b8' },
+    dark: { base: 'vs-dark', bg: '#101412', line: '#1a201d', number: '#6f7a74', active: '#efece3', cursor: '#ff8a70', select: '#f5c43333', comment: '87928b', keyword: 'ff9a86', string: '8fd6a5', num: 'f3c56b', type: '9db2ff' },
+};
+
+function defineThemes(monaco) {
+    for (const [name, p] of Object.entries(palettes)) {
+        monaco.editor.defineTheme(`codequest-${name}`, {
+            base: p.base,
+            inherit: true,
+            rules: [
+                { token: 'comment', foreground: p.comment, fontStyle: 'italic' },
+                { token: 'keyword', foreground: p.keyword },
+                { token: 'string', foreground: p.string },
+                { token: 'number', foreground: p.num },
+                { token: 'type', foreground: p.type },
+            ],
+            colors: {
+                'editor.background': p.bg,
+                'editor.lineHighlightBackground': p.line,
+                'editorLineNumber.foreground': p.number,
+                'editorLineNumber.activeForeground': p.active,
+                'editorCursor.foreground': p.cursor,
+                'editor.selectionBackground': p.select,
+                'editorIndentGuide.background1': p.line,
+                'editorWidget.background': p.line,
+            },
+        });
+    }
+    window.addEventListener('codequest:theme', () => monaco.editor.setTheme(themeName()));
 }
+
+const themeName = () => (window.codequestTheme?.isDark() ? 'codequest-dark' : 'codequest-light');
 
 const draftKey = (key) => `codequest:draft:${key}`;
 
@@ -80,10 +90,10 @@ export async function create(host, options, dotnet) {
         const editor = monaco.editor.create(host, {
             value: initial,
             language: options.language,
-            theme: 'codequest',
+            theme: themeName(),
             automaticLayout: true,
             minimap: { enabled: false },
-            fontFamily: '"JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, Consolas, monospace',
+            fontFamily: '"IBM Plex Mono", "Cascadia Code", ui-monospace, Consolas, monospace',
             fontLigatures: false,
             fontSize: 14,
             lineHeight: 22,

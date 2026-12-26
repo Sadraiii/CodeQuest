@@ -7,179 +7,167 @@
 @inject ToastService Toasts
 @inject TimeProvider Time
 
-<PageTitle>Dashboard · CodeQuest</PageTitle>
+<PageTitle>@T("Dashboard") · CodeQuest</PageTitle>
 
 @if (snapshot is null)
 {
-    <div class="loading" aria-live="polite">Loading your adventure…</div>
+    <div class="loading" aria-live="polite">@T("Loading your adventure…")</div>
 }
 else
 {
     var hero = snapshot.Hero;
     var path = currentTrack;
 
-    <div class="dash">
-        <div class="dash-main">
-            <section class="card continue" aria-labelledby="next-title" style="--accent: @(snapshot.RecommendedNext?.AccentColor ?? "var(--gold)")">
-                <div class="continue-hero">
-                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="128" />
+    <section class="poster full-bleed" data-region="@(path?.Progress.Slug ?? "python")" aria-labelledby="next-title">
+        <div class="poster-text">
+            @if (snapshot.RecommendedNext is { } next)
+            {
+                <p class="eyebrow">@(path is null ? T("{0} path · Lesson {1}", next.TrackName, next.Order) : T("{0} path · Lesson {1} of {2}", next.TrackName, next.Order, path.Lessons.Count))</p>
+                <h1 id="next-title" tabindex="-1">@next.Title</h1>
+                <p>@next.Summary</p>
+                <div class="poster-actions">
+                    <a class="btn btn-primary btn-lg" href="/learn/@next.TrackSlug/@next.Slug">@T("Continue") <Icon Name="arrow-right" Size="20" /></a>
+                    <span>@T("+{0} XP · about {1} min", next.XpReward, next.EstimatedMinutes)</span>
                 </div>
-                @if (snapshot.RecommendedNext is { } next)
-                {
-                    <div class="continue-body">
-                        <p class="eyebrow">@next.TrackName path · Lesson @next.Order@(path is null ? null : $" of {path.Lessons.Count}")</p>
-                        <h1 id="next-title" tabindex="-1">@next.Title</h1>
-                        <p class="muted">@next.Summary</p>
-                        <div class="continue-actions">
-                            <a class="btn btn-primary btn-lg" href="/learn/@next.TrackSlug/@next.Slug">Continue <Icon Name="play" Size="18" /></a>
-                            <span class="meta">+@next.XpReward XP · about @next.EstimatedMinutes min · @next.Difficulty</span>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="continue-body">
-                        <h1 id="next-title" tabindex="-1">Every lesson cleared</h1>
-                        <p class="muted">Legendary! Sharpen your skills in the Forge or take on a boss while new regions are mapped.</p>
-                    </div>
-                }
-            </section>
+            }
+            else
+            {
+                <h1 id="next-title" tabindex="-1">@T("Every lesson cleared")</h1>
+                <p>@T("Legendary! Sharpen your skills in the Forge or take on a boss while new regions are mapped.")</p>
+            }
+        </div>
+        @if (path is not null)
+        {
+            <PathTrail Region="@path.Progress.Slug" Lessons="path.Lessons" Boss="trackBoss" HeroClass="hero.Class" />
+        }
+    </section>
 
+    <div class="home">
+        <section aria-labelledby="quests-title">
+            <header class="section-head">
+                <h2 id="quests-title">@T("Today's quests")</h2>
+                <span class="muted">@T("{0} of {1} done", snapshot.DailyQuests.Count(q => q.IsComplete), snapshot.DailyQuests.Count)</span>
+            </header>
+            <ul class="quest-list">
+                @foreach (var quest in snapshot.DailyQuests)
+                {
+                    <QuestRow Quest="quest" OnClaim="ClaimAsync" Busy="busy" />
+                }
+            </ul>
+        </section>
+
+        <div>
             @if (snapshot.ReviewsDue > 0)
             {
                 <a class="review-strip" href="/review">
-                    <Icon Name="refresh" Size="18" />
-                    <span><strong>@snapshot.ReviewsDue @(snapshot.ReviewsDue == 1 ? "card" : "cards")</strong> due in the Training Grounds</span>
-                    <Icon Name="arrow-right" Size="18" />
+                    <Icon Name="refresh" Size="22" />
+                    <span>@(snapshot.ReviewsDue == 1 ? T("1 card is ready for review") : T("{0} cards are ready for review", snapshot.ReviewsDue))</span>
+                    <Icon Name="arrow-right" Size="20" />
                 </a>
             }
-
-            @if (path is not null)
+            @if (snapshot.NextBoss is { } boss)
             {
-                <section class="card trail-card" aria-labelledby="trail-title" style="--accent: @path.Progress.AccentColor">
-                    <header class="card-header">
-                        <h2 id="trail-title">@path.Progress.Region</h2>
-                        <span class="muted small">@path.Progress.Name · @path.Progress.LessonsCompleted / @path.Progress.LessonCount cleared</span>
-                    </header>
-                    <PathTrail Lessons="path.Lessons" Boss="trackBoss" HeroClass="hero.Class" AccentColor="@path.Progress.AccentColor" />
+                <section class="boss-banner status-@boss.Status.ToString().ToLowerInvariant()" data-region="@boss.TrackSlug" aria-labelledby="boss-title">
+                    <div class="boss-banner-text">
+                        <p class="eyebrow">@T("{0} boss", boss.Region)</p>
+                        <h2 id="boss-title">@boss.Name</h2>
+                        @if (boss.Status == BossStatus.Locked)
+                        {
+                            var left = boss.UnlockAfterLessons - boss.LessonsCleared;
+                            <span>@(left == 1 ? T("Clear 1 more {0} lesson to face it", boss.TrackName) : T("Clear {0} more {1} lessons to face it", left, boss.TrackName))</span>
+                            <ProgressBar Value="boss.UnlockFraction" Label="@T("Progress to unlock")" />
+                        }
+                        else
+                        {
+                            <span>@(boss.LootName is null ? T("+{0} XP", boss.XpReward) : T("+{0} XP · drops {1}", boss.XpReward, boss.LootName))</span>
+                        }
+                        @if (boss.Status == BossStatus.Ready)
+                        {
+                            <a class="btn btn-danger" href="/bosses/@boss.Slug">@T("Fight")</a>
+                        }
+                    </div>
+                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="170" Class="boss-sprite" />
                 </section>
             }
+        </div>
 
-            <section class="card paths-card" aria-labelledby="paths-title">
-                <header class="card-header">
-                    <h2 id="paths-title">All paths</h2>
-                    <a class="link" href="/skill-trees">Open the map <Icon Name="arrow-right" Size="9" /></a>
-                </header>
-                <ul class="path-list">
-                    @foreach (var track in snapshot.Tracks)
+        <section class="home-wide" aria-labelledby="paths-title">
+            <header class="section-head">
+                <h2 id="paths-title">@T("All paths")</h2>
+                <a class="link" href="/skill-trees">@T("Open the map")</a>
+            </header>
+            <ul class="postcards">
+                @foreach (var track in snapshot.Tracks)
+                {
+                    <li data-region="@track.Slug">
+                        <a class="postcard" href="/learn#@track.Slug">
+                            <div class="postcard-art"><Landscape Region="@track.Slug" Align="@(track.Slug == "python" ? "xMaxYMax" : "xMidYMax")" /></div>
+                            <div>
+                                <span class="postcard-title"><strong>@track.Name</strong> <span class="path-pct">@track.Percent%</span></span>
+                                <span class="muted">@track.Region</span>
+                            </div>
+                            <span class="beads" role="img" aria-label="@T("{0} of {1} lessons cleared", track.LessonsCompleted, track.LessonCount)">
+                                @for (var i = 0; i < track.LessonCount; i++) { <i class="@(i < track.LessonsCompleted ? "on" : null)"></i> }
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section aria-labelledby="recent-title">
+            <header class="section-head"><h2 id="recent-title">@T("Adventure log")</h2></header>
+            @if (snapshot.RecentLessons.Count == 0)
+            {
+                <p class="muted">@T("Empty for now. Clear your first trial to start writing it.")</p>
+            }
+            else
+            {
+                <ol class="timeline">
+                    @foreach (var lesson in snapshot.RecentLessons)
                     {
-                        <li style="--accent: @track.AccentColor" class="@(track.Slug == path?.Progress.Slug ? "current" : null)">
-                            <a href="/learn#@track.Slug">
-                                <TrackBadge Slug="@track.Slug" Name="@track.Name" AccentColor="@track.AccentColor" Size="36" />
-                                <span class="path-name"><strong>@track.Name</strong><span class="muted small">@track.Region</span></span>
-                                <ProgressBar Value="track.Fraction" Color="@track.AccentColor" Label="@($"{track.Name} progress")" />
-                                <span class="path-pct">@track.Percent%</span>
-                            </a>
+                        <li data-region="@lesson.TrackSlug">
+                            <span class="timeline-dot" aria-hidden="true"></span>
+                            <div>
+                                <strong>@lesson.Title</strong>
+                                <span class="muted small">@lesson.TrackName · @Formatting.Relative(lesson.CompletedAtUtc, Time.GetUtcNow())</span>
+                            </div>
+                            <span class="xp-text">+@lesson.XpEarned XP</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        @if (chests.Count > 0)
+        {
+            <section aria-labelledby="chests-title">
+                <header class="section-head">
+                    <h2 id="chests-title">@T("Chapter chests")</h2>
+                    <span class="muted">@T("{0} gold and {1} gems in each", GemRules.ChestGold, GemRules.ChestGems)</span>
+                </header>
+                <ul class="chest-list">
+                    @foreach (var chest in chests)
+                    {
+                        <li class="chest-row @(chest.Ready ? "ready" : chest.Opened ? "opened" : "locked")">
+                            <Sprite Name="chest" Height="42" Class="chest-sprite" />
+                            <div class="chest-text">
+                                <strong>@T("{0} · Chapter {1}", chest.TrackName, chest.Chapter)</strong>
+                                <span class="small muted" title="@string.Join(", ", chest.LessonTitles)">@T("{0} of {1} lessons cleared", chest.Cleared, chest.LessonTitles.Count)</span>
+                            </div>
+                            @if (chest.Ready)
+                            {
+                                <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => OpenChestAsync(chest)">@T("Open")</button>
+                            }
+                            else if (chest.Opened)
+                            {
+                                <span class="claimed-label"><Icon Name="check" Size="16" /> @T("Opened")</span>
+                            }
                         </li>
                     }
                 </ul>
             </section>
-        </div>
-
-        <aside class="dash-side">
-            <section class="card quests-card" aria-labelledby="quests-title">
-                <header class="card-header">
-                    <h2 id="quests-title">Today's quests</h2>
-                    <span class="muted small">@snapshot.DailyQuests.Count(q => q.IsComplete) / @snapshot.DailyQuests.Count done</span>
-                </header>
-                <ul class="quest-list">
-                    @foreach (var quest in snapshot.DailyQuests)
-                    {
-                        <QuestRow Quest="quest" OnClaim="ClaimAsync" Busy="busy" />
-                    }
-                </ul>
-            </section>
-
-            @if (chests.Count > 0)
-            {
-                <section class="card chests-card" aria-labelledby="chests-title">
-                    <header class="card-header">
-                        <h2 id="chests-title">Chapter chests</h2>
-                        <span class="muted small">+@GemRules.ChestGold gold · +@GemRules.ChestGems gems each</span>
-                    </header>
-                    <ul class="chest-list">
-                        @foreach (var chest in chests)
-                        {
-                            <li class="chest-row @(chest.Ready ? "ready" : chest.Opened ? "opened" : "locked")" style="--accent: @chest.AccentColor">
-                                <Sprite Name="chest" Scale="3" Class="chest-sprite" />
-                                <div class="chest-text">
-                                    <strong>@chest.TrackName · Chapter @chest.Chapter</strong>
-                                    <span class="small muted" title="@string.Join(", ", chest.LessonTitles)">@chest.Cleared / @chest.LessonTitles.Count lessons cleared</span>
-                                </div>
-                                @if (chest.Ready)
-                                {
-                                    <button class="btn btn-primary btn-sm" disabled="@busy" @onclick="() => OpenChestAsync(chest)">Open</button>
-                                }
-                                else if (chest.Opened)
-                                {
-                                    <span class="chip"><Icon Name="check" Size="12" /> Opened</span>
-                                }
-                            </li>
-                        }
-                    </ul>
-                </section>
-            }
-
-            @if (snapshot.NextBoss is { } boss)
-            {
-                <section class="card boss-banner status-@boss.Status.ToString().ToLowerInvariant()" style="--accent: @boss.AccentColor" aria-labelledby="boss-title">
-                    <Sprite Name="boss" Scale="4" Class="boss-sprite" />
-                    <div class="boss-banner-text">
-                        <p class="eyebrow">@boss.Region boss</p>
-                        <h2 id="boss-title">@boss.Name</h2>
-                        @if (boss.Status == BossStatus.Locked)
-                        {
-                            <ProgressBar Value="boss.UnlockFraction" Color="@boss.AccentColor" Label="Progress to unlock" Class="thin" />
-                            <span class="small muted">Clear @(boss.UnlockAfterLessons - boss.LessonsCleared) more @boss.TrackName lessons to face it</span>
-                        }
-                        else
-                        {
-                            <span class="small muted">+@boss.XpReward XP@(boss.LootName is null ? null : $" · drops {boss.LootName}")</span>
-                        }
-                    </div>
-                    @if (boss.Status == BossStatus.Ready)
-                    {
-                        <a class="btn btn-danger btn-sm" href="/bosses/@boss.Slug">Fight</a>
-                    }
-                </section>
-            }
-
-            <section class="card recent-card" aria-labelledby="recent-title">
-                <header class="card-header">
-                    <h2 id="recent-title">Adventure log</h2>
-                </header>
-                @if (snapshot.RecentLessons.Count == 0)
-                {
-                    <p class="muted small">Empty for now. Clear your first trial to start writing it.</p>
-                }
-                else
-                {
-                    <ol class="timeline">
-                        @foreach (var lesson in snapshot.RecentLessons)
-                        {
-                            <li style="--accent: @lesson.AccentColor">
-                                <span class="timeline-dot" aria-hidden="true"></span>
-                                <div>
-                                    <strong>@lesson.Title</strong>
-                                    <span class="muted small">@lesson.TrackName · @Formatting.Relative(lesson.CompletedAtUtc, Time.GetUtcNow())</span>
-                                </div>
-                                <span class="xp-text small">+@lesson.XpEarned XP</span>
-                            </li>
-                        }
-                    </ol>
-                }
-            </section>
-        </aside>
+        }
     </div>
 }
 

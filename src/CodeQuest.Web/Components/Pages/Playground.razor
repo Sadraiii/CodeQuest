@@ -16,7 +16,7 @@
                 {
                     <button role="tab" aria-selected="@(lang == language)" class="lang-tab @(lang == language ? "active" : null)"
                             @onclick="() => SwitchAsync(lang)">
-                        <TrackBadge Slug="@(lang == CodeLanguage.CSharp ? "csharp" : "python")" Name="@Label(lang)" AccentColor="@(lang == CodeLanguage.CSharp ? "#a78bfa" : "#facc15")" Size="20" />
+                        <TrackBadge Slug="@(lang == CodeLanguage.CSharp ? "csharp" : "python")" Name="@Label(lang)" AccentColor="@(lang == CodeLanguage.CSharp ? "var(--csharp)" : "var(--python)")" Size="20" />
                         @Label(lang)
                     </button>
                 }
