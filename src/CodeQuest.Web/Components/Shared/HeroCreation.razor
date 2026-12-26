@@ -4,39 +4,41 @@
 <PageTitle>@T("Create your hero") · CodeQuest</PageTitle>
 
 <section class="creation">
-    <p class="eyebrow">@T("A new adventure begins")</p>
     <h1 tabindex="-1">@T("Create your hero")</h1>
     <p class="page-subtitle">@T("Pick a name and a class. Your class gets +10% XP in its home region, but you can learn everything, and you can change class later in Settings.")</p>
 
-    <EditForm Model="this" OnSubmit="CreateAsync" FormName="create-hero" class="creation-form">
-        <label class="field">
-            <span>@T("Hero name")</span>
-            <InputText @bind-Value="name" maxlength="24" placeholder="@T("e.g. Ada")" class="input" />
-        </label>
-
-        <fieldset class="class-grid">
-            <legend>@T("Choose your class")</legend>
+    <EditForm Model="this" OnSubmit="CreateAsync" FormName="create-hero">
+        <fieldset class="lineup full-bleed">
+            <legend class="visually-hidden">@T("Choose your class")</legend>
             @foreach (var info in HeroClasses.All)
             {
                 var selected = info.Class == heroClass;
-                <button type="button" class="class-card @(selected ? "selected" : null)" style="--accent: @info.Color"
-                        aria-pressed="@selected" @onclick="() => heroClass = info.Class">
-                    <HeroEmblem HeroClass="info.Class" Size="64" />
-                    <strong>@info.Name</strong>
-                    <span class="muted small">@info.Tagline</span>
-                    <span class="chip">+10% XP · @HomeRegion(info) · @info.Attribute</span>
+                <button type="button" class="lineup-hero @(selected ? "selected" : null)" data-region="@info.HomeTrackSlug"
+                        aria-pressed="@(selected ? "true" : "false")" @onclick="() => heroClass = info.Class">
+                    <span class="lineup-text">
+                        <span class="lineup-name"><span class="lineup-mark"><Icon Name="check" Size="16" /></span> <strong>@info.Name</strong></span>
+                        <span>@info.Tagline</span>
+                        <span class="lineup-bonus">+10% XP · @HomeRegion(info)</span>
+                    </span>
+                    <span class="lineup-scene">
+                        <Landscape Region="@info.HomeTrackSlug" />
+                        <Sprite Name="@Sprite.ForClass(info.Class)" Height="220" Class="lineup-figure" />
+                    </span>
                 </button>
             }
         </fieldset>
 
-        @if (error is not null)
-        {
-            <p class="form-error" role="alert">@error</p>
-        }
-
-        <button type="submit" class="btn btn-primary btn-lg" disabled="@busy">
-            <Icon Name="swords" Size="18" /> @T("Begin the adventure")
-        </button>
+        <div class="creation-name">
+            <label class="field">
+                <span>@T("Hero name")</span>
+                <InputText @bind-Value="name" maxlength="24" placeholder="@T("e.g. Ada")" class="input" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-lg" disabled="@busy">@T("Begin the adventure")</button>
+            @if (error is not null)
+            {
+                <p class="form-error" role="alert">@error</p>
+            }
+        </div>
     </EditForm>
 </section>
 

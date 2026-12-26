@@ -5,7 +5,14 @@
     @foreach (var toast in ToastService.Toasts)
     {
         <div class="toast toast-@toast.Kind.ToString().ToLowerInvariant() @(toast.Rarity is { } r ? $"rarity-{r.ToString().ToLowerInvariant()}" : null)" @key="toast.Id">
-            <span class="toast-icon"><Icon Name="@toast.Icon" Size="20" /></span>
+            @if (toast.Kind is ToastKind.Reward or ToastKind.Streak && Sprite.Exists(toast.Icon))
+            {
+                <Sprite Name="@toast.Icon" Height="38" Class="toast-prop" />
+            }
+            else
+            {
+                <span class="toast-icon"><Icon Name="@toast.Icon" Size="20" /></span>
+            }
             <div class="toast-body">
                 <strong>@toast.Title</strong>
                 <span>@toast.Message</span>
