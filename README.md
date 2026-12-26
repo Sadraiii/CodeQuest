@@ -10,7 +10,7 @@ Pick a hero class, journey through four regions, clear lesson trials, forge real
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
 ![SQLite](https://img.shields.io/badge/SQLite-EF%20Core%2010-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-293%20passing-34d399)
+![Tests](https://img.shields.io/badge/tests-303%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
 <img src="docs/images/dashboard.webp" alt="The CodeQuest dashboard: a mage walks a road through a forest towards a hydra, above today's quests, the next boss and all four paths" width="100%" />
