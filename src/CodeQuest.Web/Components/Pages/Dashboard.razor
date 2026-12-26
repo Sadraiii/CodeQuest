@@ -103,7 +103,7 @@ else
                         <a class="postcard" href="/learn#@track.Slug">
                             <div class="postcard-art"><Landscape Region="@track.Slug" /></div>
                             <div>
-                                <span class="postcard-title"><strong>@track.Name</strong> <span class="path-pct">@track.Percent%</span></span>
+                                <span class="postcard-title"><strong>@track.Name</strong> <span class="path-pct">@T("{0}%", track.Percent)</span></span>
                                 <span class="muted">@track.Region</span>
                             </div>
                             <span class="beads" role="img" aria-label="@T("{0} of {1} lessons cleared", track.LessonsCompleted, track.LessonCount)">

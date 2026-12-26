@@ -5,7 +5,7 @@ Formularer i Blazor starter med en `EditForm`, der er bundet til et **modelobjek
 ```razor
 <EditForm Model="hero" OnValidSubmit="Save" FormName="new-hero">
     <label>Navn <InputText @bind-Value="hero.Name" /></label>
-    <label>Level <InputNumber @bind-Value="hero.Level" /></label>
+    <label>Niveau <InputNumber @bind-Value="hero.Level" /></label>
     <button type="submit">Opret</button>
 </EditForm>
 

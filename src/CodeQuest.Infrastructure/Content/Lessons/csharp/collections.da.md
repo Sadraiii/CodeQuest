@@ -35,31 +35,31 @@ En **dictionary** knytter unikke nøgler til værdier og kan hurtigt slå op på
 ```csharp
 var prices = new Dictionary<string, int>
 {
-    ["sword"] = 50,
-    ["bow"] = 35,
+    ["sværd"] = 50,
+    ["bue"] = 35,
 };
 
-prices["axe"] = 45;                      // tilføj eller erstat
-Console.WriteLine(prices["sword"]);      // 50
+prices["økse"] = 45;                     // tilføj eller erstat
+Console.WriteLine(prices["sværd"]);      // 50
 
-if (prices.TryGetValue("shield", out var price))
+if (prices.TryGetValue("skjold", out var price))
 {
     Console.WriteLine(price);
 }
 else
 {
-    Console.WriteLine("Not for sale");
+    Console.WriteLine("Ikke til salg");
 }
 ```
 
-Hvis du læser en nøgle, der ikke findes, med indexeren (`prices["shield"]`), bliver der kastet en `KeyNotFoundException`. `TryGetValue` tjekker og læser i ét trin uden exceptions.
+Hvis du læser en nøgle, der ikke findes, med indexeren (`prices["skjold"]`), bliver der kastet en `KeyNotFoundException`. `TryGetValue` tjekker og læser i ét trin uden exceptions.
 
-?> Hvad sker der ved `prices.Add("sword", 60)`, når `"sword"` allerede findes som nøgle?
+?> Hvad sker der ved `prices.Add("sværd", 60)`, når `"sværd"` allerede findes som nøgle?
 - Prisen bliver 60
 - Ingenting: kaldet bliver ignoreret
 + Der bliver kastet en `ArgumentException`
-- Der bliver tilføjet endnu en `"sword"`
-hint: Sammenlign `Add` med indexeren `prices["sword"] = 60`.
+- Der bliver tilføjet endnu en `"sværd"`
+hint: Sammenlign `Add` med indexeren `prices["sværd"] = 60`.
 why: `Add` afviser nøgler, der allerede findes, og kaster en `ArgumentException`. Indexeren tilføjer eller erstatter, så brug den, når du vil overskrive.
 
 ## Vælg den rigtige collection

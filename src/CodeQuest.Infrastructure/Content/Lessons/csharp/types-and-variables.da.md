@@ -10,7 +10,7 @@ var ratio = 0.75;        // double
 var isBoss = false;      // bool
 ```
 
-`var` er stadig stærkt typet: `gold` er og bliver en `int`, og `gold = "lots";` kan ikke kompileres. `var` kræver en startværdi, så compileren kan finde ud af typen.
+`var` er stadig stærkt typet: `gold` er og bliver en `int`, og `gold = "masser";` kan ikke kompileres. `var` kræver en startværdi, så compileren kan finde ud af typen.
 
 ?> Hvad sker der ved `var score = 10;` efterfulgt af `score = 9.5;`?
 - `score` bliver en `double`
@@ -71,24 +71,24 @@ second[0] = 99;   // nu er first[0] også 99
 hint: Arrays er referencetyper. Hvor mange arrays findes der?
 why: `second = first` kopierer referencen, ikke arrayet. Begge navne peger på det samme array, så når du ændrer `second[0]`, ændrer du også `first[0]`.
 
-## Nullable reference types
+## Nullable referencetyper
 
-Projektskabelonerne slår **nullable reference types** til (`<Nullable>enable</Nullable>` i `.csproj`-filen). En almindelig `string` forventes aldrig at være `null`, og du tilføjer `?`, når `null` er tilladt:
+Projektskabelonerne slår **nullable referencetyper** (på engelsk *nullable reference types*) til (`<Nullable>enable</Nullable>` i `.csproj`-filen). En almindelig `string` forventes aldrig at være `null`, og du tilføjer `?`, når `null` er tilladt:
 
 ```csharp
 string name = "Ada";
 string? title = null;          // tilladt: må være null
 
 Console.WriteLine(title.Length);        // advarsel CS8602: kan være null
-Console.WriteLine(title?.Length);       // null-conditional: null i stedet for et crash
-Console.WriteLine(title ?? "No title"); // null-coalescing: reserveværdi
+Console.WriteLine(title?.Length);       // null-conditional: null i stedet for et nedbrud
+Console.WriteLine(title ?? "Ingen titel"); // null-coalescing: reserveværdi
 ```
 
-Det er **advarsler** fra compileren, ikke tjek under kørslen, men de fanger det mest almindelige .NET-crash, `NullReferenceException`, før dit program kører. Værdityper bruger også `?`: en `int?` kan være et tal eller `null`.
+Det er **advarsler** fra compileren, ikke tjek under kørslen, men de fanger det mest almindelige .NET-nedbrud, `NullReferenceException`, før dit program kører. Værdityper bruger også `?`: en `int?` kan være et tal eller `null`.
 
-?> Hvad giver `title ?? "Untitled"`, når `string? title = null;`?
+?> Hvad giver `title ?? "Uden titel"`, når `string? title = null;`?
 - `null`
-+ `"Untitled"`
++ `"Uden titel"`
 - En tom streng
 - Der bliver kastet en `NullReferenceException`
 hint: `??` giver dig højresiden i præcis én situation.

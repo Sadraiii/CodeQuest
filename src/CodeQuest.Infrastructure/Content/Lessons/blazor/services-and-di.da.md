@@ -80,7 +80,7 @@ Events fra en service kan komme på en anden tråd, så `InvokeAsync(StateHasCha
 ?> Hvad går galt, hvis komponenten aldrig afmelder sig `Player.Changed`?
 - Ingenting: Blazor afmelder automatisk
 + Servicen holder den nedlagte komponent i live og bliver ved med at kalde den
-- Appen kompilerer ikke
+- Appen kan ikke kompileres
 - `StateHasChanged` holder op med at virke overalt
 hint: Hvem har en reference til hvem efter `+=`?
 why: Eventet har en reference til komponentens metode. Hvis du ikke fjerner den, kan garbage collectoren ikke rydde komponenten op, og dens handler bliver ved med at køre, efter at komponenten er væk fra siden.

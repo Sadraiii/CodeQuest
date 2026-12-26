@@ -7,15 +7,15 @@ var health = 30;
 
 if (health <= 0)
 {
-    Console.WriteLine("Defeated");
+    Console.WriteLine("Besejret");
 }
 else if (health < 50)
 {
-    Console.WriteLine("Wounded");
+    Console.WriteLine("Såret");
 }
 else
 {
-    Console.WriteLine("Healthy");
+    Console.WriteLine("I topform");
 }
 ```
 
@@ -29,27 +29,27 @@ Kombinér betingelser med `&&` (og), `||` (eller) og `!` (ikke). `&&` og `||` **
 hint: Hvor streng er C# med, hvad der må stå i `if (...)`?
 why: C# kræver en betingelse af typen `bool` og konverterer ikke en `int`. Skriv `if (gold > 0)` i stedet.
 
-## switch expressions
+## switch-udtryk
 
-En **switch expression** vælger en værdi ud fra patterns (mønstre). Grenene bliver tjekket oppefra og ned, og `_` matcher alt:
+Et **switch-udtryk** (*switch expression*) vælger en værdi ud fra patterns (mønstre). Grenene bliver tjekket oppefra og ned, og `_` matcher alt:
 
 ```csharp
 var rank = level switch
 {
-    >= 50 => "Grandmaster",
-    >= 20 => "Expert",
-    >= 5  => "Adept",
-    _     => "Novice",
+    >= 50 => "Stormester",
+    >= 20 => "Ekspert",
+    >= 5  => "Kyndig",
+    _     => "Nybegynder",
 };
 ```
 
-`>= 50` er et **relational pattern**. Du kan kombinere patterns med `and`, `or` og `not`: `>= 1 and <= 4 => "Starter"`. Hvis ingen gren matcher under kørslen, bliver der kastet en exception, så slut af med `_`, medmindre du har dækket alle tilfælde.
+`>= 50` er et **relationelt pattern**. Du kan kombinere patterns med `and`, `or` og `not`: `>= 1 and <= 4 => "Begynder"`. Hvis ingen gren matcher under kørslen, bliver der kastet en exception, så slut af med `_`, medmindre du har dækket alle tilfælde.
 
 ?> Hvad er `rank` i eksemplet ovenfor, når `level = 20`?
-- `"Grandmaster"`
-+ `"Expert"`
-- `"Adept"`
-- `"Novice"`
+- `"Stormester"`
++ `"Ekspert"`
+- `"Kyndig"`
+- `"Nybegynder"`
 hint: Grenene bliver prøvet i rækkefølge, og det første match vinder.
 why: `20 >= 50` er falsk, `20 >= 20` er sand, så den anden gren matcher, og resten bliver aldrig tjekket.
 
@@ -62,24 +62,24 @@ object loot = 42;
 
 if (loot is int amount and > 0)
 {
-    Console.WriteLine($"Found {amount} gold");
+    Console.WriteLine($"Fandt {amount} guld");
 }
 
 var label = loot switch
 {
-    string name => $"Item: {name}",
-    int n => $"{n} gold",
-    null => "Nothing",
-    _ => "Something strange",
+    string name => $"Genstand: {name}",
+    int n => $"{n} guld",
+    null => "Ingenting",
+    _ => "Noget mærkeligt",
 };
 ```
 
 `loot is int amount` tjekker typen **og** erklærer `amount` som en `int`, når tjekket lykkes. `is null` og `is not null` er de tydeligste måder at teste for `null` på.
 
-?> Hvad indeholder `label`, når `loot` er `"Sword"`?
-+ `"Item: Sword"`
-- `"Sword gold"`
-- `"Something strange"`
-- `"Nothing"`
+?> Hvad indeholder `label`, når `loot` er `"Sværd"`?
++ `"Genstand: Sværd"`
+- `"Sværd guld"`
+- `"Noget mærkeligt"`
+- `"Ingenting"`
 hint: Hvilken gren har en type, der matcher en `string`?
-why: Den første gren er et type pattern for `string`. Den matcher og sætter `name` til `"Sword"`.
+why: Den første gren er et type pattern for `string`. Den matcher og sætter `name` til `"Sværd"`.

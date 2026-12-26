@@ -15,6 +15,12 @@ public static partial class Danish
     public static string? Find(string english) => all.Value.GetValueOrDefault(english);
 
     /// <summary>
+    /// An answer option in Danish. Looks only at the question texts: options are often code or program
+    /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
+    /// </summary>
+    public static string? FindAnswer(string english) => Questions.GetValueOrDefault(english);
+
+    /// <summary>
     /// Runs on first use, because the tables live in other partial files whose static initialisers may
     /// run later. Throws if two tables translate the same English text, so each text has one place.
     /// </summary>

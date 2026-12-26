@@ -4,7 +4,7 @@ Med **generics** kan du skrive en type eller metode én gang og bruge den med ma
 
 ```csharp
 var gems = new Chest<string>();
-gems.Put("Ruby");
+gems.Put("Rubin");
 string first = gems.Take(0);     // ingen cast nødvendig
 
 var coins = new Chest<int>();
@@ -38,7 +38,7 @@ Metoder kan have deres egne typeparametre. Compileren kan som regel **udlede** d
 static T Pick<T>(IReadOnlyList<T> options, Random random) =>
     options[random.Next(options.Count)];
 
-var loot = Pick(["Sword", "Bow", "Staff"], Random.Shared);  // T er string
+var loot = Pick(["Sværd", "Bue", "Stav"], Random.Shared);  // T er string
 var roll = Pick([1, 2, 3, 4, 5, 6], Random.Shared);          // T er int
 
 static void Swap<T>(ref T a, ref T b) => (a, b) = (b, a);
@@ -80,7 +80,7 @@ Uden `where T : IHasLevel` ville compileren ikke lade dig læse `i.Level`, for d
 
 ?> Hvilket kald kan ikke kompileres med `static T Largest<T>(T a, T b) where T : IComparable<T>`?
 - `Largest(3, 7)`
-- `Largest("ant", "bee")`
+- `Largest("bi", "myre")`
 + `Largest(new object(), new object())`
 - `Largest(2.5, 1.5)`
 hint: Hvilke af typerne implementerer `IComparable<T>`?

@@ -326,5 +326,5 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
     }
 
     internal static QuestionView ToQuestionView(Question question) =>
-        new(question.Id, T(question.Prompt), question.Code, [.. question.Options.Select(T)]);
+        new(question.Id, T(question.Prompt), question.Code, [.. question.Options.Select(TAnswer)]);
 }

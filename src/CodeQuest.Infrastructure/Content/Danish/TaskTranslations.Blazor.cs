@@ -26,7 +26,7 @@ public static partial class TaskTranslations
         ["blazor.data-binding"] = new(
             "Bundet hilsen",
             """
-            Med `@bind` sætter det, du skriver i et inputfelt, en property, og siden tegnes igen ud fra den.
+            Med `@bind` sætter det, du skriver i et inputfelt, en property, og siden renderes igen ud fra den.
             Efterlign det her: hver linje i inputtet er det, brugeren har skrevet indtil nu. Sæt `Name` til
             linjen, og udskriv så `Greeting`.
 
@@ -35,7 +35,7 @@ public static partial class TaskTranslations
             """,
             [
                 "Med en property med et backing field kan du ændre værdien, når den sættes: `set => name = value.Trim();`.",
-                "`Greeting` beregnes ud fra `Name`, hver gang du læser den, ligesom når markup tegnes igen.",
+                "`Greeting` beregnes ud fra `Name`, hver gang du læser den, ligesom når markup renderes igen.",
             ]),
 
         ["blazor.routing"] = new(

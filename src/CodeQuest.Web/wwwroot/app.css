@@ -845,10 +845,10 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 /* Not found, error and the unearned certificate: lost somewhere in a region */
 .subtabs + .banner { margin-top: -2rem; }
 .banner.lost { min-height: max(480px, calc(100vh - var(--topbar-height))); margin-bottom: -4.5rem; }
-.lost .banner-text { gap: 0.9rem; padding-top: clamp(1.75rem, 5vw, 3.5rem); }
-.lost p { max-width: 20rem; }
-.lost h1 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1; }
-.lost code { overflow-wrap: anywhere; }
+.banner.lost .banner-text { gap: 0.9rem; padding-top: clamp(1.75rem, 5vw, 3.5rem); }
+.banner.lost p { max-width: 20rem; }
+.banner.lost h1 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1; }
+.banner.lost code { overflow-wrap: anywhere; }
 .lost-figure { position: absolute; left: 52%; bottom: 14%; }
 
 @media (max-width: 1000px) {
@@ -883,8 +883,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .setting-hero .setting-body { width: 100%; }
     .setting-figure { height: 140px; margin-right: 0; }
     /* Words on the sky, the landscape below them */
-    .lost { grid-template-rows: 1fr auto; }
-    .lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
+    .banner.lost { grid-template-rows: 1fr auto; }
+    .banner.lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
     .lost-figure { left: 50%; bottom: 45px; translate: -50% 0; height: 170px; }
 }
 

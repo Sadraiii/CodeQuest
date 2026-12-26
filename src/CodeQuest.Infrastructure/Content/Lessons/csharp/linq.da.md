@@ -14,13 +14,13 @@ Console.WriteLine(string.Join(", ", top));         // 72!, 90!, 81!
 
 `s => s >= 60` er en **lambda**: en lille funktion, du skriver direkte i koden. Du kan kæde metoderne sammen, fordi hver af dem returnerer en ny sekvens. LINQ ændrer aldrig den oprindelige collection.
 
-?> Hvad indeholder `new[] { "bow", "sword", "axe" }.Where(w => w.Length == 3).Select(w => w.ToUpper())`?
-- `BOW, SWORD, AXE`
-+ `BOW, AXE`
-- `bow, axe`
-- `SWORD`
+?> Hvad indeholder `new[] { "bue", "sværd", "ske" }.Where(w => w.Length == 3).Select(w => w.ToUpper())`?
+- `BUE, SVÆRD, SKE`
++ `BUE, SKE`
+- `bue, ske`
+- `SVÆRD`
 hint: Filtrér først, og omform derefter det, der er tilbage.
-why: `Where` beholder ordene på tre bogstaver, `bow` og `axe`, og `Select` laver hvert af dem om til store bogstaver.
+why: `Where` beholder ordene på tre bogstaver, `bue` og `ske`, og `Select` laver hvert af dem om til store bogstaver.
 
 ## Sortering, beregninger og enkelte elementer
 
@@ -29,13 +29,13 @@ LINQ har metoder til at sortere, opsummere og finde enkelte elementer:
 ```csharp
 List<Hero> heroes =
 [
-    new("Ada", "Mage", 7), new("Linus", "Knight", 4), new("Grace", "Mage", 9),
+    new("Ada", "Magiker", 7), new("Linus", "Ridder", 4), new("Grace", "Magiker", 9),
 ];
 
 var byLevel = heroes.OrderByDescending(h => h.Level).Select(h => h.Name); // Grace, Ada, Linus
 int total = heroes.Sum(h => h.Level);            // 20
 double average = heroes.Average(h => h.Level);   // 6.666...
-bool anyKnight = heroes.Any(h => h.Class == "Knight");  // True
+bool anyKnight = heroes.Any(h => h.Class == "Ridder");  // True
 Hero? first = heroes.FirstOrDefault(h => h.Level > 10); // null: intet match
 
 record Hero(string Name, string Class, int Level);
@@ -43,13 +43,13 @@ record Hero(string Name, string Class, int Level);
 
 `First` kaster en exception, hvis intet matcher, mens `FirstOrDefault` i stedet returnerer standardværdien (her `null`). `Count()`, `Max()`, `Min()` og `All()` bruges på samme måde.
 
-?> Hvad returnerer `heroes.Count(h => h.Class == "Mage")` for listen ovenfor?
+?> Hvad returnerer `heroes.Count(h => h.Class == "Magiker")` for listen ovenfor?
 - 1
 + 2
 - 3
 - `True`
 hint: Når du giver `Count` en lambda, tæller den de elementer, der matcher.
-why: Ada og Grace har begge klassen `Mage`, så to elementer opfylder betingelsen.
+why: Ada og Grace har begge klassen `Magiker`, så to elementer opfylder betingelsen.
 
 ## GroupBy og deferred execution
 
@@ -58,7 +58,7 @@ why: Ada og Grace har begge klassen `Mage`, så to elementer opfylder betingelse
 ```csharp
 foreach (var group in heroes.GroupBy(h => h.Class))
 {
-    Console.WriteLine($"{group.Key}: {group.Count()}");   // Mage: 2, Knight: 1
+    Console.WriteLine($"{group.Key}: {group.Count()}");   // Magiker: 2, Ridder: 1
 }
 ```
 

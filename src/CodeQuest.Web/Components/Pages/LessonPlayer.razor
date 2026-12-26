@@ -29,7 +29,7 @@ else if (view is not null)
             <p class="lesson-facts">
                 <span>@T("Lesson {0}", lesson.Order)</span>
                 <span>@T(lesson.Difficulty)</span>
-                <span>@lesson.EstimatedMinutes min</span>
+                <span>@T("{0} min", lesson.EstimatedMinutes)</span>
                 <span>+@RewardRules.WithClassBonus(lesson.XpReward, trial.HomeTrack) XP</span>
                 @if (trial.HomeTrack) { <span>@T("Class bonus +10%")</span> }
             </p>

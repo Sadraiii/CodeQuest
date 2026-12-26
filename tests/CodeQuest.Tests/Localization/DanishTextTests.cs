@@ -118,10 +118,20 @@ public partial class DanishTextTests
     }
 
     [Fact]
+    public void Answers_that_are_program_output_are_not_translated()
+    {
+        using var danish = new UseLanguage("da");
+
+        Assert.Equal("Hej, Python", Lang.T("Hello, Python"));
+        Assert.Equal("Hello, Python", Lang.TAnswer("Hello, Python"));
+        Assert.Equal("Ingenting", Lang.TAnswer("Nothing"));
+    }
+
+    [Fact]
     public void The_Sage_speaks_Danish()
     {
         using var danish = new UseLanguage("da");
-        Assert.StartsWith("Hvad skal dit program skrive", Sage.Diagnose(null, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.StartsWith("Hvad skal dit program udskrive", Sage.Diagnose(null, CodeLanguage.Python), StringComparison.Ordinal);
     }
 
     /// <summary>

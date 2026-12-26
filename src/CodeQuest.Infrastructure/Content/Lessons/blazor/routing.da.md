@@ -5,7 +5,7 @@ En komponent bliver til en **side med sin egen rute**, når den har et `@page`-d
 ```razor
 @page "/quests"
 
-<h1>Opslagstavle med quests</h1>
+<h1>Opslagstavle med missioner</h1>
 ```
 
 En komponent kan have mere end ét `@page`-direktiv, for eksempel `@page "/profile"` og `@page "/character"`. Komponenter uden `@page` er ikke sider: dem renderer du kun inde i andre komponenter.
@@ -42,14 +42,14 @@ Skriv `{Name}` i skabelonen for at fange en del af URL'en i en parameter med sam
 - `""`
 - `null`, fordi den kræver `[SupplyParameterFromQuery]`
 hint: Hvilket segment i URL'en står på samme plads som `{Name}`?
-why: Routeren sammenligner segmenterne i rækkefølge. `{Name}` står på samme plads som `Grace`, så parameteren bliver sat til `"Grace"`. Værdier i query-strengen (`?name=...`) er en anden mekanisme.
+why: Routeren sammenligner segmenterne i rækkefølge. `{Name}` står på samme plads som `Grace`, så parameteren bliver sat til `"Grace"`. Værdier i query stringen (`?name=...`) er en anden mekanisme.
 
 ## Navigation
 
 Brug almindelige `<a href>`-links eller komponenten `NavLink`. Den tilføjer CSS-klassen `active`, når dens URL passer til den aktuelle side, og det er praktisk i menuer:
 
 ```razor
-<NavLink href="/quests">Quests</NavLink>
+<NavLink href="/quests">Missioner</NavLink>
 <NavLink href="/" Match="NavLinkMatch.All">Hjem</NavLink>
 ```
 

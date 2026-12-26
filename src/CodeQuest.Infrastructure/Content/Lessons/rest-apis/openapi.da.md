@@ -70,7 +70,7 @@ Gode beskrivelser gør dokumentet nyttigt:
 
 - Brug `TypedResults`, så svartyper og statuskoder er kendte.
 - Tilføj resuméer, beskrivelser og tags med `.WithSummary()`, `.WithDescription()` og `.WithTags()`.
-- Beskriv også fejl: En 400 med valideringsfejl er en del af kontrakten.
+- Beskriv også fejl: en 400 med valideringsfejl er en del af kontrakten.
 - Udstil kun dokumentet, hvor der er brug for det. Mange teams viser det kun i Development eller beskytter det.
 
 ?> Et endpoint returnerer `Results.Ok(hero)` fra en lambda uden angivet returtype. Hvad får OpenAPI at vide om svarets body?

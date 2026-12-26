@@ -16,7 +16,7 @@ else
     <nav class="course-nav" aria-label="@T("All paths")">
         @foreach (var track in tracks)
         {
-            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@track.Progress.Percent%</span></a>
+            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@T("{0}%", track.Progress.Percent)</span></a>
         }
     </nav>
 

@@ -5,7 +5,7 @@ En **dictionary** knytter nøgler (*keys*) til værdier (*values*). Du slår tin
 ```python
 hero = {"name": "Ada", "level": 5, "gold": 120}
 print(hero["name"])          # Ada
-hero["gold"] += 30           # opdater en værdi
+hero["gold"] += 30           # opdatér en værdi
 hero["title"] = "Hydratæmmer"  # tilføj en ny nøgle
 print(len(hero))             # 4
 print("level" in hero)       # True: `in` tjekker nøglerne
@@ -79,6 +79,6 @@ Et tomt set skrives `set()`, for `{}` er en tom **dictionary**.
 - `{"skov", "borg", "smedje"}`
 + `{"borg"}`
 - `{"skov", "smedje"}`
-- En fejl: Sets kan ikke kombineres
+- En fejl: sets kan ikke kombineres
 hint: `&` beholder det, der findes i begge sets.
 why: `&` giver fællesmængden, så kun `"borg"`, der findes i begge sets, er tilbage. `|` ville give alle tre.

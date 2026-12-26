@@ -72,4 +72,4 @@ Hold dine comprehensions korte. Kræver en af dem flere betingelser eller indlej
 + `{"a": "A", "b": "B"}`
 - `{"A": "a", "B": "b"}`
 hint: Det, der står før kolonet, er nøglen.
-why: Det er en dict comprehension: Hvert ord er en nøgle, og værdien er det samme ord med store bogstaver.
+why: Det er en dict comprehension: hvert ord er en nøgle, og værdien er det samme ord med store bogstaver.

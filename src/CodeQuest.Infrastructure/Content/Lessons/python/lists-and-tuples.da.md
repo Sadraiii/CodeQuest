@@ -1,6 +1,6 @@
 ## Lister
 
-En **liste** indeholder værdier i en bestemt rækkefølge mellem firkantede parenteser. Du bruger indeksering og slicing på samme måde som med strenge, men i modsætning til strenge er lister **mutable**: Du kan ændre dem direkte.
+En **liste** indeholder værdier i en bestemt rækkefølge mellem firkantede parenteser. Du bruger indeksering og slicing på samme måde som med strenge, men i modsætning til strenge er lister **mutable**: du kan ændre dem direkte.
 
 ```python
 party = ["Ada", "Linus"]
@@ -68,7 +68,7 @@ position = (3, 7)
 x, y = position              # udpakning
 print(f"x={x}, y={y}")
 
-hero = ("Ada", "Kodemager", 5)
+hero = ("Ada", "Kodetroldmand", 5)
 name, hero_class, level = hero
 
 a, b = 1, 2
@@ -81,6 +81,6 @@ a, b = b, a                  # byt om uden en midlertidig variabel
 - `a = 1`, `b = 2`
 + `a = 2`, `b = 1`
 - `a = 2`, `b = 2`
-- En fejl: Du skal bruge en midlertidig variabel
+- En fejl: du skal bruge en midlertidig variabel
 hint: Højre side bliver samlet til en tuple, før noget bliver tildelt.
 why: `b, a` bliver først til tuplen `(2, 1)`, som derefter bliver pakket ud i `a` og `b`. Derfor bytter værdierne plads.
