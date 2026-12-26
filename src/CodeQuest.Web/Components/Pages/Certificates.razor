@@ -12,39 +12,42 @@
 }
 else
 {
-    <div class="cert-grid">
+    <ul class="cert-list">
         @foreach (var c in certificates)
         {
-            <article class="card cert-card @(c.Earned ? "earned" : "locked")" style="--accent: @c.AccentColor">
-                <div class="cert-card-head">
-                    <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="44" />
-                    <div>
-                        <p class="eyebrow">@c.Region</p>
-                        <h2>@c.TrackName</h2>
-                    </div>
-                    @if (c.Earned) { <Sprite Name="star" Scale="3" Label="@T("Earned")" /> }
-                    else { <Sprite Name="lock" Scale="3" Label="@T("Not earned yet")" /> }
+            <li class="cert-row @(c.Earned ? "earned" : null)" data-region="@c.TrackSlug">
+                <div class="cert-art">
+                    <Landscape Region="@c.TrackSlug" />
+                    <Sprite Name="@Sprite.ForBoss(c.TrackSlug)" Height="104" Class="@(c.BossDefeated ? "cert-boss defeated" : "cert-boss")" />
                 </div>
-                <ul class="cert-checks">
-                    <li class="@(c.LessonsCleared >= c.LessonCount ? "met" : null)">
-                        <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "book-open")" Size="14" /> @T("Lessons cleared: {0} / {1}", c.LessonsCleared, c.LessonCount)
-                    </li>
-                    <li class="@(c.BossDefeated ? "met" : null)">
-                        <Icon Name="@(c.BossDefeated ? "check" : "skull")" Size="14" /> @(c.BossDefeated ? T("Boss defeated: {0}", c.BossName) : T("Boss to defeat: {0}", c.BossName ?? T("none")))
-                    </li>
-                    <li class="small muted"><Icon Name="code" Size="14" /> @T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</li>
-                </ul>
-                @if (c.Earned)
-                {
-                    <a class="btn btn-primary btn-sm" href="/certificates/@c.TrackSlug"><Icon Name="scroll" Size="14" /> @T("View certificate")</a>
-                }
-                else
-                {
-                    <ProgressBar Value="@Progress(c)" Color="@c.AccentColor" Label="@T("Progress to the certificate")" Class="thin" />
-                }
-            </article>
+                <div class="cert-about">
+                    <h2>@c.TrackName</h2>
+                    <p class="muted">@c.Region</p>
+                    <ul class="cert-checks">
+                        <li class="@(c.LessonsCleared >= c.LessonCount ? "met" : null)">
+                            <Icon Name="@(c.LessonsCleared >= c.LessonCount ? "check" : "circle")" Size="16" /> @T("Lessons cleared: {0} / {1}", c.LessonsCleared, c.LessonCount)
+                        </li>
+                        <li class="@(c.BossDefeated ? "met" : null)">
+                            <Icon Name="@(c.BossDefeated ? "check" : "circle")" Size="16" /> @(c.BossDefeated ? T("Boss defeated: {0}", c.BossName) : T("Boss to defeat: {0}", c.BossName ?? T("none")))
+                        </li>
+                    </ul>
+                </div>
+                <div class="cert-end">
+                    @if (c.Earned)
+                    {
+                        <span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Earned")</span>
+                        <a class="btn btn-ghost" href="/certificates/@c.TrackSlug" aria-label="@($"{T("View certificate")}: {c.TrackName}")">@T("View certificate")</a>
+                    }
+                    else
+                    {
+                        <span>@T("Not earned yet")</span>
+                        <ProgressBar Value="@Progress(c)" Label="@T("Progress to the certificate")" />
+                    }
+                    <span class="small muted">@T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</span>
+                </div>
+            </li>
         }
-    </div>
+    </ul>
 }
 
 @code {
