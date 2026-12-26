@@ -3,6 +3,7 @@ using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Progression;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -78,8 +79,8 @@ internal static class RewardEngine
             foreach (var achievement in earned)
             {
                 db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = nowUtc });
-                outcome.Add(new AchievementUnlocked(achievement.Name, achievement.Description, achievement.Icon, achievement.Rarity));
-                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", nowUtc, outcome);
+                outcome.Add(new AchievementUnlocked(T(achievement.Name), T(achievement.Description), achievement.Icon, achievement.Rarity));
+                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, T("Achievement: {0}", T(achievement.Name)), nowUtc, outcome);
             }
 
             await db.SaveChangesAsync(ct);
@@ -110,7 +111,7 @@ internal static class RewardEngine
         learner.TotalXp,
         learner.Gold,
         StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes),
-        learner.EquippedTitle?.Value,
+        learner.EquippedTitle is null ? null : T(learner.EquippedTitle.Value),
         learner.EquippedFrame?.Value,
         learner.Gems,
         learner.StreakFreezes);
@@ -161,8 +162,8 @@ internal static class RewardEngine
         var claims = await db.QuestClaims.AsNoTracking().Where(c => c.LearnerId == learner.Id).ToListAsync(ct);
 
         return quests.Select(q => new QuestStatusView(
-            q.Id, q.Title, q.Description, q.Story, q.Kind, q.Icon, q.XpReward, q.GoldReward,
-            QuestEvaluator.Progress(q, context), q.Target, q.Track?.Name,
+            q.Id, T(q.Title), T(q.Description), q.Story is null ? null : T(q.Story), q.Kind, q.Icon, q.XpReward, q.GoldReward,
+            QuestEvaluator.Progress(q, context), q.Target, q.Track is null ? null : T(q.Track.Name),
             IsClaimed(q, claims, today)))
             .ToList();
     }

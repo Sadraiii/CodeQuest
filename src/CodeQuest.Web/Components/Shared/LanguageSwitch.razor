@@ -1,0 +1,26 @@
+@* English | Dansk. Plain links to the language endpoint, so switching reloads the page in the new language. *@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<nav class="language-switch" aria-label="@T("Language")">
+    @foreach (var language in Lang.Supported)
+    {
+        var active = language.Code == Lang.Current;
+        <a class="language-option @(active ? "active" : null)" href="@LanguageEndpoint.Url(language.Code, ReturnUrl)"
+           hreflang="@language.Code" lang="@language.Code" title="@language.Name" aria-label="@language.Name"
+           aria-current="@(active ? "true" : null)">@(Compact ? language.Code.ToUpperInvariant() : language.Name)</a>
+    }
+</nav>
+
+@code {
+    /// <summary>Shows EN and DA instead of the full names, for the header.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

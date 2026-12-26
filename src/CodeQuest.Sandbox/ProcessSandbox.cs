@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using CodeQuest.Core.Coding;
+using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Sandbox;
 
@@ -50,12 +51,12 @@ internal sealed class ProcessSandbox(SandboxOptions options)
         {
             if (!child.Start())
             {
-                return Unavailable($"Couldn't start {Path.GetFileName(process.FileName)}.");
+                return Unavailable(T("Couldn't start {0}.", Path.GetFileName(process.FileName)));
             }
         }
         catch (Win32Exception ex)
         {
-            return Unavailable($"Couldn't start {Path.GetFileName(process.FileName)}: {ex.Message}");
+            return Unavailable(T("Couldn't start {0}: {1}", Path.GetFileName(process.FileName), ex.Message));
         }
 
         var output = new OutputCollector(options.MaxOutputChars);

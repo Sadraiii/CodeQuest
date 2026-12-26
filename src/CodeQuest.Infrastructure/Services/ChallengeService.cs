@@ -5,6 +5,7 @@ using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -45,7 +46,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
         if (progress.HintsRevealed >= challenge.Hints.Count) { return null; }
 
-        var hint = challenge.Hints[progress.HintsRevealed];
+        var hint = TaskTranslations.Localize(challenge).Hints[progress.HintsRevealed];
         progress.HintsRevealed++;
         await db.SaveChangesAsync(cancellationToken);
         return LessonContentParser.RenderInline(hint);
@@ -63,15 +64,15 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         {
             if (!spendGem)
             {
-                return GameResult.Fail($"Give it {ChallengeRules.FailuresBeforeSolution} real tries first, and use the hints.");
+                return GameResult.Fail(T("Give it {0} real tries first, and use the hints.", ChallengeRules.FailuresBeforeSolution));
             }
 
             if (learner.Gems < GemRules.SolutionPeekCost)
             {
-                return GameResult.Fail($"Peeking early costs {GemRules.SolutionPeekCost} gem.");
+                return GameResult.Fail(T("Peeking early costs {0} gem.", GemRules.SolutionPeekCost));
             }
 
-            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, $"Peeked at: {challenge.Title}", time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost);
+            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, T("Peeked at: {0}", TaskTranslations.Localize(challenge).Title), time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost);
         }
 
         progress.SolutionRevealed = true;
@@ -125,7 +126,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"{(LessonExerciseCatalog.Find(slug) is null ? "Challenge" : "Code task")}: {challenge.Title}", now, game,
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
                 gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems);
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
@@ -155,7 +156,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
     }
 
     private static ChallengeSummaryView Summary(Challenge c, Track track, bool completed, int order) =>
-        new(c.Slug, c.Title, c.Language, track.Slug, track.Name, track.AccentColor, c.Difficulty, c.XpReward, completed, order);
+        new(c.Slug, TaskTranslations.Localize(c).Title, c.Language, track.Slug, T(track.Name), track.AccentColor, c.Difficulty, c.XpReward, completed, order);
 
     private static int IndexOf(Challenge challenge)
     {
@@ -169,14 +170,15 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
     private static ChallengeView ToView(Challenge challenge, Track track, ChallengeProgress? progress, bool homeTrack)
     {
+        var text = TaskTranslations.Localize(challenge);
         var showSolution = progress?.SolutionRevealed == true || progress?.CompletedAtUtc is not null;
         return new ChallengeView(
             Summary(challenge, track, progress?.CompletedAtUtc is not null, IndexOf(challenge)),
-            LessonContentParser.RenderBlock(challenge.Description),
+            LessonContentParser.RenderBlock(text.Description),
             challenge.StarterCode,
             [.. challenge.Tests.Where(t => !t.Hidden)],
             challenge.Tests.Count(t => t.Hidden),
-            [.. challenge.Hints.Take(progress?.HintsRevealed ?? 0).Select(LessonContentParser.RenderInline)],
+            [.. text.Hints.Take(progress?.HintsRevealed ?? 0).Select(LessonContentParser.RenderInline)],
             challenge.Hints.Count,
             progress?.FailedSubmissions ?? 0,
             CanRevealSolution(progress),

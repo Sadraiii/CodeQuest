@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using CodeQuest.Core.Coding;
+using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Sandbox;
 
@@ -14,7 +15,7 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
     public async Task<RuntimeStatus> GetStatusAsync()
     {
         var (command, description) = await interpreter.Value;
-        return new RuntimeStatus(CodeLanguage.Python, command is not null, description);
+        return new RuntimeStatus(CodeLanguage.Python, command is not null, T(description));
     }
 
     public async Task<RunOutcome> RunAsync(string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
@@ -22,7 +23,7 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
         var (command, description) = await interpreter.Value;
         if (command is null)
         {
-            return new RunOutcome(RunStatus.Unavailable, [], [], description);
+            return new RunOutcome(RunStatus.Unavailable, [], [], T(description));
         }
 
         using var workspace = new ProcessSandbox.Workspace();
@@ -79,6 +80,7 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
             }
         }
 
+        // Cached for every language, so it is translated where it is shown.
         return (null, "Python 3 wasn't found. Install it from python.org (tick \"Add to PATH\" on Windows), or set Sandbox:PythonPath.");
     }
 

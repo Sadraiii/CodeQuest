@@ -1,3 +1,5 @@
+using CodeQuest.Core.Localization;
+
 namespace CodeQuest.Core.Progression;
 
 /// <summary>Where a learner stands within the level curve.</summary>
@@ -61,5 +63,5 @@ public static class LevelCalculator
     }
 
     public static string TitleFor(int level) =>
-        Ranks.Last(rank => level >= rank.MinLevel).Title;
+        Lang.T(Ranks.Last(rank => level >= rank.MinLevel).Title);
 }
