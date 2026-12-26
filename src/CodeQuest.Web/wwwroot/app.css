@@ -432,31 +432,132 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 
 /* ---------- Bosses and battle ---------- */
 
-.boss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1.5rem; }
-.boss-card { display: grid; gap: 0.6rem; align-content: start; }
-.boss-art { display: grid; place-items: center; width: 100px; height: 100px; color: #fff; background: var(--accent, var(--red)); border-radius: var(--round); }
-.status-locked .boss-art { background: var(--field-2); color: var(--text-faint); }
-.boss-art.large { width: 130px; height: 130px; }
-.boss-art.defeated { filter: grayscale(1); }
-.boss-epithet { font-weight: 700; color: var(--accent); }
-.boss-stats { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-weight: 700; }
-.boss-stats span { display: inline-flex; align-items: center; gap: 0.35rem; }
-.loot-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--text-muted); }
+/* The next boss to face, standing in its own region */
+.boss-poster { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 520px; overflow: hidden; background: var(--sky); color: var(--sky-ink); }
+/* Sunk a little, so the words stay on clear sky above the hills */
+.boss-poster > .landscape { position: absolute; inset: auto 0 -7vw; height: auto; aspect-ratio: 1200 / 520; }
+.content > .boss-poster:first-child { margin-top: -2.25rem; }
+.boss-poster-text { position: relative; z-index: 1; display: grid; align-content: start; justify-items: start; gap: 0.7rem; max-width: 33rem; padding-block: 1.75rem 11vw; }
+.boss-page-title { font-size: 1.2rem; font-weight: 700; letter-spacing: 0; }
+.boss-poster h2 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); font-weight: 800; line-height: 1; }
+.boss-figure { position: relative; max-width: 100%; }
+.boss-poster .boss-figure { align-self: end; margin: 0 1.5rem 14px 0; }
+.status-locked .boss-figure { filter: brightness(0) opacity(0.82); }
 
-.arena { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-.arena.hit { animation: shake 360ms ease-out; }
-.arena-boss { display: flex; align-items: center; gap: 1.25rem; flex: 1; min-width: min(100%, 260px); }
-.arena-boss-info { flex: 1; display: grid; gap: 0.5rem; }
-.hp-row { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; }
-.hp-row .progress { flex: 1; --bar-color: var(--red); }
-.arena-hero { display: grid; justify-items: end; gap: 0.4rem; }
-.hearts { display: flex; gap: 0.35rem; }
-.heart { color: var(--red); }
+.boss-facts { font-weight: 600; }
+.boss-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.1rem; margin-top: 0.4rem; }
+.boss-action .unlock-row { flex: 1 1 100%; max-width: 22rem; margin: 0; font-weight: 600; }
+.boss-poster .progress { background: rgb(0 0 0 / .2); --bar-color: currentColor; }
+.boss-rules { max-width: 68ch; margin: 2rem 0 2.25rem; font-size: 1.1rem; color: var(--text-muted); }
+
+.boss-list { display: grid; border-top: 2px solid var(--text); }
+.boss-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.25rem, 3.5vw, 3rem); align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--rule); }
+.boss-scene { position: relative; display: grid; justify-items: center; align-items: end; height: 290px; overflow: hidden; background: var(--sky); border-radius: var(--round); }
+.boss-scene > .landscape { position: absolute; inset: 0; }
+.boss-scene .boss-figure { margin-bottom: 10px; }
+.boss-row-text { display: grid; justify-items: start; gap: 0.5rem; }
+.boss-row-text h2 { font-size: 1.85rem; }
+.boss-epithet { font-weight: 700; color: var(--accent); }
+
+/* The fight: hero on the left, boss on the right, both standing on the region's ground */
+.arena { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 0.75rem clamp(1rem, 6vw, 6rem); min-height: 420px; padding-bottom: 14px; overflow: hidden; background: var(--sky); color: var(--sky-ink); }
+.content > .arena:first-child { margin-top: -2.25rem; }
+.arena > .landscape { position: absolute; inset: 0; }
+.arena .breadcrumb { position: relative; grid-column: 1 / -1; margin: 0; padding-top: 1rem; }
+.arena .breadcrumb a { min-height: 32px; color: inherit; }
+.arena .breadcrumb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.arena-side { position: relative; display: grid; grid-template-rows: auto 1fr; justify-items: center; align-items: end; gap: 0.75rem; min-width: 0; }
+.nameplate { align-self: start; display: grid; gap: 0.45rem; width: 100%; max-width: 24rem; padding: 0.7rem 1rem 0.8rem; color: var(--text); background: var(--bg); border-radius: var(--round-sm); }
+.arena-hero .nameplate { justify-self: start; width: fit-content; min-width: min(100%, 13rem); }
+.arena-boss .nameplate { justify-self: end; }
+.nameplate-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1.1; letter-spacing: 0; overflow-wrap: anywhere; }
+.arena-figure { max-width: 100%; }
+.hearts { display: flex; gap: 0.3rem; }
+.heart { display: inline-flex; color: var(--red); }
 .heart.lost { color: var(--field-2); }
+.hp-row { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 700; }
+/* One block per hit the boss can take */
+.hp-row .progress { flex: 1; height: 16px; border-radius: 4px; --bar-color: var(--red); --block: calc(100% / var(--hits)); -webkit-mask: linear-gradient(to right, transparent 3px, #000 3px) 0 0 / var(--block) 100%; mask: linear-gradient(to right, transparent 3px, #000 3px) 0 0 / var(--block) 100%; }
+.hp-row .progress-fill { border-radius: 0; }
+
+.hero-struck .arena-hero .arena-figure, .boss-struck .arena-boss .arena-figure { animation: shake 360ms ease-out; }
+.boss-struck .arena-hero .arena-figure { animation: lunge-right 360ms ease-out; }
+.hero-struck .arena-boss .arena-figure { animation: lunge-left 360ms ease-out; }
+.won .arena-boss .arena-figure, .lost .arena-hero .arena-figure { transform-origin: 50% 92%; filter: grayscale(1); }
+.won .arena-boss .arena-figure { transform: rotate(14deg); }
+.lost .arena-hero .arena-figure { transform: translateY(-12%) rotate(-78deg); }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-.battle-end { display: grid; justify-items: center; gap: 1rem; text-align: center; padding: 3rem 1.5rem; }
+@keyframes lunge-right { 40% { transform: translateX(34px) rotate(5deg); } }
+@keyframes lunge-left { 40% { transform: translateX(-34px) rotate(-3deg); } }
+
+.battle-question, .battle-end { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding-top: 2rem; }
+/* The verdict sits under the question, where it is seen without scrolling; on narrow screens it follows the answers */
+.battle-question { grid-template-rows: auto 1fr; }
+.battle-answers { grid-area: 1 / 2 / span 2; }
+.battle-ask, .battle-answers, .battle-verdict { display: grid; gap: 1rem; min-width: 0; }
+.battle-end-text { display: grid; gap: 0.8rem; }
 .battle-end h2 { font-size: 2.6rem; }
-.reward-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.5rem; font-weight: 700; }
+.battle-end .trial-actions { margin-top: 0.5rem; }
+.reward-list { display: grid; border-top: 2px solid var(--text); font-weight: 600; }
+.reward-list li { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+
+@media (max-width: 1100px) {
+    .boss-poster-text { max-width: 26rem; }
+    .battle-question, .battle-end { grid-template-columns: minmax(0, 1fr); }
+    .battle-answers { grid-area: auto; }
+}
+
+@media (max-width: 720px) {
+    /* The words take the sky and the boss stands below them */
+    .boss-poster { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .boss-poster > .landscape { bottom: 0; height: 240px; aspect-ratio: auto; }
+    .boss-poster-text { padding-bottom: 0; }
+    .boss-poster .boss-figure { justify-self: center; height: 220px; margin: 1rem 0 10px; }
+    .boss-row { grid-template-columns: minmax(0, 1fr); }
+    .boss-scene { height: 230px; }
+    .boss-scene .boss-figure { height: 175px; }
+    .arena { min-height: 330px; gap: 0.5rem 0.75rem; }
+    .arena .arena-side { justify-items: center; }
+    .nameplate { align-content: space-between; min-height: 100%; padding: 0.55rem 0.7rem 0.65rem; }
+    .nameplate-name { font-size: 1.08rem; }
+    .arena-hero .arena-figure { height: 130px; }
+    .arena-boss .arena-figure { height: 150px; }
+    .battle-question, .battle-end { padding-top: 1.5rem; }
+}
+
+/* ---------- Review ---------- */
+
+.review-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+/* The Sage holds up the card, on a field in its region's colours */
+.review-scene { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; min-height: 160px; padding: 0 1.25rem 6px 1.5rem; overflow: hidden; background: var(--sky); color: var(--sky-ink); border-radius: var(--round); }
+.review-scene::after { content: ""; position: absolute; inset: auto 0 0; height: 24px; background: var(--near); }
+.review-scene > * { position: relative; z-index: 1; }
+.review-scene .sprite { flex: none; }
+.review-scene-text { align-self: center; display: grid; gap: 0.3rem; min-width: 0; padding-block: 1.1rem 2rem; font-weight: 600; }
+.review-scene h2 { font-size: 1.85rem; }
+
+.review-done { position: relative; display: grid; min-height: 480px; overflow: hidden; background: var(--sky); color: var(--sky-ink); border-radius: var(--round); }
+.review-done > .landscape { position: absolute; inset: auto 0 0; height: auto; aspect-ratio: 1200 / 520; }
+.review-done-text { position: relative; z-index: 1; display: grid; align-content: start; justify-items: start; gap: 0.5rem; max-width: 27rem; padding: 1.6rem 1.5rem 0; font-weight: 500; }
+.review-done h2 { font-size: 2.2rem; }
+.review-done .btn { margin-top: 0.5rem; }
+.review-done-figures { position: relative; display: flex; align-self: end; justify-self: end; align-items: flex-end; gap: 0.5rem; padding: 0 1.5rem 10px; }
+
+.review-boxes { display: grid; gap: 0.25rem; }
+.review-boxes .section-head { margin-bottom: 0.5rem; }
+.box-list { display: grid; margin-bottom: 0.75rem; border-top: 2px solid var(--text); }
+.box-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); }
+.box-name { font-weight: 600; }
+.box-row .beads i.on { background: var(--text); }
+.box-count { text-align: right; font-size: 1.15rem; }
+
+@media (max-width: 560px) {
+    .review-scene { min-height: 130px; padding-inline: 1rem 0.6rem; }
+    .review-scene h2 { font-size: 1.5rem; }
+    .review-scene .sprite { height: 108px; }
+    .review-done { min-height: 440px; }
+    .review-done > .landscape { height: 230px; aspect-ratio: auto; }
+}
 
 /* ---------- Lessons, trials and checks ---------- */
 
@@ -468,7 +569,6 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 .trial-rules .icon { flex: none; margin-top: 4px; }
 .trial-card, .lesson-card, .review-card { display: grid; gap: 1.25rem; padding: 0; background: none; border-radius: 0; }
 .trial-card .card-header, .review-card .card-header { margin-bottom: 0; }
-.trial-card.battle-question { max-width: 50rem; }
 .trial-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .question-prompt { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
 
@@ -521,12 +621,6 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 
 .quick-check { display: grid; gap: 0.9rem; padding-top: 1.25rem; border-top: 2px solid var(--text); }
 .quick-check-label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--accent, var(--text)); }
-
-.review-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-.review-boxes { display: grid; gap: 0.75rem; }
-.box-list { display: grid; gap: 0.7rem; }
-.box-row { display: grid; grid-template-columns: 6.5rem 1fr 2rem; align-items: center; gap: 0.75rem; font-size: 0.96rem; }
-.box-count { text-align: right; font-size: 1.1rem; }
 
 /* ---------- Hero creation, character, armory, achievements, settings ---------- */
 

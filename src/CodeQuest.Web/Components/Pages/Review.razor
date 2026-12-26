@@ -15,14 +15,18 @@
 else
 {
     <div class="review-layout">
-        <section class="card review-card" aria-labelledby="review-title">
+        <section class="review-card" data-region="@card?.TrackSlug" aria-labelledby="review-title">
             @if (card is not null)
             {
-                <header class="card-header">
-                    <h2 id="review-title"><Icon Name="refresh" /> @T("Card {0} of {1}", position + 1, session.Due.Count)</h2>
-                    <span class="chip" style="--accent: @card.AccentColor"><TrackBadge Slug="@card.TrackSlug" Name="@card.TrackName" AccentColor="@card.AccentColor" Size="18" /> @card.LessonTitle</span>
+                <header class="review-scene">
+                    <div class="review-scene-text">
+                        <p>@card.TrackName</p>
+                        <h2 id="review-title">@card.LessonTitle</h2>
+                        <p>@T("Card {0} of {1}", position + 1, session.Due.Count)</p>
+                    </div>
+                    <Sprite Name="sage" Height="138" />
                 </header>
-                <ProgressBar Value="@((double)position / session.Due.Count)" Label="@T("Review progress")" />
+                <ProgressBar Value="@((double)position / session.Due.Count)" Label="@T("Review progress")" Class="thin" />
 
                 <p class="question-prompt">@card.Question.Prompt</p>
                 @if (card.Question.Code is { } snippet)
@@ -79,42 +83,52 @@ else
             }
             else
             {
-                <div class="empty-inline review-done">
-                    <Icon Name="@(reviewed > 0 ? "check-circle" : "refresh")" Size="40" />
-                    @if (reviewed > 0)
-                    {
-                        <h2 id="review-title">@T("Training complete")</h2>
-                        <p>@T(reviewed == 1 ? "You reviewed {0} card and got {1} right first time." : "You reviewed {0} cards and got {1} right first time.", reviewed, correct)</p>
-                    }
-                    else if (session.TotalCards == 0)
-                    {
-                        <h2 id="review-title">@T("No cards yet")</h2>
-                        <p>@T("Clear a lesson and its trial question becomes your first card.")</p>
-                    }
-                    else
-                    {
-                        <h2 id="review-title">@T("All caught up")</h2>
-                        <p>@T("Nothing is due today.")</p>
-                    }
-                    @if (session.NextDueOn is { } nextDue)
-                    {
-                        <p class="small muted">@T("Next card due {0}.", DueLabel(nextDue))</p>
-                    }
-                    <a class="btn btn-primary" href="/learn"><Icon Name="learn" Size="16" /> @T("Back to learning")</a>
+                <div class="review-done" data-region="@HomeRegion">
+                    <Landscape Region="@HomeRegion" />
+                    <div class="review-done-text">
+                        @if (reviewed > 0)
+                        {
+                            <h2 id="review-title">@T("Training complete")</h2>
+                            <p>@T(reviewed == 1 ? "You reviewed {0} card and got {1} right first time." : "You reviewed {0} cards and got {1} right first time.", reviewed, correct)</p>
+                        }
+                        else if (session.TotalCards == 0)
+                        {
+                            <h2 id="review-title">@T("No cards yet")</h2>
+                            <p>@T("Clear a lesson and its trial question becomes your first card.")</p>
+                        }
+                        else
+                        {
+                            <h2 id="review-title">@T("All caught up")</h2>
+                            <p>@T("Nothing is due today.")</p>
+                        }
+                        @if (session.NextDueOn is { } nextDue)
+                        {
+                            <p>@T("Next card due {0}.", DueLabel(nextDue))</p>
+                        }
+                        <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
+                    </div>
+                    <div class="review-done-figures">
+                        <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="190" />
+                        <Sprite Name="sage" Height="150" />
+                    </div>
                 </div>
             }
         </section>
 
-        <aside class="card review-boxes" aria-labelledby="boxes-title">
-            <h2 id="boxes-title" class="card-title"><Icon Name="layers" /> @T("Your deck")</h2>
-            <p class="small muted">@T(session.TotalCards == 1 ? "{0} card, {1} due today." : "{0} cards, {1} due today.", session.TotalCards, Math.Max(session.Due.Count - reviewed, 0))</p>
+        <aside class="review-boxes" aria-labelledby="boxes-title">
+            <header class="section-head">
+                <h2 id="boxes-title">@T("Your deck")</h2>
+                <span class="muted">@T(session.TotalCards == 1 ? "{0} card, {1} due today." : "{0} cards, {1} due today.", session.TotalCards, Math.Max(session.Due.Count - reviewed, 0))</span>
+            </header>
             <ol class="box-list">
                 @for (var b = 0; b < session.BoxCounts.Count; b++)
                 {
                     var count = session.BoxCounts[b];
                     <li class="box-row box-@(b + 1)">
                         <span class="box-name">@ReviewRules.BoxNames[b]</span>
-                        <ProgressBar Value="@(session.TotalCards == 0 ? 0 : (double)count / session.TotalCards)" Label="@(T("{0} cards", ReviewRules.BoxNames[b]))" />
+                        <span class="beads" aria-hidden="true">
+                            @for (var i = 0; i < count; i++) { <i class="on"></i> }
+                        </span>
                         <span class="box-count">@count</span>
                     </li>
                 }
@@ -192,6 +206,10 @@ else
             session = await Learning.GetReviewAsync();
         }
     }
+
+    /// <summary>The region behind the resting hero: the one their class comes from.</summary>
+    private string HomeRegion =>
+        Player.Hero is { Class: not HeroClass.None } hero ? HeroClasses.Get(hero.Class).HomeTrackSlug : "python";
 
     private string? OptionState(int index) =>
         solved && result?.CorrectIndex == index ? "correct"
