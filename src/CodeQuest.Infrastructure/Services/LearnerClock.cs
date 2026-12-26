@@ -8,8 +8,8 @@ internal static class LearnerClock
     /// <summary>The UTC instant at which the learner's current local day started.</summary>
     public static DateTime StartOfTodayUtc(TimeProvider time)
     {
-        var local = time.GetLocalNow();
-        var midnight = new DateTimeOffset(local.Date, local.Offset);
-        return midnight.UtcDateTime;
+        // The offset at midnight, not now: they differ on the days the clocks change.
+        var midnight = time.GetLocalNow().Date;
+        return new DateTimeOffset(midnight, time.LocalTimeZone.GetUtcOffset(midnight)).UtcDateTime;
     }
 }

@@ -32,11 +32,21 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
         var table = new List<LeagueEntry> { new(learner.DisplayName, "This week", current, IsYou: true) };
         if (past.Count > 0)
         {
+            var lastWeek = thisWeek.AddDays(-7);
             var best = past.MaxBy(w => w.Value);
-            table.Add(new("Last week's you", $"Week of {thisWeek.AddDays(-7):d MMM}", byWeek.GetValueOrDefault(thisWeek.AddDays(-7)), IsYou: false));
-            table.Add(new("Your best week", $"Week of {best.Key:d MMM}", best.Value, IsYou: false));
+            table.Add(new("Last week's you", $"Week of {lastWeek:d MMM}", byWeek.GetValueOrDefault(lastWeek), IsYou: false));
+
+            // The same week never races twice, and the average waits until there are four weeks to average.
+            if (best.Key != lastWeek)
+            {
+                table.Add(new("Your best week", $"Week of {best.Key:d MMM}", best.Value, IsYou: false));
+            }
+
             var recent = weeks.Take(weeks.Count - 1).TakeLast(4).ToList();
-            table.Add(new("Your 4-week average", "Recent form", recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
+            if (past.Min(w => w.Key) <= recent[0].Start)
+            {
+                table.Add(new("Your 4-week average", "Recent form", recent.Sum(w => w.Xp) / recent.Count, IsYou: false));
+            }
         }
 
         // Ties go to you: matching a ghost counts as catching it.

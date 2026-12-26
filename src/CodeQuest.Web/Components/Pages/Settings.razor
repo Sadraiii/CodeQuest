@@ -32,7 +32,7 @@
 
     <section class="card danger-zone">
         <header class="card-header"><h2><Icon Name="refresh" /> Start over</h2></header>
-        <p class="muted">Reset XP, gold, streak, lessons, loot, achievements and quest claims. Your hero's name and class stay. This can't be undone.</p>
+        <p class="muted">Reset XP, gold, gems, streak and freezes, lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone.</p>
         <label class="field">
             <span>Type <strong>RESET</strong> to confirm</span>
             <input class="input" @bind="confirm" @bind:event="oninput" autocomplete="off" />
@@ -61,7 +61,7 @@
         saved = false;
         var result = await Heroes.UpdateHeroAsync(name, heroClass);
         busy = false;
-        if (result.Success) { saved = true; await Player.RefreshAsync(); } else { Toasts.Error(result.Error!); }
+        if (result.Success) { saved = true; name = name.Trim(); await Player.RefreshAsync(); } else { Toasts.Error(result.Error!); }
     }
 
     private async Task ResetAsync()

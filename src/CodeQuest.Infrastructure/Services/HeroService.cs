@@ -61,6 +61,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var id = learner.Id;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         learner.EquippedTitleId = null;
         learner.EquippedFrameId = null;
@@ -83,6 +84,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await db.ReviewCards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChallengeProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return GameResult.Ok(GameOutcome.Empty);
     }
 

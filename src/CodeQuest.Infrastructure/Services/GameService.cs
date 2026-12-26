@@ -1,6 +1,7 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Progression;
 using CodeQuest.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -264,6 +265,10 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
 
         if (learner.StreakFreezes >= GemRules.MaxStreakFreezes) { return GameResult.Fail($"You can hold {GemRules.MaxStreakFreezes} streak freezes at most."); }
         if (learner.Gems < GemRules.StreakFreezeCost) { return GameResult.Fail($"A streak freeze costs {GemRules.StreakFreezeCost} gems."); }
+
+        // A freeze protects from now on. If the streak has already lapsed, it doesn't bring it back.
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, LearnerClock.Today(time), learner.StreakFreezes);
+        if (streak.State == StreakState.None) { learner.CurrentStreak = 0; }
 
         var outcome = new GameOutcome();
         learner.StreakFreezes++;

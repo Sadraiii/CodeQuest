@@ -55,7 +55,7 @@ public sealed class ToastService
     internal static Toast? ToToast(GameEvent gameEvent) => gameEvent switch
     {
         RewardGained r => new Toast(Guid.NewGuid(), ToastKind.Reward, Rewards(r.Xp, r.Gold, r.Gems), r.Reason, r.Gems > 0 && r.Xp == 0 ? "gem" : "star"),
-        StreakSaved f => new Toast(Guid.NewGuid(), ToastKind.Streak, "Streak saved", $"A streak freeze covered the day you missed. {f.FreezesLeft} left.", "flame"),
+        StreakSaved f => new Toast(Guid.NewGuid(), ToastKind.Streak, "Streak saved", $"{(f.FreezesUsed == 1 ? "A streak freeze covered the day" : $"{f.FreezesUsed} streak freezes covered the days")} you missed. {f.FreezesLeft} left.", "flame"),
         LeveledUp l => new Toast(Guid.NewGuid(), ToastKind.LevelUp, $"Level {l.Level}!", LevelUpMessage(l), "crown"),
         StreakExtended s => new Toast(Guid.NewGuid(), ToastKind.Streak, $"{s.Days}-day streak", "Your flame burns brighter.", "flame"),
         AchievementUnlocked a => new Toast(Guid.NewGuid(), ToastKind.Achievement, $"Achievement: {a.Name}", a.Description, a.Icon, a.Rarity),
@@ -63,7 +63,7 @@ public sealed class ToastService
         _ => null,
     };
 
-    private static string Rewards(int xp, int gold, int gems) => string.Join(" · ", new[]
+    internal static string Rewards(int xp, int gold, int gems) => string.Join(" · ", new[]
     {
         xp > 0 ? $"+{xp} XP" : null,
         gold > 0 ? $"+{gold} gold" : null,

@@ -84,7 +84,8 @@
 
     private void OnPlayerChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+    // Reload the hero as well: midnight may have passed, or another tab may have earned something.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Player.RefreshAsync);
 
     private static string StreakTitle(StreakInfo streak, int freezes) => streak.State switch
     {

@@ -27,7 +27,7 @@
             </div>
             <p class="muted small">Covers one day you miss, so your streak survives. Used up automatically the next time you practise.</p>
             <div class="item-actions">
-                <button class="btn btn-buy btn-sm" @onclick="BuyFreezeAsync"
+                <button class="btn btn-buy btn-sm" @onclick="e => BuyFreezeAsync(e)"
                         disabled="@(busy || (Player.Hero?.Gems ?? 0) < GemRules.StreakFreezeCost || (Player.Hero?.StreakFreezes ?? 0) >= GemRules.MaxStreakFreezes)">
                     <Sprite Name="gem" Scale="2" /> @GemRules.StreakFreezeCost
                 </button>
@@ -99,13 +99,18 @@ else
 
     protected override async Task OnInitializedAsync() => items = await Heroes.GetArmoryAsync();
 
-    private Task BuyAsync(ItemView item) => RunAsync(() => Heroes.BuyItemAsync(item.Id));
+    private Task BuyAsync(ItemView item) =>
+        items?.Any(i => i.Id == item.Id && i.Owned) == true ? Task.CompletedTask : RunAsync(() => Heroes.BuyItemAsync(item.Id));
     private Task EquipAsync(ItemView item) => RunAsync(() => Heroes.EquipItemAsync(item.Id));
     private Task UnequipAsync(ItemKind kind) => RunAsync(() => Heroes.UnequipAsync(kind));
-    private Task BuyFreezeAsync() => RunAsync(() => Game.BuyStreakFreezeAsync());
+
+    // Detail counts quick clicks in a row, so a double-click buys one freeze, not two.
+    private Task BuyFreezeAsync(MouseEventArgs e) => e.Detail > 1 ? Task.CompletedTask : RunAsync(() => Game.BuyStreakFreezeAsync());
 
     private async Task RunAsync(Func<Task<GameResult>> action)
     {
+        if (busy) { return; }
+
         busy = true;
         var result = await action();
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }

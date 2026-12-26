@@ -26,8 +26,8 @@ else
 
                 <div class="boss-stats">
                     <span title="Hits needed"><Icon Name="heart" Size="14" /> @boss.Hp HP</span>
-                    <span class="xp-text"><Icon Name="star" Size="14" /> +@boss.XpReward XP</span>
-                    <span class="gold-text"><Icon Name="coin" Size="14" /> +@boss.GoldReward</span>
+                    <span class="xp-text"><Icon Name="star" Size="14" /> +@boss.NextXpReward XP</span>
+                    <span class="gold-text"><Icon Name="coin" Size="14" /> +@boss.NextGoldReward</span>
                 </div>
                 @if (boss.LootName is not null)
                 {
