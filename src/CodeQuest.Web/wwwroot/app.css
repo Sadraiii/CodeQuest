@@ -547,8 +547,7 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 .creation { padding-top: 1rem; }
 .content-home .creation { padding-top: 2.25rem; }
 .lineup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 1.75rem; padding: 0; border: 0; }
-.lineup-hero { display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--sky-ink); background: var(--sky); border: 0; cursor: pointer; }
-.lineup-hero { position: relative; }
+.lineup-hero { position: relative; display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 0; font: inherit; text-align: left; color: var(--sky-ink); background: var(--sky); border: 0; cursor: pointer; }
 .lineup-hero:focus-visible { outline: none; border-radius: 0; }
 .lineup-hero:focus-visible::before { content: ""; position: absolute; z-index: 1; inset: 14px; border: 4px dashed var(--sky-ink); pointer-events: none; }
 .lineup-text { display: grid; align-content: start; gap: 0.35rem; padding: 1.4rem 1.4rem 0.5rem; line-height: 1.4; }
@@ -608,7 +607,7 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 .plaque::before { left: 18%; }
 .plaque::after { right: 18%; }
 .unpainted .plaque { color: var(--text-muted); background: var(--field-2); }
-.unpainted .good-guard { filter: brightness(0) opacity(0.4); }
+.unpainted .good-guard { filter: grayscale(1) opacity(0.4); }
 .good-text { display: grid; align-content: start; justify-items: start; gap: 0.15rem; padding: 0.8rem 1rem 0.6rem 0; }
 .good-action { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; min-height: 44px; padding-right: 1rem; }
 .btn:disabled .sprite { opacity: 0.5; }
@@ -652,7 +651,7 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
 
 /* Not found, error and the unearned certificate: lost somewhere in a region */
 .subtabs + .banner { margin-top: -2rem; }
-.lost { min-height: max(480px, calc(100vh - var(--topbar-height))); margin-bottom: -4.5rem; }
+.banner.lost { min-height: max(480px, calc(100vh - var(--topbar-height))); margin-bottom: -4.5rem; }
 .lost .banner-text { gap: 0.9rem; padding-top: clamp(1.75rem, 5vw, 3.5rem); }
 .lost p { max-width: 20rem; }
 .lost h1 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1; }
@@ -687,8 +686,13 @@ a.lesson-item:not([aria-disabled="true"]):hover strong { text-decoration: underl
     .to-earn { grid-template-columns: 44px minmax(0, 1fr); }
     .to-earn .progress { grid-column: 2; grid-row: auto; }
     .to-earn-reward { grid-column: 2; text-align: left; }
-    .setting-figure { height: 150px; margin-right: 0; }
-    .lost-figure { left: 50%; translate: -50% 0; height: 170px; }
+    .setting-hero { flex-direction: column-reverse; align-items: start; }
+    .setting-hero .setting-body { width: 100%; }
+    .setting-figure { height: 140px; margin-right: 0; }
+    /* Words on the sky, the landscape below them */
+    .lost { grid-template-rows: 1fr auto; }
+    .lost > .landscape { position: static; order: 2; width: 100vw; height: 330px; margin-inline: calc(-1 * var(--gutter)); }
+    .lost-figure { left: 50%; bottom: 45px; translate: -50% 0; height: 170px; }
 }
 
 /* ---------- Toasts ---------- */
@@ -837,7 +841,7 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
 .cert-end .small { font-weight: 400; }
 
 /* The certificate is paper: light in both themes */
-.certificate { color-scheme: light; position: relative; max-width: 860px; margin: 0 auto; overflow: hidden; background: #f3f3ee; color: #1c1a17; border-radius: var(--round); }
+article.certificate { padding: 0; color-scheme: light; position: relative; max-width: 860px; margin: 0 auto; overflow: hidden; background: #f3f3ee; color: #1c1a17; border-radius: var(--round); }
 .certificate-art { position: relative; height: 290px; overflow: hidden; }
 .certificate-hero { position: absolute; left: 13%; bottom: 40px; }
 .certificate-text { display: grid; justify-items: start; gap: 0.25rem; padding: 2rem clamp(1.25rem, 6vw, 3.5rem) 2.5rem; font-size: 1.1rem; }
@@ -854,11 +858,13 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
 
 @media (max-width: 1000px) {
     .cert-row { grid-template-columns: 200px minmax(0, 1fr); }
+    .cert-art { grid-row: span 2; align-self: start; }
     .cert-end { grid-column: 2; }
 }
 
 @media (max-width: 700px) {
     .cert-row { grid-template-columns: minmax(0, 1fr); }
+    .cert-art { grid-row: auto; }
     .cert-end { grid-column: 1; }
     .certificate-art { height: 210px; }
     .certificate-hero { left: 8%; bottom: 28px; height: 130px; }
@@ -868,7 +874,7 @@ kbd { display: inline-block; padding: 0.05rem 0.4rem; font-family: var(--font-mo
 @media print {
     .topbar, .subtabs, .no-print, .toast-stack { display: none !important; }
     .content { padding: 0; }
-    .certificate { max-width: none; background: #fff; border-radius: 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    article.certificate { max-width: none; background: #fff; border-radius: 0; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
 /* ---------- Blazor framework UI ---------- */
