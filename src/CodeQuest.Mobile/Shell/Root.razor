@@ -1,0 +1,94 @@
+@namespace CodeQuest.Mobile.Shell
+@using CodeQuest.Core.Coding
+@using CodeQuest.Core.Localization
+@using static CodeQuest.Core.Localization.Lang
+@using CodeQuest.Core.Tracks
+@using CodeQuest.Mobile.Services
+@using CodeQuest.Web.Components.Shared
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject AppDatabase Database
+@inject IAppShell Phone
+@inject IJSRuntime JS
+@inject ICodeRunner Runner
+@inject ITrackService Tracks
+@inject SelfTest Test
+
+@* What App.razor is on the web: the art sheet and the router, once the database is ready. *@
+@if (ready)
+{
+    <ArtSheet />
+    <MobileRoutes />
+}
+else
+{
+    <div class="loading" role="status">
+        @(failure is null ? T("Loading your adventure…") : T("CodeQuest couldn't open its database. Close the app and open it again."))
+        @if (failure is not null) { <p class="small muted">@failure</p> }
+    </div>
+}
+
+@code {
+    private static bool tested; // the language switch reloads the page; test only once per launch
+
+    private bool ready;
+    private bool started;
+    private string? failure;
+    private DotNetObjectReference<Root>? self;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await Database.Ready;
+            ready = true;
+        }
+#pragma warning disable CA1031 // shown to the user instead of a blank screen
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            failure = error.Message;
+            Console.WriteLine(error);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("codeQuestMobile.init", self, Lang.Current);
+        }
+
+        if (started || (!ready && failure is null)) { return; }
+        started = true;
+
+        if (SelfTest.Requested && !tested)
+        {
+            tested = true;
+            Test.Start();
+            if (ready)
+            {
+                await Test.RunAsync(Runner, Tracks);
+            }
+            else
+            {
+                Test.Fail("database", failure!);
+                Test.Done();
+            }
+        }
+        else if (ready)
+        {
+            // Lessons ask whether code can run before they show, so start the runtimes now.
+            _ = Runner.GetRuntimesAsync();
+        }
+    }
+
+    [JSInvokable]
+    public void ThemeChanged(string theme) => Phone.Theme = theme;
+
+    [JSInvokable]
+    public void PrintPage() => Phone.PrintPage();
+
+    public void Dispose() => self?.Dispose();
+}

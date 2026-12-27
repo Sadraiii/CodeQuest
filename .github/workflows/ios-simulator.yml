@@ -1,0 +1,90 @@
+name: iOS simulator
+
+# Builds the iPhone app, runs its self-test in a simulator and compiles a device build.
+# Uses no secrets, so it is safe to run on pull requests from forks.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'src/**'
+      - 'tools/**'
+      - 'global.json'
+      - 'Directory.Build.props'
+      - '.github/workflows/ios-simulator.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_ID: com.sadraiii.codequest
+  PROJECT: src/CodeQuest.Mobile
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  simulator:
+    name: Simulator self-test
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.405
+      - name: Set up Xcode, workloads and bundled runtimes
+        run: bash tools/mobile/setup.sh
+      - name: Build for the simulator
+        run: |
+          mkdir -p artifacts/ios-simulator
+          dotnet build "$PROJECT" -f net10.0-ios -c Debug -r iossimulator-arm64 \
+            -bl:artifacts/ios-simulator/build.binlog
+      - name: Run the self-test
+        run: |
+          app=$(find "$PROJECT/bin/Debug/net10.0-ios/iossimulator-arm64" -maxdepth 1 -name '*.app' | head -n 1)
+          bash tools/mobile/simulator-selftest.sh "$app" "$BUNDLE_ID" artifacts/ios-simulator
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator
+          path: artifacts/ios-simulator
+          if-no-files-found: warn
+          retention-days: 14
+
+  device:
+    name: Release device build (unsigned)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.405
+      - name: Set up Xcode, workloads and bundled runtimes
+        run: bash tools/mobile/setup.sh
+      # Trimming and AOT only happen in this kind of build, the one TestFlight gets.
+      - name: Build Release for ios-arm64
+        run: |
+          dotnet build "$PROJECT" -f net10.0-ios -c Release -r ios-arm64 \
+            -p:EnableCodeSigning=false -p:_RequireCodeSigning=false \
+            -bl:device.binlog
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-device-binlog
+          path: device.binlog
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,96 @@
+name: iOS TestFlight
+
+# Signs the app and uploads it to TestFlight. Started by hand only (never by a push or
+# a pull request), so code from a fork can never reach the signing secrets.
+# Setup: docs/iphone.md
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: com.sadraiii.codequest
+  PROJECT: src/CodeQuest.Mobile
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  testflight:
+    name: Build, sign, upload
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Check that the secrets are there
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_DIST_KEY: ${{ secrets.IOS_DIST_KEY }}
+        run: |
+          missing=0
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 IOS_DIST_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret $name (see docs/iphone.md)"
+              missing=1
+            fi
+          done
+          exit $missing
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.405
+      - name: Set up Xcode, workloads and bundled runtimes
+        run: bash tools/mobile/setup.sh
+      - name: Prepare certificate and profile
+        id: signing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_DIST_KEY: ${{ secrets.IOS_DIST_KEY }}
+          SIGNING_DIR: ${{ runner.temp }}/signing
+        run: python3 -I tools/mobile/asc_signing.py
+      - name: Build the signed .ipa
+        env:
+          CODESIGN_KEY: ${{ steps.signing.outputs.codesign_key }}
+          PROFILE_NAME: ${{ steps.signing.outputs.profile_name }}
+          # Apple refuses a build number it has already seen; this one only goes up.
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          dotnet publish "$PROJECT" -f net10.0-ios -c Release -r ios-arm64 \
+            -p:ArchiveOnBuild=true \
+            -p:ApplicationVersion="$BUILD_NUMBER" \
+            -p:CodesignKey="$CODESIGN_KEY" \
+            -p:CodesignProvision="$PROFILE_NAME"
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SIGNING_DIR: ${{ runner.temp }}/signing
+        run: |
+          ipa=$(find "$PROJECT/bin/Release/net10.0-ios/ios-arm64/publish" -name '*.ipa' | head -n 1)
+          [ -n "$ipa" ] || { echo "::error::The build produced no .ipa"; exit 1; }
+          # altool looks for the key by this name in this folder.
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          cp "$SIGNING_DIR/asc.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          xcrun altool --upload-app -f "$ipa" -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee upload.log
+          if grep -qE 'UPLOAD FAILED|ERROR ITMS' upload.log; then
+            echo "::error::Apple rejected the upload; the reason is in the log above."
+            exit 1
+          fi
+      - name: Remove keys from the runner
+        if: always()
+        env:
+          SIGNING_DIR: ${{ runner.temp }}/signing
+        run: |
+          security delete-keychain "$SIGNING_DIR/signing.keychain-db" 2>/dev/null || true
+          rm -rf "$SIGNING_DIR" "$HOME/.appstoreconnect/private_keys"

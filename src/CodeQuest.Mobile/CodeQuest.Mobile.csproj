@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The iPhone app. Not in CodeQuest.slnx: it only builds on a Mac with the maui-ios workload. See README.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <!-- The linked web components keep the namespaces they have in the web app. -->
+    <RootNamespace>CodeQuest.Web</RootNamespace>
+
+    <ApplicationTitle>CodeQuest</ApplicationTitle>
+    <ApplicationId Condition="'$(ApplicationId)' == ''">com.sadraiii.codequest</ApplicationId>
+    <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">1.0</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+    <!-- app.css uses light-dark(), which needs the WebKit of iOS 17.5. -->
+    <SupportedOSPlatformVersion>17.5</SupportedOSPlatformVersion>
+
+    <!-- EF Core builds its model and queries at run time, which iOS only allows with the interpreter. -->
+    <UseInterpreter>true</UseInterpreter>
+    <!-- JavaScript interop serializes with reflection. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Danish dates and numbers need real culture data. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+
+    <!-- Trim warnings from EF Core and friends; what they warn about is rooted below. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <Import Project="LinkedWeb.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeQuest.Core\CodeQuest.Core.csproj" />
+    <ProjectReference Include="..\CodeQuest.Infrastructure\CodeQuest.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <!-- Found by reflection, so the trimmer must leave them whole. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="CodeQuest.Mobile" />
+    <TrimmerRootAssembly Include="CodeQuest.Core" />
+    <TrimmerRootAssembly Include="CodeQuest.Infrastructure" />
+    <TrimmerRootAssembly Include="Markdig" />
+    <TrimmerRootAssembly Include="Microsoft.Data.Sqlite" />
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore" />
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore.Relational" />
+    <TrimmerRootAssembly Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <!-- The web app's styles, fonts and scripts, served to the web view from the same paths. -->
+  <ItemGroup>
+    <MauiAsset Include="$(CodeQuestWeb)wwwroot/**/*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="$(CodeQuestWeb)wwwroot/favicon.svg" ForegroundScale="0.7" Color="#f5c433" />
+    <MauiSplashScreen Include="$(CodeQuestWeb)wwwroot/favicon.svg" Link="splash.svg" Color="#f5c433" BaseSize="128,128" />
+    <BundleResource Include="Platforms\iOS\PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+  </ItemGroup>
+
+  <!-- The two language runtimes are downloaded and built, not committed. An app without them can't run code. -->
+  <Target Name="CheckCodeRunners" BeforeTargets="BeforeBuild" Condition="'$(SkipRunnerCheck)' != 'true'">
+    <Error Condition="!Exists('wwwroot/runner/python/pyodide/pyodide.asm.wasm')"
+           Text="The Python runtime is missing. Run tools/mobile/fetch-pyodide.sh, then build again." />
+    <Error Condition="!Exists('wwwroot/runner/csharp/codequest-csharp.js') Or !Exists('wwwroot/runner/csharp/_framework/dotnet.js')"
+           Text="The C# runner is missing. Run tools/runner-tests/csharp/publish.sh src/CodeQuest.Mobile/wwwroot/runner/csharp, then build again." />
+  </Target>
+
+</Project>
