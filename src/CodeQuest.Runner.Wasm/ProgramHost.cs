@@ -12,11 +12,24 @@ internal static partial class ProgramHost
     /// <summary>What a shell reports for an unhandled .NET exception on Linux (SIGABRT).</summary>
     private const int CrashExitCode = 134;
 
+    private const string WorkFolder = "/tmp/codequest-run";
+
+    /// <summary>Retaining more than this after a run means the next one needs a fresh runtime.</summary>
+    private const long RecycleAfterBytes = 32 * 1024 * 1024;
+
+    private static readonly Dictionary<string, string> BaseEnvironment = ReadEnvironment();
+    private static long? baselineBytes;
+
     public static CompiledProgram? Current { get; set; }
 
     public static async Task<RunReply> RunAsync(string stdin)
     {
         var program = Current ?? throw new InvalidOperationException("Nothing has been compiled.");
+
+        ResetProcess();
+
+        // Assemblies are never unloaded, so whatever their static fields hold stays allocated.
+        baselineBytes ??= GC.GetTotalMemory(forceFullCollection: true);
 
         // Loading the bytes again gives a new assembly, so the program's static fields start over.
         var assembly = Assembly.Load(program.Assembly, program.Symbols);
@@ -28,6 +41,12 @@ internal static partial class ProgramHost
 #pragma warning restore CA1416
         Console.SetOut(stdout);
         Console.SetError(stderr);
+
+        // Present only if the program uses a redirected Console member. Its standard streams must reach the
+        // real output even after the program calls Console.SetOut.
+        var shim = assembly.GetType(Compiler.ShimName);
+        shim?.GetField("Output")!.SetValue(null, stdout);
+        shim?.GetField("Errors")!.SetValue(null, stderr);
         Environment.ExitCode = 0;
         CultureInfo.DefaultThreadCurrentCulture = null;
         CultureInfo.DefaultThreadCurrentUICulture = null;
@@ -70,10 +89,38 @@ internal static partial class ProgramHost
         }
 
         // Anything the program left running must not write into the next run.
-        var dirty = Timer.ActiveCount > 0 || ThreadPool.PendingWorkItemCount > 0;
+        var dirty = Timer.ActiveCount > 0 || ThreadPool.PendingWorkItemCount > 0
+            || status == RunStatus.MemoryLimit
+            || GC.GetTotalMemory(forceFullCollection: true) - baselineBytes > RecycleAfterBytes;
         stdout.Close();
         stderr.Close();
         return new RunReply(status.ToString(), exitCode, diagnostics, dirty);
+    }
+
+    private static Dictionary<string, string> ReadEnvironment() =>
+        Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
+            .ToDictionary(e => (string)e.Key, e => (string?)e.Value ?? "", StringComparer.Ordinal);
+
+    /// <summary>Gives the next program the environment variables and the empty folder a new process would have.</summary>
+    private static void ResetProcess()
+    {
+        foreach (var name in ReadEnvironment().Keys.Where(n => !BaseEnvironment.ContainsKey(n)))
+        {
+            Environment.SetEnvironmentVariable(name, null);
+        }
+
+        foreach (var (name, value) in BaseEnvironment)
+        {
+            Environment.SetEnvironmentVariable(name, value);
+        }
+
+        var folder = Directory.CreateDirectory(WorkFolder);
+        Directory.SetCurrentDirectory(WorkFolder);
+        foreach (var entry in folder.EnumerateFileSystemInfos().ToList())
+        {
+            if (entry is DirectoryInfo directory) { directory.Delete(recursive: true); }
+            else { entry.Delete(); }
+        }
     }
 
     /// <summary>The exception as the desktop runtime prints it, with "Program.cs:line N" on the learner's frames.</summary>
@@ -104,6 +151,7 @@ internal static partial class ProgramHost
     private sealed class HostWriter(bool isError) : TextWriter
     {
         private bool closed;
+        private char? held; // first half of a surrogate pair, waiting for the second
 
         public override Encoding Encoding => Encoding.UTF8;
 
@@ -117,11 +165,22 @@ internal static partial class ProgramHost
 
         public override void WriteLine(string? value) => Send(value + NewLine);
 
-        public override void Close() => closed = true;
+        public override void Close()
+        {
+            if (held is { } half && !closed) { RunnerExports.Output(half.ToString(), isError); }
+            held = null;
+            closed = true;
+        }
 
         private void Send(string? text)
         {
-            if (!closed && !string.IsNullOrEmpty(text)) { RunnerExports.Output(text, isError); }
+            if (closed || string.IsNullOrEmpty(text)) { return; }
+
+            text = held + text;
+            held = char.IsHighSurrogate(text[^1]) ? text[^1] : null;
+            if (held is not null) { text = text[..^1]; }
+
+            if (text.Length > 0) { RunnerExports.Output(text, isError); }
         }
     }
 }

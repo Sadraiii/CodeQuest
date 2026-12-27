@@ -38,6 +38,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+    <!-- Pinned: the version the web view brings in (10.0.0) has a known vulnerability, GHSA-rqwp-67g9-2w53. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Found by reflection, so the trimmer must leave them whole. -->

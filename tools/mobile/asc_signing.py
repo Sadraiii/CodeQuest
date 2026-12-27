@@ -11,7 +11,8 @@ The private key stays the same from run to run (it is a secret), so the certific
 is created once and then reused. Nothing is ever revoked.
 
 Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, IOS_DIST_KEY, BUNDLE_ID, SIGNING_DIR.
-Secrets and API payloads are never printed.
+Secrets and API payloads are never printed; the signing identity (a person's name and team id)
+is masked in the Actions log. The key files are deleted before this script ends.
 """
 
 import base64
@@ -41,7 +42,7 @@ def fail(message):
 def env(name):
     value = os.environ.get(name, "").strip()
     if not value:
-        fail(f"{name} is empty. Add the repository secret (see docs/iphone.md).")
+        fail(f"{name} is empty. Add the environment secret (see docs/iphone.md).")
     return value
 
 
@@ -221,6 +222,14 @@ def import_into_keychain(key_path, certificate_der, work):
     return match[1]
 
 
+def identity_masks(identity):
+    """The strings to hide in the log: the identity, the part naming the person or company, and the team id."""
+    owner = identity.partition(": ")[2]
+    team = re.search(r"\(([A-Z0-9]+)\)$", owner)
+    name = owner[: team.start()].strip() if team else ""
+    return [part for part in (identity, owner, name, team[1] if team else "") if part]
+
+
 def main():
     work = pathlib.Path(env("SIGNING_DIR"))
     work.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -231,11 +240,20 @@ def main():
 
     # Secrets pasted on Windows arrive with CRLF line endings.
     p8_path = work / "asc.p8"
-    write_private(p8_path, (env("ASC_KEY_P8").replace("\r", "") + "\n").encode())
+    key_path = work / "dist.key"
+    try:
+        write_private(p8_path, (env("ASC_KEY_P8").replace("\r", "") + "\n").encode())
+        sign(work, p8_path, key_path, bundle_id, key_id)
+    finally:
+        # Certificate and key are in the keychain by now; the upload step writes its own copy of the API key.
+        for path in (p8_path, key_path, work / "dist.p12"):
+            path.unlink(missing_ok=True)
+
+
+def sign(work, p8_path, key_path, bundle_id, key_id):
     dist_key = env("IOS_DIST_KEY").replace("\r", "") + "\n"
     if "BEGIN OPENSSH PRIVATE KEY" in dist_key:
         fail("IOS_DIST_KEY is in OpenSSH format. Make it again with `-m PEM` (see docs/iphone.md).")
-    key_path = work / "dist.key"
     write_private(key_path, dist_key.encode())
 
     api = Api(key_id, env("ASC_ISSUER_ID"), str(p8_path))
@@ -258,6 +276,10 @@ def main():
         (folder / f"{profile['uuid']}.mobileprovision").write_bytes(content)
 
     identity = import_into_keychain(str(key_path), certificate_der, work)
+
+    # Before anything can print it: the build step's log would otherwise show who signs.
+    for value in identity_masks(identity):
+        print(f"::add-mask::{value}", flush=True)
 
     with open(env("GITHUB_OUTPUT"), "a", encoding="utf-8") as output:
         output.write(f"codesign_key={identity}\n")

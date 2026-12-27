@@ -187,6 +187,16 @@ start = time.time(); time.sleep(0.2); print(time.time() - start >= 0.19)
         assert.equal((await one('print("x" * 999)', '', { maxOutputChars: 1000 })).status, 'Success');
     });
 
+    await test('truncation leaves well-formed text', async () => {
+        for (const stream of ['stdout', 'stderr']) {
+            const cut = await page.evaluate(async (name) => {
+                const o = await window.codeQuestRunners.python.run(`import sys\nprint("ab\\U0001F600", end="", file=sys.${name})`, [''], { maxOutputChars: 3 });
+                return { status: o.status, length: o.runs[0][name].length, wellFormed: o.runs[0][name].isWellFormed() };
+            }, stream);
+            assert.deepEqual(cut, { status: 'OutputLimit', length: 3, wellFormed: true }, stream);
+        }
+    });
+
     await test('recursion errors', async () => {
         for (const code of ['def f(): f()\nf()', 'class A:\n    def __getattr__(self, n): return self.x\nA().y',
             'a = []\nfor i in range(100000): a = [a]\nprint(a)', 'import sys\nsys.setrecursionlimit(10**6)\ndef f(n): return f(n + 1)\nf(0)']) {
@@ -245,6 +255,39 @@ else:
         assert.equal(r.status, 'Success', r.stderr);
         assert.match(r.stdout, /^(no escape|nothing)\n$/);
         console.log('     ' + r.stdout.trim());
+    });
+
+    await test('code that gets hold of JavaScript cannot build the code that would import()', async () => {
+        const probe = `
+import gc
+url = input()
+seen, stack, found = set(), gc.get_objects(), []
+while stack:
+    o = stack.pop()
+    if id(o) in seen:
+        continue
+    seen.add(id(o))
+    if type(o).__name__.startswith("Js"):
+        found.append(o)
+    stack.extend(gc.get_referents(o))
+ran = set()
+for o in found:
+    for route, call in (
+        ("constructor", lambda: o.constructor.constructor(f"return import('{url}')")()),
+        ("prototype", lambda: o.constructor.constructor.prototype.constructor(f"return import('{url}')")()),
+        ("setTimeout", lambda: o.setTimeout(f"import('{url}')", 0)),
+    ):
+        try:
+            call()
+            ran.add(route)
+        except Exception:
+            pass
+print(len(found) > 0, sorted(ran))
+`;
+        const r = await one(probe, `${origin}/leak.mjs`);
+        assert.equal(r.stdout, 'True []\n', r.stderr);
+        await page.waitForTimeout(300);
+        assert.ok(!requests.includes('/leak.mjs'), 'import() reached the server');
     });
 
     await test('parallel calls are queued', async () => {

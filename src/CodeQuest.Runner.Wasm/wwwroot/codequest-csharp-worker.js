@@ -80,6 +80,9 @@ self.addEventListener('message', async ({ data }) => {
         if (data.type === 'boot') {
             await boot(data.maxMemoryMb);
             post({ type: 'ready', description: exports.Describe() });
+            // Workers are replaced after every job, so pay for the compiler's first use now, not when Run is
+            // tapped. After 'ready', so nothing waits for it except a job, which queues behind it.
+            exports.Compile('Console.WriteLine("warm up");');
             return;
         }
 

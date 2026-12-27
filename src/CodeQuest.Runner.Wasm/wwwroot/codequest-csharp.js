@@ -1,5 +1,7 @@
 // Main-thread wrapper: codeQuestRunners.csharp.run(code, inputs, options) and .status().
 // The worker can't be interrupted while learner code runs, so limits are enforced by terminating it here.
+// Loaded assemblies, static fields and files stay with a runtime, so each job that ran code ends with a new
+// worker, started in the background for the next one.
 (() => {
     const scriptBase = document.currentScript?.src
         ? new URL('.', document.currentScript.src).href
@@ -63,8 +65,9 @@
             const endRun = (status, exitCode, diagnostics) => {
                 outcome.runs.push({
                     status,
-                    stdout: run.stdout.join(''),
-                    stderr: run.stderr.join(''),
+                    // Cutting at the limit can split a surrogate pair, which .NET refuses to read as JSON.
+                    stdout: run.stdout.join('').toWellFormed(),
+                    stderr: run.stderr.join('').toWellFormed(),
                     exitCode,
                     durationMs: Math.round(performance.now() - run.startedAt),
                     diagnostics,
@@ -75,6 +78,9 @@
                 if (run) {
                     run.stderr.push(message);
                     endRun('RuntimeError', null, []);
+                    finish(true, true);
+                } else if (!job.retried && /out ?of ?memory/i.test(message)) {
+                    job.retried = true; // the compiler may only have run short in a used runtime
                     finish(true, true);
                 } else {
                     outcome.status = 'Unavailable';
@@ -148,7 +154,8 @@
             more = await attempt(current, job, outcome) && outcome.runs.length < job.inputs.length;
         }
 
-        // Have a fresh runtime warming up for the next call.
+        // Have a fresh runtime warming up for the next call. A compile error ran nothing, so keeps this one.
+        if (host && outcome.runs.length) stop(host);
         host ??= start(job.maxMemoryMb);
         if (outcome.status === 'Success') {
             outcome.status = outcome.runs.find((r) => r.status !== 'Success')?.status ?? 'Success';

@@ -18,7 +18,7 @@ internal sealed record CompiledProgram(byte[] Assembly, byte[] Symbols, string T
 internal static class Compiler
 {
     private const string AssemblyName = "main";
-    private const string ShimName = "__CodeQuestConsole";
+    internal const string ShimName = "__CodeQuestConsole";
 
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
 
@@ -46,6 +46,14 @@ internal static class Compiler
         #nullable enable
         internal static class __CodeQuestConsole
         {
+            public static global::System.IO.TextWriter Output = global::System.IO.TextWriter.Null;
+            public static global::System.IO.TextWriter Errors = global::System.IO.TextWriter.Null;
+
+            public static global::System.IO.Stream OpenStandardOutput() => new __CodeQuestStream(Output);
+            public static global::System.IO.Stream OpenStandardOutput(int bufferSize) => OpenStandardOutput();
+            public static global::System.IO.Stream OpenStandardError() => new __CodeQuestStream(Errors);
+            public static global::System.IO.Stream OpenStandardError(int bufferSize) => OpenStandardError();
+
             public static global::System.ConsoleColor ForegroundColor { get; set; } = global::System.ConsoleColor.Gray;
             public static global::System.ConsoleColor BackgroundColor { get; set; }
             public static string Title { get; set; } = "";
@@ -64,6 +72,33 @@ internal static class Compiler
             public static void SetCursorPosition(int left, int top) { CursorLeft = left; CursorTop = top; }
             public static (int Left, int Top) GetCursorPosition() => (CursorLeft, CursorTop);
         }
+
+        /// <summary>A standard stream: UTF-8 bytes in, text out to the page.</summary>
+        internal sealed class __CodeQuestStream(global::System.IO.TextWriter target) : global::System.IO.Stream
+        {
+            private readonly global::System.Text.Decoder decoder = global::System.Text.Encoding.UTF8.GetDecoder();
+
+            public override bool CanRead => false;
+            public override bool CanSeek => false;
+            public override bool CanWrite => true;
+            public override long Length => throw new global::System.NotSupportedException();
+            public override long Position
+            {
+                get => throw new global::System.NotSupportedException();
+                set => throw new global::System.NotSupportedException();
+            }
+
+            public override void Write(byte[] buffer, int offset, int count)
+            {
+                var chars = new char[global::System.Text.Encoding.UTF8.GetMaxCharCount(count)];
+                target.Write(chars, 0, decoder.GetChars(buffer, offset, count, chars, 0));
+            }
+
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) => throw new global::System.NotSupportedException();
+            public override long Seek(long offset, global::System.IO.SeekOrigin origin) => throw new global::System.NotSupportedException();
+            public override void SetLength(long value) => throw new global::System.NotSupportedException();
+        }
         """,
         ParseOptions,
         path: "",
@@ -77,7 +112,8 @@ internal static class Compiler
 
     private static readonly HashSet<string> Shimmed =
     [
-        .. ConsoleShim.GetRoot().DescendantNodes().Select(n => n switch
+        // Only the console class's own members: the stream class's Write mustn't capture Console.Write.
+        .. ConsoleShim.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>().First().Members.Select(n => n switch
         {
             PropertyDeclarationSyntax p => p.Identifier.Text,
             MethodDeclarationSyntax m => m.Identifier.Text,

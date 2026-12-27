@@ -1,5 +1,6 @@
-// Module worker that hosts Pyodide. It never touches the network or the app's URL scheme itself:
-// runner.js hands it every file as bytes. Messages out are untrusted by design (learner code runs here).
+// Module worker that hosts Pyodide. runner.js hands it every file as bytes, which Pyodide reads from memory;
+// only the two scripts are imported by URL, in a web view that refuses blob modules.
+// Messages out are untrusted by design (learner code runs here).
 const BASE = 'https://pyodide.invalid/';
 const TYPES = { 'pyodide.asm.wasm': 'application/wasm', 'python_stdlib.zip': 'application/zip', 'pyodide-lock.json': 'application/json' };
 
@@ -46,8 +47,39 @@ async function importScript(bytes, url) {
     }
 }
 
-// Take away the ways out of the worker. There is no DOM and no native bridge in a worker to begin with.
+const TIMERS = ['setTimeout', 'setInterval'];
+
+// A timer given a string runs it as code. Done before Pyodide takes its own references to them.
+function guardTimers() {
+    for (const name of TIMERS) {
+        const timer = self[name].bind(self);
+        const guarded = (callback, ...rest) => {
+            if (typeof callback !== 'function') throw new TypeError(`${name} needs a function`);
+            return timer(callback, ...rest);
+        };
+        for (let target = self; target && target !== Object.prototype; target = Object.getPrototypeOf(target)) {
+            if (target === self || Object.prototype.hasOwnProperty.call(target, name)) {
+                Object.defineProperty(target, name, { value: guarded, configurable: false, writable: false });
+            }
+        }
+    }
+}
+
+// import() is syntax, so it can't be deleted like the names below. Code that reaches JavaScript from Python
+// could only call it from text it compiles, so take away eval and every function constructor.
+function refuseCodeFromText() {
+    const refuse = function () { throw new Error('Running JavaScript from text is not allowed here'); };
+    refuse.prototype = Function.prototype; // instanceof Function keeps working
+    for (const sample of [function () {}, async function () {}, function* () {}, async function* () {}]) {
+        Object.defineProperty(Object.getPrototypeOf(sample), 'constructor', { value: refuse, configurable: false, writable: false });
+    }
+    for (const name of ['Function', 'eval']) Object.defineProperty(self, name, { value: refuse, configurable: false, writable: false });
+}
+
+// Take away the ways out of the worker that ordinary JavaScript has. A second line of defence behind the
+// import blocker in harness.py, not a sandbox: there is no DOM and no native bridge in a worker to begin with.
 function lockDown() {
+    refuseCodeFromText();
     const names = ['fetch', 'XMLHttpRequest', 'WebSocket', 'WebSocketStream', 'WebTransport', 'EventSource', 'importScripts',
         'indexedDB', 'caches', 'BroadcastChannel', 'Worker', 'SharedWorker', 'postMessage', 'close', 'RTCPeerConnection'];
     for (let target = self; target && target !== Object.prototype; target = Object.getPrototypeOf(target)) {
@@ -84,6 +116,7 @@ async function init(message) {
     const { files, urls } = message;
     serveFromMemory(files);
     capMemory();
+    guardTimers();
     const { loadPyodide } = await importScript(files['pyodide.mjs'], urls['pyodide.mjs']);
     const asm = await importScript(files['pyodide.asm.mjs'], urls['pyodide.asm.mjs']);
     pyodide = await loadPyodide({

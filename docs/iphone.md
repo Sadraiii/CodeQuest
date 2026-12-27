@@ -45,11 +45,20 @@ ssh-keygen -t rsa -b 2048 -m PEM -f "$HOME\codequest-signing-key"
 
 Keep that file and the `.p8` somewhere safe, for example in your password manager. Never commit them.
 
-## 4. Add four secrets to GitHub
+## 4. Add four secrets to a GitHub environment
 
 In the [repository](https://github.com/sadraiii/codequest):
-**Settings → Secrets and variables → Actions → New repository secret**.
-([GitHub's guide](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets))
+**Settings → Environments → New environment**, name it `testflight`, **Configure environment**.
+
+1. Under **Deployment branches and tags**, choose **Selected branches and tags**, then
+   **Add deployment branch or tag rule** and enter `main`.
+2. Under **Environment secrets**, add the four secrets below with **Add environment secret**.
+
+([GitHub's guide](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments))
+
+Do step 1 before the first run: a run creates a missing environment without any restriction. If you
+already added these as repository secrets, delete those under **Settings → Secrets and variables →
+Actions**.
 
 | Name | Value |
 | --- | --- |
@@ -65,8 +74,10 @@ Get-Content -Raw "$HOME\Downloads\AuthKey_XXXXXXXXXX.p8" | Set-Clipboard
 Get-Content -Raw "$HOME\codequest-signing-key" | Set-Clipboard
 ```
 
-The repository is public, but secrets are not. They are only given to the **iOS TestFlight**
-workflow, which runs when someone with write access starts it, never for a pull request.
+The repository is public, but secrets are not. Use environment secrets, not repository secrets:
+any workflow on any branch can read a repository secret, so anyone with write access could add one
+that does. Environment secrets only go to jobs that name the `testflight` environment and run from
+`main`. Whatever is merged into `main` can therefore use them, so review pull requests before merging.
 
 ## 5. Build and upload
 
@@ -113,7 +124,8 @@ Later builds appear in TestFlight by themselves.
 
 | Message | Fix |
 | --- | --- |
-| Missing repository secret | Add it (step 4). The names must match exactly. |
+| Missing secret | Add it to the `testflight` environment (step 4). The names must match exactly. |
+| Branch is not allowed to deploy to testflight | Run the workflow from `main`. |
 | `401` from Apple | One of `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` is wrong. |
 | `403` from Apple | The API key must be **Admin**, and all agreements accepted. |
 | No app with bundle id | Do step 2. |

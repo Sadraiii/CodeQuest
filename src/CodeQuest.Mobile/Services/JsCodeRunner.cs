@@ -61,11 +61,33 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
         await Task.WhenAll(StatusAsync(CodeLanguage.Python), StatusAsync(CodeLanguage.CSharp)).WaitAsync(cancellationToken);
 
     /// <summary>
-    /// Asking starts the runtime, which lessons wait for, so the answer is kept until the app starts again.
+    /// Asking starts the runtime, which lessons wait for, so callers share one question and a "yes" is kept
+    /// until the app starts again. A failure is forgotten, so that the next caller asks again.
     /// A run tries to start its runtime whatever was answered here.
     /// </summary>
-    private Task<RuntimeStatus> StatusAsync(CodeLanguage language) =>
-        statuses.TryGetValue(language, out var status) ? status : statuses[language] = AskStatusAsync(language);
+    private async Task<RuntimeStatus> StatusAsync(CodeLanguage language)
+    {
+        if (!statuses.TryGetValue(language, out var status))
+        {
+            status = statuses[language] = AskStatusAsync(language);
+        }
+
+        var available = false;
+        try
+        {
+            var answer = await status;
+            available = answer.Available;
+            return answer;
+        }
+        finally
+        {
+            // Only this question: another caller may have asked a new one already.
+            if (!available && statuses.TryGetValue(language, out var kept) && kept == status)
+            {
+                statuses.Remove(language);
+            }
+        }
+    }
 
     private async Task<RuntimeStatus> AskStatusAsync(CodeLanguage language)
     {

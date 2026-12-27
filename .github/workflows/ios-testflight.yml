@@ -1,7 +1,8 @@
 name: iOS TestFlight
 
 # Signs the app and uploads it to TestFlight. Started by hand only (never by a push or
-# a pull request), so code from a fork can never reach the signing secrets.
+# a pull request). The signing secrets belong to the "testflight" environment, which only
+# the main branch may use, so no other workflow or branch can read them.
 # Setup: docs/iphone.md
 
 on:
@@ -23,6 +24,7 @@ env:
 jobs:
   testflight:
     name: Build, sign, upload
+    environment: testflight
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
@@ -36,7 +38,7 @@ jobs:
           missing=0
           for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 IOS_DIST_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing repository secret $name (see docs/iphone.md)"
+              echo "::error::Missing secret $name in the testflight environment (see docs/iphone.md)"
               missing=1
             fi
           done
@@ -70,23 +72,27 @@ jobs:
             -p:ApplicationVersion="$BUILD_NUMBER" \
             -p:CodesignKey="$CODESIGN_KEY" \
             -p:CodesignProvision="$PROFILE_NAME"
+      - name: Delete the signing keychain
+        env:
+          SIGNING_DIR: ${{ runner.temp }}/signing
+        run: security delete-keychain "$SIGNING_DIR/signing.keychain-db"
       - name: Upload to TestFlight
+        shell: bash # with pipefail, so that tee doesn't hide altool's exit code
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          SIGNING_DIR: ${{ runner.temp }}/signing
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           ipa=$(find "$PROJECT/bin/Release/net10.0-ios/ios-arm64/publish" -name '*.ipa' | head -n 1)
           [ -n "$ipa" ] || { echo "::error::The build produced no .ipa"; exit 1; }
           # altool looks for the key by this name in this folder.
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          cp "$SIGNING_DIR/asc.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          keys="$HOME/.appstoreconnect/private_keys"
+          trap 'rm -rf "$keys"' EXIT
+          (umask 077; mkdir -p "$keys"; printf '%s\n' "${ASC_KEY_P8//$'\r'/}" > "$keys/AuthKey_$ASC_KEY_ID.p8")
           xcrun altool --upload-app -f "$ipa" -t ios \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee upload.log
-          if grep -qE 'UPLOAD FAILED|ERROR ITMS' upload.log; then
-            echo "::error::Apple rejected the upload; the reason is in the log above."
-            exit 1
-          fi
+          # altool can report a failed upload and still exit with 0.
+          bash tools/mobile/check-upload.sh upload.log
       - name: Remove keys from the runner
         if: always()
         env:

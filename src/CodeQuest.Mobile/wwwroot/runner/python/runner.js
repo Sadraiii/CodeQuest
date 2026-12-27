@@ -124,9 +124,11 @@
                 clearTimeout(timer);
                 worker.onmessage = worker.onerror = null;
                 if (kill) stop();
-                const stderr = out.stderr.replaceAll('/tmp/codequest-run/', '');
+                // Cutting at the limit can split a surrogate pair, which .NET refuses to read as JSON.
+                const stdout = out.stdout.toWellFormed();
+                const stderr = out.stderr.toWellFormed().replaceAll('/tmp/codequest-run/', '');
                 resolve({
-                    status, stdout: out.stdout, stderr, exitCode,
+                    status, stdout, stderr, exitCode,
                     durationMs: Math.round(durationMs), diagnostics: diagnostics(stderr),
                 });
             };

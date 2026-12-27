@@ -152,6 +152,85 @@ async function main() {
     r = await page.evaluate(() => Promise.all(['1', '2'].map((n) => codeQuestRunners.csharp.run(`Console.Write(${n});`, [''], {}))));
     check('concurrent calls queue', r.map((y) => y.runs[0]?.stdout).join('') === '12', r);
 
+    r = await run('class P { static List<byte[]> Kept = new(); static void Main() { while (true) Kept.Add(new byte[1_000_000]); } }', [''], { timeoutMs: 15000 });
+    const hello = await run('Console.WriteLine("hi");');
+    check('memory is free again after a MemoryLimit', r.status === 'MemoryLimit' && hello.status === 'Success' && hello.runs[0]?.stdout === 'hi\n', { r: r.status, hello });
+
+    r = await run('class P { static byte[] Big = new byte[100_000_000]; static void Main() { Console.Write(Big.Length); } }', ['', '', '', '', ''], { timeoutMs: 15000 });
+    check('large statics do not add up across inputs', r.status === 'Success' && r.runs.length === 5 && r.runs.every((y) => y.stdout === '100000000'), r);
+    r = await run('Console.WriteLine("hi");');
+    check('large statics do not add up across runs', r.status === 'Success' && r.runs[0]?.stdout === 'hi\n', r);
+
+    const leave = `Console.Write($"{File.Exists("note.txt")} {Directory.Exists("d")} {File.Exists("/tmp/outside.txt")} {Environment.GetEnvironmentVariable("CQ") ?? "-"} {Environment.GetEnvironmentVariable("HOME") ?? "-"}");
+File.WriteAllText("note.txt", "x");
+Directory.CreateDirectory("d/e");
+File.WriteAllText("d/e/f", "x");
+Environment.SetEnvironmentVariable("CQ", "set");
+Environment.SetEnvironmentVariable("HOME", "/elsewhere");`;
+    r = await run(leave, ['', '']);
+    check('files and environment are reset between inputs', r.status === 'Success' && r.runs[0].stdout.startsWith('False False False - ') && r.runs[1].stdout === r.runs[0].stdout && !r.runs[1].stdout.includes('/elsewhere'), r);
+    await run('File.WriteAllText("/tmp/outside.txt", "x");');
+    const again = await run(leave);
+    check('nothing persists between runs', again.runs[0]?.stdout === r.runs[0].stdout, again);
+
+    const cut = await page.evaluate(async () => {
+        const o = await codeQuestRunners.csharp.run('Console.Write("ab\\U0001F600"); Console.Error.Write("e");', [''], { assetBase: 'runner/', maxOutputChars: 3 });
+        return { status: o.status, wellFormed: o.runs[0].stdout.isWellFormed(), length: o.runs[0].stdout.length };
+    });
+    check('truncation leaves well-formed text', cut.status === 'OutputLimit' && cut.wellFormed && cut.length === 3, cut);
+
+    r = await run('foreach (var c in "a\\U0001F600b") Console.Write(c);\nforeach (var c in "\\U0001F40D") Console.Error.Write(c);');
+    check('surrogate pairs written one char at a time', r.runs[0]?.stdout === 'a\u{1F600}b' && r.runs[0].stderr === '\u{1F40D}', r);
+
+    r = await run(`var raw = Console.OpenStandardOutput();
+Console.Write("a ");
+foreach (var b in System.Text.Encoding.UTF8.GetBytes("é\\U0001F600")) raw.WriteByte(b);
+var fast = new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = false };
+Console.SetOut(fast);
+Console.Write(" b ");
+Console.WriteLine("c");
+fast.Flush();
+using (var error = new StreamWriter(Console.OpenStandardError(256))) error.Write("oops");`, ['', '']);
+    check('standard streams reach the output', r.status === 'Success' && r.runs.every((y) => y.stdout === 'a é\u{1F600} b c\n' && y.stderr === 'oops'), r);
+
+    // A compiler that runs out of memory gets one more try in a new worker.
+    const flaky = await browser.newPage();
+    await flaky.addInitScript(() => {
+        const Real = window.Worker;
+        window.failCompiles = 0;
+        window.Worker = function (url, options) {
+            const worker = new Real(url, options);
+            const post = worker.postMessage.bind(worker);
+            worker.postMessage = (message) => {
+                if (message.type !== 'job' || window.failCompiles <= 0) return post(message);
+                window.failCompiles--;
+                setTimeout(() => worker.onmessage({ data: { type: 'failed', message: 'System.OutOfMemoryException: Out of memory' } }));
+            };
+            return worker;
+        };
+    });
+    await flaky.goto(`http://127.0.0.1:${server.address().port}/`);
+    const retried = await flaky.evaluate(async () => {
+        const go = () => codeQuestRunners.csharp.run('Console.Write("ok");', [''], { assetBase: 'runner/' });
+        window.failCompiles = 1;
+        const once = await go();
+        window.failCompiles = 2;
+        return { once, twice: await go() };
+    });
+    check('compile out of memory is retried once', retried.once.status === 'Success' && retried.once.runs[0]?.stdout === 'ok' && retried.twice.status === 'Unavailable', retried);
+    await flaky.close();
+
+    for (const pause of [4000, 0]) {
+        const times = [];
+        for (let i = 0; i < 5; i++) {
+            await page.waitForTimeout(pause);
+            started = Date.now();
+            await run(`Console.WriteLine(${i});`);
+            times.push(Date.now() - started);
+        }
+        console.log(`run latency ${pause ? 'after a ' + pause / 1000 + ' s pause' : 'back to back'}: ${times.join(', ')} ms`);
+    }
+
     // Blocking is a known difference from the desktop: report, don't fail.
     for (const [name, code] of [
         ['Thread.Sleep', 'Thread.Sleep(50); Console.Write("ok");'],

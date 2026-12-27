@@ -11,6 +11,6 @@ public sealed class AppDatabase(IDbContextFactory<CodeQuestDbContext> factory)
     public Task Ready => ready ??= Task.Run(async () =>
     {
         await using var db = await factory.CreateDbContextAsync();
-        await db.Database.MigrateAsync();
+        await db.MigrateAsSoleOwnerAsync();
     });
 }
