@@ -18,7 +18,9 @@ public static partial class Danish
     /// An answer option in Danish. Looks only at the question texts: options are often code or program
     /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
     /// </summary>
-    public static string? FindAnswer(string english) => Questions.GetValueOrDefault(english);
+    public static string? FindAnswer(string english) =>
+        Questions.GetValueOrDefault(english) ?? MachineLearning1.GetValueOrDefault(english) ?? MachineLearning2.GetValueOrDefault(english)
+        ?? MachineLearning3.GetValueOrDefault(english) ?? MachineLearning4.GetValueOrDefault(english);
 
     /// <summary>
     /// Runs on first use, because the tables live in other partial files whose static initialisers may
@@ -27,7 +29,8 @@ public static partial class Danish
     private static Dictionary<string, string> Merge()
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage))
+        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4))
         {
             result.Add(english, danish);
         }

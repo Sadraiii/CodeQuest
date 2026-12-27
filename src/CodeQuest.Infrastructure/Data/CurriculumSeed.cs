@@ -61,6 +61,22 @@ internal static class CurriculumSeed
             ("openapi", "Describing APIs with OpenAPI", "Generate an OpenAPI document and explore your API.", Difficulty.Intermediate),
             ("jwt-auth", "Authentication with JWT", "Protect endpoints with bearer tokens.", Difficulty.Advanced),
             ("pagination-and-versioning", "Pagination & Versioning", "Return large collections in pages and evolve an API safely.", Difficulty.Advanced)),
+
+        Track(6, "machine-learning", "Machine Learning", "var(--machine-learning)", "sparkles", "Oracle Observatory", "Star-readers here learn from what they have seen, then dare to predict.",
+            "Teach programs to learn from data, from first principles in Python.",
+            "Understand how machines learn: data and splits, nearest neighbours, regression, gradient descent, classification, evaluation, trees, clustering and neural networks, written from scratch in Python and compared with scikit-learn.",
+            ("what-is-machine-learning", "What Is Machine Learning?", "Features, labels, and learning a rule from examples.", Difficulty.Beginner),
+            ("data-and-splits", "Data & Train/Test Splits", "Hold data back to measure a model honestly, and avoid leakage.", Difficulty.Beginner),
+            ("nearest-neighbours", "Nearest Neighbours", "Classify by distance to the closest known examples.", Difficulty.Beginner),
+            ("linear-regression", "Linear Regression", "Fit a line and measure how wrong it is.", Difficulty.Intermediate),
+            ("gradient-descent", "Gradient Descent", "Improve a model one small step downhill at a time.", Difficulty.Intermediate),
+            ("logistic-regression", "Logistic Regression", "Turn a score into a probability and a decision.", Difficulty.Intermediate),
+            ("measuring-models", "Measuring Models", "Accuracy, precision, recall and the confusion matrix.", Difficulty.Intermediate),
+            ("overfitting", "Overfitting & Regularisation", "Tell memorising from learning, and rein a model in.", Difficulty.Intermediate),
+            ("decision-trees", "Decision Trees", "Split data with questions that make groups purer.", Difficulty.Advanced),
+            ("k-means-clustering", "k-means Clustering", "Find groups in data that has no labels.", Difficulty.Advanced),
+            ("neural-networks", "Neural Networks", "Neurons, layers, activations and a forward pass.", Difficulty.Advanced),
+            ("machine-learning-in-practice", "ML in Practice", "Pipelines, bias, drift and using models responsibly.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

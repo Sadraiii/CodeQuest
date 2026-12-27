@@ -8,11 +8,16 @@ namespace CodeQuest.Infrastructure.Data;
 /// (shown after a wrong answer) and an explanation (shown once answered). Facts follow the official
 /// docs: docs.python.org, learn.microsoft.com and MDN.
 /// </summary>
-internal static class QuestionBank
+internal static partial class QuestionBank
 {
     public static IReadOnlyDictionary<string, Question> Create()
     {
         var bank = Write();
+        foreach (var (key, question) in MachineLearning1().Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4()))
+        {
+            bank.Add(key, question);
+        }
+
         foreach (var (key, question) in bank)
         {
             (question.Options, question.CorrectIndex) = AnswerOrder.Arrange(key, question.Options, question.CorrectIndex);
