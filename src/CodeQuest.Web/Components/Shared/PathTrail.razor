@@ -3,10 +3,10 @@
    hero on phones (decorative there, since the Learn page lists the same lessons). *@
 <div class="trail" data-region="@Region">
     <svg class="landscape trail-wide" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="group" aria-label="@T("The road through the region")">
-        <TrailScene Region="@Region" Lessons="Lessons" Boss="Boss" HeroClass="HeroClass" Links="true" />
+        <TrailScene Region="@Region" Lessons="Shown" Boss="ShownBoss" HeroClass="HeroClass" Links="true" />
     </svg>
     <svg class="landscape trail-near" viewBox="@NearView" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <TrailScene Region="@Region" Lessons="Lessons" Boss="Boss" HeroClass="HeroClass" />
+        <TrailScene Region="@Region" Lessons="Shown" Boss="ShownBoss" HeroClass="HeroClass" />
     </svg>
 </div>
 
@@ -16,11 +16,34 @@
     [Parameter] public BossView? Boss { get; set; }
     [Parameter] public HeroClass HeroClass { get; set; }
 
+    /// <summary>One map's lessons at a time: the deeper map takes over once the hero is on it.</summary>
+    private IReadOnlyList<LessonStatusView> Shown
+    {
+        get
+        {
+            var (region, deeper) = MapAreas.Split(Region, Lessons, l => l.Lesson.Slug);
+            return OnDeeper(region, deeper) ? deeper : region;
+        }
+    }
+
+    // The boss stands at the end of the region's own road.
+    private BossView? ShownBoss
+    {
+        get
+        {
+            var (region, deeper) = MapAreas.Split(Region, Lessons, l => l.Lesson.Slug);
+            return OnDeeper(region, deeper) ? null : Boss;
+        }
+    }
+
+    private static bool OnDeeper(IReadOnlyList<LessonStatusView> region, IReadOnlyList<LessonStatusView> deeper) =>
+        deeper.Count > 0 && region.All(l => l.IsCompleted);
+
     private string NearView
     {
         get
         {
-            var x = Math.Clamp(TrailRoad.X(TrailRoad.Current(Lessons), Lessons.Count) - 190, 0, 780);
+            var x = Math.Clamp(TrailRoad.X(TrailRoad.Current(Shown), Shown.Count) - 190, 0, 780);
             return $"{Formatting.Css(x)} 160 420 360";
         }
     }
