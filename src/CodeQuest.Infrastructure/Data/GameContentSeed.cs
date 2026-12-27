@@ -15,10 +15,12 @@ internal static class GameContentSeed
         new() { Title = "Storm the Sharp Citadel", Description = "Clear every C# lesson.", Story = "The citadel's gates open only to those who respect their types.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 10, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 2 },
         new() { Title = "Light the Ember Forge", Description = "Clear every Blazor lesson.", Story = "The forge has gone cold. Only a component smith can relight it.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 3 },
         new() { Title = "Secure the Gateway Plains", Description = "Clear every REST APIs lesson.", Story = "Travellers vanish on the plains. Somebody is returning 500s.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 4 },
+        new() { Title = "Hold Lantern Keep", Description = "Clear every Cybersecurity lesson.", Story = "The keep only trusts what it has checked for itself.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map", TrackId = 5 },
         new() { Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Cut one head and two more appear, unless your blocks line up.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 1 },
         new() { Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "It strikes wherever a value was assumed to exist.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 2 },
         new() { Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It re-renders forever, growing stronger with every StateHasChanged.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 3 },
         new() { Title = "Slay the Dragon", Description = "Defeat the 500 Dragon.", Story = "Its breath turns every response into an Internal Server Error.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 4 },
+        new() { Title = "Unmask the Phantom", Description = "Defeat the Phantom Packet.", Story = "It wears whatever name you are willing to believe.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 5 },
         new() { Title = "Week warrior", Description = "Practise 7 days in a row.", Story = "Legends are built one day at a time.", Kind = QuestKind.Side, Metric = QuestMetric.DaysActive, Target = 7, XpReward = 150, GoldReward = 75, Icon = "flame" },
         new() { Title = "Apprentice smith", Description = "Pass 3 coding challenges.", Story = "The forge master won't hand you a hammer until you've struck something real.", Kind = QuestKind.Side, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 150, GoldReward = 75, Icon = "code" },
         new() { Title = "Scholar's path", Description = "Clear 20 lessons in any region.", Story = "The library tower takes note of the diligent.", Kind = QuestKind.Side, Metric = QuestMetric.LessonsCompleted, Target = 20, XpReward = 200, GoldReward = 100, Icon = "book-open" },
@@ -34,6 +36,7 @@ internal static class GameContentSeed
         Title("null-slayer", "Null Slayer", "Proof you checked for null.", Rarity.Epic, null),
         Title("forge-master", "Forge Master", "Proof you tamed the render loop.", Rarity.Epic, null),
         Title("gatekeeper", "Gatekeeper", "Proof you returned the right status.", Rarity.Epic, null),
+        Title("gate-warden", "Gate Warden", "Proof you check before you trust.", Rarity.Epic, null),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
@@ -67,6 +70,12 @@ internal static class GameContentSeed
             Lore = "Its roar crashes every server on the plains. Answer correctly to send back a 200.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        ("cybersecurity", "gate-warden", new Boss
+        {
+            Slug = "the-phantom-packet", Name = "The Phantom Packet", Epithet = "Trickster of Lantern Keep",
+            Lore = "It claims to be anyone and says its price is whatever you will accept. Check every word.",
+            Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
+        }),
     ];
 
     public static IReadOnlyList<Achievement> CreateAchievements() =>
@@ -79,7 +88,7 @@ internal static class GameContentSeed
         A("rising-hero", "Rising Hero", "Reach level 5.", "star", Rarity.Common, AchievementCriterion.LevelReached, 5, 50, 25),
         A("seasoned", "Seasoned", "Reach level 10.", "crown", Rarity.Epic, AchievementCriterion.LevelReached, 10, 150, 75),
         A("giant-slayer", "Giant Slayer", "Defeat your first boss.", "swords", Rarity.Rare, AchievementCriterion.BossesDefeated, 1, 75, 40),
-        A("warlord", "Warlord", "Defeat all four bosses.", "skull", Rarity.Legendary, AchievementCriterion.BossesDefeated, 4, 400, 200),
+        A("warlord", "Warlord", "Defeat four bosses.", "skull", Rarity.Legendary, AchievementCriterion.BossesDefeated, 4, 400, 200),
         A("pathfinder", "Pathfinder", "Clear every lesson in a region.", "map", Rarity.Epic, AchievementCriterion.TracksCompleted, 1, 150, 75),
         A("collector", "Collector", "Own 5 items.", "gem", Rarity.Rare, AchievementCriterion.ItemsOwned, 5, 75, 0),
         A("sharpshooter", "Sharpshooter", "Answer 10 lesson trials right on the first try.", "target", Rarity.Rare, AchievementCriterion.FirstTryAnswers, 10, 100, 50),

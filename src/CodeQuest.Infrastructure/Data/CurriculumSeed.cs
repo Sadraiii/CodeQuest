@@ -61,6 +61,23 @@ internal static class CurriculumSeed
             ("openapi", "Describing APIs with OpenAPI", "Generate an OpenAPI document and explore your API.", Difficulty.Intermediate),
             ("jwt-auth", "Authentication with JWT", "Protect endpoints with bearer tokens.", Difficulty.Advanced),
             ("pagination-and-versioning", "Pagination & Versioning", "Return large collections in pages and evolve an API safely.", Difficulty.Advanced)),
+
+        Track(5, "cybersecurity", "Cybersecurity", "var(--cybersecurity)", "shield", "Lantern Keep", "Every gate here is checked twice, and every stranger once more.",
+            "Find, prove, fix and report security flaws, with permission.",
+            "Go from web requests and networking to web security, a testing method, infrastructure and a written, authorized assessment. All attack practice stays on your own machines.",
+            ("never-trust-the-client", "Never Trust the Client", "A server can't control what a client sends, so it has to check.", Difficulty.Beginner),
+            ("how-machines-talk", "How Machines Talk", "DNS, TCP/IP, ports, TLS and firewalls.", Difficulty.Beginner),
+            ("linux-and-windows", "Linux & Windows Basics", "Users, permissions, processes and services on both systems.", Difficulty.Beginner),
+            ("threat-modelling", "Threat Modelling & Your Lab", "Ask what can go wrong, and build a safe place to try it.", Difficulty.Beginner),
+            ("access-control", "Broken Access Control", "Check who may do what, on the server, for every object.", Difficulty.Intermediate),
+            ("authentication", "Authentication & Sessions", "Passwords, sessions and tokens done properly.", Difficulty.Intermediate),
+            ("sql-injection", "SQL Injection & Safe Data", "Keep data out of your commands and design the database to limit damage.", Difficulty.Intermediate),
+            ("xss-and-csrf", "XSS & CSRF", "Stop pages running an attacker's script or sending forged requests.", Difficulty.Intermediate),
+            ("misconfiguration-and-review", "Misconfiguration & Code Review", "Unsafe settings, risky dependencies, silent logs and how to spot them.", Difficulty.Intermediate),
+            ("testing-method", "A Testing Method", "Reconnaissance, scanning and manual checks on a target you may test.", Difficulty.Intermediate),
+            ("hardening-and-privilege", "Hardening & Privilege", "Shrink what an attacker can reach and what they can become.", Difficulty.Advanced),
+            ("identity-and-networks", "Identity & Network Defence", "Active Directory, segmentation, cloud basics and logs.", Difficulty.Advanced),
+            ("authorized-assessment", "The Authorized Assessment", "Permission, scope, risk rating, reporting and retesting.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

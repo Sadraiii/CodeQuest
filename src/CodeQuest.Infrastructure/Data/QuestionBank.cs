@@ -8,11 +8,11 @@ namespace CodeQuest.Infrastructure.Data;
 /// (shown after a wrong answer) and an explanation (shown once answered). Facts follow the official
 /// docs: docs.python.org, learn.microsoft.com and MDN.
 /// </summary>
-internal static class QuestionBank
+internal static partial class QuestionBank
 {
     public static IReadOnlyDictionary<string, Question> Create()
     {
-        var bank = Write();
+        var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro()).ToDictionary();
         foreach (var (key, question) in bank)
         {
             (question.Options, question.CorrectIndex) = AnswerOrder.Arrange(key, question.Options, question.CorrectIndex);
