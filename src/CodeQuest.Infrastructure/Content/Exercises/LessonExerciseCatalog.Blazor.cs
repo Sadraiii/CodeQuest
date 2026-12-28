@@ -446,5 +446,435 @@ public static partial class LessonExerciseCatalog
                 "`??` gives a fallback when the left side is null: `theme ?? \"dark\"`.",
             ],
             [Show("light\n", "light"), Show("\n", "dark"), Hide("sepia\n", "sepia")]),
+
+        Task("blazor", "component-lifecycle", "Replay the lifecycle", Difficulty.Intermediate,
+            """
+            Model how Blazor drives one page component. Each input line is either a hero id, meaning the
+            parent passed parameters, or `dispose`.
+
+            For every id, `SetParameters` must:
+
+            1. Print `init`, but only the first time.
+            2. Print `load <id>`, but only when the id differs from the one already loaded.
+            3. Render, which prints `rendered first=True` the first time and `rendered first=False` after that.
+
+            `Dispose()` prints `disposed` once. After that the component ignores everything.
+
+            ```text
+            7      ->  init, load 7, rendered first=True
+            7      ->  rendered first=False
+            ```
+            """,
+            """
+            var hero = new HeroPage();
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                if (line == "dispose")
+                {
+                    hero.Dispose();
+                }
+                else
+                {
+                    hero.SetParameters(int.Parse(line));
+                }
+            }
+
+            class HeroPage
+            {
+                private bool initialized;
+
+                public void SetParameters(int heroId)
+                {
+                    Console.WriteLine("init");
+                    Console.WriteLine($"load {heroId}");
+                    Render();
+                }
+
+                private void Render() => Console.WriteLine($"rendered first={!initialized}");
+
+                public void Dispose() => Console.WriteLine("disposed");
+            }
+            """,
+            """
+            var hero = new HeroPage();
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                if (line == "dispose")
+                {
+                    hero.Dispose();
+                }
+                else
+                {
+                    hero.SetParameters(int.Parse(line));
+                }
+            }
+
+            class HeroPage
+            {
+                private bool initialized;
+                private bool rendered;
+                private bool disposed;
+                private int? loadedId;
+
+                public void SetParameters(int heroId)
+                {
+                    if (disposed)
+                    {
+                        return;
+                    }
+
+                    if (!initialized)
+                    {
+                        initialized = true;
+                        Console.WriteLine("init");
+                    }
+
+                    if (loadedId != heroId)
+                    {
+                        loadedId = heroId;
+                        Console.WriteLine($"load {heroId}");
+                    }
+
+                    Render();
+                }
+
+                private void Render()
+                {
+                    Console.WriteLine($"rendered first={!rendered}");
+                    rendered = true;
+                }
+
+                public void Dispose()
+                {
+                    if (!disposed)
+                    {
+                        disposed = true;
+                        Console.WriteLine("disposed");
+                    }
+                }
+            }
+            """,
+            [
+                "Keep a flag for initialization, another for the first render, and the id you last loaded.",
+                "`int? loadedId` starts as null, so the first id always differs from it.",
+                "Set a `disposed` flag in `Dispose` and return early from both methods when it is set.",
+            ],
+            [
+                Show("7\n7\n9\n", "init\nload 7\nrendered first=True\nrendered first=False\nload 9\nrendered first=False"),
+                Show("3\ndispose\n4\n", "init\nload 3\nrendered first=True\ndisposed"),
+                Hide("1\n2\n1\ndispose\ndispose\n", "init\nload 1\nrendered first=True\nload 2\nrendered first=False\nload 1\nrendered first=False\ndisposed"),
+            ]),
+
+        Task("blazor", "component-communication", "The child asks, the parent decides", Difficulty.Intermediate,
+            """
+            This is `@bind-Value` in slow motion. A `Stepper` child has a `Value` and a `ValueChanged`
+            callback. The first input line is the highest level allowed, then each line is a click, `+` or `-`.
+
+            - The child must **not** change its own `Value`. It invokes `ValueChanged` with the value it wants.
+            - The parent keeps `Level` between 0 and the maximum, then passes it down to the child again.
+
+            After every click the program prints `parent=<level> child=<value>`.
+            """,
+            """
+            int max = int.Parse(Console.ReadLine()!);
+            var parent = new Parent(max);
+            string? click;
+            while ((click = Console.ReadLine()) is not null)
+            {
+                parent.Child.Click(click);
+                Console.WriteLine($"parent={parent.Level} child={parent.Child.Value}");
+            }
+
+            class Parent
+            {
+                private readonly int max;
+
+                public Parent(int max)
+                {
+                    this.max = max;
+                    Child = new Stepper();
+                }
+
+                public int Level { get; private set; }
+
+                public Stepper Child { get; }
+            }
+
+            class Stepper
+            {
+                public int Value { get; set; }
+
+                public Action<int>? ValueChanged { get; set; }
+
+                public void Click(string button) => Value += button == "+" ? 1 : -1;
+            }
+            """,
+            """
+            int max = int.Parse(Console.ReadLine()!);
+            var parent = new Parent(max);
+            string? click;
+            while ((click = Console.ReadLine()) is not null)
+            {
+                parent.Child.Click(click);
+                Console.WriteLine($"parent={parent.Level} child={parent.Child.Value}");
+            }
+
+            class Parent
+            {
+                private readonly int max;
+
+                public Parent(int max)
+                {
+                    this.max = max;
+                    Child = new Stepper { ValueChanged = Change };
+                }
+
+                public int Level { get; private set; }
+
+                public Stepper Child { get; }
+
+                private void Change(int requested)
+                {
+                    Level = Math.Clamp(requested, 0, max);
+                    Child.Value = Level;
+                }
+            }
+
+            class Stepper
+            {
+                public int Value { get; set; }
+
+                public Action<int>? ValueChanged { get; set; }
+
+                public void Click(string button) => ValueChanged?.Invoke(Value + (button == "+" ? 1 : -1));
+            }
+            """,
+            [
+                "Give the child its callback when the parent creates it: `new Stepper { ValueChanged = Change }`.",
+                "In the handler, `Math.Clamp(requested, 0, max)` keeps the number in range.",
+                "Finish the handler by setting `Child.Value = Level`, which is the parent rendering the parameter down.",
+            ],
+            [
+                Show("2\n+\n+\n+\n", "parent=1 child=1\nparent=2 child=2\nparent=2 child=2"),
+                Show("5\n-\n+\n", "parent=0 child=0\nparent=1 child=1"),
+                Hide("1\n+\n-\n-\n+\n", "parent=1 child=1\nparent=0 child=0\nparent=0 child=0\nparent=1 child=1"),
+            ]),
+
+        Task("blazor", "state-management", "Notify the badges", Difficulty.Advanced,
+            """
+            A scoped `CartState` is shared by several components. The program already subscribes and
+            unsubscribes them. Make `Add` tell the subscribers when something changed.
+
+            Input lines are `sub <name>`, `unsub <name>` or `add <item>`. A subscriber prints
+            `<name> sees <count>` each time it is notified.
+
+            The cart holds each item once. Adding an item that is already there changes nothing, so it must
+            **not** notify anyone.
+            """,
+            """
+            var cart = new CartState();
+            var badges = new Dictionary<string, Action>();
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                string[] parts = line.Split(' ');
+                switch (parts[0])
+                {
+                    case "sub":
+                        string name = parts[1];
+                        badges[name] = () => Console.WriteLine($"{name} sees {cart.Count}");
+                        cart.Changed += badges[name];
+                        break;
+                    case "unsub":
+                        cart.Changed -= badges[parts[1]];
+                        break;
+                    case "add":
+                        cart.Add(parts[1]);
+                        break;
+                }
+            }
+
+            class CartState
+            {
+                private readonly HashSet<string> items = [];
+
+                public event Action? Changed;
+
+                public int Count => items.Count;
+
+                public void Add(string item) => items.Add(item);
+            }
+            """,
+            """
+            var cart = new CartState();
+            var badges = new Dictionary<string, Action>();
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                string[] parts = line.Split(' ');
+                switch (parts[0])
+                {
+                    case "sub":
+                        string name = parts[1];
+                        badges[name] = () => Console.WriteLine($"{name} sees {cart.Count}");
+                        cart.Changed += badges[name];
+                        break;
+                    case "unsub":
+                        cart.Changed -= badges[parts[1]];
+                        break;
+                    case "add":
+                        cart.Add(parts[1]);
+                        break;
+                }
+            }
+
+            class CartState
+            {
+                private readonly HashSet<string> items = [];
+
+                public event Action? Changed;
+
+                public int Count => items.Count;
+
+                public void Add(string item)
+                {
+                    if (items.Add(item))
+                    {
+                        Changed?.Invoke();
+                    }
+                }
+            }
+            """,
+            [
+                "Raise the event with `Changed?.Invoke();`, which is safe when nobody is subscribed.",
+                "`HashSet<T>.Add` returns `false` when the item was already there.",
+            ],
+            [
+                Show("sub header\nadd sword\nadd shield\n", "header sees 1\nheader sees 2"),
+                Show("sub header\nadd sword\nadd sword\n", "header sees 1"),
+                Hide("add map\nsub a\nsub b\nadd rope\nunsub a\nadd key\n", "a sees 2\nb sees 2\nb sees 3"),
+            ]),
+
+        Task("blazor", "authentication", "Check before you delete", Difficulty.Advanced,
+            """
+            Hiding a button protects nothing, so the service that deletes a quest checks the user itself.
+            Finish `DeleteQuest(user, owner)`.
+
+            Each input line is `name|roles|owner`. Roles are comma separated and may be empty. An empty name
+            means nobody is signed in. Print:
+
+            - `challenge` when nobody is signed in (the app would ask them to sign in)
+            - `deleted` when the user owns the quest or has the `Admin` role
+            - `forbidden` otherwise
+
+            Role names are case-sensitive here: `admin` is not `Admin`.
+
+            ```text
+            ada|Player|ada    ->  deleted
+            bob|Player|ada    ->  forbidden
+            |Admin|ada        ->  challenge
+            ```
+            """,
+            """
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                string[] parts = line.Split('|');
+                var user = new User(parts[0], parts[1].Split(',', StringSplitOptions.RemoveEmptyEntries));
+                Console.WriteLine(DeleteQuest(user, parts[2]));
+            }
+
+            static string DeleteQuest(User user, string owner) => "deleted";
+
+            record User(string Name, string[] Roles);
+            """,
+            """
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                string[] parts = line.Split('|');
+                var user = new User(parts[0], parts[1].Split(',', StringSplitOptions.RemoveEmptyEntries));
+                Console.WriteLine(DeleteQuest(user, parts[2]));
+            }
+
+            static string DeleteQuest(User user, string owner)
+            {
+                if (user.Name.Length == 0)
+                {
+                    return "challenge";
+                }
+
+                bool allowed = user.Name == owner || user.Roles.Contains("Admin");
+                return allowed ? "deleted" : "forbidden";
+            }
+
+            record User(string Name, string[] Roles);
+            """,
+            [
+                "Handle the anonymous user first, before looking at roles or ownership.",
+                "`user.Roles.Contains(\"Admin\")` compares the exact text.",
+            ],
+            [
+                Show("ada|Player|ada\nbob|Player|ada\n|Admin|ada\n", "deleted\nforbidden\nchallenge"),
+                Show("eve|Player,Admin|ada\n", "deleted"),
+                Hide("mal|admin|ada\nzed||zed\n||\nann||bob\n", "forbidden\ndeleted\nchallenge\nforbidden"),
+            ]),
+
+        Task("blazor", "performance-and-deployment", "Render only the window", Difficulty.Advanced,
+            """
+            `Virtualize` renders the rows you can see plus a few extra. Work out that window yourself
+            (a simplified model of the idea, not Blazor's exact code).
+
+            Each input line is `total itemSize height scrollTop overscan`, in pixels where it applies. Rows are
+            numbered from 0.
+
+            - The first visible row is the one at pixel `scrollTop`.
+            - The last visible row is the one at pixel `scrollTop + height - 1`.
+            - Add `overscan` rows on both sides, but stay within `0` and `total - 1`.
+
+            Print `first..last (count of total)`:
+
+            ```text
+            1000 50 400 500 2   ->  8..19 (12 of 1000)
+            ```
+            """,
+            """
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                int[] n = line.Split(' ').Select(int.Parse).ToArray();
+                Console.WriteLine(Window(total: n[0], itemSize: n[1], height: n[2], scrollTop: n[3], overscan: n[4]));
+            }
+
+            static string Window(int total, int itemSize, int height, int scrollTop, int overscan) =>
+                $"0..{total - 1} ({total} of {total})";
+            """,
+            """
+            string? line;
+            while ((line = Console.ReadLine()) is not null)
+            {
+                int[] n = line.Split(' ').Select(int.Parse).ToArray();
+                Console.WriteLine(Window(total: n[0], itemSize: n[1], height: n[2], scrollTop: n[3], overscan: n[4]));
+            }
+
+            static string Window(int total, int itemSize, int height, int scrollTop, int overscan)
+            {
+                int first = Math.Max(0, scrollTop / itemSize - overscan);
+                int last = Math.Min(total - 1, (scrollTop + height - 1) / itemSize + overscan);
+                return $"{first}..{last} ({last - first + 1} of {total})";
+            }
+            """,
+            [
+                "Integer division gives the row at a pixel: `scrollTop / itemSize`.",
+                "`Math.Max(0, ...)` and `Math.Min(total - 1, ...)` keep the window inside the list.",
+                "The count includes both ends: `last - first + 1`.",
+            ],
+            [
+                Show("1000 50 400 500 2\n", "8..19 (12 of 1000)"),
+                Show("100000 32 320 0 3\n", "0..12 (13 of 100000)"),
+                Hide("20 50 400 600 3\n5 50 400 0 1\n1000 50 400 525 0\n", "9..19 (11 of 20)\n0..4 (5 of 5)\n10..18 (9 of 1000)"),
+            ]),
     ];
 }

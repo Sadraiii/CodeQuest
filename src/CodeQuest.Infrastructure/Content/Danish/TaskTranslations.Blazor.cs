@@ -134,5 +134,115 @@ public static partial class TaskTranslations
                 "`await js.InvokeAsync<string?>(\"localStorage.getItem\", \"theme\")` beder om værdien.",
                 "`??` giver en reserveværdi, når venstre side er null: `theme ?? \"dark\"`.",
             ]),
+
+        ["blazor.component-lifecycle"] = new(
+            "Afspil livscyklussen",
+            """
+            Efterlign, hvordan Blazor driver en sidekomponent. Hver linje i inputtet er enten et helte-id, som
+            betyder, at forælderen har sendt parametre, eller `dispose`.
+
+            For hvert id skal `SetParameters`:
+
+            1. Udskrive `init`, men kun første gang.
+            2. Udskrive `load <id>`, men kun når id'et er et andet end det, der allerede er hentet.
+            3. Rendere, hvilket udskriver `rendered first=True` første gang og `rendered first=False` derefter.
+
+            `Dispose()` udskriver `disposed` én gang. Derefter ignorerer komponenten alt.
+
+            ```text
+            7      ->  init, load 7, rendered first=True
+            7      ->  rendered first=False
+            ```
+            """,
+            [
+                "Hav et flag til initialisering, et til første rendering og det id, du sidst hentede.",
+                "`int? loadedId` starter som null, så det første id er altid forskelligt fra den.",
+                "Sæt et `disposed`-flag i `Dispose`, og returnér tidligt fra begge metoder, når det er sat.",
+            ]),
+
+        ["blazor.component-communication"] = new(
+            "Barnet spørger, forælderen bestemmer",
+            """
+            Det her er `@bind-Value` i slowmotion. Barnet `Stepper` har en `Value` og en `ValueChanged`-callback.
+            Den første linje i inputtet er det højeste tilladte niveau, og derefter er hver linje et klik, `+` eller `-`.
+
+            - Barnet må **ikke** selv ændre sin `Value`. Det kalder `ValueChanged` med den værdi, det ønsker.
+            - Forælderen holder `Level` mellem 0 og maksimum og sender den så ned til barnet igen.
+
+            Efter hvert klik udskriver programmet `parent=<level> child=<value>`.
+            """,
+            [
+                "Giv barnet dets callback, når forælderen opretter det: `new Stepper { ValueChanged = Change }`.",
+                "I handleren holder `Math.Clamp(requested, 0, max)` tallet inden for grænserne.",
+                "Afslut handleren med `Child.Value = Level`, som er forælderen, der renderer parameteren ned.",
+            ]),
+
+        ["blazor.state-management"] = new(
+            "Giv badges besked",
+            """
+            En `CartState` med scoped levetid deles af flere komponenter. Programmet tilmelder og afmelder dem
+            allerede. Få `Add` til at give abonnenterne besked, når noget er ændret.
+
+            Inputlinjerne er `sub <name>`, `unsub <name>` eller `add <item>`. En abonnent udskriver
+            `<name> sees <count>`, hver gang den får besked.
+
+            Kurven indeholder hver ting én gang. Tilføjer man en ting, der allerede ligger der, ændres intet, så
+            der må **ikke** sendes besked.
+            """,
+            [
+                "Rejs eventet med `Changed?.Invoke();`, som er sikkert, når ingen abonnerer.",
+                "`HashSet<T>.Add` returnerer `false`, når tingen allerede var der.",
+            ]),
+
+        ["blazor.authentication"] = new(
+            "Tjek, før du sletter",
+            """
+            En skjult knap beskytter ingenting, så den service, der sletter en quest, tjekker selv brugeren.
+            Gør `DeleteQuest(user, owner)` færdig.
+
+            Hver linje i inputtet er `name|roles|owner`. Rollerne er adskilt med komma og kan være tomme. Et tomt
+            navn betyder, at ingen er logget ind. Udskriv:
+
+            - `challenge`, når ingen er logget ind (appen ville bede dem om at logge ind)
+            - `deleted`, når brugeren ejer questen eller har rollen `Admin`
+            - `forbidden` ellers
+
+            Der er forskel på store og små bogstaver i rollenavne her: `admin` er ikke `Admin`.
+
+            ```text
+            ada|Player|ada    ->  deleted
+            bob|Player|ada    ->  forbidden
+            |Admin|ada        ->  challenge
+            ```
+            """,
+            [
+                "Håndtér den anonyme bruger først, før du ser på roller eller ejerskab.",
+                "`user.Roles.Contains(\"Admin\")` sammenligner den præcise tekst.",
+            ]),
+
+        ["blazor.performance-and-deployment"] = new(
+            "Rendér kun vinduet",
+            """
+            `Virtualize` renderer de rækker, du kan se, plus nogle få ekstra. Regn selv det vindue ud (en
+            forenklet model af idéen, ikke Blazors præcise kode).
+
+            Hver linje i inputtet er `total itemSize height scrollTop overscan`, i pixels, hvor det giver mening.
+            Rækkerne er nummereret fra 0.
+
+            - Den første synlige række er den ved pixel `scrollTop`.
+            - Den sidste synlige række er den ved pixel `scrollTop + height - 1`.
+            - Læg `overscan` rækker til i begge ender, men bliv inden for `0` og `total - 1`.
+
+            Udskriv `first..last (count of total)`:
+
+            ```text
+            1000 50 400 500 2   ->  8..19 (12 of 1000)
+            ```
+            """,
+            [
+                "Heltalsdivision giver rækken ved en pixel: `scrollTop / itemSize`.",
+                "`Math.Max(0, ...)` og `Math.Min(total - 1, ...)` holder vinduet inden for listen.",
+                "Antallet tæller begge ender med: `last - first + 1`.",
+            ]),
     };
 }

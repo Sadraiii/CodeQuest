@@ -110,7 +110,7 @@ public class DashboardServiceTests
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(4, check.Tracks.Count());
-        Assert.Equal(36, check.Questions.Count());
+        Assert.Equal(58, check.Questions.Count());
         Assert.Equal(4, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
