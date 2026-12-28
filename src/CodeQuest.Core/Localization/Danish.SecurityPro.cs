@@ -5,10 +5,10 @@ public static partial class Danish
     private static readonly Dictionary<string, string> SecurityPro = new()
     {
         ["A user on a Linux lab machine belongs to the group staff and may run one script as root through sudo. Why can this user get full root access?"] =
-            "En bruger på en Linux-maskine i laben er med i gruppen staff og må køre ét script som root gennem sudo. Hvorfor kan brugeren få fuld root-adgang?",
+            "En bruger på en Linux-maskine i laboratoriet er med i gruppen staff og må køre ét script som root gennem sudo. Hvorfor kan brugeren få fuld root-adgang?",
         ["The group staff can change the script, and root runs whatever is in it"] = "Gruppen staff kan ændre scriptet, og root kører det, der står i det",
         ["NOPASSWD gives every sudo command root's password"] = "NOPASSWD giver alle sudo-kommandoer roots adgangskode",
-        ["Shell scripts ignore file permissions when started with sudo"] = "Shell scripts ignorerer filrettigheder, når de startes med sudo",
+        ["Shell scripts ignore file permissions when started with sudo"] = "Shellscripts ignorerer filrettigheder, når de startes med sudo",
         ["Root owns the script, so anyone who runs it becomes its owner"] = "Root ejer scriptet, så alle, der kører det, bliver ejer af det",
         ["Read the middle three permission letters and ask who they apply to."] = "Læs de midterste tre rettighedsbogstaver, og spørg, hvem de gælder for.",
         ["The group has write access. The user can put any command in the script and run it with sudo. Only root should be able to change it."] =

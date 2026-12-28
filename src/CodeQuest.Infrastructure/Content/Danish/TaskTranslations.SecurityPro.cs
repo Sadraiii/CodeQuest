@@ -38,7 +38,7 @@ public static partial class TaskTranslations
         ["cybersecurity.identity-and-networks"] = new(
             "Find password spraying",
             """
-            Du får ti minutters loginhændelser fra dit eget lab-domæne. Hver linje har et event ID, en
+            Du får ti minutters loginhændelser fra dit eget lab-domæne. Hver linje har et event-ID, en
             konto og en kildeadresse. `4625` er et mislykket login og `4624` et vellykket.
 
             ```text

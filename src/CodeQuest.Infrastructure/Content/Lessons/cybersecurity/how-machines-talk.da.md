@@ -39,7 +39,7 @@ ss -tlnp                                  (Linux)
 Get-NetTCPConnection -State Listen        (Windows PowerShell)
 ```
 
-Hver port, der lyttes på, er en vej ind og hører derfor med til angrebsfladen. Et program, du ikke havde ventet at se der, bør du finde ud af, hvad er.
+Hver port, der lyttes på, er en vej ind og hører derfor med til angrebsfladen. Ser du et program der, som du ikke havde ventet, bør du finde ud af, hvad det er.
 
 ?> En database til en webapp på den samme maskine lytter på `0.0.0.0`. Hvad er den bedste første ændring?
 - Flyt den til et højere portnummer
@@ -63,7 +63,7 @@ En certifikatadvarsel betyder, at det tredje punkt slog fejl. Klikker du forbi d
 
 ?> Du ser HTTPS og et gyldigt certifikat for `paypa1.example`. Hvad er dermed bevist?
 - At siden drives af en troværdig virksomhed
-- At siden ingen sårbarheder har
+- At siden ikke har nogen sårbarheder
 + At du har en krypteret forbindelse til den, der råder over det navn
 - At din egen computer er fri for malware
 hint: Læs navnet bogstav for bogstav, og spørg, hvad certifikatet står inde for.
@@ -81,7 +81,7 @@ sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp
 sudo ufw enable
 ```
 
-Gør det på en VM i dit laboratorium. På en fjern maskine låser du dig selv ude, hvis du slår en firewall til uden en regel for SSH.
+Gør det på en VM i dit laboratorium. På en ekstern maskine låser du dig selv ude, hvis du slår en firewall til uden en regel for SSH.
 
 På Windows er Windows Defender Firewall slået til som standard og blokerer allerede uopfordrede indgående forbindelser, som ingen regel tillader.
 

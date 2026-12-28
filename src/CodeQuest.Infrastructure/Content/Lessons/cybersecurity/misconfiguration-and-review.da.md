@@ -4,7 +4,7 @@ Koden kan være korrekt, og systemet alligevel stå åbent på grund af måden, 
 
 Typiske fund:
 
-- En standard- eller eksempelkonto, der stadig har sit oprindelige password.
+- En standard- eller eksempelkonto, der stadig har sin oprindelige adgangskode.
 - Debugsider i produktion. Stack traces afslører stier og versioner, og Flasks interaktive debugger kan lade en besøgende køre Python.
 - Services, porte og eksempelapps, som ingen bruger.
 - Cloud-lager eller en database, som alle på internettet kan læse.
@@ -45,7 +45,7 @@ pip-audit -r requirements.txt
 
 `--include-transitive` tager de indirekte afhængigheder med. `pip-audit` er et separat værktøj fra Python Packaging Authority. Begge sammenligner versioner med offentliggjorte advisories, så et rent resultat betyder kun, at intet kendt blev fundet.
 
-Desuden: commit lock-filer, så builds bruger de versioner, du har testet, fjern pakker, du ikke bruger, og tjek det præcise navn, før du installerer. Angribere udgiver pakker med navne, der ligger én tastefejl fra populære pakker. En build-server har hemmeligheder og kan udgive releases, så beskyt den, som du beskytter produktion.
+Desuden: commit dine lock-filer, så builds bruger de versioner, du har testet, fjern pakker, du ikke bruger, og tjek det præcise navn, før du installerer. Angribere udgiver pakker med navne, der ligger én tastefejl fra populære pakker. En build-server har hemmeligheder og kan udgive releases, så beskyt den, som du beskytter produktion.
 
 ?> En audit af dine direkte afhængigheder er ren. Hvorfor er det ikke nok?
 - Direkte afhængigheder kan ikke have sårbarheder
@@ -57,22 +57,22 @@ why: Indirekte afhængigheder kører i din applikation med den samme adgang som 
 
 ## Logs, der kan svare på spørgsmål
 
-Hvis ingen registrerer, hvad der skete, kan et angreb køre i månedsvis. En nyttig log siger, hvem der gjorde hvad, mod hvilket objekt, hvornår, hvorfra, og om det blev tilladt. Log mislykkede logins, afvist adgang, ændringer af roller og passwords samt serverfejl. Sørg så for, at nogen får en **alarm**. En log, som ingen læser, opdager ingenting.
+Hvis ingen registrerer, hvad der skete, kan et angreb køre i månedsvis. En nyttig log siger, hvem der gjorde hvad, mod hvilket objekt, hvornår, hvorfra, og om det blev tilladt. Log mislykkede logins, afvist adgang, ændringer af roller og adgangskoder samt serverfejl. Sørg så for, at nogen får en **alarm**. En log, som ingen læser, opdager ingenting.
 
 ```python
 log.warning("access denied user=%s action=delete invoice=%s ip=%s",
             user_id, invoice_id, ip)
 ```
 
-Udelad passwords, session-id'er, tokens og kortnumre. Den, der kan læse loggen, ville få dem. Fjern linjeskift fra brugerinput, før du logger det, ellers kan nogen skrive falske linjer i din log.
+Udelad adgangskoder, session-id'er, tokens og kortnumre. Den, der kan læse loggen, ville få dem. Fjern linjeskift fra brugerinput, før du logger det, ellers kan nogen skrive falske linjer i din log.
 
 ?> Hvilken af disse bør ikke skrives i loggen?
 - Id'et på den bruger, der blev nægtet adgang
 - Tidspunktet for et mislykket login
-+ Det password, der blev prøvet
++ Den adgangskode, der blev prøvet
 - Den sti, der blev bedt om
 hint: Forestil dig, at logfilen bliver kopieret af en, der ikke skal have den.
-why: Et tastet forkert password er ofte næsten det rigtige, eller passwordet til en anden konto. Selve hændelsen er nok.
+why: En forkert indtastet adgangskode er ofte næsten den rigtige eller adgangskoden til en anden konto. Selve hændelsen er nok.
 
 ## Code review med fokus på sikkerhed
 
@@ -96,7 +96,7 @@ def may_open(user, doc):
     except Exception:
         return True
 ```
-- Fejlen fanges for tidligt til, at det er hurtigt
+- Den fanger fejlen for tidligt til at være hurtig
 + Hvis adgangstjekket går i stykker, gives der adgang
 - `user` burde tjekkes efter `doc`
 - Intet, for fejlene bliver håndteret

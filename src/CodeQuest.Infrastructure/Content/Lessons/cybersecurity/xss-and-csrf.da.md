@@ -7,7 +7,7 @@ Cross-site scripting (XSS) sker, når tekst fra en bruger ender i en side som ko
 page = "<li>" + comment + "</li>"
 ```
 
-Hvis kommentaren er `<img src=x onerror="alert(1)">`, kører hver besøgendes browser den JavaScript. Den kører som dit site, så den kan læse det, siden viser, og sende requests med den besøgendes login.
+Hvis kommentaren er `<img src=x onerror="alert(1)">`, kører hver besøgendes browser det stykke JavaScript. Koden kører som dit site, så den kan læse det, siden viser, og sende requests med den besøgendes login.
 
 Der er tre almindelige former. **Stored** XSS gemmes på serveren og sendes til andre. **Reflected** XSS kommer retur direkte fra requesten, for eksempel et søgeord fra et link. **DOM-baseret** XSS sker helt i din egen JavaScript, når den flytter data som `location.hash` ind på siden på en usikker måde.
 
@@ -93,7 +93,7 @@ Cross-site request forgery (CSRF) udnytter den samme vane hos browseren. Cookies
 <script>document.forms[0].submit();</script>
 ```
 
-Hvis offeret er logget ind i banken, og intet andet bliver tjekket, ser banken en gyldig session og laver overførslen. Angriberen læser ikke svaret og behøver det ikke. Målet er **ændringen** på serveren.
+Hvis offeret er logget ind i banken, og intet andet bliver tjekket, ser banken en gyldig session og laver overførslen. Angriberen læser ikke svaret og behøver heller ikke at gøre det. Målet er **ændringen** på serveren.
 
 XSS kører inde i dit site. CSRF kommer udefra og låner kun den besøgendes login.
 

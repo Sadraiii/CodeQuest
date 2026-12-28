@@ -10,7 +10,7 @@ En grundlæggende gennemgang ser sådan ud på både Linux og Windows:
 - Lad maskinens firewall blokere indgående forbindelser, medmindre du har en grund til at tillade dem.
 - Giv hver konto og service kun de rettigheder, opgaven kræver.
 
-På en Linux-server, du tilgår over SSH, lukker nogle få linjer i `sshd_config` nogle almindelige døre. Den tredje er vigtig, fordi keyboard-interactive-login ellers stadig kan spørge om en adgangskode. Sæt login med nøgle op og test det først, ellers kan du låse dig selv ude.
+På en Linux-server, du tilgår over SSH, lukker nogle få linjer i `sshd_config` nogle almindelige døre. Den tredje er vigtig, fordi keyboard-interactive-login ellers stadig kan spørge om en adgangskode. Sæt login med nøgle op, og test det først, ellers kan du låse dig selv ude.
 
 ```text
 PermitRootLogin no

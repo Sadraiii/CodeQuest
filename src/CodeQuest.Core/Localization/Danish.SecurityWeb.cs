@@ -12,7 +12,7 @@ public static partial class Danish
         ["The customer is already logged in and sends the request by hand."] = "Kunden er allerede logget ind og sender requesten i hånden.",
         ["Every request for an object needs a server-side check that this user may have this object. Random numbers and hidden values only make the ID harder to find."] = "Hver request efter et objekt kræver et tjek på serveren af, at netop denne bruger må få netop dette objekt. Tilfældige numre og skjulte værdier gør kun ID'et sværere at finde.",
         ["A new application has to store its users' passwords. Which choice is right?"] = "En ny applikation skal gemme brugernes adgangskoder. Hvilket valg er det rigtige?",
-        ["Hash each one with Argon2id and its own random salt"] = "Hash hver af dem med Argon2id og et eget tilfældigt salt",
+        ["Hash each one with Argon2id and its own random salt"] = "Hash hver af dem med Argon2id og sit eget tilfældige salt",
         ["Hash each one with a single round of SHA-256 and no salt"] = "Hash hver af dem med en enkelt omgang SHA-256 uden salt",
         ["Encrypt them all with AES under one shared key"] = "Krypter dem alle med AES og én fælles nøgle",
         ["Keep them as text in a table only administrators can read"] = "Gem dem som tekst i en tabel, kun administratorer kan læse",

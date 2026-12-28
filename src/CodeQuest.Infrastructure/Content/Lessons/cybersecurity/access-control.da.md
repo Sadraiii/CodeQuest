@@ -4,7 +4,7 @@
 
 Statuskoderne følger samme opdeling. `401 Unauthorized` betyder trods navnet, at serveren ikke ved, hvem du er. `403 Forbidden` betyder, at den godt ved det, og at svaret er nej. Nogle apps svarer `404 Not Found` i stedet for 403, så en fremmed ikke kan finde ud af, hvilke poster der findes.
 
-Fejlbehæftet adgangskontrol er nummer et på [OWASP Top 10:2025](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/), OWASP's liste over de alvorligste risici i webapplikationer.
+Brudt adgangskontrol (broken access control) er nummer et på [OWASP Top 10:2025](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/), OWASP's liste over de alvorligste risici i webapplikationer.
 
 ?> Grace er logget ind og beder om en anden kundes faktura. Serveren sender den. Hvad fejlede?
 - Authentication, fordi serveren skulle have afvist Graces adgangskode
@@ -53,7 +53,7 @@ why: Serveren udleverer stadig enhver faktura til enhver, der kan nævne den. Et
 
 Det er ikke nok at tjekke selve posten. Hver **handling** skal tjekkes for sig: en bruger, der må læse en ordre, må ikke nødvendigvis slette den. Det hjælper ikke at skjule sletteknappen, for en request kan skrives i hånden.
 
-Det samme gælder **felter**. Hvis serveren kopierer alle egenskaber i request body over på brugeren, kan afsenderen tilføje en, som formularen aldrig havde:
+Det samme gælder **felter**. Hvis serveren kopierer alle egenskaber i requestens body over på brugeren, kan afsenderen tilføje en, som formularen aldrig havde:
 
 ```json
 { "displayName": "Ada", "role": "admin" }
@@ -69,7 +69,7 @@ app.MapPut("/me", (ProfileUpdate update, ClaimsPrincipal user, ProfileStore stor
     .RequireAuthorization();
 ```
 
-En `role` i body har ingen steder at ende, og profilens ID kommer fra login, ikke fra requesten.
+En `role` i bodyen har ingen steder at ende, og profilens ID kommer fra login, ikke fra requesten.
 
 ?> Hvilken ændring forhindrer en bruger i at gøre sig selv til admin via profilformularen?
 - At fjerne rollefeltet fra HTML-formularen
@@ -81,7 +81,7 @@ why: Kun serveren bestemmer, hvad der bliver gemt. Den skal selv udvælge de til
 
 ## Nej som udgangspunkt
 
-Hvis adgangskontrollen skrives forfra i hver handler, bliver den glemt i en af dem. Indret det, så et nyt endpoint er lukket, indtil nogen åbner det.
+Hvis adgangskontrollen skrives forfra i hver request-handler, bliver den glemt i en af dem. Indret det, så et nyt endpoint er lukket, indtil nogen åbner det.
 
 I ASP.NET Core kan du kræve en bruger, der er logget ind, alle steder, hvor et endpoint ikke siger andet:
 
@@ -92,7 +92,7 @@ builder.Services.AddAuthorizationBuilder()
         .Build());
 ```
 
-Det dækker authentication. Ejerskab og roller skal stadig have deres egne regler, helst samlet ét sted, som alle handlere kalder:
+Det dækker authentication. Ejerskab og roller skal stadig have deres egne regler, helst samlet ét sted, som alle request-handlere kalder:
 
 ```python
 def can(user, action, invoice):

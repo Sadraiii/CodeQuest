@@ -28,7 +28,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), each drawn as a winding trail of lessons |
+| 🗺️ **Five regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), each drawn as a winding trail of lessons |
 | 🎨 **Its own look** | Painted wooden heroes and bosses in poster landscapes, with a light and a dark theme |
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |

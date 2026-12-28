@@ -57,7 +57,7 @@ Du møder også [CVSS](https://www.first.org/cvss/v4-0/), en score fra 0.0 til 1
 ?> Den samme fejl findes på en offentlig betalingsserver og på en lab-maskine med testdata. Hvordan bør vurderingerne se ud i forhold til hinanden?
 + Betalingsserveren har som regel den højeste risiko, fordi både eksponering og skade er større
 - De skal være ens, fordi fejlen er den samme
-- Lab-maskinen er højest, fordi den er lettere at teste
+- Lab-maskinen har den højeste risiko, fordi den er lettere at teste
 hint: Se på begge akser i tabellen for hver maskine.
 why: Risikoen afhænger af, hvem der kan nå fejlen, og hvad der går tabt, hvis de gør.
 
@@ -80,7 +80,7 @@ En anden skal kunne gentage trinene. Vis kun så mange følsomme data, som det k
 
 ?> Hvilken sætning hører hjemme i et godt fund?
 - "Sikkerheden i API'et er meget dårlig"
-+ "Logget ind som bruger A gav et kald efter ordre 1002, der tilhører bruger B, B's adresse"
++ "Da jeg var logget ind som bruger A, gav en request efter ordre 1002, der tilhører bruger B, B's adresse"
 - "Jeg hackede ordrerne"
 hint: Hvilken af dem kan en udvikler genskabe?
 why: Et fund fortæller, hvad du gjorde, og hvad der skete, så læseren kan tjekke og rette det.

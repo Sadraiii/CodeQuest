@@ -102,14 +102,14 @@ why: Et host-only-netværk kan nås fra din computer og dens VM'er og ikke udefr
 En fejl, som ingen kan genskabe, bliver sjældent rettet. Skriv hvert fund, så en udvikler, der ikke var med, kan følge det:
 
 ```text
-Titel:    Enhver bruger, der er logget ind, kan læse andres ordrer
-Hvor:     GET /api/orders/{id}
-Trin:     1. Log ind som testbruger A
-          2. Hent ordre 1041, som tilhører testbruger B
-          3. Svaret er 200 med B's navn og adresse
-Følge:    Kunders navne og adresser kan indsamles
-Alvor:    Høj
-Rettelse: Tjek på serveren, at ordren tilhører den, der spørger
+Titel:      Enhver bruger, der er logget ind, kan læse andres ordrer
+Hvor:       GET /api/orders/{id}
+Trin:       1. Log ind som testbruger A
+            2. Hent ordre 1041, som tilhører testbruger B
+            3. Svaret er 200 med B's navn og adresse
+Konsekvens: Kunders navne og adresser kan indsamles
+Alvor:      Høj
+Rettelse:   Tjek på serveren, at ordren tilhører den, der spørger
 ```
 
 Skriv, hvad du har set, og hold gæt adskilt fra det. Brug testkonti, tag så få data, som det kræver at bevise pointen, og slør dem på skærmbilleder. Gentag de samme trin efter rettelsen for at bekræfte, at den virker.
@@ -117,7 +117,7 @@ Skriv, hvad du har set, og hold gæt adskilt fra det. Brug testkonti, tag så f�
 ?> Hvilken sætning hører hjemme i et fund?
 - "Udviklerne er tydeligvis ligeglade med sikkerhed."
 - "Serveren er nok hacket."
-+ "Logget ind som bruger A gav en request efter ordre 1041 bruger B's adresse."
++ "Da jeg var logget ind som bruger A, gav en request efter ordre 1041 bruger B's adresse."
 - "Alt ved API'et er usikkert."
 hint: Hvilken af dem kan en anden person efterprøve?
 why: Den siger hvem, hvad og resultatet, så det kan genskabes og testes igen.

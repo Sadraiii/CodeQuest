@@ -8,7 +8,7 @@ Tre vaner begrænser skaden:
 
 - Administratorer bruger en separat admin-konto og kun på maskiner, der er beregnet til administration. En admin, der logger ind på en almindelig pc, kan efterlade loginoplysninger, som malware kan tage.
 - [Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview) giver hver maskine sin egen lokale administratorkode, der skiftes løbende.
-- Medlemskab af magtfulde grupper er kort, dokumenteret og bliver gennemgået.
+- De magtfulde grupper har få medlemmer, medlemmerne er skrevet ned, og listen bliver gennemgået.
 
 ?> Hvorfor bør en domæneadministrator ikke bruge den konto til at læse e-mail på en bærbar?
 - E-mailprogrammer kan ikke køre under administratorkonti
@@ -59,16 +59,16 @@ why: Reglerne handler om afsender og modtager. Webserverens tilladelse går ikke
 
 ## Det grundlæggende om cloud
 
-I cloud'en sikrer udbyderen bygningerne og hardwaren. Hvor meget mere udbyderen tager sig af, afhænger af tjenesten, men dine data, dine konti og hvem der har adgang, er stadig dit ansvar. Den fordeling kaldes **shared responsibility**.
+I clouden sikrer udbyderen bygningerne og hardwaren. Hvor meget mere udbyderen tager sig af, afhænger af tjenesten, men dine data, dine konti og hvem der har adgang, er stadig dit ansvar. Den fordeling kaldes **shared responsibility**.
 
 De typiske fejl er fejl med identitet:
 
-- En storage container, som alle på internettet kan læse.
+- En storage-container, som alle på internettet kan læse.
 - En rolle eller nøgle med langt flere rettigheder, end programmet bruger.
 - Adgangsnøgler med lang levetid i kildekoden. Brug hellere platformens managed identities eller roller, som udsteder kortlivede loginoplysninger.
 - Admin-konti uden multifaktorgodkendelse.
 
-?> Dit team gemmer filer hos en cloududbyder og kommer til at gøre lageret offentligt. Hvis fejl er det efter shared responsibility?
+?> Dit team gemmer filer hos en cloududbyder og kommer til at gøre lageret offentligt. Hvis fejl er det ifølge shared responsibility?
 - Udbyderens, fordi udbyderen driver serverne
 - Ingens, fordi offentlig er en gyldig indstilling
 + Kundens, fordi adgangsindstillingerne på data er dit ansvar
@@ -79,7 +79,7 @@ why: Udbyderen driver tjenesten. Du konfigurerer selv, hvem der kan læse dine d
 
 Forebyggelse svigter nogle gange, så du skal kunne se, hvad der skete. Saml logs et centralt sted, som en angriber på én maskine ikke kan redigere, hold urene synkroniserede, og beslut, hvilke hændelser der skal vække nogen. Log ikke adgangskoder eller tokens.
 
-Nogle event ID'er i Windows Security-loggen, der er værd at kende:
+Nogle event-ID'er i Windows Security-loggen, der er værd at kende:
 
 | ID | Betydning |
 |---|---|

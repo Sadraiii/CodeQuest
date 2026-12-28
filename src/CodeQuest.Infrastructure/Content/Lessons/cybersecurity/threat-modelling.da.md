@@ -5,7 +5,7 @@
 Til det første skriver du tre ting ned:
 
 - **Aktiver:** det, der ville gøre ondt at miste eller få ændret. Kundedata, penge, muligheden for at tage imod ordrer.
-- **Indgange:** hvor input kommer ind. Formularer, API'er, filuploads, adminsider, dem der tager telefonen.
+- **Indgange:** hvor input kommer ind. Formularer, API'er, filuploads, adminsider, dem, der tager telefonen.
 - **Trust boundaries (tillidsgrænser):** hvor data går fra noget, der er mindre betroet, til noget mere betroet.
 
 En lille tegning med kasser og pile er nok:
@@ -28,7 +28,7 @@ why: Kundedata er det, du beskytter. Formularen og porten er indgange, og firewa
 
 ## Hvad kan gå galt?
 
-**STRIDE** er en tjekliste med seks slags trusler. Før hver pil og kasse i din tegning forbi den:
+**STRIDE** er en tjekliste med seks slags trusler. Gå hver pil og kasse i din tegning igennem med den:
 
 | Trussel | Spørgsmål |
 |---|---|
@@ -90,7 +90,7 @@ Et sårbart mål må aldrig stå på **Bridged**: alle på dit netværk derhjemm
 
 Før du angriber noget, så tjek fra målet, at det ikke kan nå internettet, og tag et **snapshot** af hver VM, så du kan rulle tilbage.
 
-Et laboratorium derhjemme er dit. Et virksomhedsnetværk er ikke, heller ikke det, du selv arbejder på: at teste det kræver en skriftlig tilladelse, der nævner systemer, datoer og metoder.
+Et laboratorium derhjemme er dit. Et virksomhedsnetværk er ikke dit, heller ikke det, du selv arbejder på: at teste det kræver en skriftlig tilladelse, der nævner systemer, datoer og metoder.
 
 ?> Dit mål har én Host-only-adapter. Hvem af disse kan nå det?
 - Enhver bærbar på det samme wifi
