@@ -23,7 +23,7 @@ public class DashboardServiceTests
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
-        Assert.Equal(4, snapshot.Tracks.Count);
+        Assert.Equal(5, snapshot.Tracks.Count);
         Assert.All(snapshot.Tracks, t => Assert.Equal(0, t.LessonsCompleted));
 
         // With nothing done yet, the first lesson of the first track is recommended.
@@ -109,9 +109,9 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(4, check.Tracks.Count());
-        Assert.Equal(36, check.Questions.Count());
-        Assert.Equal(4, check.Bosses.Count());
+        Assert.Equal(5, check.Tracks.Count());
+        Assert.Equal(48, check.Questions.Count());
+        Assert.Equal(5, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }

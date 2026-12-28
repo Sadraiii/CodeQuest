@@ -103,12 +103,25 @@ public static class DatabaseSeeder
         var seedTracks = CurriculumSeed.CreateTracks();
         var existing = await db.Tracks.Include(t => t.Lessons).ToListAsync(ct);
 
-        if (existing.Count == 0)
+        // Add whatever this database doesn't have yet, so new tracks and lessons reach existing learners.
+        foreach (var seed in seedTracks)
         {
-            db.Tracks.AddRange(seedTracks);
-            await db.SaveChangesAsync(ct);
-            existing = await db.Tracks.Include(t => t.Lessons).ToListAsync(ct);
+            var track = existing.FirstOrDefault(t => t.Slug == seed.Slug);
+            if (track is null)
+            {
+                db.Tracks.Add(seed);
+                existing.Add(seed);
+                continue;
+            }
+
+            var have = track.Lessons.Select(l => l.Slug).ToHashSet();
+            foreach (var lesson in seed.Lessons.Where(l => !have.Contains(l.Slug)).ToList())
+            {
+                track.Lessons.Add(lesson);
+            }
         }
+
+        await db.SaveChangesAsync(ct);
 
         // Databases from Phase 1 have tracks without regions.
         foreach (var track in existing)
@@ -160,23 +173,38 @@ public static class DatabaseSeeder
         var questTitles = (await db.Quests.Select(q => q.Title).ToListAsync(ct)).ToHashSet();
         db.Quests.AddRange(GameContentSeed.CreateQuests().Where(q => !questTitles.Contains(q.Title)));
 
-        if (!await db.Items.AnyAsync(ct))
+        // Descriptions are app text, so existing databases get corrections too.
+        var described = GameContentSeed.CreateQuests().ToDictionary(q => q.Title, q => q.Description);
+        foreach (var quest in await db.Quests.ToListAsync(ct))
         {
-            db.Items.AddRange(GameContentSeed.CreateItems());
+            if (described.TryGetValue(quest.Title, out var text)) { quest.Description = text; }
         }
 
-        if (!await db.Achievements.AnyAsync(ct))
+        var itemTexts = GameContentSeed.CreateItems().ToDictionary(i => i.Slug, i => i.Description);
+        foreach (var item in await db.Items.ToListAsync(ct))
         {
-            db.Achievements.AddRange(GameContentSeed.CreateAchievements());
+            if (itemTexts.TryGetValue(item.Slug, out var text)) { item.Description = text; }
         }
+
+        var achievementTexts = GameContentSeed.CreateAchievements().ToDictionary(a => a.Slug, a => a.Description);
+        foreach (var achievement in await db.Achievements.ToListAsync(ct))
+        {
+            if (achievementTexts.TryGetValue(achievement.Slug, out var text)) { achievement.Description = text; }
+        }
+
+        var itemSlugs = (await db.Items.Select(i => i.Slug).ToListAsync(ct)).ToHashSet();
+        db.Items.AddRange(GameContentSeed.CreateItems().Where(i => !itemSlugs.Contains(i.Slug)));
+
+        var achievementSlugs = (await db.Achievements.Select(a => a.Slug).ToListAsync(ct)).ToHashSet();
+        db.Achievements.AddRange(GameContentSeed.CreateAchievements().Where(a => !achievementSlugs.Contains(a.Slug)));
 
         await db.SaveChangesAsync(ct);
 
-        if (!await db.Bosses.AnyAsync(ct))
+        var bossSlugs = (await db.Bosses.Select(b => b.Slug).ToListAsync(ct)).ToHashSet();
         {
             var tracks = await db.Tracks.ToDictionaryAsync(t => t.Slug, t => t.Id, ct);
             var items = await db.Items.ToDictionaryAsync(i => i.Slug, i => i.Id, ct);
-            foreach (var (trackSlug, lootSlug, boss) in GameContentSeed.CreateBosses())
+            foreach (var (trackSlug, lootSlug, boss) in GameContentSeed.CreateBosses().Where(b => !bossSlugs.Contains(b.Boss.Slug)))
             {
                 boss.TrackId = tracks[trackSlug];
                 boss.LootItemId = items[lootSlug];

@@ -42,6 +42,10 @@ else
                 @foreach (var item in track.Lessons)
                 {
                     var lesson = item.Lesson;
+                    if (MapAreas.For(p.Slug) is { } area && area.FirstLesson == lesson.Slug)
+                    {
+                        <li class="course-area"><h3>@T(area.Name)</h3><p class="muted">@T(area.Lore)</p></li>
+                    }
                     <li>
                         @if (item.IsNext)
                         {

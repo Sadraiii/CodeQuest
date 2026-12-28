@@ -16,7 +16,8 @@ public static partial class TaskTranslations
     private static readonly Lazy<Dictionary<string, TaskText>> danish = new(Merge);
 
     private static Dictionary<string, TaskText> Merge() =>
-        Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis).ToDictionary();
+        Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4).ToDictionary();
 
     public static IReadOnlyDictionary<string, TaskText> Danish => danish.Value;
 

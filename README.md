@@ -5,7 +5,7 @@
 # CodeQuest
 
 **A gamified programming academy that runs on your own machine.**
-Pick a hero class, journey through four regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor and REST APIs for real.
+Pick a hero class, journey through five regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor, REST APIs and machine learning for real.
 
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
@@ -28,7 +28,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Four regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), each drawn as a winding trail of lessons |
+| 🗺️ **Five regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Oracle Observatory (machine learning), each drawn as a winding trail of lessons |
 | 🎨 **Its own look** | Painted wooden heroes and bosses in poster landscapes, with a light and a dark theme |
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
@@ -154,7 +154,7 @@ boot.dev's tutor answers questions with questions. CodeQuest's Sage does the sam
 ## What's new: gems and chapter chests
 
 - **Gems** sit next to gold in the top bar. They come only from real work: passing a code task or forge challenge without revealing its solution (+1), beating a boss for the first time (+3) and opening chapter chests (+2).
-- **Chapter chests**: every region is split into chapters of three lessons (14 chests in all). Clear a chapter and its chest appears, bobbing, on the dashboard. Each opens once, for 30 gold and 2 gems.
+- **Chapter chests**: every region is split into chapters of three lessons (18 chests in all). Clear a chapter and its chest appears, bobbing, on the dashboard. Each opens once, for 30 gold and 2 gems.
 - **Streak freezes** (Armory → Supplies, 3 gems, hold up to 2): miss a day and a freeze is used automatically the next time you practise, so the streak carries on. The flame in the top bar stays lit while your freezes still cover the gap.
 - **Peek early** (1 gem): see a task's solution before your two tries are up. As with any revealed solution, the task then pays no XP.
 - Every gem gained or spent is written to the reward ledger, and resetting progress clears gems, freezes and opened chests.

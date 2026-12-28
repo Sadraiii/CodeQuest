@@ -18,7 +18,13 @@ public static partial class Danish
     /// An answer option in Danish. Looks only at the question texts: options are often code or program
     /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
     /// </summary>
-    public static string? FindAnswer(string english) => Questions.GetValueOrDefault(english);
+    public static string? FindAnswer(string english) =>
+        Questions.GetValueOrDefault(english) ?? AnswerTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
+
+    private static IEnumerable<Dictionary<string, string>> AnswerTables =>
+        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, .. DeepTables];
+
+    private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep];
 
     /// <summary>
     /// Runs on first use, because the tables live in other partial files whose static initialisers may
@@ -27,9 +33,17 @@ public static partial class Danish
     private static Dictionary<string, string> Merge()
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile))
+        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
+            .Concat(MachineLearningGame))
         {
             result.Add(english, danish);
+        }
+
+        // The deeper maps repeat some answer options ("int", "200 OK"), so a repeat keeps the first translation.
+        foreach (var (english, danish) in DeepTables.SelectMany(t => t))
+        {
+            result.TryAdd(english, danish);
         }
 
         return result;
