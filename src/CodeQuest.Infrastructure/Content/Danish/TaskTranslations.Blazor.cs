@@ -190,7 +190,7 @@ public static partial class TaskTranslations
             der må **ikke** sendes besked.
             """,
             [
-                "Rejs eventet med `Changed?.Invoke();`, som er sikkert, når ingen abonnerer.",
+                "Udløs eventet med `Changed?.Invoke();`, som er sikkert, når ingen abonnerer.",
                 "`HashSet<T>.Add` returnerer `false`, når tingen allerede var der.",
             ]),
 

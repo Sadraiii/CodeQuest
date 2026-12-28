@@ -29,7 +29,7 @@ why: `no-cache` betyder "spørg serveren først". Det er `no-store`, der forbyde
 
 ## ETags: spørg, om noget har ændret sig
 
-En **ETag** er en versionsmærkat på en repræsentation. Klienten sender den tilbage i `If-None-Match`, og hvis den stadig passer, svarer serveren `304 Not Modified` uden body.
+Et **ETag** er en versionsmærkat på en repræsentation. Klienten sender det tilbage i `If-None-Match`, og hvis det stadig passer, svarer serveren `304 Not Modified` uden body.
 
 ```csharp
 app.MapGet("/heroes/{id:int}", (int id, HttpContext context, HeroStore store) =>
@@ -45,7 +45,7 @@ app.MapGet("/heroes/{id:int}", (int id, HttpContext context, HeroStore store) =>
 });
 ```
 
-Koden her klarer den ene tag, som en klient normalt sender. Din header kan også indeholde en liste eller `*`. Du sparer båndbredde, men ikke læsningen i databasen, for du skal stadig hente helten for at kende versionen.
+Koden her klarer det ene tag, som en klient normalt sender. Headeren kan også indeholde en liste eller `*`. Du sparer båndbredde, men ikke læsningen i databasen, for du skal stadig hente helten for at kende versionen.
 
 ?> En `GET` sender `If-None-Match: "7"`, og helten er stadig i version 7. Hvad kommer der tilbage?
 - `200` med hele helten
@@ -67,7 +67,7 @@ Host: api.example.com
 If-Match: "7"
 ```
 
-Hvis den aktuelle ETag er en anden, så svar `412 Precondition Failed`. Hvis du kræver headeren, og den mangler, så svar `428 Precondition Required`. `If-Match` bruger *stærk* sammenligning: en svag tag som `W/"7"` passer aldrig.
+Hvis det aktuelle ETag er et andet, så svar `412 Precondition Failed`. Hvis du kræver headeren, og den mangler, så svar `428 Precondition Required`. `If-Match` bruger *stærk* sammenligning: et svagt tag som `W/"7"` passer aldrig.
 
 Hvis du først tjekker og bagefter skriver i to trin, er der et hul, hvor en anden request kan nå ind. Lad databasen tjekke som en del af selve opdateringen, f.eks. med et concurrency token i EF Core:
 
@@ -82,11 +82,11 @@ public class Hero
 }
 ```
 
-Sæt den oprindelige værdi af dit token til klientens version, og tæl `Version` op. `SaveChangesAsync` kaster `DbUpdateConcurrencyException`, hvis rækken har flyttet sig.
+Sæt den oprindelige værdi af tokenet til klientens version, og tæl `Version` op. `SaveChangesAsync` kaster `DbUpdateConcurrencyException`, hvis rækken har flyttet sig.
 
 ?> Hvorfor er `if (ifMatch == current) Save();` ikke nok i sig selv?
 - ETags kan ikke sammenlignes som strenge
-+ En anden request kan ændre dine data mellem tjekket og gemningen
++ En anden request kan ændre dataene mellem tjekket og gemningen
 - `If-Match` må kun bruges med `GET`
 - Serveren kan ikke læse `If-Match`
 hint: Servere håndterer mange requests på samme tid.
@@ -94,7 +94,7 @@ why: To requests kan begge komme igennem tjekket, før nogen af dem har gemt. Sa
 
 ## Output caching
 
-**Output caching** gemmer hele svar på serveren, så dit endpoint ikke kører igen.
+**Output caching** gemmer hele svar på serveren, så endpointet ikke kører igen.
 
 ```csharp
 builder.Services.AddOutputCache();
@@ -114,6 +114,6 @@ Brug det ikke til data, der hører til én bruger, og husk, at standardlageret l
 - Ja, pr. bruger
 + Nej
 - Ja, og det deles med alle
-- Kun hvis det har en ETag
+- Kun hvis det har et ETag
 hint: Hvad kunne gå galt, hvis svaret blev delt?
 why: Standardpolitikken springer autentificerede requests over, så én brugers svar ikke kan blive sendt til en anden.

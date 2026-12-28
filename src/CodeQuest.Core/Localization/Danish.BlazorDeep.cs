@@ -9,12 +9,12 @@ public static partial class Danish
         ["Where seasoned smiths shape state, lifecycles and speed."] = "Her former erfarne smede tilstand, livscyklusser og fart.",
         ["Component Lifecycle in Depth"] = "Komponentens livscyklus i dybden",
         ["Initialization, parameters, rendering and cleanup."] = "Initialisering, parametre, rendering og oprydning.",
-        ["A page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?"] = "En side på /hero/{Id:int} henter helten i OnInitializedAsync. Hvad sker der, når man går fra /hero/1 til /hero/2?",
+        ["In an app with global interactivity, a page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?"] = "I en app med global interaktivitet henter en side på /hero/{Id:int} helten i OnInitializedAsync. Hvad sker der, når man går fra /hero/1 til /hero/2?",
         ["The component is recreated and loads hero 2"] = "Komponenten oprettes på ny og henter helt 2",
         ["The same instance is reused and still shows hero 1"] = "Den samme instans genbruges og viser stadig helt 1",
         ["Blazor throws an exception"] = "Blazor kaster en exception",
         ["OnInitializedAsync runs twice for hero 2"] = "OnInitializedAsync kører to gange for helt 2",
-        ["Is a new instance created when only a route parameter changes?"] = "Oprettes der en ny instans, når kun en rute-parameter ændres?",
+        ["Think about which lifecycle methods have already run by then."] = "Tænk på, hvilke livscyklusmetoder der allerede har kørt på det tidspunkt.",
         ["Blazor reuses the component, so initialization doesn't run again. Load data that depends on parameters in OnParametersSetAsync."] = "Blazor genbruger komponenten, så initialiseringen kører ikke igen. Hent data, der afhænger af parametre, i OnParametersSetAsync.",
         ["Component Communication"] = "Kommunikation mellem komponenter",
         ["EventCallback, two-way binding and cascading values."] = "EventCallback, tovejsbinding og cascading values.",
@@ -45,7 +45,7 @@ public static partial class Danish
         ["Performance and Deployment"] = "Performance og deployment",
         ["Render less, virtualize long lists and run Blazor in production."] = "Rendér mindre, virtualisér lange lister, og kør Blazor i drift.",
         ["Which component renders only the visible rows of a long list?"] = "Hvilken komponent renderer kun de synlige rækker i en lang liste?",
-        ["The name says that the rest of the list is only there virtually."] = "Navnet fortæller, at resten af listen kun er der virtuelt.",
+        ["Think about what happens to the rows you never scroll to."] = "Tænk på, hvad der sker med de rækker, du aldrig scroller hen til.",
         ["Virtualize renders the items around the visible area and uses spacers for the rest."] = "Virtualize renderer emnerne omkring det synlige område og bruger pladsholdere til resten.",
     };
 }

@@ -28,7 +28,7 @@ why: At man ikke finder noget, er forventet og ikke exceptionelt. En `Try`-metod
 
 ## Fang snævert, filtrér med `when`
 
-Fang kun det, du faktisk kan håndtere. `catch (Exception)` et tilfældigt sted nede i koden gør en fejl til forkerte data uden larm. Et `when`-filter indsnævrer yderligere:
+Fang kun det, du faktisk kan håndtere. `catch (Exception)` et tilfældigt sted nede i koden forvandler en fejl til forkerte data, uden at nogen opdager det. Et `when`-filter indsnævrer yderligere:
 
 ```csharp
 foreach (int status in new[] { 404, 503 })
@@ -53,7 +53,7 @@ foreach (int status in new[] { 404, 503 })
 Hvis filteret er `false`, springes `catch`-blokken over, som om den ikke var der, og søgningen fortsætter med stacken intakt.
 
 ?> Hvad sker der, når et `when`-filter bliver `false`?
-- Exception bliver slugt
+- Exceptionen bliver slugt
 - Programmet stopper med det samme
 + Den `catch` springes over, og den næste, der passer, overvejes
 - `try`-blokken kører igen
@@ -95,7 +95,7 @@ why: `throw;` kaster den exception, der bliver håndteret, videre med sporet int
 
 ## `using` og `IDisposable`
 
-Garbage collectoren henter hukommelse tilbage, men ikke hurtigt dine filhåndtag, sockets eller databaseforbindelser. Typer, der ejer den slags, implementerer `IDisposable`, og `using` kalder `Dispose` for dig, også når en exception flyver forbi:
+Garbage collectoren frigiver hukommelse, men den lukker ikke dine filhåndtag, sockets eller databaseforbindelser i tide. Typer, der ejer den slags, implementerer `IDisposable`, og `using` kalder `Dispose` for dig, også når en exception flyver forbi:
 
 ```csharp
 void Raid()
@@ -138,10 +138,10 @@ await file.WriteAsync("quest done\n"u8.ToArray());
 
 Ryd op efter det, **du** selv opretter og ejer. Kald ikke `Dispose` på en service, som DI-containeren har givet dig; det gør containeren. Og opret og luk ikke en `HttpClient` for hver request: forbindelser hænger ved, og du kan løbe tør for porte. Genbrug én, eller få den fra `IHttpClientFactory`.
 
-?> En klasse får en `DbContext` gennem sin constructor fra DI-containeren. Hvem skal rydde den op?
+?> En klasse får en `DbContext` gennem sin constructor fra DI-containeren. Hvem skal kalde `Dispose` på den?
 - Klassen, i slutningen af hver metode
 - Klassen, i en finalizer
 + Containeren, når scope slutter
-- Ingen, contexts ryddes aldrig op
+- Ingen, contexts skal aldrig ryddes op
 hint: Hvem oprettede den?
 why: Containeren oprettede instansen og styrer dens levetid. Hvis du selv lukker den, ødelægger du det for andre i samme scope, der stadig bruger den.

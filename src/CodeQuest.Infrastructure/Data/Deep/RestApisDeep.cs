@@ -23,7 +23,7 @@ internal static class RestApisDeep
                 public IActionResult Create(NewHero hero) => Ok(hero.Level);
                 """,
                 ["400, because Level is required", "200 with the body 0", "500, because Level is null", "415, because Level is missing"], 1,
-                "Which value does an int property have when nothing sets it?",
+                "Ask what [Required] finds when it looks at the property.",
                 "An int can't be null, so a missing Level is 0 and [Required] is satisfied. Declare int? to reject a missing value.")),
 
         new("error-handling", "Error Handling", "One problem details shape for every failure, and where exceptions belong.", Difficulty.Intermediate,

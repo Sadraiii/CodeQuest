@@ -8,7 +8,9 @@ A component is created once and then updated many times. The first time, Blazor 
 4. `OnParametersSet`, then `OnParametersSetAsync`.
 5. The component renders, then `OnAfterRender` and `OnAfterRenderAsync` run.
 
-Later updates from the parent skip step 1 and 3. That matters with routing: going from `/hero/1` to `/hero/2` reuses the same component instance, so data loaded only in `OnInitializedAsync` stays stuck on hero 1.
+If `OnInitializedAsync` returns an unfinished task, Blazor renders (and in an interactive component runs `OnAfterRender`) before `OnParametersSet`, which waits for the task.
+
+Later updates from the parent skip step 1 and 3. That matters with routing. With an interactive router (global interactivity or a standalone WebAssembly app), going from `/hero/1` to `/hero/2` reuses the component instance, so data loaded only in `OnInitializedAsync` stays stuck on hero 1. With per-page interactivity you get a new instance, but load in a way that works in both setups.
 
 ?> The user navigates from `/hero/1` to `/hero/2`, both handled by the same page component. Which method is the right place to load the hero?
 - `OnInitializedAsync`
@@ -16,11 +18,11 @@ Later updates from the parent skip step 1 and 3. That matters with routing: goin
 - The component's constructor
 - `OnAfterRenderAsync`
 hint: Only one of these runs again when a parameter changes on an existing instance.
-why: The instance is reused, so initialization doesn't run again. `OnParametersSetAsync` runs each time the parameters are set.
+why: A reused instance doesn't initialize again. `OnParametersSetAsync` runs for a new instance and each time new parameters arrive.
 
 ## Rendering while you wait
 
-When a lifecycle method returns a task that isn't finished, Blazor renders the component right away and renders again when the task completes. The first of those renders happens **before your data exists**.
+When a lifecycle method returns a task that isn't finished, Blazor renders the component right away and renders again when the task completes. The first of those renders happens **before your data exists**. Static rendering and prerendering send HTML differently: unless the page uses `[StreamRendering]`, the server waits for the task and sends the finished result.
 
 ```razor
 @if (quests is null)
@@ -42,7 +44,7 @@ else
 
 The common mistake is writing `@quests.Count` without the `null` check. It throws a `NullReferenceException` on the first render, and only when the call is slow enough to be incomplete.
 
-?> What does this component show while `GetActiveAsync` is still running?
+?> This component runs interactively, without prerendering. What does it show while `GetActiveAsync` is still running?
 ```razor
 <p>@(quests?.Count ?? -1)</p>
 
@@ -62,7 +64,7 @@ why: The component renders as soon as the incomplete task is returned. `quests` 
 
 ## Parameters arrive again and again
 
-`OnParametersSet` runs when the parent re-renders and passes parameters. If any parameter is a complex type, such as a list or a class, Blazor can't tell whether it changed and treats it as changed. So don't load data on every call. Remember what you loaded:
+`OnParametersSet` runs again when the parent re-renders and Blazor can't rule out a change. Unchanged simple values such as an `int` or a `string` are skipped, but a list, a class or child content always counts as changed. A new cascading value runs it too. So don't load data on every call. Remember what you loaded:
 
 ```razor
 @code {
@@ -86,7 +88,7 @@ why: The component renders as soon as the incomplete task is returned. `quests` 
 }
 ```
 
-Without the guard, a parent that re-renders on a timer would hit the database every tick.
+Without the guard, adding one list parameter would be enough for a parent that re-renders on a timer to hit the database every tick.
 
 ?> Why does the code compare `loadedId` with `HeroId`?
 - Parameters can only be read once
@@ -123,7 +125,7 @@ Changing state here doesn't re-render by itself, not even after the returned tas
 + The input element doesn't exist in the browser yet
 - `OnInitializedAsync` runs only in WebAssembly
 - It would focus the input twice
-hint: What must already be on the page before JavaScript can focus it?
+hint: Compare when each of these methods runs with when the input is first drawn.
 why: Element references are filled in once the component has rendered interactively, so they are first usable in `OnAfterRender`.
 
 ## Cleaning up

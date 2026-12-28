@@ -20,7 +20,7 @@ internal static class PythonDeep
                 "What is @log written above def f(): shorthand for?",
                 "@log\ndef f():\n    pass",
                 ["log(f)()", "f = log(f)", "f = f(log)", "log = f(log)"], 1,
-                "The decorator receives the function, and its result takes over the name.",
+                "What goes into a decorator, and where does its result end up?",
                 "Python defines f, passes it to log and binds the name f to whatever log returns.")),
 
         new("context-managers-and-files", "Context Managers & Files", "Read and write files safely, and write your own with blocks.", Difficulty.Intermediate,
@@ -52,7 +52,7 @@ internal static class PythonDeep
                 "Which names get printed?",
                 "import asyncio\n\nasync def job(name):\n    print(name)\n\nasync def main():\n    job(\"a\")\n    await job(\"b\")\n\nasyncio.run(main())",
                 ["a b", "b", "a", "b a"], 1,
-                "One of the two calls is never awaited.",
+                "What does calling a coroutine function do on its own?",
                 "job(\"a\") only creates a coroutine object that nobody runs, and Python warns about it. Only job(\"b\") is awaited.")),
     ];
 }

@@ -249,9 +249,9 @@ public static partial class TaskTranslations
               udskriver du `412`. Ellers gemmer du navnet, lægger 1 til versionen og udskriver
               `200 "<version>" <name>`.
 
-            Et `-` betyder, at headeren ikke blev sendt. En header er `*` (passer på alt) eller en eller
+            Et `-` betyder, at headeren ikke blev sendt. En header er `*` (passer på alt) eller et eller
             flere tags adskilt af kommaer, uden mellemrum. `If-None-Match` sammenligner svagt: `W/"1"`
-            passer på `"1"`. `If-Match` sammenligner stærkt: en svag tag passer aldrig.
+            passer på `"1"`. `If-Match` sammenligner stærkt: et svagt tag passer aldrig.
 
             ```text
             GET -
@@ -266,9 +266,9 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Den aktuelle tag har anførselstegnene med: `$\"\\\"{version}\\\"\"`.",
+                "Det aktuelle tag har anførselstegnene med: `$\"\\\"{version}\\\"\"`.",
                 "Ved svag sammenligning fjerner du et indledende `W/`, før du sammenligner.",
-                "Ved stærk sammenligning skal tagget være præcis lig det aktuelle, så en `W/`-tag fejler af sig selv.",
+                "Ved stærk sammenligning skal tagget være præcis lig det aktuelle, så et `W/`-tag fejler af sig selv.",
             ]),
 
         ["rest-apis.rate-limiting"] = new(
@@ -283,7 +283,7 @@ public static partial class TaskTranslations
             - Hvis spanden har et token, så tag det, og udskriv `200`.
             - Ellers udskriver du `429 retry-after <seconds>`: tiden, indtil det næste token kommer.
 
-            En spands ur for påfyldning starter, når der tages et token fra en fuld spand. Derefter
+            En spands påfyldningsur starter, når der tages et token fra en fuld spand. Derefter
             fyldes der på for hver `period` sekunder, og en fuld spand får ikke noget.
 
             ```text
@@ -311,7 +311,7 @@ public static partial class TaskTranslations
             "Styr uret",
             """
             Invitationskoder udløber en time efter, at de er lavet. For at kunne teste det uden at
-            vente tager din service en `TimeProvider`, og testen leverer et ur, den selv kan flytte.
+            vente tager servicen en `TimeProvider`, og testen leverer et ur, den selv kan flytte.
 
             Gør `FakeClock` og `Invites` færdige. Uret starter `2030-01-01 12:00` UTC og flytter sig kun,
             når det får besked. Hver linje i inputtet er en kommando:

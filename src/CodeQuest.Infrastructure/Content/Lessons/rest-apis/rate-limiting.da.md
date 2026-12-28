@@ -73,7 +73,7 @@ options.AddPolicy("per-player", context =>
         }));
 ```
 
-Kald `UseAuthentication` før `UseRateLimiter`, ellers er `context.User` tom. Vær forsigtig med nøglerne til opdelingen: hver ny nøgle opretter en limiter, der ligger i hukommelsen, så brug aldrig noget, klienten frit kan finde på, f.eks. en selvvalgt header. IP-adresser er heller ikke perfekte: mange brugere kan dele én, og bag en reverse proxy ser du proxyens adresse, medmindre forwarded headers er konfigureret.
+Hvis du selv kalder `UseAuthentication`, så gør det før `UseRateLimiter`, ellers er `context.User` stadig tom, når limiteren læser den. Vær forsigtig med nøglerne til opdelingen: hver ny nøgle opretter en limiter, der ligger i hukommelsen, så brug aldrig noget, klienten frit kan finde på, f.eks. en selvvalgt header. IP-adresser er heller ikke perfekte: mange brugere kan dele én, og bag en reverse proxy ser du proxyens adresse, medmindre forwarded headers er konfigureret.
 
 ?> Hvorfor er en `X-Client-Id`-header fra klienten en dårlig nøgle til opdeling?
 - Headere kan ikke læses i en limiter

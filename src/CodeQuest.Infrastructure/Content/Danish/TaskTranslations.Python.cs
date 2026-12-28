@@ -244,7 +244,7 @@ public static partial class TaskTranslations
             Batch 2: d
             ```
 
-            `batches` skal virke med enhver iterable, så den får en iterator: ingen `len()` og ingen slicing.
+            `batches` skal virke med enhver iterable, så brug ikke `len()` eller slicing på `items`.
             """,
             [
                 "Hvad ligger der stadig i `batch`, når loopet over `items` slutter?",
@@ -280,7 +280,8 @@ public static partial class TaskTranslations
             "Alt eller intet",
             """
             En butik tager imod flere køb som én ordre. Slipper guldet op undervejs, skal hele ordren fortrydes.
-            Gør context manageren `transaction` færdig, så den gendanner `purse`, når der bliver udløst en `ValueError`.
+            Gør context manageren `transaction` færdig, så den gendanner `purse`, når der bliver udløst en `ValueError`,
+            og derefter lader fejlen fortsætte.
 
             Den første linje er startguldet. Hver af de andre linjer er en ordre: en liste med priser. Efter hver
             ordre udskriver du `ok` eller `rolled back` og det guld, der er tilbage. For `100`, `30 20` og `40 40`:
@@ -336,7 +337,7 @@ public static partial class TaskTranslations
             """,
             [
                 "`sum()` kræver `__add__`, og den skal returnere en ny `Gold`.",
-                "`max()` kan sammenligne med kun `__lt__`.",
+                "`max()` kan nøjes med `__lt__` til at sammenligne.",
                 "Et set kræver både `__eq__` og `__hash__`.",
             ]),
 

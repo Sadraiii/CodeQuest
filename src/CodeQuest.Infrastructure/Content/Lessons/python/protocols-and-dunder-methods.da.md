@@ -65,7 +65,7 @@ Returnér `NotImplemented` for typer, du ikke kender, så Python kan spørge det
 hint: Hvad gør Python ved `__hash__`, når en klasse kun definerer `__eq__`?
 why: `__hash__` bliver til `None`, så instanserne ikke er hashable og ikke kan komme i et set.
 
-## Opfør dig som en samling
+## At opføre sig som en samling
 
 `__iter__` får `for` til at virke, og tit er det den eneste metode, du har brug for. Så virker `in` også, og det gør alt, der tager imod en iterable:
 

@@ -54,7 +54,7 @@ ada.Level++;
 await db.SaveChangesAsync();          // UPDATE kun af Level
 ```
 
-Henter du den samme række igen i samme context, får du det samme objekt. Til visninger, der kun læser, kan du tilføje `AsNoTracking()` og spare bogføringen. Fejlen, der så følger, er at rette sådan en entitet og forvente, at `SaveChanges` opdager det. Det gør den ikke.
+Henter du den samme række igen i samme context, får du det samme objekt. Til visninger, der kun læser, kan du tilføje `AsNoTracking()` og spare bogføringen. Den fejl, der så tit følger, er at rette sådan en entitet og forvente, at `SaveChanges` opdager det. Det gør den ikke.
 
 ?> Du henter en helt med `AsNoTracking()`, ændrer `Level` og kalder `SaveChangesAsync()`. Hvad gemmes?
 - Det nye level
@@ -66,13 +66,13 @@ why: Context'en har ingen post for objektet, så der er ingen ændring at opdage
 
 ## N+1-forespørgslen
 
-At hente forældrene og så spørge databasen én gang for hver forælder er den klassiske performancefejl. Sig, at du har 100 guilds:
+At hente forældrene og så spørge databasen én gang for hver forælder er den klassiske performancefejl. Forestil dig, at du har 100 guilds:
 
 ```csharp
 var guilds = await db.Guilds.ToListAsync();           // 1 forespørgsel
 foreach (var guild in guilds)
 {
-    int count = await db.Heroes                       // 100 mere
+    int count = await db.Heroes                       // 100 til
         .CountAsync(h => h.GuildId == guild.Id);
 }
 ```
@@ -126,7 +126,7 @@ To brugere kan redigere den samme række. Markér en property som **concurrency 
 
 Test helst mod den samme databasemotor, som du kører i produktion. EF's in-memory-provider er ikke en relationsdatabase, og Microsoft fraråder den til tests.
 
-EF passer dårligt til tunge rapportforespørgsler og masseindlæsning af data; der er almindelig SQL (`FromSql` eller et lettere bibliotek) helt fint.
+EF passer dårligt til tunge rapportforespørgsler og masseindlæsning af data; der er almindelig SQL (`FromSql`, `ExecuteSql` eller et lettere bibliotek) helt fint.
 
 ?> Hvorfor må to tasks ikke dele én `DbContext` og køre forespørgsler samtidig?
 - Hver forespørgsel ville blive cachet to gange

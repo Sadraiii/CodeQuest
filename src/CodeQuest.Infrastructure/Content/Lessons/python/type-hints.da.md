@@ -103,7 +103,7 @@ print(first([(0, 1)]))              # checkeren ved: tuple[int, int]
 hint: Det samme bogstav står to steder.
 why: `T` står for én type pr. kald, så en `list[str]` giver en `str` tilbage. Intet bliver konverteret, mens koden kører.
 
-## Former for data, og hvornår annotationer læses
+## Formen på data, og hvornår annotationer læses
 
 Til dictionaries med faste nøgler, for eksempel fortolket JSON, giver `TypedDict` formen et navn. Når koden kører, er det en helt almindelig `dict`:
 

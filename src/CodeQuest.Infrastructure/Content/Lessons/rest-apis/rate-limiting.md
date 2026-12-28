@@ -73,7 +73,7 @@ options.AddPolicy("per-player", context =>
         }));
 ```
 
-Call `UseAuthentication` before `UseRateLimiter`, or `context.User` is empty. Be careful with partition keys: every distinct key creates a limiter held in memory, so never key on something the client can invent freely, such as a custom header. IP addresses are imperfect too: many users can share one, and behind a reverse proxy you see the proxy's address unless forwarded headers are configured.
+If you call `UseAuthentication` yourself, put it before `UseRateLimiter`, or `context.User` is still empty when the limiter reads it. Be careful with partition keys: every distinct key creates a limiter held in memory, so never key on something the client can invent freely, such as a custom header. IP addresses are imperfect too: many users can share one, and behind a reverse proxy you see the proxy's address unless forwarded headers are configured.
 
 ?> Why is a client-supplied `X-Client-Id` header a poor partition key?
 - Headers can't be read in a limiter

@@ -147,5 +147,5 @@ Looping over the result raises `ValueError: I/O operation on closed file`. Retur
 - `return (line for line in f)` from inside the `with` block
 - `return iter(f)` from inside the `with` block
 + `yield from f` inside the `with` block
-hint: Which version keeps the function paused inside the block?
+hint: In each version, is the file still open when the caller reads?
 why: `yield from f` makes the function a generator. It stays suspended inside `with`, so the file is open while the caller reads.

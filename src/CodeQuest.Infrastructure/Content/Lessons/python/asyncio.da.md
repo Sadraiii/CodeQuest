@@ -16,7 +16,7 @@ async def main():
 asyncio.run(main())
 ```
 
-asyncio er én tråd, der skiftes til. En coroutine kører, indtil den når et `await`, hvor den må vente. Så får en anden task en tur.
+asyncio bruger én tråd, hvor tasks skiftes til at køre. En coroutine kører, indtil den når et `await`, hvor den må vente. Så får en anden task en tur.
 
 ?> Hvad sker der med `brew()` på en linje for sig selv uden `await`?
 - Den kører i baggrunden
@@ -110,7 +110,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Annullering ankommer som `asyncio.CancelledError` ved et `await`. Ryd op med `try`/`finally`. Fanger du den alligevel, så udløs den igen: sluger du den, holder timeouts og task groups op med at virke.
+Annullering viser sig som `asyncio.CancelledError` ved et `await`. Ryd op med `try`/`finally`. Fanger du den alligevel, så udløs den igen: sluger du den, holder timeouts og task groups op med at virke.
 
 ?> Hvorfor skal en coroutine udløse `CancelledError` igen?
 - Ellers lukker Python ned
@@ -137,7 +137,7 @@ async def good(name):
     print(name)
 ```
 
-Til et blokerende bibliotekskald flytter `await asyncio.to_thread(func, arg)` det over i en anden tråd.
+Til et blokerende bibliotekskald flytter `await asyncio.to_thread(func, arg)` det over i en anden tråd. Python i en browser, også i appens runner på iPhone, kan ikke starte tråde eller processer: dér udløser `to_thread` en `RuntimeError`, så prøv det med Python på din computer.
 
 asyncio hjælper, når dit program bruger tiden på at **vente** på mange ting. Det gør ikke tunge beregninger hurtigere: brug processer til det. Til et script, der gør én ting ad gangen, er almindelig kode enklere.
 

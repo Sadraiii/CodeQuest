@@ -34,7 +34,7 @@ app.UseExceptionHandler();     // ubehandlet exception -> 500 med problem detail
 app.UseStatusCodePages();      // tomme 4xx og 5xx, f.eks. en ukendt rute -> problem details
 ```
 
-I Development viser ASP.NET Core desuden developer exception page med stack traces og requestens headere. Den må aldrig være slået til i produktion. Problem details udelades også, hvis requestens `Accept`-header udelukker JSON.
+Med denne kode giver en ubehandlet exception også problem details i Development: `UseExceptionHandler` griber den, før developer exception page når at gøre det. Den side viser stack traces og requestens headere, så slå den aldrig til i produktion. Problem details udelades, hvis requestens `Accept`-header udelukker JSON.
 
 ?> Hvad får en request til en URL, der ikke matcher noget endpoint, med koden ovenfor?
 - En tom `404`
@@ -60,7 +60,7 @@ app.MapPost("/quests/{id:int}/start", (int id, QuestBoard board) =>
 
 At kaste en exception for et udfald, du allerede kender, koster mere og skjuler hensigten: den, der læser dit endpoint, kan ikke se, at `409` er muligt. Gem exceptions til det, du ikke havde planlagt.
 
-?> En spiller vil starte et quest, der allerede er taget, og din kode ved det. Hvad skal dit endpoint gøre?
+?> En spiller vil starte et quest, der allerede er taget, og din kode ved det. Hvad skal endpointet gøre?
 - Kaste en exception og lade middlewaren svare `500`
 + Returnere et problem-resultat med `409`
 - Returnere `200` med `success: false`
@@ -101,7 +101,7 @@ Kopiér ikke `exception.Message` over i `detail` ved uventede fejl: beskederne k
 ?> To handlere er registreret, `NotFoundHandler` først. Den returnerer `false` for en `TimeoutException`. Hvad sker der?
 - Requesten fejler uden noget svar
 + Den næste registrerede handler prøves
-- Din exception kastes videre til klienten
+- Exceptionen kastes videre til klienten
 - `NotFoundHandler` prøves igen
 hint: Hvad siger `false` om, hvem der har ansvaret?
 why: `false` betyder "ikke min", så middlewaren går videre til den næste handler og til standardsvaret, hvis ingen tager den.

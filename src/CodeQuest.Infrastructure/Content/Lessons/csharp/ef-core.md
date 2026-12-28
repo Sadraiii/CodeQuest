@@ -126,7 +126,7 @@ Two users can edit the same row. Mark a property as a **concurrency token** (`[T
 
 For tests, prefer the same database engine you run in production. The EF in-memory provider is not a relational database and Microsoft discourages it for testing.
 
-EF is a poor fit for heavy reporting queries or mass data loads; plain SQL (`FromSql`, or a lighter library) is fine there.
+EF is a poor fit for heavy reporting queries or mass data loads; plain SQL (`FromSql`, `ExecuteSql` or a lighter library) is fine there.
 
 ?> Why must two tasks not share one `DbContext` and run queries at the same time?
 - Each query would be cached twice

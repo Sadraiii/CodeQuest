@@ -100,7 +100,7 @@ why: Anyone can change client code or call the API directly. Only the server's c
 
 ## Long-lived circuits
 
-With Interactive Server, the user is established when the circuit starts and can stay for hours, even if the account is disabled meanwhile. The Identity templates revalidate the security stamp every 30 minutes, and you can shorten that.
+With Interactive Server, the user is established when the circuit starts and can stay for hours, even if the account changes meanwhile. The Identity templates check the security stamp every 30 minutes, which you can shorten, and sign the circuit out if the stamp no longer matches. The check doesn't reload roles, and removing a role doesn't change the stamp. Call `UpdateSecurityStampAsync` when a change should end existing sessions.
 
 Two more traps:
 
@@ -109,8 +109,8 @@ Two more traps:
 
 ?> An admin removes a player's role while that player has an Interactive Server page open. What is true?
 - The page loses access at that instant
-+ The circuit may keep the old claims until it is revalidated or restarted
++ The circuit may keep using the old claims
 - The browser is closed
 - `AuthorizeView` asks the database on every click
 hint: When is the circuit's user decided?
-why: The principal is kept for the life of the circuit. Revalidation, or a fresh page load, picks up the change. Check sensitive actions against current data.
+why: The principal is set when the circuit starts and isn't reloaded on each click. Check sensitive actions against current data.

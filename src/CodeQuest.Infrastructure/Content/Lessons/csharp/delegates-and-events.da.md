@@ -36,7 +36,7 @@ foreach (int n in new[] { 0, 1, 2 }) { byForeach.Add(() => n); }
 Console.WriteLine(string.Join(",", byForeach.Select(f => f())));   // 0,1,2
 ```
 
-Et `for`-loop har ét `i` til hele loopet, og det ender på 3. `foreach` giver hver gennemløb sin egen variabel. I et `for`-loop skal du kopiere først: `int copy = i;` og fange `copy`.
+Et `for`-loop har ét `i` til hele loopet, og det ender på 3. `foreach` giver hvert gennemløb sin egen variabel. I et `for`-loop skal du kopiere først: `int copy = i;` og fange `copy`.
 
 ?> Hvad udskriver det her?
 ```csharp
@@ -67,12 +67,12 @@ announce("dragon!");
 To begrænsninger betyder noget. En multicast delegate med en returværdi giver kun det **sidste** resultat tilbage. Og hvis én metode kaster en exception, bliver de efterfølgende ikke kaldt. Hvis alle lyttere skal køre, må du loope over `GetInvocationList()` og selv fange fejl for hvert kald.
 
 ?> Tre metoder er tilmeldt, og den anden kaster en exception. Hvad sker der med den tredje?
-- Den kører, og bagefter når exception kalderen
+- Den kører, og bagefter når exceptionen kalderen
 + Den kører ikke
 - Den kører to gange
-- Exception bliver slugt, og alle tre kører
+- Exceptionen bliver slugt, og alle tre kører
 hint: Metoderne kører efter hinanden på den samme call stack.
-why: Exception forlader delegate-kaldet med det samme, så metoder senere i listen nås aldrig.
+why: Exceptionen forlader delegate-kaldet med det samme, så metoder senere i listen nås aldrig.
 
 ## Events
 

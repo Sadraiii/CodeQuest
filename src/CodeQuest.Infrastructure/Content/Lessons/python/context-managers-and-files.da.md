@@ -147,5 +147,5 @@ Looper du over resultatet, får du `ValueError: I/O operation on closed file`. R
 - `return (line for line in f)` inde fra `with`-blokken
 - `return iter(f)` inde fra `with`-blokken
 + `yield from f` inde i `with`-blokken
-hint: Hvilken udgave holder funktionen på pause inde i blokken?
+hint: Er filen stadig åben i hver udgave, når den, der kalder, læser?
 why: `yield from f` gør funktionen til en generator. Den står på pause inde i `with`, så filen er åben, mens den, der kalder, læser.

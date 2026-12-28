@@ -56,7 +56,7 @@ En typisk fejl er at kalde en action `GetByIdAsync`. MVC fjerner som standard en
 - `HeroesController.FindAsync`
 - `Get`
 hint: MVC skærer noget af metodenavne.
-why: `SuppressAsyncSuffixInActionNames` er `true` som standard, så den pågældende action hedder `Find`. Brug det navn, når du linker til den.
+why: `SuppressAsyncSuffixInActionNames` er `true` som standard, så den action hedder `Find`. Brug det navn, når du linker til den.
 
 ## Hvor parametrene kommer fra
 
@@ -64,8 +64,8 @@ Med `[ApiController]` udleder MVC kilden til hver parameter i en action:
 
 | Parameter | Udledt kilde |
 |---|---|
-| Navnet står i rutens skabelon | ruten |
 | Typen er registreret i DI | services |
+| Navnet står i rutens skabelon | ruten |
 | `IFormFile` | form |
 | Anden sammensat type | requestens body (JSON) |
 | Alt andet, f.eks. `int` eller `string` | query string |

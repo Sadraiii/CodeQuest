@@ -100,17 +100,17 @@ why: Anyone can change client code or call the API directly. Only the server's c
 
 ## Circuits, der lever længe
 
-Med Interactive Server fastslås brugeren, når circuit'et starter, og det kan leve i timevis, også selvom kontoen bliver spærret i mellemtiden. Identity-skabelonerne validerer security stamp igen hvert 30. minut, og du kan gøre intervallet kortere.
+Med Interactive Server fastslås brugeren, når circuit'et starter, og det kan leve i timevis, også selvom kontoen bliver ændret i mellemtiden. Identity-skabelonerne tjekker security stamp hvert 30. minut (du kan gøre intervallet kortere) og logger circuit'et ud, hvis stemplet ikke længere passer. Tjekket henter ikke roller igen, og det ændrer ikke stemplet at fjerne en rolle. Kald `UpdateSecurityStampAsync`, når en ændring skal afslutte eksisterende sessioner.
 
 To fælder mere:
 
-- Læs ikke `HttpContext` eller `IHttpContextAccessor` i interaktive komponenter. Den er der ikke pålideligt. Brug authentication state.
+- Læs ikke `HttpContext` eller `IHttpContextAccessor` i interaktive komponenter. Man kan ikke regne med, at den er der. Brug authentication state.
 - Med WebAssembly kan serveren sende brugerens navn og rolle-claims til browseren med `AddAuthenticationStateSerialization`. Det er til at tegne brugerfladen, ikke til at bevise noget.
 
 ?> En administrator fjerner en spillers rolle, mens spilleren har en Interactive Server-side åben. Hvad gælder?
 - Siden mister adgangen i samme øjeblik
-+ Circuit'et kan beholde de gamle claims, til det bliver valideret igen eller genstartet
++ Circuit'et kan blive ved med at bruge de gamle claims
 - Browseren bliver lukket
 - `AuthorizeView` spørger databasen ved hvert klik
 hint: When is the circuit's user decided?
-why: The principal is kept for the life of the circuit. Revalidation, or a fresh page load, picks up the change. Check sensitive actions against current data.
+why: The principal is set when the circuit starts and isn't reloaded on each click. Check sensitive actions against current data.

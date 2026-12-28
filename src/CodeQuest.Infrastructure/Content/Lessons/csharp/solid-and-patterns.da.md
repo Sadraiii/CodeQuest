@@ -102,7 +102,7 @@ class FileScores : IScoreReader
 
 `Leaderboard` beder om én metode, så en falsk udgave til test fylder én linje, og et skift fra filer til en database ændrer intet ovenover. Et `IDataAccess` med tyve metoder ville tvinge hver falsk udgave og hver kalder til at slæbe rundt på alle tyve.
 
-?> En test skal bruge en falsk udgave til en klasse, der kun læser scores. Hvilken afhængighed er lettest at forfalske?
+?> En test skal bruge en falsk udgave til en klasse, der kun læser scores. Hvilken afhængighed er det lettest at lave en falsk udgave af?
 - `IDataAccess` med tyve medlemmer
 + `IScoreReader` med ét medlem
 - Selve `FileScores`
@@ -145,7 +145,7 @@ why: Samme interface udadtil, en anden implementering indeni: det er det, der g�
 
 ## Når mønsteret er problemet
 
-Mønstre er navne på løsninger til problemer, du har. Uden problemet er de bare omveje:
+Mønstre er navne på løsninger til problemer, du har. Uden problemet er de bare ekstra lag:
 
 ```csharp
 // for meget til én slags sværd

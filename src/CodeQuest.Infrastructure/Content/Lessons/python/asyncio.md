@@ -137,7 +137,7 @@ async def good(name):
     print(name)
 ```
 
-For a blocking library call, `await asyncio.to_thread(func, arg)` moves it to another thread.
+For a blocking library call, `await asyncio.to_thread(func, arg)` moves it to another thread. Python in a browser, including this app's iPhone runner, can't start threads or processes: there `to_thread` raises `RuntimeError`, so try it with Python on your computer.
 
 asyncio helps when your program spends its time **waiting** on many things. It doesn't speed up heavy calculation: use processes for that. For a script that does one thing at a time, ordinary code is simpler.
 

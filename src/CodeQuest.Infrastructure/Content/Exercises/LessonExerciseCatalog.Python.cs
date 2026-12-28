@@ -437,7 +437,7 @@ public static partial class LessonExerciseCatalog
             Batch 2: d
             ```
 
-            `batches` must work with any iterable, so it receives an iterator: no `len()` and no slicing.
+            `batches` must work with any iterable, so don't use `len()` or slicing on `items`.
             """,
             """
             def batches(items, size):
@@ -564,7 +564,8 @@ public static partial class LessonExerciseCatalog
         Task("python", "context-managers-and-files", "All or nothing", Difficulty.Intermediate,
             """
             A shop takes several purchases as one order. If the gold runs out partway, the whole order must be
-            undone. Finish the `transaction` context manager so it restores `purse` when a `ValueError` is raised.
+            undone. Finish the `transaction` context manager so it restores `purse` when a `ValueError` is raised, and
+            then lets the error continue.
 
             The first line is the starting gold. Every other line is an order: a list of prices. After each
             order, print `ok` or `rolled back` and the gold left. For `100`, `30 20` and `40 40`:

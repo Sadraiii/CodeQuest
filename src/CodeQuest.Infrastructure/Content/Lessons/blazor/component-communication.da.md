@@ -51,7 +51,7 @@ why: `EventCallback` dispatches to the component that owns the handler, which th
 <Stepper @bind-Value="level" />
 ```
 
-Barnet tildeler aldrig `Value`. En parameter tilhører forælderen: skriver barnet i den, overskriver forælderens næste rendering ændringen, og ændringsregistreringen kommer i uorden. Barnet spørger, forælderen bestemmer.
+Barnet tildeler aldrig `Value`. En parameter tilhører forælderen: skriver barnet i den, har forælderen stadig det gamle tal, og de to kommer ud af trit, indtil Blazor sender parametrene igen og overskriver barnets kopi. Barnet spørger, forælderen bestemmer.
 
 ?> Hvad går galt, hvis `Stepper` gør `Value++` og aldrig kalder `ValueChanged`?
 - Den kan ikke kompileres
@@ -59,7 +59,7 @@ Barnet tildeler aldrig `Value`. En parameter tilhører forælderen: skriver barn
 - Forælderen bliver opdateret automatisk
 - Knappen holder op med at reagere
 hint: Where does the real number live?
-why: Assigning a parameter only changes the child's copy. The parent doesn't hear about it, and its next render passes the old value down again.
+why: Assigning a parameter only changes the child's copy. The parent doesn't hear about it, and the next time it sends `Value` down, the child's change is lost.
 
 ## Cascading values
 

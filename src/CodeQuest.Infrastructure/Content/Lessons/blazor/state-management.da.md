@@ -56,7 +56,7 @@ public sealed class CartState
 builder.Services.AddScoped<CartState>();
 ```
 
-Hold listen private. Kan andre tilføje direkte til den, er der intet, der rejser `Changed`, og skærmen viser forældede data.
+Hold listen private. Kan andre tilføje direkte til den, er der intet, der udløser `Changed`, og skærmen viser forældede data.
 
 ?> En komponent kalder en metode, der ændrer tilstanden i en delt service, men tælleren i headeren opdateres ikke. Hvad mangler?
 - Servicen skal være transient
@@ -83,11 +83,11 @@ why: A service is an ordinary object. Components that show its data must listen 
 }
 ```
 
-`InvokeAsync` flytter renderingen over på komponentens egen synchronization context, hvilket er nødvendigt, når eventet rejses fra en timer eller en anden tråd. `Dispose` fjerner abonnementet, ellers holder servicen alle gamle komponenter i live.
+`InvokeAsync` flytter renderingen over på komponentens egen synchronization context, hvilket er nødvendigt, når eventet udløses fra en timer eller en anden tråd. `Dispose` fjerner abonnementet, ellers holder servicen alle gamle komponenter i live.
 
 ?> Hvorfor pakker `Refresh` `StateHasChanged` ind i `InvokeAsync`?
 - For at gøre renderingen langsommere
-+ Eventet kan blive rejst uden for komponentens synchronization context
++ Eventet kan blive udløst uden for komponentens synchronization context
 - `StateHasChanged` returnerer en task
 - For at abonnere igen
 hint: Think about an event raised by a background timer.
@@ -116,7 +116,7 @@ Hukommelsen er væk efter en fuld genindlæsning. I Blazor på serveren kan du g
 }
 ```
 
-`ProtectedSessionStorage` holder, så længe fanen er åben, `ProtectedLocalStorage`, til værdien fjernes. Ingen af dem findes under prerendering, og derfor venter læsningen til første rendering. Hold dig til nogle få kilobytes, og brug det aldrig som sandheden om penge, point eller rettigheder.
+`ProtectedSessionStorage` holder, så længe fanen er åben, `ProtectedLocalStorage`, til værdien fjernes. Ingen af dem virker under prerendering, og derfor venter læsningen til første rendering. Hold dig til nogle få kilobytes, og brug det aldrig som sandheden om penge, point eller rettigheder.
 
 ?> Hvorfor læses lageret ikke i `OnInitializedAsync` i en komponent med prerendering?
 - Lageret kan kun læses én gang

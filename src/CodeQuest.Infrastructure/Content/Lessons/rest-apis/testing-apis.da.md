@@ -32,7 +32,7 @@ why: Når du kalder metoden direkte, springer du routing, binding, filtre og aut
 
 ## Udskift det, du ikke styrer
 
-Tests bør ikke sende rigtige mails eller trække penge på et kort. Udskift den pågældende service, efter at appen har registreret sine egne:
+Tests bør ikke sende rigtige mails eller trække penge på et kort. Udskift servicen, efter at appen har registreret sine egne:
 
 ```csharp
 var client = factory.WithWebHostBuilder(host =>

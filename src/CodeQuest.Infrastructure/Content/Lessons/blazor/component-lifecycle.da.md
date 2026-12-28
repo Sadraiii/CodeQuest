@@ -8,7 +8,9 @@ En komponent oprettes én gang og opdateres derefter mange gange. Første gang k
 4. `OnParametersSet` og derefter `OnParametersSetAsync`.
 5. Komponenten renderer, og så kører `OnAfterRender` og `OnAfterRenderAsync`.
 
-Senere opdateringer fra forælderen springer trin 1 og 3 over. Det betyder noget ved routing: går man fra `/hero/1` til `/hero/2`, genbruges den samme komponentinstans, så data, der kun hentes i `OnInitializedAsync`, bliver hængende på helt 1.
+Returnerer `OnInitializedAsync` en task, der ikke er færdig, renderer Blazor (og kører i en interaktiv komponent `OnAfterRender`) før `OnParametersSet`, som venter på tasken.
+
+Senere opdateringer fra forælderen springer trin 1 og 3 over. Det betyder noget ved routing. Med en interaktiv router (global interaktivitet eller en selvstændig WebAssembly-app) genbruges komponentinstansen, når man går fra `/hero/1` til `/hero/2`, så data, der kun hentes i `OnInitializedAsync`, bliver hængende på helt 1. Med interaktivitet pr. side får du en ny instans, men hent dine data, så det virker i begge opsætninger.
 
 ?> Brugeren går fra `/hero/1` til `/hero/2`, som håndteres af den samme sidekomponent. I hvilken metode er det rigtigt at hente helten?
 - `OnInitializedAsync`
@@ -16,11 +18,11 @@ Senere opdateringer fra forælderen springer trin 1 og 3 over. Det betyder noget
 - Komponentens constructor
 - `OnAfterRenderAsync`
 hint: Only one of these runs again when a parameter changes on an existing instance.
-why: The instance is reused, so initialization doesn't run again. `OnParametersSetAsync` runs each time the parameters are set.
+why: A reused instance doesn't initialize again. `OnParametersSetAsync` runs for a new instance and each time new parameters arrive.
 
 ## Rendering, mens du venter
 
-Når en livscyklusmetode returnerer en task, der ikke er færdig, renderer Blazor komponenten med det samme og renderer igen, når tasken bliver færdig. Den første af de renderinger sker, **før dine data findes**.
+Når en livscyklusmetode returnerer en task, der ikke er færdig, renderer Blazor komponenten med det samme og renderer igen, når tasken bliver færdig. Den første af de renderinger sker, **før dine data findes**. Statisk rendering og prerendering sender HTML på en anden måde: medmindre siden bruger `[StreamRendering]`, venter serveren på tasken og sender det færdige resultat.
 
 ```razor
 @if (quests is null)
@@ -42,7 +44,7 @@ else
 
 Den typiske fejl er at skrive `@quests.Count` uden at tjekke for `null`. Det kaster en `NullReferenceException` ved første rendering, og kun når kaldet er så langsomt, at det ikke er færdigt.
 
-?> Hvad viser komponenten, mens `GetActiveAsync` stadig kører?
+?> Denne komponent kører interaktivt uden prerendering. Hvad viser den, mens `GetActiveAsync` stadig kører?
 ```razor
 <p>@(quests?.Count ?? -1)</p>
 
@@ -62,7 +64,7 @@ why: The component renders as soon as the incomplete task is returned. `quests` 
 
 ## Parametrene kommer igen og igen
 
-`OnParametersSet` kører, når forælderen renderer igen og sender parametre. Hvis en parameter er en kompleks type, for eksempel en liste eller en klasse, kan Blazor ikke se, om den er ændret, og regner den for ændret. Så hent ikke data ved hvert kald. Husk, hvad du har hentet:
+`OnParametersSet` kører igen, når forælderen renderer igen, og Blazor ikke kan udelukke en ændring. Uændrede simple værdier som en `int` eller en `string` springes over, men en liste, en klasse eller child content tæller altid som ændret. En ny cascading value får den også til at køre. Så hent ikke data ved hvert kald. Husk, hvad du har hentet:
 
 ```razor
 @code {
@@ -86,7 +88,7 @@ why: The component renders as soon as the incomplete task is returned. `quests` 
 }
 ```
 
-Uden den vagt ville en forælder, der renderer igen med en timer, ramme databasen ved hvert tik.
+Uden den vagt ville det være nok at tilføje én listeparameter, før en forælder, der renderer igen med en timer, ramte databasen ved hvert tik.
 
 ?> Hvorfor sammenligner koden `loadedId` med `HeroId`?
 - Parametre kan kun læses én gang
@@ -123,7 +125,7 @@ At ændre tilstand her får ikke komponenten til at rendere igen, heller ikke n�
 + Input-elementet findes ikke i browseren endnu
 - `OnInitializedAsync` kører kun i WebAssembly
 - Det ville give feltet fokus to gange
-hint: What must already be on the page before JavaScript can focus it?
+hint: Compare when each of these methods runs with when the input is first drawn.
 why: Element references are filled in once the component has rendered interactively, so they are first usable in `OnAfterRender`.
 
 ## Ryd op

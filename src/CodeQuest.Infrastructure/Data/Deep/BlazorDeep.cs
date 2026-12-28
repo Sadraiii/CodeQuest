@@ -9,10 +9,10 @@ internal static class BlazorDeep
     [
         new("component-lifecycle", "Component Lifecycle in Depth", "Initialization, parameters, rendering and cleanup.", Difficulty.Intermediate,
             QuestionBank.Q(
-                "A page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?",
+                "In an app with global interactivity, a page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?",
                 null,
                 ["The component is recreated and loads hero 2", "The same instance is reused and still shows hero 1", "Blazor throws an exception", "OnInitializedAsync runs twice for hero 2"], 1,
-                "Is a new instance created when only a route parameter changes?",
+                "Think about which lifecycle methods have already run by then.",
                 "Blazor reuses the component, so initialization doesn't run again. Load data that depends on parameters in OnParametersSetAsync.")),
 
         new("component-communication", "Component Communication", "EventCallback, two-way binding and cascading values.", Difficulty.Intermediate,
@@ -44,7 +44,7 @@ internal static class BlazorDeep
                 "Which component renders only the visible rows of a long list?",
                 null,
                 ["CascadingValue", "Virtualize", "DynamicComponent", "ErrorBoundary"], 1,
-                "The name says that the rest of the list is only there virtually.",
+                "Think about what happens to the rows you never scroll to.",
                 "Virtualize renders the items around the visible area and uses spacers for the rest.")),
     ];
 }

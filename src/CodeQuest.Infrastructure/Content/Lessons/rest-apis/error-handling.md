@@ -34,7 +34,7 @@ app.UseExceptionHandler();     // unhandled exception -> 500 problem details
 app.UseStatusCodePages();      // empty 4xx and 5xx, such as an unknown route -> problem details
 ```
 
-In Development, ASP.NET Core also shows the developer exception page, with stack traces and request headers. It must never be on in production. Problem details are also skipped if the request's `Accept` header rules out JSON.
+With this code, an unhandled exception gives problem details in Development too: `UseExceptionHandler` catches it before the developer exception page can. That page shows stack traces and request headers, so never turn it on in production. Problem details are skipped if the request's `Accept` header rules out JSON.
 
 ?> With the code above, what does a request to a URL that matches no endpoint get?
 - An empty `404`

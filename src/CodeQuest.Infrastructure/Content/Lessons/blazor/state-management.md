@@ -116,7 +116,7 @@ Memory is gone after a full reload. On server-side Blazor you can keep small val
 }
 ```
 
-`ProtectedSessionStorage` lasts for the tab, `ProtectedLocalStorage` until removed. Neither exists during prerendering, which is why the read waits for the first render. Keep it to a few kilobytes, and never treat it as the truth for money, scores or permissions.
+`ProtectedSessionStorage` lasts for the tab, `ProtectedLocalStorage` until removed. Neither works during prerendering, which is why the read waits for the first render. Keep it to a few kilobytes, and never treat it as the truth for money, scores or permissions.
 
 ?> Why is the storage read not done in `OnInitializedAsync` in a prerendered component?
 - Storage can only be read once

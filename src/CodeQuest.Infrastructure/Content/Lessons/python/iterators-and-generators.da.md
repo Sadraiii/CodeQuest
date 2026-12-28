@@ -126,7 +126,7 @@ def flatten(items):
 print(list(flatten([1, [2, [3, 4]], 5])))   # [1, 2, 3, 4, 5]
 ```
 
-Brug ikke en generator, bare fordi du kan. Returnér en liste, når den, der kalder, har brug for `len()`, indeksering eller flere gennemløb, eller når data er små, og du vil have fejlene med det samme.
+Brug ikke en generator, bare fordi du kan. Returnér en liste, når den, der kalder, har brug for `len()`, indeksering eller flere gennemløb, eller når der kun er få data, og du vil have fejlene med det samme.
 
 ?> Hvilken opgave passer bedst til en generator?
 - At gemme point, som du vil sortere og slå op i igen og igen

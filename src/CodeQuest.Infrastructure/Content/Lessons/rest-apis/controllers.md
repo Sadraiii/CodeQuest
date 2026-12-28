@@ -64,8 +64,8 @@ why: `SuppressAsyncSuffixInActionNames` is `true` by default, so the action is c
 
 | Parameter | Inferred source |
 |---|---|
-| Name appears in the route template | route |
 | Type registered in DI | services |
+| Name appears in the route template | route |
 | `IFormFile` | form |
 | Other complex type | request body (JSON) |
 | Anything else, such as `int` or `string` | query string |
