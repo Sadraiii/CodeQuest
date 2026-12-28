@@ -23,7 +23,7 @@ public class DashboardServiceTests
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
-        Assert.Equal(5, snapshot.Tracks.Count);
+        Assert.Equal(6, snapshot.Tracks.Count);
         Assert.All(snapshot.Tracks, t => Assert.Equal(0, t.LessonsCompleted));
 
         // With nothing done yet, the first lesson of the first track is recommended.
@@ -97,6 +97,34 @@ public class DashboardServiceTests
     }
 
     [Fact]
+    public async Task Seeding_adds_a_new_track_to_an_existing_database()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
+        var factory = db.Get<Microsoft.EntityFrameworkCore.IDbContextFactory<CodeQuest.Infrastructure.Data.CodeQuestDbContext>>();
+
+        // Take the database back to before the cybersecurity track existed.
+        await using (var context = await factory.CreateDbContextAsync(ct))
+        {
+            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == "the-phantom-packet"));
+            context.Items.Remove(context.Items.Single(i => i.Slug == "gate-warden"));
+            context.Quests.RemoveRange(context.Quests.Where(q => q.TrackId == 5));
+            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == "cybersecurity"));
+            await context.SaveChangesAsync(ct);
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(context.Database, ct);
+        }
+
+        await using var check = await factory.CreateDbContextAsync(ct);
+        var track = check.Tracks.Single(t => t.Slug == "cybersecurity");
+        Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
+        Assert.Equal(61, check.Questions.Count());
+        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "the-phantom-packet").TrackId);
+        Assert.Equal(1, check.Items.Count(i => i.Slug == "gate-warden"));
+        Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
+        Assert.Equal(13, check.LessonCompletions.Count());
+    }
+
+    [Fact]
     public async Task Seeding_is_idempotent()
     {
         await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
@@ -109,9 +137,9 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(5, check.Tracks.Count());
-        Assert.Equal(48, check.Questions.Count());
-        Assert.Equal(5, check.Bosses.Count());
+        Assert.Equal(6, check.Tracks.Count());
+        Assert.Equal(61, check.Questions.Count());
+        Assert.Equal(6, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }

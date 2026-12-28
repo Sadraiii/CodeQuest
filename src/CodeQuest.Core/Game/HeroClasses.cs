@@ -30,11 +30,13 @@ public static class HeroClasses
         ?? throw new ArgumentOutOfRangeException(nameof(heroClass), heroClass, "Not a playable class.");
 
     /// <summary>Attributes trained by tracks that no class calls home.</summary>
-    private static readonly Dictionary<string, string> OpenAttributes = new() { ["machine-learning"] = "Insight" };
+    private static readonly Dictionary<string, string> OpenAttributes = new() { ["cybersecurity"] = "Vigilance", ["machine-learning"] = "Insight" };
+
+    /// <summary>The class at home in a track, or null when no class is.</summary>
+    public static HeroClassInfo? ForTrack(string trackSlug) => All.FirstOrDefault(c => c.HomeTrackSlug == trackSlug);
 
     /// <summary>The character-sheet attribute a track trains.</summary>
-    public static string AttributeFor(string trackSlug) =>
-        All.FirstOrDefault(c => c.HomeTrackSlug == trackSlug)?.Attribute ?? T(OpenAttributes[trackSlug]);
+    public static string AttributeFor(string trackSlug) => ForTrack(trackSlug)?.Attribute ?? T(OpenAttributes[trackSlug]);
 
     public static bool IsHomeTrack(HeroClass heroClass, string trackSlug) =>
         heroClass != HeroClass.None && Get(heroClass).HomeTrackSlug == trackSlug;

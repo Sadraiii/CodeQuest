@@ -218,6 +218,12 @@ start = time.time(); time.sleep(0.2); print(time.time() - start >= 0.19)
         }
     });
 
+    await test('pbkdf2_hmac matches CPython (RFC 7914 vectors and a two-block key)', async () => {
+        const r = await one('import hashlib\nprint(hashlib.pbkdf2_hmac("sha256", b"passwd", b"salt", 1, 64).hex())\nprint(hashlib.pbkdf2_hmac("sha1", b"p" * 100, b"salt", 3).hex())');
+        assert.equal(r.stdout, '55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783\n'
+            + require('crypto').pbkdf2Sync('p'.repeat(100), 'salt', 3, 20, 'sha1').toString('hex') + '\n', r.stderr);
+    });
+
     await test('JavaScript is out of reach of ordinary code', async () => {
         for (const name of ['js', 'pyodide_js', 'pyodide', 'pyodide.code', 'pyodide.ffi', '_pyodide', '_pyodide_core', 'ctypes', '_ctypes']) {
             const r = await one(`import ${name}`);
@@ -336,7 +342,13 @@ print(len(found) > 0, sorted(ran))
         const challenges = fs.readFileSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Challenges/ChallengeCatalog.cs'), 'utf8')
             .match(/CodeLanguage\.Python/g).length;
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('python.')).map((t) => t.slug).sort(), lessons.sort());
-        assert.equal(tasks.length, lessons.length + challenges);
+        const security = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/cybersecurity'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'cybersecurity.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('cybersecurity.')).map((t) => t.slug).sort(), security.sort());
+        const learning = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/machine-learning'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'machine-learning.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('machine-learning.')).map((t) => t.slug).sort(), learning.sort());
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + challenges);
     });
     let cases = 0;
     for (const task of tasks) {

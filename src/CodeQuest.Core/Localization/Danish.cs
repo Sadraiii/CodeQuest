@@ -3,7 +3,8 @@ namespace CodeQuest.Core.Localization;
 /// <summary>
 /// The Danish texts, keyed by the English ones. Split over partial files by subject:
 /// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
-/// <c>Questions</c> (lesson trials), <c>Sage</c> and <c>Mobile</c> (the iPhone app).
+/// <c>Questions</c> (lesson trials), <c>Sage</c>, <c>Mobile</c> (the iPhone app)
+/// and <c>Security*</c> (the cybersecurity track).
 /// </summary>
 public static partial class Danish
 {
@@ -22,7 +23,8 @@ public static partial class Danish
         Questions.GetValueOrDefault(english) ?? AnswerTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
 
     private static IEnumerable<Dictionary<string, string>> AnswerTables =>
-        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, .. DeepTables];
+        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, .. DeepTables,
+         SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
 
     private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep];
 
@@ -34,6 +36,7 @@ public static partial class Danish
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile)
+            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
             .Concat(MachineLearningGame))
         {
