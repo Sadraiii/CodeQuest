@@ -102,8 +102,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
 
         var attributes = tracks.Select(t =>
         {
-            var info = HeroClasses.ForTrack(t.Slug);
-            var home = info is not null && learner.Class == info.Class;
+            var home = HeroClasses.IsHomeTrack(learner.Class, t.Slug);
             // Attributes grow with real learning: lessons cleared and the region's boss beaten.
             var value = 5 + (cleared.GetValueOrDefault(t.Id) * 2) + (beaten.Contains(t.Id) ? 8 : 0) + (home ? 3 : 0);
             return new AttributeView(HeroClasses.AttributeFor(t.Slug), T(t.Name), t.Slug, t.AccentColor, Math.Min(value, AttributeView.Max), home);

@@ -345,7 +345,10 @@ print(len(found) > 0, sorted(ran))
         const security = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/cybersecurity'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'cybersecurity.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('cybersecurity.')).map((t) => t.slug).sort(), security.sort());
-        assert.equal(tasks.length, lessons.length + security.length + challenges);
+        const learning = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/machine-learning'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'machine-learning.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('machine-learning.')).map((t) => t.slug).sort(), learning.sort());
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + challenges);
     });
     let cases = 0;
     for (const task of tasks) {

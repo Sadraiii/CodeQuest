@@ -179,7 +179,7 @@ public static partial class Danish
         ["Loop Whisperer"] = "Loophvisker",
         ["Never met an off-by-one they couldn't calm."] = "Har aldrig mødt en off-by-one-fejl, der ikke kunne tæmmes.",
         ["Code Legend"] = "Kodelegende",
-        ["Spoken of in hushed tones across all four regions."] = "Omtales med dæmpet stemme i alle fire regioner.",
+        ["Spoken of in hushed tones across every region."] = "Omtales med dæmpet stemme i alle regioner.",
         ["Hydra Tamer"] = "Hydratæmmer",
         ["Proof you lined up every block."] = "Beviset på, at du fik alle blokke til at flugte.",
         ["Null Slayer"] = "Nullbetvinger",
@@ -229,7 +229,7 @@ public static partial class Danish
         ["Giant Slayer"] = "Kæmpedræber",
         ["Defeat your first boss."] = "Besejr din første boss.",
         ["Warlord"] = "Krigsherre",
-        ["Defeat all four bosses."] = "Besejr alle fire bosser.",
+        ["Defeat four bosses."] = "Besejr fire bosser.",
         ["Pathfinder"] = "Stifinder",
         ["Clear every lesson in a region."] = "Gennemfør alle lektioner i en region.",
         ["Collector"] = "Samler",
@@ -281,6 +281,5 @@ public static partial class Danish
         ["Trickster of Lantern Keep"] = "Lygteborgens bedrager",
         ["It claims to be anyone and says its price is whatever you will accept. Check every word."] = "Den udgiver sig for at være hvem som helst og siger, at prisen er det, du vil acceptere. Tjek hvert ord.",
         ["Vigilance"] = "Årvågenhed",
-        ["Defeat four bosses."] = "Besejr fire bosser.",
     };
 }

@@ -20,10 +20,11 @@ public static partial class Danish
     /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
     /// </summary>
     public static string? FindAnswer(string english) =>
-        Questions.GetValueOrDefault(english) ?? OtherQuestionTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
+        Questions.GetValueOrDefault(english) ?? AnswerTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
 
-    private static IEnumerable<Dictionary<string, string>> OtherQuestionTables =>
-        [.. DeepTables, SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
+    private static IEnumerable<Dictionary<string, string>> AnswerTables =>
+        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, .. DeepTables,
+         SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
 
     private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep];
 
@@ -35,7 +36,9 @@ public static partial class Danish
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile)
-            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro))
+            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
+            .Concat(MachineLearningGame))
         {
             result.Add(english, danish);
         }

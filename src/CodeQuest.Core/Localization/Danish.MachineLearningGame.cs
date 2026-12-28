@@ -1,0 +1,50 @@
+namespace CodeQuest.Core.Localization;
+
+public static partial class Danish
+{
+    /// <summary>The machine learning region: curriculum, quests, boss and loot.</summary>
+    private static readonly Dictionary<string, string> MachineLearningGame = new()
+    {
+        ["Insight"] = "Indsigt",
+        ["Machine Learning"] = "Machine learning",
+        ["Oracle Observatory"] = "Orakelobservatoriet",
+        ["Star-readers here learn from what they have seen, then dare to predict."] = "Her lærer stjernetydere af det, de har set, og vover så at forudsige.",
+        ["Teach programs to learn from data, from first principles in Python."] = "Lær programmer at lære af data, fra grunden i Python.",
+        ["Understand how machines learn: data and splits, nearest neighbours, regression, gradient descent, classification, evaluation, trees, clustering and neural networks, written from scratch in Python and compared with scikit-learn."] = "Forstå, hvordan maskiner lærer: data og opdeling, nærmeste naboer, regression, gradient descent, klassifikation, evaluering, træer, clustering og neurale netværk, skrevet fra bunden i Python og sammenlignet med scikit-learn.",
+        ["Read the Stars"] = "Tyd stjernerne",
+        ["Clear every Machine Learning lesson."] = "Gennemfør alle lektioner i machine learning.",
+        ["The observatory has many charts and nobody left who can read them."] = "Observatoriet har mange stjernekort og ingen tilbage, der kan tyde dem.",
+        ["Question the Oracle"] = "Udfordr oraklet",
+        ["Defeat the Overfit Oracle."] = "Besejr det overfittede orakel.",
+        ["It remembers every night it has seen and cannot foretell a single new one."] = "Det husker hver nat, det har set, og kan ikke forudsige en eneste ny.",
+        ["Star Reader"] = "Stjernetyder",
+        ["Proof you can tell learning from memorising."] = "Bevis på, at du kan skelne mellem at lære og at lære udenad.",
+        ["The Overfit Oracle"] = "Det overfittede orakel",
+        ["Seer of the Oracle Observatory"] = "Seer i Orakelobservatoriet",
+        ["It learned every past star by heart and is wrong about each new one. Show it what generalising means."] = "Det har lært hver gammel stjerne udenad og tager fejl af hver ny. Vis det, hvad det vil sige at generalisere.",
+        ["What Is Machine Learning?"] = "Hvad er machine learning?",
+        ["Features, labels, and learning a rule from examples."] = "Features, labels og at lære en regel ud fra eksempler.",
+        ["Data & Train/Test Splits"] = "Data og opdeling i træning og test",
+        ["Hold data back to measure a model honestly, and avoid leakage."] = "Hold data tilbage, så du måler modellen ærligt og undgår data leakage.",
+        ["Nearest Neighbours"] = "Nærmeste naboer",
+        ["Classify by distance to the closest known examples."] = "Klassificér efter afstanden til de nærmeste kendte eksempler.",
+        ["Linear Regression"] = "Lineær regression",
+        ["Fit a line and measure how wrong it is."] = "Tilpas en linje, og mål, hvor forkert den er.",
+        ["Gradient Descent"] = "Gradient descent",
+        ["Improve a model one small step downhill at a time."] = "Forbedr en model med ét lille skridt ned ad bakke ad gangen.",
+        ["Logistic Regression"] = "Logistisk regression",
+        ["Turn a score into a probability and a decision."] = "Lav en score om til en sandsynlighed og en beslutning.",
+        ["Measuring Models"] = "Mål dine modeller",
+        ["Accuracy, precision, recall and the confusion matrix."] = "Accuracy, precision, recall og confusion matrix.",
+        ["Overfitting & Regularisation"] = "Overfitting og regularisering",
+        ["Tell memorising from learning, and rein a model in."] = "Skeln mellem udenadslære og læring, og hold en model i kort snor.",
+        ["Decision Trees"] = "Beslutningstræer",
+        ["Split data with questions that make groups purer."] = "Del data med spørgsmål, der gør grupperne renere.",
+        ["k-means Clustering"] = "k-means clustering",
+        ["Find groups in data that has no labels."] = "Find grupper i data uden labels.",
+        ["Neural Networks"] = "Neurale netværk",
+        ["Neurons, layers, activations and a forward pass."] = "Neuroner, lag, aktiveringsfunktioner og et forward pass.",
+        ["ML in Practice"] = "Machine learning i praksis",
+        ["Pipelines, bias, drift and using models responsibly."] = "Pipelines, bias, drift og ansvarlig brug af modeller.",
+    };
+}

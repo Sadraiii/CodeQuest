@@ -12,7 +12,9 @@ internal static partial class QuestionBank
 {
     public static IReadOnlyDictionary<string, Question> Create()
     {
-        var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro()).ToDictionary();
+        var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro())
+            .Concat(MachineLearning1()).Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4())
+            .ToDictionary();
         foreach (var track in new[] { "python", "csharp", "blazor", "rest-apis" })
         {
             foreach (var lesson in Deep.DeepLesson.For(track))
