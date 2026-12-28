@@ -1,4 +1,5 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Infrastructure.Data.Deep;
 
 namespace CodeQuest.Infrastructure.Data;
 
@@ -97,9 +98,10 @@ internal static class CurriculumSeed
             SortOrder = id,
         };
 
-        for (var i = 0; i < lessons.Length; i++)
+        var all = lessons.Concat(DeepLesson.For(slug).Select(d => (d.Slug, d.Title, d.Summary, d.Difficulty))).ToList();
+        for (var i = 0; i < all.Count; i++)
         {
-            var (lessonSlug, title, summary, difficulty) = lessons[i];
+            var (lessonSlug, title, summary, difficulty) = all[i];
             track.Lessons.Add(new Lesson
             {
                 Slug = lessonSlug,
