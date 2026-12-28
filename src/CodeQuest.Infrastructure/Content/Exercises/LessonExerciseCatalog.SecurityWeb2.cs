@@ -17,7 +17,8 @@ public static partial class LessonExerciseCatalog
             ```
 
             Both values come from users, so encode them for HTML: `<`, `>`, `&` and both kinds of
-            quote must arrive on the page as text. The comment may itself contain `|`.
+            quote must arrive on the page as text. Write them as `&lt;`, `&gt;`, `&amp;`, `&quot;` (double
+            quote) and `&#x27;` (single quote). The comment may itself contain `|`.
             """,
             """
             import sys

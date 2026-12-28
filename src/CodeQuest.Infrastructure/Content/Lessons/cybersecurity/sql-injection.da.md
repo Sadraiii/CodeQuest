@@ -103,7 +103,7 @@ cd DVWA
 docker compose up -d
 ```
 
-Åbn `http://localhost:4280`. Find injection på det laveste niveau, læs derefter kildekoden til det højeste, og se, hvad der er ændret. PortSwiggers [øvelser i SQL injection](https://portswigger.net/web-security/learning-paths/sql-injection) er et godt næste skridt.
+Åbn `http://localhost:4280`, log ind som `admin` med adgangskoden `password`, vælg **Setup DVWA** og **Create / Reset Database**, og log ind igen. Vælg det laveste niveau (low) under **DVWA Security**. Find injection, læs derefter kildekoden til det højeste, og se, hvad der er ændret. PortSwiggers [øvelser i SQL injection](https://portswigger.net/web-security/learning-paths/sql-injection) er et godt næste skridt.
 
 Det samme input sendt til et site, du ikke har skriftlig tilladelse til at teste, er et angreb, uanset hvor harmløst du mener det.
 

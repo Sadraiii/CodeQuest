@@ -38,6 +38,6 @@ internal static partial class QuestionBank
                 "A firewall is blocking the port",
             ], 1,
             "Separate what the scan observed from what you would still have to prove.",
-            "The port is open and the service reports a version. Version 2.3.4 is known for a backdoored release, so check it before you report it."),
+            "The port is open and the service reports a version. A backdoored copy of vsftpd 2.3.4 was distributed in 2011, so check this server before you report it."),
     };
 }

@@ -13,9 +13,9 @@ When you open `https://shop.example/`:
 POST /order HTTP/1.1
 Host: shop.example
 Content-Type: application/x-www-form-urlencoded
-Content-Length: 29
+Content-Length: 22
 
-item=laptop&price=1200&quantity=1
+item=laptop&quantity=1
 ```
 
 TLS protects data while it travels. It stops someone on the way from reading or changing it. It says nothing about whether the sender put honest values in.

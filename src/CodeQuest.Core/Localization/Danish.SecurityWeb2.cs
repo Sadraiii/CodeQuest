@@ -18,6 +18,6 @@ public static partial class Danish
         ["Every FTP server is vulnerable"] = "Alle FTP-servere er sårbare",
         ["A firewall is blocking the port"] = "En firewall blokerer porten",
         ["Separate what the scan observed from what you would still have to prove."] = "Skil det, scanningen har observeret, fra det, du stadig skal bevise.",
-        ["The port is open and the service reports a version. Version 2.3.4 is known for a backdoored release, so check it before you report it."] = "Porten er åben, og servicen oplyser en version. Version 2.3.4 er kendt for en udgivelse med en bagdør, så tjek det, før du rapporterer det.",
+        ["The port is open and the service reports a version. A backdoored copy of vsftpd 2.3.4 was distributed in 2011, so check this server before you report it."] = "Porten er åben, og servicen oplyser en version. I 2011 blev der spredt en udgave af vsftpd 2.3.4 med en bagdør, så tjek denne server, før du rapporterer det.",
     };
 }

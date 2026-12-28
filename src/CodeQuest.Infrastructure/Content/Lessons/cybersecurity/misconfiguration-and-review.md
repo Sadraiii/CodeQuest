@@ -5,7 +5,7 @@ The code can be correct and the system still open, because of how it was set up.
 Typical findings:
 
 - A default or sample account that still has its original password.
-- Debug pages in production. Stack traces reveal paths and versions, and Flask's interactive debugger lets a visitor run Python.
+- Debug pages in production. Stack traces reveal paths and versions, and Flask's interactive debugger can let a visitor run Python.
 - Services, ports and sample apps that nobody uses.
 - Cloud storage or a database that anyone on the internet can read.
 - CORS that accepts every origin and also allows credentials.

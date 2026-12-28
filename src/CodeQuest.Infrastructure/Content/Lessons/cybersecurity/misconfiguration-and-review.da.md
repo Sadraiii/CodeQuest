@@ -5,7 +5,7 @@ Koden kan være korrekt, og systemet alligevel stå åbent på grund af måden, 
 Typiske fund:
 
 - En standard- eller eksempelkonto, der stadig har sit oprindelige password.
-- Debugsider i produktion. Stack traces afslører stier og versioner, og Flasks interaktive debugger lader en besøgende køre Python.
+- Debugsider i produktion. Stack traces afslører stier og versioner, og Flasks interaktive debugger kan lade en besøgende køre Python.
 - Services, porte og eksempelapps, som ingen bruger.
 - Cloud-lager eller en database, som alle på internettet kan læse.
 - CORS, der accepterer alle origins og samtidig tillader credentials.

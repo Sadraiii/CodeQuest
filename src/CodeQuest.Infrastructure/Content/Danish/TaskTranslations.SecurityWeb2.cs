@@ -15,7 +15,9 @@ public static partial class TaskTranslations
             ```
 
             Begge værdier kommer fra brugere, så encode dem til HTML: `<`, `>`, `&` og begge slags
-            anførselstegn skal ankomme på siden som tekst. Selve kommentaren må gerne indeholde `|`.
+            anførselstegn skal ankomme på siden som tekst. Skriv dem som `&lt;`, `&gt;`, `&amp;`, `&quot;`
+            (dobbelt anførselstegn) og `&#x27;` (enkelt anførselstegn). Selve kommentaren må gerne
+            indeholde `|`.
             """,
             [
                 "Standardbiblioteket har et modul, der hedder `html`.",

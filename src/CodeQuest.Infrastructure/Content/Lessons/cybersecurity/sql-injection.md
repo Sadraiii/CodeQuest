@@ -103,7 +103,7 @@ cd DVWA
 docker compose up -d
 ```
 
-Open `http://localhost:4280`. Find the injection on the low level, then read the source of the highest level and see what was changed. PortSwigger's [SQL injection labs](https://portswigger.net/web-security/learning-paths/sql-injection) are a good next step.
+Open `http://localhost:4280`, log in as `admin` with the password `password`, choose **Setup DVWA** and **Create / Reset Database**, then log in again. Under **DVWA Security**, pick the low level. Find the injection, then read the source of the highest level and see what was changed. PortSwigger's [SQL injection labs](https://portswigger.net/web-security/learning-paths/sql-injection) are a good next step.
 
 The same input sent to a site you have no written permission to test is an attack, however harmless your intention.
 

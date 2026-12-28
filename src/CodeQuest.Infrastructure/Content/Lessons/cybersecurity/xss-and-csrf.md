@@ -11,7 +11,7 @@ If the comment is `<img src=x onerror="alert(1)">`, every visitor's browser runs
 
 There are three common shapes. **Stored** XSS is saved on the server and served to others. **Reflected** XSS is echoed back from the request, for example a search term taken from a link. **DOM-based** XSS happens entirely in your own JavaScript, when it moves data such as `location.hash` into the page unsafely.
 
-?> A search page shows "No results for ..." using the `q` value from the URL, without encoding it. An attacker sends a colleague a link with script in `q`. Which kind of XSS is this?
+?> A server builds a search page that shows "No results for ..." with the `q` value from the URL, without encoding it. An attacker sends a colleague a link with script in `q`. Which kind of XSS is this?
 - Stored
 + Reflected
 - DOM-based

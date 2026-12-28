@@ -85,7 +85,7 @@ set RHOSTS 192.168.56.101
 run
 ```
 
-`search` finds a module, `use` selects it, `show options` lists what it needs and `run` starts it. Set whatever `show options` marks as required. `RHOSTS` is the target.
+`search` finds a module, `use` selects it, `show options` lists what it needs and `run` starts it. Set whatever `show options` marks as required. `RHOSTS` is the target. If it also lists `LHOST`, that is your Kali VM's own address on the host-only network, where the target connects back to.
 
 Read a module's description with `info` before you run it. Running an exploit changes the target and can crash it, so in a real engagement it needs explicit permission. Often a version number and a safe check are enough to report.
 

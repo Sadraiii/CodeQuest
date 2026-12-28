@@ -10,11 +10,12 @@ A basic pass looks like this on both Linux and Windows:
 - Let the host firewall block incoming connections unless you have a reason to allow them.
 - Give each account and service only the rights its job needs.
 
-On a Linux server you reach over SSH, two lines in `sshd_config` close common doors. Set up and test key login first, or you can lock yourself out.
+On a Linux server you reach over SSH, a few lines in `sshd_config` close common doors. The third one matters because keyboard-interactive login can otherwise still ask for a password. Set up and test key login first, or you can lock yourself out.
 
 ```text
 PermitRootLogin no
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 ```
 
 `sudo sshd -T` prints the settings the SSH server ends up with, including defaults and included files.

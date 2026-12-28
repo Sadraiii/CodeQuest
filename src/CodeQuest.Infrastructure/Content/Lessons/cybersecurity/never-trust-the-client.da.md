@@ -13,9 +13,9 @@ Når du åbner `https://shop.example/`:
 POST /order HTTP/1.1
 Host: shop.example
 Content-Type: application/x-www-form-urlencoded
-Content-Length: 29
+Content-Length: 22
 
-item=laptop&price=1200&quantity=1
+item=laptop&quantity=1
 ```
 
 TLS beskytter data, mens de er undervejs. Det forhindrer, at nogen på vejen læser eller ændrer dem. Det siger intet om, hvorvidt afsenderen har skrevet ærlige værdier i dem.

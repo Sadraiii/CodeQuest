@@ -19,6 +19,7 @@ from urllib.parse import parse_qs
 HOST = "127.0.0.1"
 PORT = 8000
 MAX_BODY = 4096
+OWN_HOSTS = (f"{HOST}:{PORT}", f"localhost:{PORT}")
 
 PRODUCTS = {
     "laptop": ("Laptop", 1200),
@@ -81,13 +82,26 @@ class Shop(BaseHTTPRequestHandler):
     def fail(self, status, message):
         self.send_page(status, page(f'<p>{escape(message)}</p><p><a href="/">Back to the shop</a></p>'))
 
+    def from_elsewhere(self):
+        """Refuse other websites open in your browser: by another host name or a cross-site request."""
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") in OWN_HOSTS and (
+                origin is None or origin in [f"http://{host}" for host in OWN_HOSTS]):
+            return False
+        self.fail(403, f"Open the shop at http://{HOST}:{PORT} and use it from there.")
+        return True
+
     def do_GET(self):
+        if self.from_elsewhere():
+            return
         if self.path == "/":
             self.send_page(200, catalogue())
         else:
             self.fail(404, "Page not found.")
 
     def do_POST(self):
+        if self.from_elsewhere():
+            return
         if self.path != "/order":
             self.fail(404, "Page not found.")
             return

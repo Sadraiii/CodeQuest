@@ -11,7 +11,7 @@ Hvis kommentaren er `<img src=x onerror="alert(1)">`, kører hver besøgendes br
 
 Der er tre almindelige former. **Stored** XSS gemmes på serveren og sendes til andre. **Reflected** XSS kommer retur direkte fra requesten, for eksempel et søgeord fra et link. **DOM-baseret** XSS sker helt i din egen JavaScript, når den flytter data som `location.hash` ind på siden på en usikker måde.
 
-?> En søgeside viser "Ingen resultater for ..." med værdien `q` fra URL'en uden at encode den. En angriber sender en kollega et link med script i `q`. Hvilken slags XSS er det?
+?> En server bygger en søgeside, der viser "Ingen resultater for ..." med værdien `q` fra URL'en uden at encode den. En angriber sender en kollega et link med script i `q`. Hvilken slags XSS er det?
 - Stored
 + Reflected
 - DOM-baseret

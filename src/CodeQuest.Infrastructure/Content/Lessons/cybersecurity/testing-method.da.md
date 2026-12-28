@@ -85,7 +85,7 @@ set RHOSTS 192.168.56.101
 run
 ```
 
-`search` finder et modul, `use` vælger det, `show options` viser, hvad det skal bruge, og `run` starter det. Sæt det, som `show options` markerer som påkrævet. `RHOSTS` er målet.
+`search` finder et modul, `use` vælger det, `show options` viser, hvad det skal bruge, og `run` starter det. Sæt det, som `show options` markerer som påkrævet. `RHOSTS` er målet. Står `LHOST` der også, er det din Kali-VM's egen adresse på host-only-netværket, som målet forbinder tilbage til.
 
 Læs et moduls beskrivelse med `info`, før du kører det. Et exploit ændrer målet og kan få det til at gå ned, så i en rigtig opgave kræver det udtrykkelig tilladelse. Ofte er et versionsnummer og et ufarligt tjek nok til at rapportere.
 
