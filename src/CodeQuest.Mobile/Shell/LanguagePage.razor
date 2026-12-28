@@ -1,0 +1,29 @@
+@page "/language/{Code}"
+@* Not MainLayout, which shows hero creation instead of the page until there is a hero. *@
+@layout EmptyLayout
+@namespace CodeQuest.Mobile.Shell
+@using Microsoft.AspNetCore.Components.Routing
+@using CodeQuest.Mobile.Services
+@inject IAppShell Phone
+@inject NavigationManager Navigation
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) { return; }
+
+        if (AppLanguages.IsSupported(Code))
+        {
+            Phone.SavedLanguage = Code;
+            AppLanguages.Apply(Code);
+        }
+
+        // A full reload, as on the web, so that everything is drawn again in the new language.
+        var back = ReturnUrl is ['/', ..] && ReturnUrl is not ['/', '/' or '\\', ..] ? ReturnUrl : "/";
+        Navigation.NavigateTo(back, forceLoad: true, replace: true);
+    }
+}

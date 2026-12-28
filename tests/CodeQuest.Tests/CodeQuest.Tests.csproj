@@ -15,6 +15,11 @@
     <PackageReference Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 
+  <!-- The iPhone app only builds on a Mac; this part of it needs nothing from the phone. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\JsCodeRunner.cs" Link="Mobile\JsCodeRunner.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>

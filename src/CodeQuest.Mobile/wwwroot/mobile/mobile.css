@@ -1,0 +1,24 @@
+/* What app.css needs on an iPhone: room for the notch and home indicator, and fingers instead of a pointer. */
+
+html { -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(var(--topbar-height) + env(safe-area-inset-top) + 1rem); }
+body { min-height: 100dvh; }
+.topbar, .tabs, .subtabs, button, .btn, .option { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* The web view reaches the edges of the screen */
+.topbar { padding-top: env(safe-area-inset-top); padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+.content { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+.toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
+#blazor-error-ui { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.loading { padding-top: calc(5rem + env(safe-area-inset-top)); }
+
+/* iOS zooms in on a field whose text is under 16px */
+input, textarea, select { font-size: max(16px, 1em); }
+.editor-textarea, .stdin-input { font-size: 16px; }
+
+/* At least 44pt under a finger */
+.brand, .tab, .hud-hero { min-width: 44px; min-height: 44px; }
+.btn, .btn-sm, .lang-tab, .bench-tool, .subtab, .choice, .choice > span, .diag, .step-item button, .option, summary { min-height: 44px; }
+.bench-tool, .lang-tab, .step-item button { min-width: 44px; }
+.language-option, .toast-close { min-width: 44px; min-height: 44px; }
+.link, .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.subtab { display: grid; align-items: center; }
