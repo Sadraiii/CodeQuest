@@ -117,7 +117,7 @@ public class DashboardServiceTests
         await using var check = await factory.CreateDbContextAsync(ct);
         var track = check.Tracks.Single(t => t.Slug == "cybersecurity");
         Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
-        Assert.Equal(61, check.Questions.Count());
+        Assert.Equal(83, check.Questions.Count());
         Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "the-phantom-packet").TrackId);
         Assert.Equal(1, check.Items.Count(i => i.Slug == "gate-warden"));
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
@@ -138,7 +138,7 @@ public class DashboardServiceTests
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(6, check.Tracks.Count());
-        Assert.Equal(61, check.Questions.Count());
+        Assert.Equal(83, check.Questions.Count());
         Assert.Equal(6, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());

@@ -193,5 +193,205 @@ public static partial class TaskTranslations
                 "Bed om det, du har brug for, i constructoren: `class Attack(IDice dice)` (en primary constructor).",
                 "Så bestemmer kalderen, hvilken terning der sendes med: `new Attack(new FixedDice(4))`.",
             ]),
+
+        ["csharp.interfaces-and-polymorphism"] = new(
+            "Lauget får løn",
+            """
+            Hver linje i inputtet er en rolle, et navn og et level: `knight`, `cleric` eller `squire`. Udskriv
+            hver enheds udgift, summen, og hvor mange enheder der kan heale:
+
+            ```text
+            knight Bram 3
+            cleric Ada 2
+            squire Pip 1
+            ```
+
+            ```text
+            Bram: 30
+            Ada: 20
+            Pip: 2
+            Total: 52
+            Healers: 1
+            ```
+
+            En knight koster `level * 10`, en cleric `level * level * 5`, og en squire altid `2`. Kun clerics healer.
+            Lad hver klasse svare for sig selv: en abstrakt `Upkeep()` og et interface `IHealer`.
+            """,
+            [
+                "Tilføj klasserne `Cleric` og `Squire`, der hver skriver `override` på `Upkeep()`. Et `switch`-udtryk på det første ord vælger, hvilken du opretter.",
+                "Erklær `interface IHealer;`, og lad kun `Cleric` implementere det.",
+                "`units.OfType<IHealer>().Count()` tæller healerne uden at tjekke klassenavne.",
+            ]),
+
+        ["csharp.delegates-and-events"] = new(
+            "Alarmklokken",
+            """
+            Vagter melder sig til og fra klokken i et vagttårn. Hver linje i inputtet er en af disse:
+
+            - `join <name>` tilmelder vagten (ignorér det, hvis vagten allerede lytter)
+            - `leave <name>` afmelder vagten (ignorér det, hvis vagten ikke lytter)
+            - `ring <word>` udløser eventet: hver lytter udskriver `<name> heard <word>` i den rækkefølge, de meldte sig
+
+            En ringning uden lyttere udskriver `(silence)`.
+
+            ```text
+            join Ada
+            join Bo
+            ring wolves
+            leave Ada
+            ring fire
+            leave Bo
+            ring rain
+            ```
+
+            ```text
+            Ada heard wolves
+            Bo heard wolves
+            Bo heard fire
+            (silence)
+            ```
+
+            Startkoden får aldrig fjernet nogen. Find ud af hvorfor.
+            """,
+            [
+                "`-=` fjerner kun den samme delegate-instans, som blev tilføjet. En ny lambda med identisk kode er en anden.",
+                "Gem hver vagts handler i en `Dictionary<string, Action<string>>`, og afmeld netop den.",
+                "Inde i `Bell` er et event uden tilmeldte `null`: udskriv `(silence)` i det tilfælde.",
+            ]),
+
+        ["csharp.exceptions-and-disposal"] = new(
+            "Toldregnskabet",
+            """
+            Den første linje er guldet i kisten. Hver følgende linje er en af disse:
+
+            - et tal: betal det, og udskriv `Paid <amount>`. Koster det mere, end du har, så kast din egen
+              `ShortFundsException`, fang den, og udskriv `Short by <missing>`; guldet er uændret
+            - `raid`: kast en `InvalidOperationException`, der afslutter hele sessionen
+            - `stop`: udskriv `Left: <gold>`, og slut
+            - alt andet: udskriv `Bad amount: <text>`
+
+            `Ledger` er `IDisposable` og udskriver `Ledger closed`, når den ryddes op, **også** efter et raid.
+            Et raid udskriver `Ledger closed` og derefter `Aborted: raid`.
+
+            ```text
+            100
+            30
+            ten
+            90
+            stop
+            ```
+
+            ```text
+            Paid 30
+            Bad amount: ten
+            Short by 20
+            Left: 70
+            Ledger closed
+            ```
+            """,
+            [
+                "`int.TryParse` klarer tekst, der ikke er et tal, uden en exception.",
+                "Fang `ShortFundsException` inde i loopet, så den næste linje stadig bliver behandlet.",
+                "En `using var` inde i en `try`-blok ryddes op, før den tilhørende `catch` kører.",
+            ]),
+
+        ["csharp.testing-with-xunit"] = new(
+            "Byg en lille theory-runner",
+            """
+            Vær testrunner for en theory. Hver linje i inputtet er en række: `value min max expected`.
+            Metoden under test er `Clamp(value, min, max)`. Den skal **kaste** `ArgumentException`, når
+            `min > max`; en række, der forventer det, har `throws` som sidste ord.
+
+            For hver række udskriver du `PASS` eller `FAIL expected <expected>, got <actual>`, hvor `<actual>` er
+            tallet eller `throws`. En række må aldrig stoppe de efterfølgende. Slut med `<n> passed, <m> failed`.
+
+            ```text
+            15 0 10 10
+            -3 0 10 0
+            7 0 10 8
+            5 9 1 throws
+            ```
+
+            ```text
+            PASS
+            PASS
+            FAIL expected 8, got 7
+            PASS
+            3 passed, 1 failed
+            ```
+            """,
+            [
+                "Giv `Clamp` en vagt, der kaster `ArgumentException`, når `min > max`.",
+                "Fang den omkring hver række for sig, og gem udfaldet som teksten `throws`.",
+                "Laver du resultatet om til en streng, klarer én sammenligning både tal og `throws`.",
+            ]),
+
+        ["csharp.ef-core"] = new(
+            "Skriv en change tracker",
+            """
+            Lav en model af, hvordan EF Cores change tracker virker. Den første linje er databasen: par af
+            `id:price`. Hver følgende linje er en kommando:
+
+            - `load <id>` begynder at tracke rækken. Henter du den igen, beholdes de trackede værdier
+            - `set <id> <price>` ændrer det trackede objekt (id'et er altid hentet først)
+            - `peek <id>` udskriver værdien **i databasen** som `<id> = <price>`
+            - `save` skriver kun trackede rækker, hvis pris er forskellig fra databasens, udskriver
+              `UPDATE <id> price=<price>` for hver af dem i id-rækkefølge og derefter `Saved <count>`
+
+            ```text
+            1:10 2:20
+            load 1
+            load 2
+            set 1 15
+            peek 1
+            save
+            save
+            ```
+
+            ```text
+            1 = 10
+            UPDATE 1 price=15
+            Saved 1
+            Saved 0
+            ```
+            """,
+            [
+                "`TryAdd` tilføjer kun en nøgle, der ikke findes, så en ny `load` bevarer dine ændringer.",
+                "En række er ændret, når den trackede pris er forskellig fra databasens. Saml dem, før du skriver.",
+                "`SortedDictionary` giver dig allerede id'erne i rækkefølge.",
+            ]),
+
+        ["csharp.solid-and-patterns"] = new(
+            "Rabatter i lag",
+            """
+            Hver linje i inputtet er en pris og en kommasepareret liste af rabatregler, der anvendes fra
+            venstre mod højre:
+
+            - `tenth`: træk `price / 10` fra (heltal)
+            - `half`: `price / 2`
+            - `flat5`: træk 5 fra, men aldrig under 0
+            - `none`: ingen ændring
+
+            Udskriv slutprisen. Er en regel ukendt, så udskriv `Unknown rule: <name>` for den linje i stedet.
+
+            ```text
+            100 tenth,flat5
+            3 flat5
+            80 half,gold
+            ```
+
+            ```text
+            85
+            0
+            Unknown rule: gold
+            ```
+
+            Sæt hver regel bag `IDiscount`, og slå den op i en dictionary, så en ny regel ikke kræver en ny `if`.
+            """,
+            [
+                "Erklær `interface IDiscount { int Apply(int price); }`, og gem ét objekt pr. regelnavn.",
+                "Tjek alle navnene, før du anvender nogen: `names.FirstOrDefault(n => !rules.ContainsKey(n))`.",
+                "Anvend dem i rækkefølge med et loop eller med `Aggregate`, der starter fra prisen.",
+            ]),
     };
 }

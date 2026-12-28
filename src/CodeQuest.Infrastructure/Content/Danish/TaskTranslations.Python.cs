@@ -230,5 +230,138 @@ public static partial class TaskTranslations
                 "`3 <= len(name) <= 12` tjekker begge ender af intervallet på én gang.",
                 "`c.isalnum()` er sand for bogstaver og cifre. Understregninger skal have deres eget tjek.",
             ]),
+
+        ["python.iterators-and-generators"] = new(
+            "Bytte i hold",
+            """
+            Byttet bliver båret ud af hulen nogle få ting ad gangen. Gør generatoren `batches(items, size)`
+            færdig, så den giver lister med højst `size` elementer, også et mindre sidste hold.
+
+            Programmet læser størrelsen og derefter en linje med navne på ting. For `3` og `a b c d` udskriver det:
+
+            ```text
+            Batch 1: a b c
+            Batch 2: d
+            ```
+
+            `batches` skal virke med enhver iterable, så brug ikke `len()` eller slicing på `items`.
+            """,
+            [
+                "Hvad ligger der stadig i `batch`, når loopet over `items` slutter?",
+                "Kode efter `for`-loopet kører, når inputtet er brugt op. Du kan også bruge `yield` der.",
+                "Giv kun resten videre, hvis den ikke er tom.",
+            ]),
+
+        ["python.decorators"] = new(
+            "Prøv låsen igen",
+            """
+            Låsen på en rusten kiste sætter sig nogle gange fast. Skriv decoratoren `retry(times)`: kald
+            funktionen op til `times` gange. Efter hver `ConnectionError` udskriver du `attempt N failed`. Fejler
+            det sidste forsøg, skal fejlen have lov at slippe igennem.
+
+            Programmet læser antallet af forsøg og derefter, hvor mange gange låsen sætter sig fast. For `3` og `2`:
+
+            ```text
+            running open_chest
+            attempt 1 failed
+            attempt 2 failed
+            loot: gold
+            ```
+
+            Den første linje kommer fra funktionens navn, så bevar det med `functools.wraps`.
+            """,
+            [
+                "Loop over `range(1, times + 1)` inde i `wrapper`, med `try`/`except ConnectionError` i loopet.",
+                "Brug `return` inde i `try`, når kaldet lykkes.",
+                "Ved sidste forsøg sender et `raise` uden noget efter den samme fejl videre.",
+            ]),
+
+        ["python.context-managers-and-files"] = new(
+            "Alt eller intet",
+            """
+            En butik tager imod flere køb som én ordre. Slipper guldet op undervejs, skal hele ordren fortrydes.
+            Gør context manageren `transaction` færdig, så den gendanner `purse`, når der bliver udløst en `ValueError`,
+            og derefter lader fejlen fortsætte.
+
+            Den første linje er startguldet. Hver af de andre linjer er en ordre: en liste med priser. Efter hver
+            ordre udskriver du `ok` eller `rolled back` og det guld, der er tilbage. For `100`, `30 20` og `40 40`:
+
+            ```text
+            ok 50
+            rolled back 50
+            ```
+            """,
+            [
+                "Gem en kopi af `purse` før `yield`.",
+                "En fejl i `with`-blokken bliver udløst ved `yield`, så sæt `try`/`except ValueError` omkring den.",
+                "Gendan kopien, og brug så `raise` igen, så programmet kan udskrive `rolled back`.",
+            ]),
+
+        ["python.type-hints"] = new(
+            "Nul er også en score",
+            """
+            Hver linje indeholder et navn og en score. `parse_score` lover `int | None`: tallet for et helt tal
+            på 0 eller derover, ellers `None`. Ret programmet, så en score på 0 tæller med.
+
+            Udskriv en linje for hver spiller og derefter den bedste (den første, hvis flere står lige).
+            For `ada 40`, `bob x` og `cy 0`:
+
+            ```text
+            ada: 40
+            bob: invalid
+            cy: 0
+            best: ada 40
+            ```
+
+            Er der ingen gyldig score, er den sidste linje `best: none`.
+            """,
+            [
+                "`parse_score` er allerede rigtig. Kig på, hvordan resultatet bliver testet.",
+                "`0` er falsy. Hvilken sammenligning er kun sand, når værdien mangler?",
+                "Brug `if score is None:` til det ugyldige tilfælde.",
+            ]),
+
+        ["python.protocols-and-dunder-methods"] = new(
+            "En mønt, der opfører sig ordentligt",
+            """
+            Gør klassen `Gold` færdig, så `+`, `==`, `<` og sets virker med den. To punge med samme beløb er lig
+            hinanden og tæller som én i et set.
+
+            Programmet læser beløb på én linje. For `10 30 20 10` udskriver det:
+
+            ```text
+            total: Gold(70)
+            richest: Gold(30)
+            distinct: 3
+            ```
+            """,
+            [
+                "`sum()` kræver `__add__`, og den skal returnere en ny `Gold`.",
+                "`max()` kan nøjes med `__lt__` til at sammenligne.",
+                "Et set kræver både `__eq__` og `__hash__`.",
+            ]),
+
+        ["python.asyncio"] = new(
+            "Spejdere på samme tid",
+            """
+            Spejderne bliver sendt af sted samlet og melder sig, når de er færdige. Startkoden venter på én
+            spejder, før den sender den næste. Kør dem samtidig med en `asyncio.TaskGroup`.
+
+            Hver linje med input indeholder et navn og turens længde. Hver spejder udskriver `back: name` ved
+            hjemkomsten, så den hurtigste kommer først. Når alle er tilbage, udskriver du rapporterne i samme
+            rækkefølge som i **input**. For `ada 3`, `bob 1` og `cy 2`:
+
+            ```text
+            back: bob
+            back: cy
+            back: ada
+            reports: ADA BOB CY
+            ```
+            """,
+            [
+                "Åbn `async with asyncio.TaskGroup() as group:`, og kald `group.create_task(...)` for hver tur.",
+                "Gem dine tasks i en liste i samme rækkefølge som input.",
+                "Efter `async with`-blokken er alle tasks færdige: læs `task.result()`.",
+            ]),
     };
 }

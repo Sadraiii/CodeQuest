@@ -1,5 +1,6 @@
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -92,7 +93,7 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
 
             return new CertificateView(
                 track.Slug, T(track.Name), T(track.Region), track.AccentColor, learner.DisplayName,
-                mine.Count, region.Count, tasks.Count(s => s.StartsWith(track.Slug + ".", StringComparison.Ordinal)),
+                mine.Count, region.Count, region.Count(l => tasks.Contains(LessonExerciseCatalog.SlugFor(track.Slug, l.Slug))),
                 won is not null, boss is null ? null : T(boss.Name), mine.Sum(c => c.XpEarned), earnedOn);
         })];
     }
