@@ -3,7 +3,7 @@ namespace CodeQuest.Core.Localization;
 /// <summary>
 /// The Danish texts, keyed by the English ones. Split over partial files by subject:
 /// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
-/// <c>Questions</c> (lesson trials) and <c>Sage</c>.
+/// <c>Questions</c> (lesson trials), <c>Sage</c> and <c>Mobile</c> (the iPhone app).
 /// </summary>
 public static partial class Danish
 {
@@ -29,7 +29,7 @@ public static partial class Danish
     private static Dictionary<string, string> Merge()
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage)
+        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4))
         {
             result.Add(english, danish);

@@ -1,0 +1,71 @@
+using CodeQuest.Core.Coding;
+using CodeQuest.Core.Tracks;
+
+namespace CodeQuest.Mobile.Services;
+
+/// <summary>
+/// For CI on the simulator: with CODEQUEST_SELFTEST=1 the app checks the database and both runners once its UI
+/// is up. Every line starts with "SELFTEST " and goes to the console and to selftest.log in the app's data folder;
+/// the last one is "SELFTEST DONE ok" or "SELFTEST DONE fail".
+/// </summary>
+public sealed class SelfTest(string logPath)
+{
+    public static bool Requested => Environment.GetEnvironmentVariable("CODEQUEST_SELFTEST") == "1";
+
+    private bool failed;
+
+    public void Start() => File.WriteAllText(logPath, "");
+
+    public async Task RunAsync(ICodeRunner runner, ITrackService tracks)
+    {
+        await CheckAsync("database", async () =>
+        {
+            var found = await tracks.GetTracksAsync();
+            return (found.Count > 0, $"tracks={found.Count}");
+        });
+        await CheckRunAsync("python-hello", runner, CodeLanguage.Python, "print(\"hello selftest\")", RunStatus.Success, "hello selftest");
+        await CheckRunAsync("csharp-hello", runner, CodeLanguage.CSharp, "Console.WriteLine(\"hello selftest\");", RunStatus.Success, "hello selftest");
+        await CheckRunAsync("python-timeout", runner, CodeLanguage.Python, "while True:\n    pass", RunStatus.TimedOut, "");
+        await CheckRunAsync("csharp-timeout", runner, CodeLanguage.CSharp, "while (true) { }", RunStatus.TimedOut, "");
+        Done();
+    }
+
+    /// <summary>Also used when the app couldn't get as far as the checks.</summary>
+    public void Fail(string name, string detail)
+    {
+        failed = true;
+        Write($"{name} fail {detail}");
+    }
+
+    public void Done() => Write(failed ? "DONE fail" : "DONE ok");
+
+    private Task CheckRunAsync(string name, ICodeRunner runner, CodeLanguage language, string code, RunStatus expected, string output) =>
+        CheckAsync(name, async () =>
+        {
+            var outcome = await runner.RunAsync(language, code, [""]);
+            var stdout = outcome.Runs.Count > 0 ? outcome.Runs[0].Stdout.Trim() : "";
+            return (outcome.Status == expected && stdout == output, $"status={outcome.Status} stdout={stdout} {outcome.Message}");
+        });
+
+    private async Task CheckAsync(string name, Func<Task<(bool Passed, string Detail)>> check)
+    {
+        try
+        {
+            var (passed, detail) = await check();
+            if (passed) { Write($"{name} ok {detail}"); } else { Fail(name, detail); }
+        }
+#pragma warning disable CA1031 // whatever goes wrong is what the test has to report
+        catch (Exception error)
+#pragma warning restore CA1031
+        {
+            Fail(name, $"{error.GetType().Name}: {error.Message}");
+        }
+    }
+
+    private void Write(string text)
+    {
+        var line = "SELFTEST " + string.Join(' ', text.Split((char[])['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)).TrimEnd();
+        Console.WriteLine(line);
+        File.AppendAllText(logPath, line + "\n");
+    }
+}
