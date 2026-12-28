@@ -19,6 +19,12 @@ public class Learner
 
     public int Gold { get; set; }
 
+    /// <summary>The rare currency: earned by clearing code tasks, bosses and chapter chests; spent on supplies.</summary>
+    public int Gems { get; set; }
+
+    /// <summary>Streak freezes held. Each one covers a single missed day, used up automatically.</summary>
+    public int StreakFreezes { get; set; }
+
     public int? EquippedTitleId { get; set; }
     public Item? EquippedTitle { get; set; }
 

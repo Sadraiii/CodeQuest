@@ -1,13 +1,16 @@
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
 
 public sealed class LearningService(
-    IDbContextFactory<CodeQuestDbContext> dbFactory, IGameService game, ILessonContentProvider content, TimeProvider time) : ILearningService
+    IDbContextFactory<CodeQuestDbContext> dbFactory, IGameService game, ILessonContentProvider content, IChallengeService challenges, TimeProvider time) : ILearningService
 {
     // ---------- Lesson player ----------
 
@@ -20,6 +23,8 @@ public sealed class LearningService(
         }
 
         var steps = content.Find(trackSlug, lessonSlug)?.Steps ?? [];
+        var codeTask = trial.IsLocked ? null : await challenges.GetChallengeAsync(LessonExerciseCatalog.SlugFor(trackSlug, lessonSlug), cancellationToken);
+        var view = new LessonPlayerView(trial, steps, 0, codeTask);
 
         // A cleared lesson reopens at the start, for revision. Otherwise pick up where the learner stopped.
         var resume = 0;
@@ -31,10 +36,10 @@ public sealed class LearningService(
                 .Where(p => p.LearnerId == learner.Id && p.LessonId == trial.Lesson.Id)
                 .Select(p => (int?)p.Step)
                 .SingleOrDefaultAsync(cancellationToken);
-            resume = Math.Clamp(saved ?? 0, 0, steps.Count);
+            resume = Math.Clamp(saved ?? 0, 0, view.TrialStep);
         }
 
-        return new LessonPlayerView(trial, steps, resume);
+        return view with { ResumeStep = resume };
     }
 
     public async Task SaveStepAsync(int lessonId, int stepIndex, CancellationToken cancellationToken = default)
@@ -111,7 +116,7 @@ public sealed class LearningService(
             if (correct)
             {
                 card.TimesCorrect++;
-                RewardEngine.Grant(db, learner, ReviewRules.XpPerCorrectReview, 0, RewardSource.Review, $"Reviewed {question.Lesson!.Title}", now, outcome);
+                RewardEngine.Grant(db, learner, ReviewRules.XpPerCorrectReview, 0, RewardSource.Review, T("Reviewed {0}", T(question.Lesson!.Title)), now, outcome);
             }
 
             RewardEngine.RecordActivity(learner, today, outcome);
@@ -121,9 +126,9 @@ public sealed class LearningService(
         var revealed = correct || misses >= RewardRules.MissesBeforeReveal;
         return new ReviewAnswerResult(
             correct, misses,
-            correct ? null : question.Hint,
+            correct ? null : T(question.Hint),
             revealed ? question.CorrectIndex : null,
-            revealed ? question.Explanation : null,
+            revealed ? T(question.Explanation) : null,
             scheduled, card.Box, card.DueOn, outcome);
     }
 
@@ -131,6 +136,6 @@ public sealed class LearningService(
     {
         var lesson = card.Question!.Lesson!;
         var track = lesson.Track!;
-        return new ReviewCardView(card.Id, GameService.ToQuestionView(card.Question), lesson.Title, track.Name, track.Slug, track.AccentColor, card.Box);
+        return new ReviewCardView(card.Id, GameService.ToQuestionView(card.Question), T(lesson.Title), T(track.Name), track.Slug, track.AccentColor, card.Box);
     }
 }

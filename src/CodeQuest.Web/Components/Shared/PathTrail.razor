@@ -1,0 +1,27 @@
+@* A region's lessons as stops on the road through its landscape. Cleared stops are painted, the hero stands at the
+   next one, and the boss waits at the end. Drawn twice: the whole road on wide screens, and a close-up around the
+   hero on phones (decorative there, since the Learn page lists the same lessons). *@
+<div class="trail" data-region="@Region">
+    <svg class="landscape trail-wide" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="group" aria-label="@T("The road through the region")">
+        <TrailScene Region="@Region" Lessons="Lessons" Boss="Boss" HeroClass="HeroClass" Links="true" />
+    </svg>
+    <svg class="landscape trail-near" viewBox="@NearView" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <TrailScene Region="@Region" Lessons="Lessons" Boss="Boss" HeroClass="HeroClass" />
+    </svg>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Region { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<LessonStatusView> Lessons { get; set; } = [];
+    [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public HeroClass HeroClass { get; set; }
+
+    private string NearView
+    {
+        get
+        {
+            var x = Math.Clamp(TrailRoad.X(TrailRoad.Current(Lessons), Lessons.Count) - 190, 0, 780);
+            return $"{Formatting.Css(x)} 160 420 360";
+        }
+    }
+}

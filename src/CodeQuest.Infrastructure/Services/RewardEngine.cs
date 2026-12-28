@@ -3,6 +3,7 @@ using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Progression;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -14,21 +15,24 @@ namespace CodeQuest.Infrastructure.Services;
 internal static class RewardEngine
 {
     public static void Grant(
-        CodeQuestDbContext db, Learner learner, int xp, int gold, RewardSource source, string reason, DateTime nowUtc, GameOutcome outcome)
+        CodeQuestDbContext db, Learner learner, int xp, int gold, RewardSource source, string reason, DateTime nowUtc, GameOutcome outcome,
+        int gems = 0)
     {
-        if (xp == 0 && gold == 0) { return; }
+        if (xp == 0 && gold == 0 && gems == 0) { return; }
 
         var before = LevelCalculator.FromTotalXp(learner.TotalXp);
         learner.TotalXp += xp;
         learner.Gold += gold;
+        learner.Gems += gems;
         db.Rewards.Add(new RewardEntry
         {
-            LearnerId = learner.Id, Xp = xp, Gold = gold, Source = source, Description = reason, AtUtc = nowUtc,
+            LearnerId = learner.Id, Xp = xp, Gold = gold, Gems = gems, Source = source, Description = reason, AtUtc = nowUtc,
         });
 
-        if (gold >= 0)
+        // Spending isn't celebrated.
+        if (gold >= 0 && gems >= 0)
         {
-            outcome.Add(new RewardGained(xp, gold, reason));
+            outcome.Add(new RewardGained(xp, gold, reason, gems));
         }
 
         var after = LevelCalculator.FromTotalXp(learner.TotalXp);
@@ -41,7 +45,13 @@ internal static class RewardEngine
     /// <summary>Counts today as a day of practice for the streak.</summary>
     public static void RecordActivity(Learner learner, DateOnly today, GameOutcome outcome)
     {
-        var update = StreakRules.RecordActivity(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+        var update = StreakRules.RecordActivity(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes);
+        if (update.FreezesUsed > 0)
+        {
+            learner.StreakFreezes -= update.FreezesUsed;
+            outcome.Add(new StreakSaved(update.FreezesUsed, learner.StreakFreezes));
+        }
+
         learner.CurrentStreak = update.Current;
         learner.LongestStreak = update.Longest;
         learner.LastActiveOn = update.LastActiveOn;
@@ -69,8 +79,8 @@ internal static class RewardEngine
             foreach (var achievement in earned)
             {
                 db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = nowUtc });
-                outcome.Add(new AchievementUnlocked(achievement.Name, achievement.Description, achievement.Icon, achievement.Rarity));
-                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", nowUtc, outcome);
+                outcome.Add(new AchievementUnlocked(T(achievement.Name), T(achievement.Description), achievement.Icon, achievement.Rarity));
+                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, T("Achievement: {0}", T(achievement.Name)), nowUtc, outcome);
             }
 
             await db.SaveChangesAsync(ct);
@@ -87,7 +97,7 @@ internal static class RewardEngine
         var tracksCompleted = lessonCounts.Count(t => t.Count > 0 && perTrack.GetValueOrDefault(t.Key) >= t.Count);
         var bosses = await db.BossVictories.Where(v => v.LearnerId == learner.Id).Select(v => v.BossId).Distinct().CountAsync(ct);
         var items = await db.Inventory.CountAsync(i => i.LearnerId == learner.Id, ct);
-        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes);
 
         return new PlayerStats(
             completions.Count, streak.Days, LevelCalculator.FromTotalXp(learner.TotalXp).Level,
@@ -100,9 +110,11 @@ internal static class RewardEngine
         LevelCalculator.FromTotalXp(learner.TotalXp),
         learner.TotalXp,
         learner.Gold,
-        StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today),
-        learner.EquippedTitle?.Value,
-        learner.EquippedFrame?.Value);
+        StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes),
+        learner.EquippedTitle is null ? null : T(learner.EquippedTitle.Value),
+        learner.EquippedFrame?.Value,
+        learner.Gems,
+        learner.StreakFreezes);
 
     public static Task<Learner> LoadLearnerAsync(CodeQuestDbContext db, CancellationToken ct, bool tracking = true)
     {
@@ -124,7 +136,7 @@ internal static class RewardEngine
             .Distinct()
             .ToListAsync(ct);
         var today = LearnerClock.Today(time);
-        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today);
+        var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes);
         var reviewedToday = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.LastReviewedOn == today, ct);
         var challenges = await db.ChallengeProgress.CountAsync(c => c.LearnerId == learner.Id && c.CompletedAtUtc != null, ct);
 
@@ -135,7 +147,8 @@ internal static class RewardEngine
             completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             reviewedToday,
-            challenges);
+            challenges,
+            learner.LongestStreak);
     }
 
     public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(
@@ -150,8 +163,8 @@ internal static class RewardEngine
         var claims = await db.QuestClaims.AsNoTracking().Where(c => c.LearnerId == learner.Id).ToListAsync(ct);
 
         return quests.Select(q => new QuestStatusView(
-            q.Id, q.Title, q.Description, q.Story, q.Kind, q.Icon, q.XpReward, q.GoldReward,
-            QuestEvaluator.Progress(q, context), q.Target, q.Track?.Name,
+            q.Id, T(q.Title), T(q.Description), q.Story is null ? null : T(q.Story), q.Kind, q.Icon, q.XpReward, q.GoldReward,
+            QuestEvaluator.Progress(q, context), q.Target, q.Track is null ? null : T(q.Track.Name),
             IsClaimed(q, claims, today)))
             .ToList();
     }

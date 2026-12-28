@@ -1,0 +1,69 @@
+@* One region of the map: its landscape, then a road that winds from lesson to lesson with the boss at the end. *@
+@{
+    var p = Track.Progress;
+    var styles = MapLayout.Styles(Track.Lessons.Count);
+}
+<section class="region-map full-bleed" id="@p.Slug" data-region="@p.Slug" aria-labelledby="map-@p.Slug">
+    <svg class="landscape region-map-scene" viewBox="0 0 1200 410" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+        <use href="#land-@p.Slug" width="1200" height="520" />
+        <path d="M-10 372C160 340 330 392 560 378S960 344 1210 374V420H-10z" fill="var(--near)" />
+    </svg>
+    <header class="region-map-title">
+        <h2 id="map-@p.Slug">@p.Region</h2>
+        <p>@p.Name · @T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</p>
+        @if (HeroIsHere && Next is { } next)
+        {
+            <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>
+        }
+    </header>
+    <ol class="map-road">
+        @for (var i = 0; i < Track.Lessons.Count; i++)
+        {
+            var item = Track.Lessons[i];
+            var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
+            <li class="map-stop @state" style="@styles[i]" title="@item.Lesson.Summary">
+                <span class="map-segment" aria-hidden="true"></span>
+                @if (state == "locked")
+                {
+                    <span class="map-place">@Stop(item)</span>
+                }
+                else
+                {
+                    <a class="map-place" href="/learn/@p.Slug/@item.Lesson.Slug">@Stop(item)</a>
+                }
+            </li>
+        }
+        @if (Boss is { } boss)
+        {
+            <li class="map-stop map-boss @boss.Status.ToString().ToLowerInvariant()" style="@styles[^1]" title="@boss.Lore">
+                <span class="map-segment" aria-hidden="true"></span>
+                <a class="map-place" href="@(boss.Status == BossStatus.Locked ? "/bosses" : $"/bosses/{boss.Slug}")">
+                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="150" />
+                    <strong>@boss.Name</strong>
+                    <span class="small">@T("Boss") · @(boss.Status switch { BossStatus.Defeated => T("defeated"), BossStatus.Ready => T("ready to fight"), _ => T("unlocks after {0} lessons", boss.UnlockAfterLessons) })</span>
+                </a>
+            </li>
+        }
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
+    [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public HeroClass HeroClass { get; set; }
+
+    /// <summary>The hero stands in one region only: the one with the recommended lesson.</summary>
+    [Parameter] public bool HeroIsHere { get; set; }
+
+    private LessonStatusView? Next => Track.Lessons.FirstOrDefault(l => l.IsNext);
+
+    private RenderFragment Stop(LessonStatusView item) => @<text>
+        <span class="map-bead" aria-hidden="true">
+            @if (item.IsCompleted) { <Icon Name="check" Size="20" /> }
+            else { @item.Lesson.Order }
+            @if (item.IsNext && HeroIsHere) { <Sprite Name="@Sprite.ForClass(HeroClass)" Height="104" Class="map-hero" /> }
+        </span>
+        <strong>@item.Lesson.Title</strong>
+        <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
+    </text>;
+}

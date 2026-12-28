@@ -45,7 +45,9 @@ public class LearningServiceTests
         Assert.NotNull(view);
         Assert.True(view.Steps.Count >= 2);
         Assert.Equal(0, view.ResumeStep);
-        Assert.Equal(view.Steps.Count, view.TrialStep);
+        Assert.Equal("python.hello-python", view.CodeTask?.Summary.Slug);
+        Assert.Equal(view.Steps.Count, view.CodeStep);
+        Assert.Equal(view.Steps.Count + 1, view.TrialStep);
 
         await learning.SaveStepAsync(view.Trial.Lesson.Id, 2, Ct);
         await learning.SaveStepAsync(view.Trial.Lesson.Id, 1, Ct);
@@ -65,8 +67,9 @@ public class LearningServiceTests
 
         Assert.NotNull(view);
         Assert.Empty(view.Steps);
-        Assert.Equal(0, view.TrialStep);
         Assert.True(view.Trial.IsLocked);
+        Assert.Null(view.CodeTask); // a sealed lesson hides its code task too
+        Assert.Equal(0, view.TrialStep);
     }
 
     [Fact]

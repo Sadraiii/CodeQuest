@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CodeQuest.Core.Localization;
 using CodeQuest.Infrastructure;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Sandbox;
@@ -44,6 +45,14 @@ else
     app.MapOpenApi();
 }
 
+// Language: the cookie set by /language/{code}, else the browser's preference, else English.
+app.UseRequestLocalization(options =>
+{
+    var codes = Lang.Supported.Select(l => l.Code).ToArray();
+    options.SetDefaultCulture(codes[0]).AddSupportedCultures(codes).AddSupportedUICultures(codes);
+    options.ApplyCurrentCultureToResponseHeaders = true;
+});
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 app.UseAntiforgery();
@@ -51,6 +60,7 @@ app.UseAntiforgery();
 app.UseMonacoEditor();
 app.MapStaticAssets();
 app.MapCodeQuestApi();
+app.MapLanguageSwitch();
 app.MapHealthChecks("/health");
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

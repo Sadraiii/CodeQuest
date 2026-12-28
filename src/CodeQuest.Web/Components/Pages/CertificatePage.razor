@@ -1,0 +1,68 @@
+@page "/certificates/{TrackSlug}"
+@inject IRecordsService Records
+@inject PlayerState Player
+@inject IJSRuntime JS
+
+<PageTitle>@(certificate is null ? T("Certificate") : T("{0} certificate", certificate.TrackName)) · CodeQuest</PageTitle>
+
+@if (loaded && certificate is not { Earned: true })
+{
+    <section class="banner lost full-bleed" data-region="@Region">
+        <Landscape Region="@Region" />
+        <div class="banner-text">
+            <h1 tabindex="-1">@T("This certificate isn't earned yet")</h1>
+            <a class="btn btn-primary" href="/certificates">@T("See what's left")</a>
+        </div>
+    </section>
+}
+else if (certificate is { } c)
+{
+    <nav class="breadcrumb no-print" aria-label="@T("Breadcrumb")">
+        <a href="/certificates"><Icon Name="arrow-left" Size="14" /> @T("Certificates")</a>
+    </nav>
+
+    <article class="certificate" data-region="@c.TrackSlug">
+        <div class="certificate-art">
+            <Landscape Region="@c.TrackSlug" />
+            <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="170" Class="certificate-hero" />
+        </div>
+        <div class="certificate-text">
+            <p>@T("CodeQuest certifies that")</p>
+            <h1 class="cert-name" tabindex="-1">@c.LearnerName</h1>
+            <p>@T("has completed")</p>
+            <h2 class="cert-track">@c.TrackName</h2>
+            <p class="cert-region">@T("the {0}", c.Region)</p>
+            <dl class="cert-stats">
+                <div><dt>@T("Lessons")</dt><dd>@c.LessonsCleared / @c.LessonCount</dd></div>
+                @if (c.CodeTasksPassed > 0) { <div><dt>@T("Code tasks")</dt><dd>@c.CodeTasksPassed / @c.LessonCount</dd></div> }
+                <div><dt>@T("Boss")</dt><dd>@c.BossName</dd></div>
+                <div><dt>@T("XP earned")</dt><dd>@Formatting.Number(c.XpEarned)</dd></div>
+            </dl>
+            <p class="cert-date">@T("Earned on {0}", LongDate(c.EarnedOn!.Value))</p>
+            <p class="cert-note">@T("Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.")</p>
+        </div>
+        <Sprite Name="crest" Height="64" Class="cert-seal" />
+    </article>
+
+    <div class="cert-actions no-print">
+        <button class="btn btn-primary" @onclick="PrintAsync">@T("Print or save as PDF")</button>
+    </div>
+}
+
+@code {
+    [Parameter] public string TrackSlug { get; set; } = "";
+
+    private CertificateView? certificate;
+    private bool loaded;
+
+    // An address with an unknown track still needs a landscape to stand in.
+    private string Region => certificate?.TrackSlug ?? "python";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        certificate = (await Records.GetCertificatesAsync()).FirstOrDefault(c => c.TrackSlug == TrackSlug);
+        loaded = true;
+    }
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("print");
+}

@@ -1,11 +1,14 @@
 using Bunit;
 using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Tracks;
 using CodeQuest.Web.Components.Shared;
 
 namespace CodeQuest.Tests.Web;
 
 public class ComponentTests : BunitContext
 {
+    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis"];
+
     [Theory]
     [InlineData(0.5, "50")]
     [InlineData(1.7, "100")]
@@ -17,6 +20,16 @@ public class ComponentTests : BunitContext
         var bar = cut.Find("[role=progressbar]");
         Assert.Equal(expected, bar.GetAttribute("aria-valuenow"));
         Assert.Contains($"--progress: {expected}%", bar.GetAttribute("style"), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RunConsole_only_offers_the_shortcut_where_it_runs_the_code(bool ctrlEnterRuns)
+    {
+        var cut = Render<RunConsole>(p => p.Add(c => c.CtrlEnterRuns, ctrlEnterRuns));
+
+        Assert.Equal(ctrlEnterRuns, cut.Find(".run-placeholder").TextContent.Contains("Ctrl", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -40,22 +53,55 @@ public class ComponentTests : BunitContext
     }
 
     [Fact]
-    public void WorldMap_links_every_region_and_marks_the_current_one()
+    public void Sprite_draws_from_the_art_sheet_and_can_be_labelled()
     {
-        TrackProgressView[] tracks =
+        var cut = Render<Sprite>(p => p.Add(c => c.Name, "coin").Add(c => c.Height, 28).Add(c => c.Label, "Gold"));
+
+        var svg = cut.Find("svg");
+        Assert.Equal("28", svg.GetAttribute("height"));
+        Assert.Equal("img", svg.GetAttribute("role"));
+        Assert.Equal("Gold", svg.GetAttribute("aria-label"));
+        Assert.Equal("#prop-coin", cut.Find("use").GetAttribute("href"));
+    }
+
+    [Fact]
+    public void Every_drawing_and_landscape_is_on_the_art_sheet()
+    {
+        var sheet = Render<ArtSheet>().FindAll("symbol").Select(s => s.Id).ToHashSet();
+
+        string[] names =
         [
-            new(1, "python", "Python", "", "#facc15", "python", "Serpent Woods", 6, 12, 300),
-            new(2, "csharp", "C#", "", "#a78bfa", "csharp", "Sharp Citadel", 0, 10, 0),
+            "crest", "chest", "flame", "coin", "gem", "star", "flag", "lock", "skull", "sage", "hero-none",
+            .. Enum.GetValues<CodeQuest.Core.Entities.HeroClass>().Select(Sprite.ForClass),
+            .. Regions.Select(Sprite.ForBoss),
         ];
+        Assert.All(names, name => Assert.True(Sprite.Exists(name), name));
+        Assert.All(names, name => Assert.Contains(Sprite.Find(name).Symbol, sheet));
+        Assert.All(Regions, region => Assert.Contains($"land-{region}", sheet));
+    }
 
-        var cut = Render<WorldMap>(p => p.Add(c => c.Tracks, tracks).Add(c => c.CurrentSlug, "python"));
+    [Fact]
+    public void PathTrail_marks_cleared_current_locked_and_boss_stops()
+    {
+        LessonStatusView Lesson(int order, bool done, bool next) => new(
+            new LessonView(order, $"l{order}", $"Lesson {order}", "", "Python", "python", "#facc15", "python", 50, 8, CodeQuest.Core.Entities.Difficulty.Beginner, order),
+            done, next);
+        var boss = new BossView(1, "hydra", "The Indentation Hydra", "", "", "Python", "python", "Serpent Woods", "#facc15",
+            100, 3, 1, 200, 50, null, null, BossStatus.Locked, 0);
 
-        var regions = cut.FindAll("a.region");
-        Assert.Equal(2, regions.Count);
-        Assert.Equal("/skill-trees#python", regions[0].GetAttribute("href"));
-        Assert.Equal("Serpent Woods, Python: 50% cleared, you are here", regions[0].GetAttribute("aria-label"));
-        Assert.Equal("Sharp Citadel, C#: 0% cleared", regions[1].GetAttribute("aria-label"));
-        Assert.Single(cut.FindAll(".you-are-here"));
+        var cut = Render<PathTrail>(p => p
+            .Add(c => c.Region, "python")
+            .Add(c => c.Lessons, [Lesson(1, true, false), Lesson(2, false, true), Lesson(3, false, false)])
+            .Add(c => c.Boss, boss)
+            .Add(c => c.HeroClass, CodeQuest.Core.Entities.HeroClass.CodeMage));
+
+        var stops = cut.FindAll(".trail-wide .stop");
+        Assert.Equal(["stop stop-done", "stop stop-current", "stop stop-locked", "stop stop-boss locked"], stops.Select(s => s.GetAttribute("class")));
+        Assert.Equal("/learn/python/l1", stops[0].GetAttribute("href"));
+        Assert.Equal("Lesson 2: Lesson 2. You are here", stops[1].GetAttribute("aria-label"));
+        Assert.Null(stops[2].GetAttribute("href")); // locked lessons aren't links
+        Assert.Equal("Boss: The Indentation Hydra. Locked", stops[3].GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll(".trail-near a")); // the phone close-up is decorative
     }
 }
 
@@ -91,5 +137,50 @@ public class ToastServiceTests
         service.Show(outcome);
 
         Assert.Equal("Your power grows.", Assert.Single(service.Toasts).Message);
+    }
+
+    [Fact]
+    public void Adds_quick_xp_rewards_together_in_one_toast()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+        var first = Assert.Single(service.Toasts);
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(3, 0, "Reviewed a card")));
+
+        var sum = Assert.Single(service.Toasts);
+        Assert.Equal("+9 XP", sum.Title);
+        Assert.Equal("Reviewed a card", sum.Message);
+
+        // The first toast's timer must not take the sum away early.
+        service.Dismiss(first.Id);
+        Assert.Single(service.Toasts);
+
+        service.Show(Outcome(new CodeQuest.Core.Game.RewardGained(20, 10, "Quest")));
+        Assert.Equal(["+9 XP", "+20 XP · +10 gold"], service.Toasts.Select(t => t.Title));
+    }
+
+    [Fact]
+    public void Shows_three_toasts_at_a_time_and_keeps_the_rest_waiting()
+    {
+        var service = new CodeQuest.Web.Game.ToastService();
+        service.Show(Outcome([.. Enumerable.Range(2, 5).Select(level => new CodeQuest.Core.Game.LeveledUp(level, "Novice"))]));
+
+        var seen = new List<string>();
+        while (service.Toasts.Count > 0)
+        {
+            Assert.InRange(service.Toasts.Count, 1, 3);
+            seen.Add(service.Toasts[0].Title);
+            service.Dismiss(service.Toasts[0].Id);
+        }
+
+        Assert.Equal(["Level 2!", "Level 3!", "Level 4!", "Level 5!", "Level 6!"], seen);
+    }
+
+    private static CodeQuest.Core.Game.GameOutcome Outcome(params CodeQuest.Core.Game.GameEvent[] events)
+    {
+        var outcome = new CodeQuest.Core.Game.GameOutcome();
+        foreach (var gameEvent in events) { outcome.Add(gameEvent); }
+        return outcome;
     }
 }

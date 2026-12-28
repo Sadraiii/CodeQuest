@@ -1,0 +1,35 @@
+@* Light, dark or whatever the device uses. Kept in this browser by js/theme.js. *@
+@inject IJSRuntime JS
+
+<fieldset class="choice-row">
+    <legend>@T("Theme")</legend>
+    @foreach (var (value, label, icon) in Choices)
+    {
+        <label class="choice">
+            <input type="radio" name="theme" value="@value" checked="@(current == value)" @onchange="() => ChooseAsync(value)" />
+            <span><Icon Name="@icon" Size="18" /> @T(label)</span>
+        </label>
+    }
+</fieldset>
+
+@code {
+    private static readonly (string Value, string Label, string Icon)[] Choices =
+        [("auto", "Same as device", "circle-half"), ("light", "Light", "sun"), ("dark", "Dark", "moon")];
+
+    private string current = "auto";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            current = await JS.InvokeAsync<string>("codequestTheme.get");
+            StateHasChanged();
+        }
+    }
+
+    private async Task ChooseAsync(string value)
+    {
+        current = value;
+        await JS.InvokeVoidAsync("codequestTheme.set", value);
+    }
+}

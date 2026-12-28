@@ -3,41 +3,60 @@
 @inject PlayerState Player
 @inject ToastService Toasts
 
-<PageTitle>Settings · CodeQuest</PageTitle>
+<PageTitle>@T("Settings") · CodeQuest</PageTitle>
 
-<PageHeader Title="Settings" Eyebrow="Make it yours" />
+<PageHeader Title="@T("Settings")" />
 
-<div class="settings-grid">
-    <section class="card">
-        <header class="card-header"><h2><Icon Name="user" /> Hero</h2></header>
-        <EditForm Model="this" OnSubmit="SaveAsync" FormName="hero-settings" class="settings-form">
-            <label class="field">
-                <span>Hero name</span>
-                <InputText @bind-Value="name" maxlength="24" class="input" />
-            </label>
-            <label class="field">
-                <span>Class</span>
-                <InputSelect @bind-Value="heroClass" class="input">
-                    @if (heroClass == HeroClass.None) { <option value="@HeroClass.None">Choose a class…</option> }
-                    @foreach (var info in HeroClasses.All)
-                    {
-                        <option value="@info.Class">@info.Name (+10% XP in @info.Attribute)</option>
-                    }
-                </InputSelect>
-            </label>
-            <button type="submit" class="btn btn-primary" disabled="@busy">Save hero</button>
-            @if (saved) { <span class="small muted">Saved.</span> }
-        </EditForm>
+<div class="settings">
+    <section class="setting" aria-labelledby="setting-hero">
+        <h2 id="setting-hero">@T("Hero")</h2>
+        <div class="setting-hero">
+            <EditForm Model="this" OnSubmit="SaveAsync" FormName="hero-settings" class="setting-body">
+                <label class="field">
+                    <span>@T("Hero name")</span>
+                    <InputText @bind-Value="name" @bind-Value:after="() => saved = false" maxlength="24" class="input" />
+                </label>
+                <label class="field">
+                    <span>@T("Class")</span>
+                    <InputSelect @bind-Value="heroClass" @bind-Value:after="() => saved = false" class="input">
+                        @if (heroClass == HeroClass.None) { <option value="@HeroClass.None">@T("Choose a class…")</option> }
+                        @foreach (var info in HeroClasses.All)
+                        {
+                            <option value="@info.Class">@T("{0} (+10% XP in {1})", info.Name, HomeTrack(info))</option>
+                        }
+                    </InputSelect>
+                </label>
+                <div class="setting-save">
+                    <button type="submit" class="btn btn-primary" disabled="@busy">@T("Save hero")</button>
+                    <span role="status">@if (saved) { <span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Saved.")</span> }</span>
+                </div>
+            </EditForm>
+            <Sprite Name="@Sprite.ForClass(heroClass)" Height="210" Class="setting-figure" />
+        </div>
     </section>
 
-    <section class="card danger-zone">
-        <header class="card-header"><h2><Icon Name="refresh" /> Start over</h2></header>
-        <p class="muted">Reset XP, gold, streak, lessons, loot, achievements and quest claims. Your hero's name and class stay. This can't be undone.</p>
-        <label class="field">
-            <span>Type <strong>RESET</strong> to confirm</span>
-            <input class="input" @bind="confirm" @bind:event="oninput" autocomplete="off" />
-        </label>
-        <button class="btn btn-danger" @onclick="ResetAsync" disabled="@(busy || confirm != "RESET")">Reset my progress</button>
+    <section class="setting" aria-labelledby="setting-display">
+        <h2 id="setting-display">@T("Display")</h2>
+        <div class="setting-body">
+            <ThemePicker />
+            <div class="field">
+                <span>@T("Language")</span>
+                <LanguageSwitch />
+                <span class="small muted">@T("Changes menus, lessons, quests and hints. Your progress stays the same.")</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="setting" aria-labelledby="setting-reset">
+        <h2 id="setting-reset">@T("Start over")</h2>
+        <div class="setting-body">
+            <p>@T("Reset XP, gold, gems, streak and freezes, lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone.")</p>
+            <label class="field">
+                <span>@((MarkupString)T("Type <strong>RESET</strong> to confirm"))</span>
+                <input class="input" @bind="confirm" @bind:event="oninput" autocomplete="off" />
+            </label>
+            <button class="btn btn-ghost btn-reset" @onclick="ResetAsync" disabled="@(busy || confirm != "RESET")">@T("Reset my progress")</button>
+        </div>
     </section>
 </div>
 
@@ -55,13 +74,21 @@
         heroClass = hero.Class;
     }
 
+    private static string HomeTrack(HeroClassInfo info) => info.HomeTrackSlug switch
+    {
+        "python" => "Python",
+        "csharp" => "C#",
+        "blazor" => "Blazor",
+        _ => T("REST APIs"),
+    };
+
     private async Task SaveAsync()
     {
         busy = true;
         saved = false;
         var result = await Heroes.UpdateHeroAsync(name, heroClass);
         busy = false;
-        if (result.Success) { saved = true; await Player.RefreshAsync(); } else { Toasts.Error(result.Error!); }
+        if (result.Success) { saved = true; name = name.Trim(); await Player.RefreshAsync(); } else { Toasts.Error(result.Error!); }
     }
 
     private async Task ResetAsync()

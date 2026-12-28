@@ -119,20 +119,34 @@ public static class DatabaseSeeder
                 track.Region = seed.Region;
                 track.RegionLore = seed.RegionLore;
             }
+
+            // The colour is presentation, not progress: always use the current one.
+            if (seed is not null) { track.AccentColor = seed.AccentColor; }
         }
 
-        if (!await db.Questions.AnyAsync(ct))
+        // Questions are app content, so existing databases get corrections too. The rows (and the review
+        // cards that point at them) stay.
+        var bank = QuestionBank.Create();
+        var questions = await db.Questions.ToDictionaryAsync(q => q.LessonId, ct);
+        foreach (var track in existing)
         {
-            var bank = QuestionBank.Create();
-            foreach (var track in existing)
+            foreach (var lesson in track.Lessons)
             {
-                foreach (var lesson in track.Lessons)
+                if (!bank.TryGetValue($"{track.Slug}/{lesson.Slug}", out var question)) { continue; }
+
+                if (questions.TryGetValue(lesson.Id, out var stored))
                 {
-                    if (bank.TryGetValue($"{track.Slug}/{lesson.Slug}", out var question))
-                    {
-                        question.LessonId = lesson.Id;
-                        db.Questions.Add(question);
-                    }
+                    stored.Prompt = question.Prompt;
+                    stored.Code = question.Code;
+                    stored.Options = question.Options;
+                    stored.CorrectIndex = question.CorrectIndex;
+                    stored.Hint = question.Hint;
+                    stored.Explanation = question.Explanation;
+                }
+                else
+                {
+                    question.LessonId = lesson.Id;
+                    db.Questions.Add(question);
                 }
             }
         }

@@ -6,9 +6,10 @@ namespace CodeQuest.Core.Game;
 /// <summary>A question as the player sees it: never includes the answer.</summary>
 public sealed record QuestionView(int Id, string Prompt, string? Code, IReadOnlyList<string> Options);
 
+/// <param name="Misses">Wrong answers from earlier visits to a trial that isn't cleared yet.</param>
 public sealed record LessonTrialView(
     LessonView Lesson, string Region, QuestionView Question, bool IsCompleted, bool IsLocked,
-    LessonView? NextLesson, bool HomeTrack);
+    LessonView? NextLesson, bool HomeTrack, int Misses = 0);
 
 /// <param name="Misses">Wrong answers so far, including this one.</param>
 /// <param name="CorrectIndex">Only revealed once the answer is right or the learner has missed enough times.</param>
@@ -43,6 +44,24 @@ public interface IGameService
 
     Task<IReadOnlyList<QuestStatusView>> GetQuestBoardAsync(CancellationToken cancellationToken = default);
     Task<GameResult> ClaimQuestAsync(int questId, CancellationToken cancellationToken = default);
+
+    /// <summary>Every chapter chest in every region, in track and chapter order.</summary>
+    Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Opens a chest whose lessons are all cleared. Each chest opens once.</summary>
+    Task<GameResult> OpenChestAsync(string trackSlug, int chapter, CancellationToken cancellationToken = default);
+
+    /// <summary>Buys one streak freeze for gems, up to <see cref="GemRules.MaxStreakFreezes"/>.</summary>
+    Task<GameResult> BuyStreakFreezeAsync(CancellationToken cancellationToken = default);
+}
+
+/// <param name="Chapter">1-based chapter within the track.</param>
+/// <param name="Cleared">Lessons of this chapter the learner has cleared.</param>
+public sealed record ChestView(
+    string TrackSlug, string TrackName, string AccentColor, int Chapter,
+    IReadOnlyList<string> LessonTitles, int Cleared, bool Opened)
+{
+    public bool Ready => !Opened && Cleared >= LessonTitles.Count;
 }
 
 public sealed record AttributeView(string Name, string TrackName, string TrackSlug, string AccentColor, int Value, bool Home)
@@ -60,7 +79,7 @@ public sealed record ItemView(
 
 public sealed record AchievementView(
     int Id, string Name, string Description, string Icon, Rarity Rarity, int XpReward, int GoldReward,
-    DateTime? UnlockedAtUtc, double Progress)
+    DateTime? UnlockedAtUtc, double Progress, int Current, int Target)
 {
     public bool IsUnlocked => UnlockedAtUtc is not null;
 }

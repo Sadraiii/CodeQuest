@@ -3,7 +3,9 @@ using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Content.Challenges;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -44,27 +46,39 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
         if (progress.HintsRevealed >= challenge.Hints.Count) { return null; }
 
-        var hint = challenge.Hints[progress.HintsRevealed];
+        var hint = TaskTranslations.Localize(challenge).Hints[progress.HintsRevealed];
         progress.HintsRevealed++;
         await db.SaveChangesAsync(cancellationToken);
         return LessonContentParser.RenderInline(hint);
     }
 
-    public async Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default)
+    public async Task<GameResult> RevealSolutionAsync(string slug, bool spendGem = false, CancellationToken cancellationToken = default)
     {
-        _ = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var progress = await GetOrAddProgressAsync(db, learner.Id, slug, cancellationToken);
-        if (!CanRevealSolution(progress))
+        var outcome = new GameOutcome();
+        // Once it's revealed, asking again (or a double click) mustn't cost another gem.
+        if (!CanRevealSolution(progress) && !progress.SolutionRevealed)
         {
-            return GameResult.Fail($"Give it {ChallengeRules.FailuresBeforeSolution} real tries first, and use the hints.");
+            if (!spendGem)
+            {
+                return GameResult.Fail(T("Give it {0} real tries first, and use the hints.", ChallengeRules.FailuresBeforeSolution));
+            }
+
+            if (learner.Gems < GemRules.SolutionPeekCost)
+            {
+                return GameResult.Fail(T("Peeking early costs {0} gem.", GemRules.SolutionPeekCost));
+            }
+
+            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, T("Peeked at: {0}", TaskTranslations.Localize(challenge).Title), time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost);
         }
 
         progress.SolutionRevealed = true;
         await db.SaveChangesAsync(cancellationToken);
-        return GameResult.Ok(GameOutcome.Empty);
+        return GameResult.Ok(outcome);
     }
 
     public async Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default)
@@ -84,7 +98,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
                 test.Hidden ? null : test.ExpectedOutput,
                 test.Hidden && !passed ? "" : actual,
                 passed,
-                run?.Status ?? outcome.Status,
+                run?.Status ?? (outcome.Status == RunStatus.TimedOut ? RunStatus.NotRun : outcome.Status),
                 run?.Stderr ?? "");
         }).ToList();
         var allPassed = outcome.Runs.Count == challenge.Tests.Count && tests.All(t => t.Passed);
@@ -113,7 +127,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, $"Challenge: {challenge.Title}", now, game);
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
+                gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems);
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
         }
@@ -142,7 +157,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
     }
 
     private static ChallengeSummaryView Summary(Challenge c, Track track, bool completed, int order) =>
-        new(c.Slug, c.Title, c.Language, track.Slug, track.Name, track.AccentColor, c.Difficulty, c.XpReward, completed, order);
+        new(c.Slug, TaskTranslations.Localize(c).Title, c.Language, track.Slug, T(track.Name), track.AccentColor, c.Difficulty, c.XpReward, completed, order);
 
     private static int IndexOf(Challenge challenge)
     {
@@ -156,14 +171,15 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
     private static ChallengeView ToView(Challenge challenge, Track track, ChallengeProgress? progress, bool homeTrack)
     {
+        var text = TaskTranslations.Localize(challenge);
         var showSolution = progress?.SolutionRevealed == true || progress?.CompletedAtUtc is not null;
         return new ChallengeView(
             Summary(challenge, track, progress?.CompletedAtUtc is not null, IndexOf(challenge)),
-            LessonContentParser.RenderBlock(challenge.Description),
+            LessonContentParser.RenderBlock(text.Description),
             challenge.StarterCode,
             [.. challenge.Tests.Where(t => !t.Hidden)],
             challenge.Tests.Count(t => t.Hidden),
-            [.. challenge.Hints.Take(progress?.HintsRevealed ?? 0).Select(LessonContentParser.RenderInline)],
+            [.. text.Hints.Take(progress?.HintsRevealed ?? 0).Select(LessonContentParser.RenderInline)],
             challenge.Hints.Count,
             progress?.FailedSubmissions ?? 0,
             CanRevealSolution(progress),

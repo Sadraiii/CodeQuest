@@ -1,0 +1,37 @@
+namespace CodeQuest.Core.Localization;
+
+/// <summary>
+/// The Danish texts, keyed by the English ones. Split over partial files by subject:
+/// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
+/// <c>Questions</c> (lesson trials) and <c>Sage</c>.
+/// </summary>
+public static partial class Danish
+{
+    private static readonly Lazy<Dictionary<string, string>> all = new(Merge);
+
+    public static IReadOnlyDictionary<string, string> All => all.Value;
+
+    /// <returns>The Danish text, or <see langword="null"/> when it hasn't been translated.</returns>
+    public static string? Find(string english) => all.Value.GetValueOrDefault(english);
+
+    /// <summary>
+    /// An answer option in Danish. Looks only at the question texts: options are often code or program
+    /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
+    /// </summary>
+    public static string? FindAnswer(string english) => Questions.GetValueOrDefault(english);
+
+    /// <summary>
+    /// Runs on first use, because the tables live in other partial files whose static initialisers may
+    /// run later. Throws if two tables translate the same English text, so each text has one place.
+    /// </summary>
+    private static Dictionary<string, string> Merge()
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage))
+        {
+            result.Add(english, danish);
+        }
+
+        return result;
+    }
+}

@@ -1,5 +1,6 @@
 // The code editor: Monaco when it's available (served from /lib/monaco), otherwise a plain textarea,
-// so the playground always works. Blazor talks to it through the functions exported below.
+// so the playground always works. Touch screens get the textarea too: Monaco doesn't support mobile browsers,
+// and there it swallows swipes, so the page can't be scrolled past it. Blazor talks to it through the functions exported below.
 
 const MONACO_BASE = '/lib/monaco/vs';
 let monacoPromise;
@@ -13,7 +14,7 @@ function loadMonaco() {
         script.onload = () => {
             window.require.config({ paths: { vs: MONACO_BASE } });
             window.require(['vs/editor/editor.main'], () => {
-                defineTheme(window.monaco);
+                defineThemes(window.monaco);
                 resolve(window.monaco);
             }, () => resolve(null));
         };
@@ -23,28 +24,49 @@ function loadMonaco() {
     return monacoPromise;
 }
 
-function defineTheme(monaco) {
-    monaco.editor.defineTheme('codequest', {
-        base: 'vs-dark',
-        inherit: true,
-        rules: [
-            { token: 'comment', foreground: '85775f', fontStyle: 'italic' },
-            { token: 'keyword', foreground: 'e6a96b' },
-            { token: 'string', foreground: '7ee2b8' },
-            { token: 'number', foreground: 'f2c14e' },
-            { token: 'type', foreground: '6fd3c1' },
-        ],
-        colors: {
-            'editor.background': '#0a0709',
-            'editor.lineHighlightBackground': '#1b1519',
-            'editorLineNumber.foreground': '#5a4c3c',
-            'editorLineNumber.activeForeground': '#bdae93',
-            'editorCursor.foreground': '#f3d68a',
-            'editor.selectionBackground': '#d9a74a44',
-            'editorIndentGuide.background1': '#2a2026',
-            'editorWidget.background': '#1b1519',
-        },
-    });
+const palettes = {
+    light: { base: 'vs', bg: '#f3f3ee', line: '#e9e9e2', number: '#8b897f', active: '#1c1a17', cursor: '#c8301b', select: '#f5c43366', comment: '6d6b62', keyword: 'b3261e', string: '1d6b43', num: '8a4b00', type: '2447b8' },
+    dark: { base: 'vs-dark', bg: '#101412', line: '#1a201d', number: '#6f7a74', active: '#efece3', cursor: '#ff8a70', select: '#f5c43333', comment: '87928b', keyword: 'ff9a86', string: '8fd6a5', num: 'f3c56b', type: '9db2ff' },
+};
+
+function defineThemes(monaco) {
+    for (const [name, p] of Object.entries(palettes)) {
+        monaco.editor.defineTheme(`codequest-${name}`, {
+            base: p.base,
+            inherit: true,
+            rules: [
+                { token: 'comment', foreground: p.comment, fontStyle: 'italic' },
+                { token: 'keyword', foreground: p.keyword },
+                { token: 'string', foreground: p.string },
+                { token: 'number', foreground: p.num },
+                { token: 'type', foreground: p.type },
+            ],
+            colors: {
+                'editor.background': p.bg,
+                'editor.lineHighlightBackground': p.line,
+                'editorLineNumber.foreground': p.number,
+                'editorLineNumber.activeForeground': p.active,
+                'editorCursor.foreground': p.cursor,
+                'editor.selectionBackground': p.select,
+                'editorIndentGuide.background1': p.line,
+                'editorWidget.background': p.line,
+            },
+        });
+    }
+    window.addEventListener('codequest:theme', () => monaco.editor.setTheme(themeName()));
+}
+
+const themeName = () => (window.codequestTheme?.isDark() ? 'codequest-dark' : 'codequest-light');
+
+/** Follows the keys pressed in an editor. True for a Tab that comes right after Escape: that one moves the focus. */
+function tabLeavesAfterEscape() {
+    let escaped = false;
+    return (e) => {
+        if (e.key === 'Shift') { return false; }
+        const leaves = escaped && e.key === 'Tab';
+        escaped = e.key === 'Escape';
+        return leaves;
+    };
 }
 
 const draftKey = (key) => `codequest:draft:${key}`;
@@ -68,22 +90,33 @@ function clearDraft(key) {
  */
 export async function create(host, options, dotnet) {
     const initial = readDraft(options.draftKey) ?? options.value ?? '';
-    const monaco = await loadMonaco();
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const monaco = touch ? null : await loadMonaco();
+    // Saves shortly after typing stops, and straight away when the page or the editor goes away.
     let saveTimer;
+    let pending;
+    const flush = () => {
+        clearTimeout(saveTimer);
+        if (pending) { writeDraft(options.draftKey, pending()); pending = null; }
+    };
     const scheduleSave = (getValue) => {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => writeDraft(options.draftKey, getValue()), 400);
+        pending = getValue;
+        saveTimer = setTimeout(flush, 400);
     };
+    const cancelSave = () => { clearTimeout(saveTimer); pending = null; };
+    window.addEventListener('pagehide', flush);
+    const stopSaving = () => { flush(); window.removeEventListener('pagehide', flush); };
 
     if (monaco) {
         host.classList.add('editor-monaco');
         const editor = monaco.editor.create(host, {
             value: initial,
             language: options.language,
-            theme: 'codequest',
+            theme: themeName(),
             automaticLayout: true,
             minimap: { enabled: false },
-            fontFamily: '"JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, Consolas, monospace',
+            fontFamily: '"IBM Plex Mono", "Cascadia Code", ui-monospace, Consolas, monospace',
             fontLigatures: false,
             fontSize: 14,
             lineHeight: 22,
@@ -93,14 +126,17 @@ export async function create(host, options, dotnet) {
             renderLineHighlight: 'all',
             padding: { top: 12, bottom: 12 },
             readOnly: !!options.readOnly,
-            ariaLabel: 'Code editor. Press Control+Enter to run.',
+            ariaLabel: options.label,
         });
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => dotnet?.invokeMethodAsync('RunFromEditor'));
+        // Tab indents, so a keyboard user needs a way out: Escape makes the next Tab leave the editor.
+        const leave = tabLeavesAfterEscape();
+        editor.onKeyDown((e) => { if (leave(e.browserEvent)) { e.stopPropagation(); } });
         editor.onDidChangeModelContent(() => scheduleSave(() => editor.getValue()));
         return {
             kind: 'monaco',
             getValue: () => editor.getValue(),
-            setValue: (value) => editor.setValue(value ?? ''),
+            setValue: (value) => { editor.setValue(value ?? ''); cancelSave(); },
             setLanguage: (language) => monaco.editor.setModelLanguage(editor.getModel(), language),
             setMarkers: (markers) => monaco.editor.setModelMarkers(editor.getModel(), 'codequest', (markers ?? []).map((m) => ({
                 severity: m.severity === 'Warning' ? monaco.MarkerSeverity.Warning : monaco.MarkerSeverity.Error,
@@ -111,7 +147,7 @@ export async function create(host, options, dotnet) {
                 endColumn: editor.getModel().getLineMaxColumn(Math.min(m.line, editor.getModel().getLineCount())),
             }))),
             reveal: (line, column) => { editor.revealLineInCenter(line); editor.setPosition({ lineNumber: line, column }); editor.focus(); },
-            dispose: () => { clearTimeout(saveTimer); editor.dispose(); },
+            dispose: () => { stopSaving(); editor.dispose(); },
         };
     }
 
@@ -120,10 +156,16 @@ export async function create(host, options, dotnet) {
     const area = document.createElement('textarea');
     area.className = 'editor-textarea';
     area.spellcheck = false;
+    area.autocapitalize = 'off';
+    area.autocomplete = 'off';
+    area.setAttribute('autocorrect', 'off');
+    area.wrap = 'off';
     area.value = initial;
     area.readOnly = !!options.readOnly;
-    area.setAttribute('aria-label', 'Code editor. Press Control+Enter to run.');
+    area.setAttribute('aria-label', options.label);
+    const leave = tabLeavesAfterEscape();
     area.addEventListener('keydown', (e) => {
+        if (leave(e)) { return; }
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dotnet?.invokeMethodAsync('RunFromEditor'); }
         if (e.key === 'Tab' && !e.shiftKey) {
             e.preventDefault();
@@ -132,12 +174,21 @@ export async function create(host, options, dotnet) {
             scheduleSave(() => area.value);
         }
     });
+    // Phones have no Tab key: a new line starts at the indentation of the line above, one step in after : or {
+    area.addEventListener('beforeinput', (e) => {
+        if (e.inputType !== 'insertLineBreak' || e.isComposing) { return; }
+        const line = area.value.slice(0, area.selectionStart).split('\n').at(-1);
+        const indent = line.match(/^[ \t]*/)[0] + (/[:{]\s*$/.test(line) ? '    ' : '');
+        if (!indent) { return; }
+        e.preventDefault();
+        document.execCommand('insertText', false, `\n${indent}`); // unlike setRangeText, this keeps undo working
+    });
     area.addEventListener('input', () => scheduleSave(() => area.value));
     host.appendChild(area);
     return {
         kind: 'plain',
         getValue: () => area.value,
-        setValue: (value) => { area.value = value ?? ''; },
+        setValue: (value) => { area.value = value ?? ''; cancelSave(); },
         setLanguage: () => { },
         setMarkers: () => { },
         reveal: (line) => {
@@ -146,7 +197,7 @@ export async function create(host, options, dotnet) {
             area.focus();
             area.setSelectionRange(offset, offset + (lines[line - 1]?.length ?? 0));
         },
-        dispose: () => { clearTimeout(saveTimer); area.remove(); },
+        dispose: () => { stopSaving(); area.remove(); },
     };
 }
 

@@ -5,6 +5,7 @@ using System.Text.Json;
 using CodeQuest.Core.Coding;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Sandbox;
 
@@ -47,8 +48,8 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
     {
         var dotnet = DotnetHost();
         return dotnet is null
-            ? new RuntimeStatus(CodeLanguage.CSharp, false, "The dotnet host wasn't found. Set Sandbox:DotnetPath.")
-            : new RuntimeStatus(CodeLanguage.CSharp, true, $"C# {LanguageVersionFacts.ToDisplayString(LanguageVersion.Latest.MapSpecifiedToEffectiveVersion())} on .NET {Environment.Version}");
+            ? new RuntimeStatus(CodeLanguage.CSharp, false, T("The dotnet host wasn't found. Set Sandbox:DotnetPath."))
+            : new RuntimeStatus(CodeLanguage.CSharp, true, T("C# {0} on .NET {1}", LanguageVersionFacts.ToDisplayString(LanguageVersion.Latest.MapSpecifiedToEffectiveVersion()), Environment.Version));
     }
 
     public async Task<RunOutcome> RunAsync(string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
@@ -83,8 +84,9 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
                     },
                 },
                 cancellationToken);
-            runs.Add(result with { Diagnostics = ParseException(result.Stderr) });
-            if (result.Status == RunStatus.Unavailable) { break; }
+            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseException(result.Stderr) });
+            // A program stuck in a loop would use up the whole time limit again on every input.
+            if (result.Status is RunStatus.Unavailable or RunStatus.TimedOut) { break; }
         }
 
         return new RunOutcome(PythonRunner.Worst(runs), diagnostics, runs);

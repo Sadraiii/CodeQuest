@@ -64,18 +64,22 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
     }
 
     [Theory]
-    [InlineData("/", "Your next lesson")]
-    [InlineData("/learn", "Choose your path")]
+    [InlineData("/", "All paths")]
+    [InlineData("/learn", "Each region of the world teaches one technology")]
     [InlineData("/learn/python/dictionaries-and-sets", "Safe lookups and looping")]
     [InlineData("/learn/python/hello-python", "Your first program")]
-    [InlineData("/review", "Training Grounds")]
+    [InlineData("/review", "Your deck")]
     [InlineData("/skill-trees", "The Indentation Hydra")]
     [InlineData("/quests", "Into the Serpent Woods")]
     [InlineData("/bosses", "The Null Reference Wraith")]
     [InlineData("/bosses/null-reference-wraith", "Round 1")]
     [InlineData("/playground", "Forge challenges")]
     [InlineData("/playground/fizzbuzz-drill", "FizzBuzz Drill")]
-    [InlineData("/projects", "Unlocks in Phase 5")]
+    [InlineData("/playground/fix-gold-total", "Bug hunt: Gold total")]
+    [InlineData("/league", "Weekly league")]
+    [InlineData("/certificates", "Certificates")]
+    [InlineData("/certificates/python", "earned yet")]
+    [InlineData("/projects", "Still under construction")]
     [InlineData("/character", "Arcana")]
     [InlineData("/profile", "Arcana")]
     [InlineData("/armory", "Hydra Tamer")]
@@ -88,7 +92,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
         var html = await client.GetStringAsync(new Uri(path, UriKind.Relative), Ct);
 
         Assert.Contains(expectedText, html, StringComparison.Ordinal);
-        Assert.Contains("Coding Playground", html, StringComparison.Ordinal); // navigation is present
+        Assert.Contains("<nav class=\"tabs\"", html, StringComparison.Ordinal); // navigation is present
     }
 
     [Fact]
@@ -101,5 +105,17 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Contains("on the map", html, StringComparison.Ordinal);
+    }
+
+    /// <summary>With the base address "/", a bare "#main" would leave the page for the dashboard.</summary>
+    [Theory]
+    [InlineData("/settings", "/settings#main")]
+    [InlineData("/learn/python/hello-python", "/learn/python/hello-python#main")]
+    [InlineData("/", "/#main")]
+    public async Task Skip_link_stays_on_the_page(string page, string target)
+    {
+        using var client = factory.CreateClient();
+
+        Assert.Contains($"class=\"skip-link\" href=\"{target}\"", await client.GetStringAsync(page, TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 }

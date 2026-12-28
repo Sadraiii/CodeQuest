@@ -1,91 +1,105 @@
 @page "/playground"
 @inject ICodeRunner Runner
 @inject IChallengeService Challenges
+@inject PlayerState Player
 
-<PageTitle>Coding Playground · CodeQuest</PageTitle>
+<PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
-<PageHeader Title="Coding Playground" Eyebrow="The Forge"
-            Subtitle="Write real Python and C#, run it, and see what happens. Your code runs in a separate, time- and memory-limited process. Ready for a test? Take on a forge challenge." />
+@* The landscape follows the language: the woods for Python, the citadel for C#. *@
+<LessonBand Region="@Region(language)" Slim="true">
+    <h1 tabindex="-1">@T("Forge")</h1>
+</LessonBand>
 
-<div class="forge-layout">
-    <section class="card forge-editor" aria-labelledby="scratch-title">
-        <header class="card-header forge-toolbar">
-            <h2 id="scratch-title"><Icon Name="code" /> Scratchpad</h2>
-            <div class="lang-tabs" role="tablist" aria-label="Language">
+<div class="lesson" data-region="@Region(language)">
+    <section class="bench playground-bench" aria-label="@T("Scratchpad")">
+        <header class="bench-bar">
+            <div class="lang-tabs" role="group" aria-label="@T("Language")">
                 @foreach (var lang in Languages)
                 {
-                    <button role="tab" aria-selected="@(lang == language)" class="lang-tab @(lang == language ? "active" : null)"
-                            @onclick="() => SwitchAsync(lang)">
-                        <TrackBadge Slug="@(lang == CodeLanguage.CSharp ? "csharp" : "python")" Name="@Label(lang)" AccentColor="@(lang == CodeLanguage.CSharp ? "#a78bfa" : "#facc15")" Size="20" />
-                        @Label(lang)
-                    </button>
+                    <button aria-pressed="@(lang == language ? "true" : "false")" class="lang-tab @(lang == language ? "active" : null)"
+                            @onclick="() => SwitchAsync(lang)">@Label(lang)</button>
                 }
             </div>
+            @if (runtimes?.FirstOrDefault(r => r.Language == language) is { } runtime)
+            {
+                <p class="runtime-line @(runtime.Available ? null : "missing")">
+                    @if (!runtime.Available) { <Icon Name="x-circle" Size="16" /> }
+                    @runtime.Description
+                </p>
+            }
+            <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
         </header>
 
-        @if (runtimes?.FirstOrDefault(r => r.Language == language) is { } runtime)
-        {
-            <p class="runtime-line @(runtime.Available ? null : "missing")">
-                <Icon Name="@(runtime.Available ? "check-circle" : "x-circle")" Size="14" /> @runtime.Description
-            </p>
-        }
-
-        @* One editor per language, so switching keeps each language's code. *@
-        @foreach (var lang in Languages)
-        {
-            <div class="editor-slot" hidden="@(lang != language)">
-                <CodeEditor @ref="Editors[lang]" Language="lang" InitialCode="@Starter(lang)" DraftKey="@($"scratch-{lang}")"
-                            Height="360" OnRunRequested="RunAsync" />
+        <div class="playground-code">
+            @* One editor per language, so switching keeps each language's code. *@
+            @foreach (var lang in Languages)
+            {
+                <div class="editor-slot" hidden="@(lang != language)">
+                    <CodeEditor @ref="Editors[lang]" Language="lang" InitialCode="@Starter(lang)" DraftKey="@($"scratch-{lang}")"
+                                Height="400" OnRunRequested="RunAsync" />
+                </div>
+            }
+            <div class="bench-actions">
+                <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> @T("Run")</button>
+                <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too")). @((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
-        }
-
-        <details class="stdin-box">
-            <summary>Input <span class="muted small">(what <code>@(language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()")</code> reads)</span></summary>
-            <textarea class="input stdin-input" rows="3" @bind="stdin" placeholder="One line per input() call" spellcheck="false"></textarea>
-        </details>
-
-        <div class="forge-actions">
-            <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> Run</button>
-            <button class="btn btn-ghost" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> Reset</button>
-            <span class="small muted kbd-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too</span>
         </div>
 
-        <RunConsole Outcome="outcome" Busy="busy" Language="language" OnDiagnosticClick="RevealAsync" />
+        <div class="playground-side">
+            <details class="stdin-box">
+                <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
+                <textarea class="input stdin-input" rows="3" @bind="stdin" aria-label="@T("Input")" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
+            </details>
+            <RunConsole Outcome="outcome" Busy="busy" Language="language" OnDiagnosticClick="RevealAsync" />
+        </div>
     </section>
 
-    <aside class="card forge-challenges" aria-labelledby="challenges-title">
-        <header class="card-header">
-            <h2 id="challenges-title"><Icon Name="hammer" /> Forge challenges</h2>
+    <section class="forge-challenges" aria-labelledby="challenges-title">
+        <header class="section-head">
+            <h2 id="challenges-title">@T("Forge challenges")</h2>
             @if (challenges is not null)
             {
-                <span class="chip">@challenges.Count(c => c.IsCompleted) / @challenges.Count</span>
+                <span class="muted">@T("{0} of {1} done", challenges.Count(c => c.IsCompleted), challenges.Count)</span>
             }
         </header>
-        <p class="small muted">Write a program that passes the tests. Hints are free; the solution unlocks after @ChallengeRules.FailuresBeforeSolution tries.</p>
+        <p class="muted">@T("Make the program pass the tests. Hints are free; the solution unlocks after {0} tries.", ChallengeRules.FailuresBeforeSolution)</p>
         @if (challenges is null)
         {
-            <div class="loading">Stoking the forge…</div>
+            <div class="loading">@T("Stoking the forge…")</div>
         }
         else
         {
-            <ul class="challenge-list">
-                @foreach (var c in challenges)
+            <div class="challenge-groups">
+                @foreach (var (heading, note, list) in new[]
                 {
-                    <li>
-                        <a class="challenge-row @(c.IsCompleted ? "done" : null)" href="/playground/@c.Slug" style="--accent: @c.AccentColor">
-                            <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="32" />
-                            <span class="challenge-row-body">
-                                <strong>@c.Title</strong>
-                                <span class="small muted">@c.TrackName · @c.Difficulty</span>
-                            </span>
-                            @if (c.IsCompleted) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> Forged</span> }
-                            else { <span class="chip chip-xp"><Icon Name="star" Size="12" /> +@c.XpReward</span> }
-                        </a>
-                    </li>
+                    (T("Challenges"), T("Write it from scratch."), challenges.Where(c => !c.IsBugHunt).ToList()),
+                    (T("Bug hunts"), T("The code is written but has a bug. Find it and fix it."), challenges.Where(c => c.IsBugHunt).ToList()),
+                })
+                {
+                    <div>
+                        <h3>@heading</h3>
+                        <p class="muted small">@note</p>
+                        <ul class="challenge-list">
+                            @foreach (var c in list)
+                            {
+                                <li>
+                                    <a class="challenge-row" href="/playground/@c.Slug">
+                                        <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="36" />
+                                        <span class="challenge-row-body">
+                                            <strong>@c.Title</strong>
+                                            <span class="small muted">@c.TrackName · @T(c.Difficulty)</span>
+                                        </span>
+                                        @if (c.IsCompleted) { <span class="challenge-done"><Icon Name="check" Size="16" /> @T("Forged")</span> }
+                                        else { <span class="xp-text">+@Player.XpFor(c.XpReward, c.TrackSlug) XP</span> }
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
                 }
-            </ul>
+            </div>
         }
-    </aside>
+    </section>
 </div>
 
 @code {
@@ -104,6 +118,8 @@
         challenges = await Challenges.GetChallengesAsync();
         runtimes = await Runner.GetRuntimesAsync();
     }
+
+    private static string Region(CodeLanguage lang) => lang == CodeLanguage.CSharp ? "csharp" : "python";
 
     private static string Label(CodeLanguage lang) => lang == CodeLanguage.CSharp ? "C#" : "Python";
 
@@ -141,13 +157,17 @@
     {
         if (busy) { return; }
         busy = true;
+        outcome = null;
         StateHasChanged();
         try
         {
-            var editor = Editors[language];
+            var ran = language;
+            var editor = Editors[ran];
             var code = await editor.GetCodeAsync();
-            outcome = await Runner.RunAsync(language, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
-            await editor.ShowDiagnosticsAsync(outcome.Compilation.Concat(outcome.Runs.SelectMany(r => r.Diagnostics)));
+            var result = await Runner.RunAsync(ran, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
+            // Switched to the other language meanwhile? Its console isn't the place for this output.
+            if (ran == language) { outcome = result; }
+            await editor.ShowDiagnosticsAsync(result.Compilation.Concat(result.Runs.SelectMany(r => r.Diagnostics)));
         }
         finally
         {

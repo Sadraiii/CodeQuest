@@ -14,7 +14,13 @@ public sealed record Challenge(
 
 public sealed record ChallengeSummaryView(
     string Slug, string Title, CodeLanguage Language, string TrackSlug, string TrackName, string AccentColor,
-    Difficulty Difficulty, int XpReward, bool IsCompleted, int Order);
+    Difficulty Difficulty, int XpReward, bool IsCompleted, int Order)
+{
+    /// <summary>Slug prefix for bug hunts: the starter is a complete program with a bug to find.</summary>
+    public const string BugHuntPrefix = "fix-";
+
+    public bool IsBugHunt => Slug.StartsWith(BugHuntPrefix, StringComparison.Ordinal);
+}
 
 /// <param name="DescriptionHtml">Rendered from Markdown with raw HTML disabled.</param>
 /// <param name="Solution">Only filled in once the learner has chosen to reveal it.</param>
@@ -35,7 +41,11 @@ public interface IChallengeService
     Task<IReadOnlyList<ChallengeSummaryView>> GetChallengesAsync(CancellationToken cancellationToken = default);
     Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default);
     Task<string?> RevealHintAsync(string slug, CancellationToken cancellationToken = default);
-    Task<GameResult> RevealSolutionAsync(string slug, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Reveals the solution once the learner has failed enough times. With <paramref name="spendGem"/>,
+    /// pays <see cref="GemRules.SolutionPeekCost"/> gems to see it sooner. Either way the task then pays no XP.
+    /// </summary>
+    Task<GameResult> RevealSolutionAsync(string slug, bool spendGem = false, CancellationToken cancellationToken = default);
     Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default);
 }
 

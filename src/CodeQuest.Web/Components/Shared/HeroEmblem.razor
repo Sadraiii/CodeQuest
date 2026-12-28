@@ -1,6 +1,6 @@
-@* The hero's class crest inside their equipped frame. *@
-<span class="emblem frame-@(Frame ?? "none") @Class" style="--emblem-size: @(Size)px; --accent: @Info?.Color" title="@Info?.Name">
-    <Icon Name="@(Info?.Icon ?? "user")" Size="@((int)(Size * 0.46))" StrokeWidth="2" />
+@* The hero's bust on a round plate, edged in their equipped frame. *@
+<span class="emblem frame-@(Frame ?? "none") @Class" style="--emblem-size: @(Size)px; --accent: @Info?.Color" title="@(Info is null ? null : T(Info.Name))">
+    <Sprite Name="@Sprite.ForClass(HeroClass)" Height="@((int)(Size * 1.42))" />
 </span>
 
 @code {

@@ -5,7 +5,8 @@ namespace CodeQuest.Core.Game;
 /// <summary>Something worth celebrating. The UI turns each event into a toast.</summary>
 public abstract record GameEvent;
 
-public sealed record RewardGained(int Xp, int Gold, string Reason) : GameEvent;
+public sealed record RewardGained(int Xp, int Gold, string Reason, int Gems = 0) : GameEvent;
+public sealed record StreakSaved(int FreezesUsed, int FreezesLeft) : GameEvent;
 public sealed record LeveledUp(int Level, string Title) : GameEvent;
 public sealed record StreakExtended(int Days) : GameEvent;
 public sealed record AchievementUnlocked(string Name, string Description, string Icon, Rarity Rarity) : GameEvent;

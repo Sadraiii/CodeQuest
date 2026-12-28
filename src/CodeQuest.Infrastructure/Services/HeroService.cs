@@ -2,6 +2,7 @@ using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Data;
+using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Services;
@@ -23,7 +24,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         if (learner.Class != HeroClass.None)
         {
-            return GameResult.Fail("Your hero already exists.");
+            return GameResult.Fail(T("Your hero already exists."));
         }
 
         return await SaveHeroAsync(db, learner, name, heroClass, cancellationToken);
@@ -42,12 +43,12 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var trimmed = name?.Trim() ?? "";
         if (trimmed.Length is 0 or > MaxNameLength)
         {
-            return GameResult.Fail($"Your hero's name must be 1 to {MaxNameLength} characters.");
+            return GameResult.Fail(T("Your hero's name must be 1 to {0} characters.", MaxNameLength));
         }
 
         if (!HeroClasses.All.Any(c => c.Class == heroClass))
         {
-            return GameResult.Fail("Choose a class for your hero.");
+            return GameResult.Fail(T("Choose a class for your hero."));
         }
 
         learner.DisplayName = trimmed;
@@ -61,11 +62,14 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var id = learner.Id;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         learner.EquippedTitleId = null;
         learner.EquippedFrameId = null;
         learner.TotalXp = 0;
         learner.Gold = 0;
+        learner.Gems = 0;
+        learner.StreakFreezes = 0;
         learner.CurrentStreak = 0;
         learner.LongestStreak = 0;
         learner.LastActiveOn = null;
@@ -80,6 +84,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await db.LessonProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ReviewCards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChallengeProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.ChestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return GameResult.Ok(GameOutcome.Empty);
     }
 
@@ -100,7 +106,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             var home = learner.Class == info.Class;
             // Attributes grow with real learning: lessons cleared and the region's boss beaten.
             var value = 5 + (cleared.GetValueOrDefault(t.Id) * 2) + (beaten.Contains(t.Id) ? 8 : 0) + (home ? 3 : 0);
-            return new AttributeView(info.Attribute, t.Name, t.Slug, t.AccentColor, Math.Min(value, AttributeView.Max), home);
+            return new AttributeView(info.Attribute, T(t.Name), t.Slug, t.AccentColor, Math.Min(value, AttributeView.Max), home);
         }).ToList();
 
         var items = await GetArmoryAsync(db, learner, cancellationToken);
@@ -128,10 +134,10 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             .ToDictionaryAsync(b => b.LootItemId!.Value, b => b.Name, ct);
 
         return items.Select(i => new ItemView(
-            i.Id, i.Slug, i.Name, i.Description, i.Kind, i.Rarity, i.Price, i.Value,
+            i.Id, i.Slug, T(i.Name), T(i.Description), i.Kind, i.Rarity, i.Price, i.Kind == ItemKind.Title ? T(i.Value) : i.Value,
             owned.Contains(i.Id),
             i.Id == learner.EquippedTitleId || i.Id == learner.EquippedFrameId,
-            droppers.GetValueOrDefault(i.Id)))
+            droppers.TryGetValue(i.Id, out var dropper) ? T(dropper) : null))
             .ToList();
     }
 
@@ -141,16 +147,16 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var item = await db.Items.SingleOrDefaultAsync(i => i.Id == itemId, cancellationToken);
 
-        if (item is null) { return GameResult.Fail("That item doesn't exist."); }
-        if (item.Price is not { } price) { return GameResult.Fail($"{item.Name} can't be bought. Defeat a boss to earn it."); }
-        if (await db.Inventory.AnyAsync(i => i.LearnerId == learner.Id && i.ItemId == itemId, cancellationToken)) { return GameResult.Fail($"You already own {item.Name}."); }
-        if (learner.Gold < price) { return GameResult.Fail($"You need {price - learner.Gold} more gold for {item.Name}."); }
+        if (item is null) { return GameResult.Fail(T("That item doesn't exist.")); }
+        if (item.Price is not { } price) { return GameResult.Fail(T("{0} can't be bought. Defeat a boss to earn it.", T(item.Name))); }
+        if (await db.Inventory.AnyAsync(i => i.LearnerId == learner.Id && i.ItemId == itemId, cancellationToken)) { return GameResult.Fail(T("You already own {0}.", T(item.Name))); }
+        if (learner.Gold < price) { return GameResult.Fail(T("You need {0} more gold for {1}.", price - learner.Gold, T(item.Name))); }
 
         var now = time.GetUtcNow().UtcDateTime;
         var outcome = new GameOutcome();
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = item.Id, AcquiredAtUtc = now });
-        RewardEngine.Grant(db, learner, 0, -price, RewardSource.Shop, $"Bought {item.Name}", now, outcome);
-        outcome.Add(new LootDropped(item.Name, item.Kind, item.Rarity));
+        RewardEngine.Grant(db, learner, 0, -price, RewardSource.Shop, T("Bought {0}", T(item.Name)), now, outcome);
+        outcome.Add(new LootDropped(T(item.Name), item.Kind, item.Rarity));
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, LearnerClock.Today(time), now, outcome, cancellationToken);
         return GameResult.Ok(outcome);
     }
@@ -162,7 +168,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var owned = await db.Inventory.Include(i => i.Item).SingleOrDefaultAsync(i => i.LearnerId == learner.Id && i.ItemId == itemId, cancellationToken);
         if (owned?.Item is null)
         {
-            return GameResult.Fail("You can only equip items you own.");
+            return GameResult.Fail(T("You can only equip items you own."));
         }
 
         if (owned.Item.Kind == ItemKind.Title) { learner.EquippedTitleId = itemId; } else { learner.EquippedFrameId = itemId; }
@@ -189,9 +195,10 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var all = await db.Achievements.AsNoTracking().OrderBy(a => a.Id).ToListAsync(cancellationToken);
 
         return all.Select(a => new AchievementView(
-            a.Id, a.Name, a.Description, a.Icon, a.Rarity, a.XpReward, a.GoldReward,
+            a.Id, T(a.Name), T(a.Description), a.Icon, a.Rarity, a.XpReward, a.GoldReward,
             unlocked.TryGetValue(a.Id, out var at) ? at : null,
-            unlocked.ContainsKey(a.Id) ? 1 : AchievementEvaluator.Progress(a, stats)))
+            unlocked.ContainsKey(a.Id) ? 1 : AchievementEvaluator.Progress(a, stats),
+            Math.Min(stats.Get(a.Criterion), a.Threshold), a.Threshold))
             .ToList();
     }
 }

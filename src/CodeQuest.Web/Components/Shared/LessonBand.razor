@@ -1,0 +1,13 @@
+@* The strip of landscape above a lesson, a challenge or the playground: words on the sky, a road along the bottom.
+   Slim leaves more of the screen to the work. *@
+<header class="lesson-band full-bleed @(Slim ? "slim" : null)" data-region="@Region">
+    <Landscape Region="@Region" />
+    <div class="lesson-band-text">@ChildContent</div>
+</header>
+
+@code {
+    /// <summary>The track slug whose landscape to show.</summary>
+    [Parameter, EditorRequired] public string Region { get; set; } = "";
+    [Parameter] public bool Slim { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

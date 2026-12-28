@@ -17,7 +17,8 @@ public sealed record StreakInfo(int Days, int Longest, StreakState State);
 /// <summary>Works out the streak to show, given the stored streak and the last active day.</summary>
 public static class StreakCalculator
 {
-    public static StreakInfo Evaluate(int storedStreak, int longestStreak, DateOnly? lastActiveOn, DateOnly today)
+    /// <param name="freezes">Streak freezes held: each covers one missed day, so the streak isn't lost yet.</param>
+    public static StreakInfo Evaluate(int storedStreak, int longestStreak, DateOnly? lastActiveOn, DateOnly today, int freezes = 0)
     {
         if (lastActiveOn is null || storedStreak <= 0)
         {
@@ -28,7 +29,7 @@ public static class StreakCalculator
         return gap switch
         {
             <= 0 => new StreakInfo(storedStreak, longestStreak, StreakState.Safe),
-            1 => new StreakInfo(storedStreak, longestStreak, StreakState.AtRisk),
+            _ when gap - 1 <= freezes => new StreakInfo(storedStreak, longestStreak, StreakState.AtRisk),
             _ => new StreakInfo(0, longestStreak, StreakState.None),
         };
     }

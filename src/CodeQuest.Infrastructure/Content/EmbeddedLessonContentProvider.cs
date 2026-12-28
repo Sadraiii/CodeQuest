@@ -1,28 +1,39 @@
 using System.Reflection;
 using CodeQuest.Core.Learning;
+using CodeQuest.Core.Localization;
 
 namespace CodeQuest.Infrastructure.Content;
 
 /// <summary>
 /// Reads lesson notes shipped inside this assembly (<c>Content/Lessons/&lt;track&gt;/&lt;lesson&gt;.md</c>).
+/// A translation sits next to it as <c>&lt;lesson&gt;.da.md</c>; lessons without one are shown in English.
 /// Everything is parsed once, on first use, so a broken file fails fast and loudly.
 /// </summary>
 public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
 {
     private const string Prefix = "lessons/";
 
-    private readonly Lazy<IReadOnlyDictionary<string, LessonContent>> lessons = new(Load);
+    private const string DanishSuffix = "." + Lang.DanishCode;
 
-    public LessonContent? Find(string trackSlug, string lessonSlug) =>
-        lessons.Value.GetValueOrDefault($"{trackSlug}/{lessonSlug}");
+    private readonly Lazy<(IReadOnlyDictionary<string, LessonContent> English, IReadOnlyDictionary<string, LessonContent> Danish)> lessons = new(Load);
 
-    /// <summary>Every lesson with notes, keyed "track/lesson".</summary>
-    public IReadOnlyDictionary<string, LessonContent> All => lessons.Value;
+    public LessonContent? Find(string trackSlug, string lessonSlug)
+    {
+        var key = $"{trackSlug}/{lessonSlug}";
+        return (Lang.IsDanish ? Danish.GetValueOrDefault(key) : null) ?? All.GetValueOrDefault(key);
+    }
 
-    private static Dictionary<string, LessonContent> Load()
+    /// <summary>Every lesson with notes in English, keyed "track/lesson".</summary>
+    public IReadOnlyDictionary<string, LessonContent> All => lessons.Value.English;
+
+    /// <summary>Every lesson translated to Danish, with the same keys as <see cref="All"/>.</summary>
+    public IReadOnlyDictionary<string, LessonContent> Danish => lessons.Value.Danish;
+
+    private static (IReadOnlyDictionary<string, LessonContent>, IReadOnlyDictionary<string, LessonContent>) Load()
     {
         var assembly = typeof(EmbeddedLessonContentProvider).Assembly;
-        var result = new Dictionary<string, LessonContent>(StringComparer.Ordinal);
+        var english = new Dictionary<string, LessonContent>(StringComparer.Ordinal);
+        var danish = new Dictionary<string, LessonContent>(StringComparer.Ordinal);
 
         foreach (var name in assembly.GetManifestResourceNames())
         {
@@ -35,9 +46,29 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
             key = key[Prefix.Length..^3];
             using var stream = assembly.GetManifestResourceStream(name)!;
             using var reader = new StreamReader(stream);
-            result[key] = LessonContentParser.Parse(reader.ReadToEnd(), key);
+            var content = SpreadAnswers(LessonContentParser.Parse(reader.ReadToEnd(), key), key);
+            if (key.EndsWith(DanishSuffix, StringComparison.Ordinal))
+            {
+                danish[key[..^DanishSuffix.Length]] = content;
+            }
+            else
+            {
+                english[key] = content;
+            }
         }
 
-        return result;
+        return (english, danish);
+    }
+
+    private static LessonContent SpreadAnswers(LessonContent lesson, string key)
+    {
+        // "blazor/routing.da" is a translation of "blazor/routing": keep both in the same order.
+        var lessonKey = key.Split('.')[0];
+        return new LessonContent([.. lesson.Steps.Select((step, i) =>
+        {
+            if (step.Check is not { } check) { return step; }
+            var (options, correct) = AnswerOrder.Arrange($"{lessonKey}#{i}", check.Options, check.CorrectIndex);
+            return step with { Check = check with { Options = options, CorrectIndex = correct } };
+        })]);
     }
 }

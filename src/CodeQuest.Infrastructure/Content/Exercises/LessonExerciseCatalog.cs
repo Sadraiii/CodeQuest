@@ -1,0 +1,36 @@
+using CodeQuest.Core.Coding;
+using CodeQuest.Core.Entities;
+
+namespace CodeQuest.Infrastructure.Content.Exercises;
+
+/// <summary>
+/// One code task per lesson: a small program that reads stdin and prints to stdout, checked by its
+/// tests in the sandbox, just like a forge challenge. Python lessons use Python; every other track
+/// uses C#. Blazor and REST API tasks model the idea in a console program, because the sandbox can't
+/// host a web app. Tests check that every solution passes and every starter fails.
+/// </summary>
+public static partial class LessonExerciseCatalog
+{
+    // Lazy: the per-track lists live in other partial files, whose static initialisers may run later.
+    private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() => [.. Python, .. CSharp, .. Blazor, .. RestApis]);
+
+    public static IReadOnlyList<Challenge> All => all.Value;
+
+    /// <summary>Slugs look like <c>python.loops</c>, so they never clash with forge challenges.</summary>
+    public static string SlugFor(string trackSlug, string lessonSlug) => $"{trackSlug}.{lessonSlug}";
+
+    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug);
+
+    public static Challenge? For(string trackSlug, string lessonSlug) => Find(SlugFor(trackSlug, lessonSlug));
+
+    private static Challenge Task(
+        string track, string lesson, string title, Difficulty difficulty, string description,
+        string starter, string solution, string[] hints, ChallengeTest[] tests) =>
+        new(SlugFor(track, lesson), title, track == "python" ? CodeLanguage.Python : CodeLanguage.CSharp, track, difficulty,
+            difficulty switch { Difficulty.Beginner => 25, Difficulty.Intermediate => 35, _ => 45 },
+            description, starter, solution, hints, tests);
+
+    private static ChallengeTest Show(string input, string output) => new(input, output);
+
+    private static ChallengeTest Hide(string input, string output) => new(input, output, Hidden: true);
+}

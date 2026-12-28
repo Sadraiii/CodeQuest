@@ -2,112 +2,115 @@
 @inject IGameService Game
 @inject PlayerState Player
 
-<PageTitle>@(battle?.Boss.Name ?? "Battle") · CodeQuest</PageTitle>
+<PageTitle>@(battle?.Boss.Name ?? T("Battle")) · CodeQuest</PageTitle>
 
 @if (loaded && battle is null)
 {
-    <section class="card empty-state">
-        <Icon Name="lock" Size="40" StrokeWidth="1.6" />
-        <h1 tabindex="-1">This boss won't fight you yet</h1>
-        <p>Clear more lessons in its region to unlock the battle.</p>
-        <a class="btn btn-primary" href="/bosses">Back to bosses</a>
+    <section class="empty-state">
+        <Sprite Name="lock" Height="72" />
+        <h1 tabindex="-1">@T("This boss won't fight you yet")</h1>
+        <p>@T("Clear more lessons in its region to unlock the battle.")</p>
+        <a class="btn btn-primary" href="/bosses">@T("Back to bosses")</a>
     </section>
 }
 else if (battle is not null)
 {
     var boss = battle.Boss;
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/bosses"><Icon Name="arrow-left" Size="14" /> Boss Battles</a>
-    </nav>
-
-    <section class="arena card @(shake ? "hit" : null)" style="--accent: @boss.AccentColor" aria-labelledby="boss-name">
-        <div class="arena-boss">
-            <div class="boss-art large @(result == BattleResult.Victory ? "defeated" : null)" aria-hidden="true">
-                <Icon Name="skull" Size="72" StrokeWidth="1.3" />
+    <section class="arena full-bleed @SceneState" data-region="@boss.TrackSlug" aria-labelledby="boss-name">
+        <Landscape Region="@boss.TrackSlug" Align="xMidYMax" />
+        <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+            <a href="/bosses"><Icon Name="arrow-left" Size="16" /> @T("Bosses")</a>
+        </nav>
+        <div class="arena-side arena-hero">
+            <div class="nameplate">
+                <strong class="nameplate-name">@Player.Hero?.Name</strong>
+                <span class="hearts" role="img" aria-label="@T(hearts == 1 ? "{0} heart left" : "{0} hearts left", hearts)">
+                    @for (var i = 0; i < BattleRules.HeroHearts; i++)
+                    {
+                        <span class="heart @(i < hearts ? "full" : "lost")"><Icon Name="heart" Size="22" /></span>
+                    }
+                </span>
             </div>
-            <div class="arena-boss-info">
-                <p class="eyebrow">@boss.Region</p>
-                <h1 id="boss-name" tabindex="-1">@boss.Name</h1>
-                <div class="hp-row">
-                    <span class="small">HP</span>
-                    <ProgressBar Value="@((double)(boss.Hp - hits) / boss.Hp)" Color="#f87171" Label="Boss health" Class="hp-bar" />
-                    <span class="small">@(boss.Hp - hits)/@boss.Hp</span>
+            <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="210" Class="arena-figure" />
+        </div>
+        <div class="arena-side arena-boss">
+            <div class="nameplate">
+                <h1 id="boss-name" class="nameplate-name" tabindex="-1">@boss.Name</h1>
+                <div class="hp-row" style="--hits: @boss.Hp">
+                    <ProgressBar Value="@((double)(boss.Hp - hits) / boss.Hp)" Label="@T("Boss health")" Class="hp-bar" />
+                    <span>@(boss.Hp - hits)/@boss.Hp</span>
                 </div>
             </div>
-        </div>
-        <div class="arena-hero">
-            <span class="small muted">Your hearts</span>
-            <span class="hearts" aria-label="@hearts hearts left">
-                @for (var i = 0; i < BattleRules.HeroHearts; i++)
-                {
-                    <span class="heart @(i < hearts ? "full" : "lost")"><Icon Name="heart" Size="22" /></span>
-                }
-            </span>
+            <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="270" Class="arena-figure" />
         </div>
     </section>
 
     @if (result == BattleResult.InProgress && Current is { } question)
     {
-        <section class="card trial-card battle-question" style="--accent: @boss.AccentColor">
-            <header class="card-header">
-                <h2><Icon Name="swords" /> Round @(round + 1)</h2>
-                <span class="chip">@boss.TrackName review</span>
-            </header>
-            <p class="question-prompt">@question.Prompt</p>
-            @if (question.Code is { } snippet)
-            {
-                <pre class="code-block"><code>@snippet</code></pre>
-            }
-            <div class="options" role="group" aria-label="Answers">
-                @for (var i = 0; i < question.Options.Count; i++)
+        <section class="battle-question" data-region="@boss.TrackSlug" aria-labelledby="round-title">
+            <div class="battle-ask">
+                <h2 id="round-title" tabindex="-1" @ref="roundHeading">@T("Round {0}", round + 1)</h2>
+                <p class="question-prompt">@question.Prompt</p>
+                @if (question.Code is { } snippet)
                 {
-                    var index = i;
-                    <button class="option @OptionState(index)" disabled="@(busy || checkedAnswer is not null)" @onclick="() => AttackAsync(index)">
-                        <span class="option-key">@((char)('A' + index))</span>
-                        <span>@question.Options[index]</span>
-                    </button>
+                    <pre class="code-block"><code>@snippet</code></pre>
                 }
             </div>
-
+            <div class="battle-answers">
+                <div class="options" role="group" aria-label="@T("Answers")">
+                    @for (var i = 0; i < question.Options.Count; i++)
+                    {
+                        var index = i;
+                        <button class="option @OptionState(index)" disabled="@(busy || checkedAnswer is not null)" @onclick="() => AttackAsync(index)">
+                            <span class="option-key">@((char)('A' + index))</span>
+                            <span>@question.Options[index]</span>
+                        </button>
+                    }
+                </div>
+            </div>
             @if (checkedAnswer is not null)
             {
-                <div class="feedback @(checkedAnswer.Correct ? "feedback-success" : "feedback-hint")" role="status">
-                    <Icon Name="@(checkedAnswer.Correct ? "swords" : "heart")" Size="18" />
-                    <div><strong>@(checkedAnswer.Correct ? "A direct hit!" : "The boss strikes back!")</strong> @checkedAnswer.Explanation</div>
-                </div>
-                <div class="trial-actions">
-                    <button class="btn btn-primary" @onclick="ContinueAsync" disabled="@busy">Continue <Icon Name="arrow-right" Size="16" /></button>
+                <div class="battle-verdict">
+                    <div class="feedback @(checkedAnswer.Correct ? "feedback-success" : "feedback-hint")" role="status">
+                        <Icon Name="@(checkedAnswer.Correct ? "swords" : "heart")" Size="18" />
+                        <div><strong>@(checkedAnswer.Correct ? T("A direct hit!") : T("The boss strikes back!"))</strong> @checkedAnswer.Explanation</div>
+                    </div>
+                    <div class="trial-actions">
+                        <button class="btn btn-primary" @onclick="ContinueAsync" disabled="@busy">@T("Continue") <Icon Name="arrow-right" Size="16" /></button>
+                    </div>
                 </div>
             }
         </section>
     }
     else if (result == BattleResult.Victory)
     {
-        <section class="card battle-end victory" style="--accent: @boss.AccentColor">
-            <Icon Name="trophy" Size="56" StrokeWidth="1.5" />
-            <h2>Victory!</h2>
-            <p class="muted">@boss.Name falls. @(hearts == BattleRules.HeroHearts ? "Flawless!" : $"You won with {hearts} {(hearts == 1 ? "heart" : "hearts")} to spare.")</p>
+        <section class="battle-end" aria-labelledby="end-title">
+            <div class="battle-end-text">
+                <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Victory!")</h2>
+                <p>@T("{0} falls.", boss.Name) @(hearts == BattleRules.HeroHearts ? T("Flawless!") : T(hearts == 1 ? "You won with {0} heart to spare." : "You won with {0} hearts to spare.", hearts))</p>
+                <div class="trial-actions">
+                    <a class="btn btn-primary" href="/armory">@T("Visit the Armory")</a>
+                    <a class="btn btn-ghost" href="/bosses">@T("Back to bosses")</a>
+                </div>
+            </div>
             <ul class="reward-list">
                 @foreach (var gained in rewards)
                 {
                     <li>@gained</li>
                 }
             </ul>
-            <div class="trial-actions">
-                <a class="btn btn-primary" href="/armory"><Icon Name="bag" Size="16" /> Visit the Armory</a>
-                <a class="btn btn-ghost" href="/bosses">Back to bosses</a>
-            </div>
         </section>
     }
     else if (result == BattleResult.Defeat)
     {
-        <section class="card battle-end defeat" style="--accent: @boss.AccentColor">
-            <Icon Name="skull" Size="56" StrokeWidth="1.5" />
-            <h2>Defeated</h2>
-            <p class="muted">You landed @hits of @boss.Hp hits. Review the explanations, then try again. Every attempt is practice.</p>
-            <div class="trial-actions">
-                <button class="btn btn-primary" @onclick="StartAsync"><Icon Name="refresh" Size="16" /> Fight again</button>
-                <a class="btn btn-ghost" href="/learn#@boss.TrackSlug">Train first</a>
+        <section class="battle-end" aria-labelledby="end-title">
+            <div class="battle-end-text">
+                <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Defeated")</h2>
+                <p>@T("You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice.", hits, boss.Hp)</p>
+                <div class="trial-actions">
+                    <button class="btn btn-primary" @onclick="StartAsync"><Icon Name="refresh" Size="16" /> @T("Fight again")</button>
+                    <a class="btn btn-ghost" href="/learn#@boss.TrackSlug">@T("Train first")</a>
+                </div>
             </div>
         </section>
     }
@@ -129,6 +132,8 @@ else if (battle is not null)
     private bool shake;
 
     private int round;
+    private ElementReference roundHeading;
+    private bool moved;
 
     private QuestionView? Current => battle is null || round >= battle.Questions.Count ? null : battle.Questions[round];
 
@@ -150,7 +155,8 @@ else if (battle is not null)
 
     private async Task AttackAsync(int choice)
     {
-        if (Current is not { } question) { return; }
+        // A double-click arrives as two clicks, so ignore any after the first.
+        if (busy || checkedAnswer is not null || Current is not { } question) { return; }
 
         busy = true;
         chosen = choice;
@@ -160,12 +166,25 @@ else if (battle is not null)
         busy = false;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The next round, or the end: put focus and the scroll position on its heading, as a lesson step does.
+        if (moved && !busy)
+        {
+            moved = false;
+            await roundHeading.FocusAsync();
+        }
+    }
+
     private async Task ContinueAsync()
     {
+        if (busy || checkedAnswer is null) { return; }
+
         checkedAnswer = null;
         chosen = null;
         shake = false;
         round++;
+        moved = true;
 
         if (battle is null || (hits < battle.Boss.Hp && hearts > 0)) { return; }
 
@@ -181,12 +200,20 @@ else if (battle is not null)
 
     private static string? Describe(GameEvent gameEvent) => gameEvent switch
     {
-        RewardGained r => $"+{r.Xp} XP and +{r.Gold} gold · {r.Reason}",
-        LootDropped d => $"Loot: {d.Name} ({d.Rarity} {d.Kind.ToString().ToLowerInvariant()})",
-        LeveledUp l => $"Level up! You reached level {l.Level}",
-        AchievementUnlocked a => $"Achievement unlocked: {a.Name}",
-        StreakExtended s => $"Streak extended to {s.Days} days",
+        RewardGained r => $"{ToastService.Rewards(r.Xp, r.Gold, r.Gems)} · {r.Reason}",
+        LootDropped d => T("Loot: {0} ({1})", d.Name, T(d.Rarity)),
+        LeveledUp l => T("Level up! You reached level {0}", l.Level),
+        AchievementUnlocked a => T("Achievement unlocked: {0}", a.Name),
+        StreakExtended s => T("Streak extended to {0} days", s.Days),
         _ => null,
+    };
+
+    /// <summary>What the scene shows: who was just struck, or who is down at the end.</summary>
+    private string? SceneState => result switch
+    {
+        BattleResult.Victory => "won",
+        BattleResult.Defeat => "lost",
+        _ => shake ? "hero-struck" : checkedAnswer?.Correct == true ? "boss-struck" : null,
     };
 
     private string? OptionState(int index) =>

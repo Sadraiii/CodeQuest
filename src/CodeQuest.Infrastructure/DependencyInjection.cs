@@ -35,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<IHeroService, HeroService>();
         services.AddScoped<ILearningService, LearningService>();
         services.AddScoped<IChallengeService, ChallengeService>();
+        services.AddScoped<IRecordsService, RecordsService>();
         services.TryAddSingleton<ILessonContentProvider, EmbeddedLessonContentProvider>();
         return services;
     }

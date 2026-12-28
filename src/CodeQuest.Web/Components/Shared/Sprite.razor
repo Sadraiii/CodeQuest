@@ -1,0 +1,65 @@
+@* One drawing from the art sheet (ArtSheet.razor): a hero, a boss or a prop. *@
+<svg class="sprite sprite-@Name @Class" width="@Formatting.Css(PixelHeight * art.Width / art.Height)" height="@Formatting.Css(PixelHeight)"
+     viewBox="0 0 @art.Width @art.Height"
+     role="@(Label is null ? null : "img")" aria-label="@Label" aria-hidden="@(Label is null ? "true" : null)" focusable="false">
+    <use href="#@art.Symbol" width="@art.Width" height="@art.Height" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Height in CSS pixels. When it isn't set, <see cref="Scale"/> times the drawing's natural size is used.</summary>
+    [Parameter] public int? Height { get; set; }
+    [Parameter] public int Scale { get; set; } = 3;
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>When set, the drawing is announced as an image with this name; otherwise it is decorative.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    private Art art => Find(Name);
+    private double PixelHeight => Height ?? art.Units * Scale;
+
+    /// <param name="Units">Height at Scale 1, so props and figures keep sensible sizes next to each other.</param>
+    public sealed record Art(string Symbol, int Width, int Height, int Units);
+
+    private static readonly Dictionary<string, Art> All = new()
+    {
+        ["hero-mage"] = new("fig-mage", 120, 170, 16),
+        ["hero-knight"] = new("fig-knight", 120, 170, 16),
+        ["hero-weaver"] = new("fig-smith", 120, 170, 16),
+        ["hero-ranger"] = new("fig-ranger", 120, 170, 16),
+        ["hero-none"] = new("fig-none", 120, 170, 16),
+        ["sage"] = new("fig-sage", 120, 170, 16),
+        ["boss"] = new("fig-hydra", 220, 170, 16),
+        ["boss-python"] = new("fig-hydra", 220, 170, 16),
+        ["boss-csharp"] = new("fig-wraith", 160, 170, 16),
+        ["boss-blazor"] = new("fig-golem", 180, 170, 16),
+        ["boss-rest-apis"] = new("fig-dragon", 244, 176, 16),
+        ["crest"] = new("logo", 48, 48, 9),
+        ["chest"] = new("prop-chest", 64, 56, 12),
+        ["flame"] = new("prop-flame", 24, 24, 7),
+        ["coin"] = new("prop-coin", 24, 24, 7),
+        ["gem"] = new("prop-gem", 24, 24, 7),
+        ["star"] = new("prop-star", 24, 24, 7),
+        ["flag"] = new("prop-flag", 24, 24, 8),
+        ["lock"] = new("prop-lock", 24, 24, 7),
+        ["skull"] = new("prop-skull", 24, 24, 7),
+    };
+
+    public static bool Exists(string name) => All.ContainsKey(name);
+
+    public static Art Find(string name) => All.TryGetValue(name, out var art) ? art : All["star"];
+
+    /// <summary>The drawing for a hero class, or an unpainted figure when no class is chosen yet.</summary>
+    public static string ForClass(HeroClass heroClass) => heroClass switch
+    {
+        HeroClass.CodeMage => "hero-mage",
+        HeroClass.SharpKnight => "hero-knight",
+        HeroClass.WebWeaver => "hero-weaver",
+        HeroClass.ApiRanger => "hero-ranger",
+        _ => "hero-none",
+    };
+
+    /// <summary>The boss that guards a region.</summary>
+    public static string ForBoss(string trackSlug) => Exists($"boss-{trackSlug}") ? $"boss-{trackSlug}" : "boss";
+}

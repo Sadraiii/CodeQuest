@@ -3,64 +3,136 @@
 @inject PlayerState Player
 @inject ToastService Toasts
 
-<PageTitle>Quest Log · CodeQuest</PageTitle>
-
-<PageHeader Title="Quest Log" Eyebrow="Goals that reward real learning"
-            Subtitle="Daily quests reset every day. Main quests send you through each region, boss quests point you at its guardian, and side quests reward good habits. Finish a quest, then claim its reward." />
+<PageTitle>@T("Quests") · CodeQuest</PageTitle>
 
 @if (quests is null)
 {
-    <div class="loading">Unrolling the quest log…</div>
+    <div class="loading">@T("Unrolling the quest log…")</div>
 }
 else
 {
-    @foreach (var group in quests.GroupBy(q => q.Kind))
+    var ready = quests.Count(q => q.CanClaim);
+    var regions = bosses.Where(b => InRegion(b).Any()).ToList();
+
+    <section class="banner full-bleed quest-banner" data-region="@BannerRegion(regions)">
+        <Landscape Region="@BannerRegion(regions)" />
+        <div class="banner-text">
+            <h1 tabindex="-1">@T("Quests")</h1>
+            <p>@(ready switch
+            {
+                0 => T("Finish a quest and come back here for its reward."),
+                1 => T("1 reward is waiting for you."),
+                _ => T("{0} rewards are waiting for you.", ready),
+            })</p>
+        </div>
+        <div class="quest-party">
+            <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="190" />
+            <Sprite Name="chest" Height="78" />
+        </div>
+    </section>
+
+    <div class="quest-board">
+        @foreach (var group in quests.Where(q => !regions.Any(r => InRegion(r).Contains(q))).GroupBy(q => q.Kind))
+        {
+            <section aria-labelledby="kind-@group.Key">
+                <header class="section-head">
+                    <h2 id="kind-@group.Key">@KindLabel(group.Key)</h2>
+                    @if (group.Key == QuestKind.Daily) { <span class="muted">@T("New every day")</span> }
+                </header>
+                <ul class="quest-list">
+                    @foreach (var quest in group) { @Row(quest, null) }
+                </ul>
+            </section>
+        }
+    </div>
+
+    @if (regions.Count > 0)
     {
-        <section class="quest-section" aria-labelledby="kind-@group.Key">
-            <h2 id="kind-@group.Key" class="section-title">@KindLabel(group.Key)</h2>
-            <div class="quest-grid">
-                @foreach (var quest in group)
-                {
-                    <article class="card quest-card kind-@quest.Kind.ToString().ToLowerInvariant() @(quest.IsClaimed ? "claimed" : quest.IsComplete ? "complete" : null)">
-                        <span class="quest-icon large"><Icon Name="@(quest.IsClaimed ? "check" : quest.Icon)" Size="22" /></span>
-                        <div class="quest-body">
-                            <div class="quest-top">
-                                <strong>@quest.Title</strong>
-                                <span class="quest-reward">+@quest.XpReward XP · <span class="gold-text">+@quest.GoldReward g</span></span>
-                            </div>
-                            @if (quest.Story is not null) { <p class="quest-story">“@quest.Story”</p> }
-                            <p class="muted small">@quest.Description</p>
-                            <div class="quest-progress">
-                                <ProgressBar Value="quest.Fraction" Class="thin" Label="@($"{quest.Title} progress")" />
-                                @if (quest.CanClaim)
-                                {
-                                    <button class="btn btn-claim" @onclick="() => ClaimAsync(quest)" disabled="@busy">Claim</button>
-                                }
-                                else if (quest.IsClaimed)
-                                {
-                                    <span class="small claimed-label">Claimed</span>
-                                }
-                                else
-                                {
-                                    <span class="small">@quest.Progress/@quest.Target</span>
-                                }
-                            </div>
-                        </div>
-                    </article>
-                }
-            </div>
+        <section class="quest-regions" aria-labelledby="regions-title">
+            <header class="section-head">
+                <h2 id="regions-title">@T("Quests by region")</h2>
+                <span class="muted">@T("Clear the lessons, then beat the boss")</span>
+            </header>
+            @foreach (var region in regions)
+            {
+                <article class="quest-region" data-region="@region.TrackSlug" aria-labelledby="region-@region.TrackSlug">
+                    <div class="quest-scene @(region.Status == BossStatus.Locked ? "locked" : null)">
+                        <Landscape Region="@region.TrackSlug" Align="xMidYMax" />
+                        <Sprite Name="@Sprite.ForBoss(region.TrackSlug)" Height="150" />
+                    </div>
+                    <div>
+                        <header class="quest-region-head">
+                            <h3 id="region-@region.TrackSlug">@region.Region</h3>
+                            <a class="link" href="/learn#@region.TrackSlug">@T("{0} lessons", region.TrackName)</a>
+                        </header>
+                        <ul class="quest-list">
+                            @foreach (var quest in InRegion(region)) { @Row(quest, region) }
+                        </ul>
+                    </div>
+                </article>
+            }
         </section>
     }
 }
 
 @code {
     private IReadOnlyList<QuestStatusView>? quests;
+    private IReadOnlyList<BossView> bosses = [];
     private bool busy;
 
-    protected override async Task OnInitializedAsync() => quests = await Game.GetQuestBoardAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        bosses = await Game.GetBossesAsync();
+        quests = await Game.GetQuestBoardAsync();
+    }
+
+    /// <summary>A region's own quests. Daily quests always stay in the daily list.</summary>
+    private IEnumerable<QuestStatusView> InRegion(BossView region) =>
+        quests!.Where(q => q.Kind != QuestKind.Daily && q.TrackName == region.TrackName);
+
+    /// <summary>The one red button on the page: the first reward that's ready, from the top.</summary>
+    private int? FirstClaim => quests!.Where(q => q.CanClaim).OrderBy(q => bosses.Any(b => InRegion(b).Contains(q)) ? 1 : 0)
+        .ThenBy(q => bosses.ToList().FindIndex(b => b.TrackName == q.TrackName)).ThenBy(q => q.Kind).FirstOrDefault()?.Id;
+
+    /// <summary>The region the learner is furthest into without having finished it.</summary>
+    private string BannerRegion(IReadOnlyList<BossView> regions) =>
+        regions.Where(r => InRegion(r).Any(q => !q.IsComplete)).MaxBy(r => InRegion(r).Max(q => q.IsComplete ? 0 : q.Fraction))?.TrackSlug
+            ?? regions.FirstOrDefault()?.TrackSlug ?? "python";
+
+    /// <summary>One quest: a box that fills when it's done, what to do, and the reward.</summary>
+    private RenderFragment Row(QuestStatusView quest, BossView? region) => @<li @key="quest.Id" class="quest @(quest.IsClaimed ? "claimed" : quest.IsComplete ? "complete" : null)">
+        <span class="quest-box" aria-hidden="true">@if (quest.IsComplete) { <Icon Name="check" Size="14" /> }</span>
+        <div class="quest-body">
+            <strong>@quest.Title</strong>
+            <span class="small">@quest.Description <span class="quest-count">@Math.Min(quest.Progress, quest.Target)/@quest.Target</span></span>
+            @if (!quest.IsComplete && quest.Target > 1)
+            {
+                <ProgressBar Value="quest.Fraction" Class="thin" Label="@(T("{0} progress", quest.Title))" />
+            }
+            @if (quest.Story is not null && !quest.IsClaimed) { <p class="quest-story">@quest.Story</p> }
+        </div>
+        <div class="quest-end">
+            <span class="quest-reward">+@quest.XpReward XP <span class="gold-text"><Sprite Name="coin" Height="14" /> @quest.GoldReward<span class="visually-hidden"> @T("gold")</span></span></span>
+            @if (quest.CanClaim)
+            {
+                <button class="btn btn-sm @(quest.Id == FirstClaim ? "btn-claim" : null)" @onclick="() => ClaimAsync(quest)" disabled="@busy">@T("Claim")<span class="visually-hidden">: @quest.Title</span></button>
+            }
+            else if (quest.IsClaimed)
+            {
+                <span class="small claimed-label">@T("Claimed")</span>
+            }
+            else if (quest.Kind == QuestKind.Boss && region is { Status: BossStatus.Ready })
+            {
+                <a class="link" href="/bosses/@region.Slug">@T("Fight")<span class="visually-hidden">: @region.Name</span></a>
+            }
+        </div>
+    </li>;
 
     private async Task ClaimAsync(QuestStatusView quest)
     {
+        // The second half of a double-click: already claimed.
+        if (busy || quests?.Any(q => q.Id == quest.Id && q.CanClaim) != true) { return; }
+
         busy = true;
         var result = await Game.ClaimQuestAsync(quest.Id);
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
@@ -70,10 +142,10 @@ else
 
     private static string KindLabel(QuestKind kind) => kind switch
     {
-        QuestKind.Daily => "Daily quests",
-        QuestKind.Main => "Main quests",
-        QuestKind.Side => "Side quests",
-        QuestKind.Boss => "Boss hunts",
-        _ => "Projects",
+        QuestKind.Daily => T("Daily quests"),
+        QuestKind.Main => T("Main quests"),
+        QuestKind.Side => T("Side quests"),
+        QuestKind.Boss => T("Boss hunts"),
+        _ => T("Projects"),
     };
 }

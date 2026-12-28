@@ -3,95 +3,84 @@
 @inject NavigationManager Navigation
 @inject PlayerState Player
 
-<div class="shell @(navOpen ? "nav-open" : null)">
-    <a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+    <a class="skip-link" href="@SkipTarget" onclick="document.getElementById('main').focus(); return false">@T("Skip to content")</a>
 
-    <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true"><Crest /></span>
-            <span class="brand-name">Code<span>Quest</span></span>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="@T("CodeQuest home")">
+            <Crest Size="34" />
+            <span class="brand-name">CodeQuest</span>
         </a>
 
-        <NavMenu />
+        @* Until there is a hero, every page shows hero creation, so the menu would lead nowhere. *@
+        @if (hero is not { IsCreated: false })
+        {
+            <NavMenu />
+        }
 
-        <p class="sidebar-footer">Every quest begins with a single line of code.</p>
-    </aside>
-
-    <div class="scrim" @onclick="CloseNav"></div>
-
-    <div class="main">
-        <header class="topbar">
-            <button class="icon-btn nav-toggle" @onclick="ToggleNav" aria-label="@(navOpen ? "Close menu" : "Open menu")" aria-expanded="@navOpen">
-                <Icon Name="@(navOpen ? "close" : "menu")" />
-            </button>
-            <a class="brand brand-compact" href="/">
-                <span class="brand-mark" aria-hidden="true"><Crest /></span>
-            </a>
-
+        <div class="hud">
             @if (hero is { IsCreated: true })
             {
-                <a class="hud-hero" href="/character" title="Character sheet">
-                    <span class="hud-portrait">
-                        <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="40" />
-                        <span class="hud-level" title="@($"Level {hero.Level.Level} {hero.Level.Title}")">@hero.Level.Level</span>
-                    </span>
-                    <span class="hud-meta">
-                        <span class="hud-name"><strong>@hero.Name</strong> <small>@(hero.Title ?? hero.ClassInfo!.Name)</small></span>
-                        <span class="hud-bar">
-                            <span>XP</span>
-                            <ProgressBar Value="hero.Level.Progress" Label="Level progress" />
-                        </span>
-                    </span>
+                <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak, hero.StreakFreezes)">
+                    <Sprite Name="flame" Height="20" /> @hero.Streak.Days
+                    <span class="visually-hidden">@T("day streak")</span>
+                </span>
+                <span class="hud-stat gold" title="@T("Gold")">
+                    <Sprite Name="coin" Height="20" /> @Formatting.Number(hero.Gold)
+                    <span class="visually-hidden">@T("gold")</span>
+                </span>
+                <span class="hud-stat gems" title="@T("Gems: earned from code tasks, bosses and chapter chests")">
+                    <Sprite Name="gem" Height="20" /> @Formatting.Number(hero.Gems)
+                    <span class="visually-hidden">@T("gems")</span>
+                </span>
+                <a class="hud-hero" href="/character" title="@T("{0}, level {1} {2}. Open the character sheet", hero.Name, hero.Level.Level, hero.Level.Title)">
+                    <span class="hud-level">@T("Lv {0}", hero.Level.Level)<ProgressBar Value="hero.Level.Progress" Label="@T("Level progress")" Class="hud-bar" /></span>
+                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="42" />
                 </a>
             }
+            <LanguageSwitch Compact />
+        </div>
+    </header>
 
-            <div class="topbar-stats">
-                @if (hero is { IsCreated: true })
-                {
-                    <span class="stat-chip streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)"
-                          title="@StreakTitle(hero.Streak)">
-                        <Icon Name="flame" Size="16" /> @hero.Streak.Days
-                    </span>
-                    <span class="stat-chip gold" title="Gold">
-                        <Icon Name="coin" Size="16" /> @Formatting.Number(hero.Gold)
-                    </span>
-                    <span class="stat-chip xp" title="Total XP">
-                        <Icon Name="star" Size="16" /> @Formatting.Number(hero.TotalXp)
-                    </span>
-                }
-            </div>
-        </header>
-
-        <main id="main" class="content">
-            @if (hero is null)
+    <main id="main" tabindex="-1" class="content @(RelativePath.Split('?', '#')[0].Length == 0 ? "content-home" : null)">
+        @if (hero is null)
+        {
+            <div class="loading">@T("Loading your adventure…")</div>
+        }
+        else if (!hero.IsCreated && !IsSettings)
+        {
+            <HeroCreation />
+        }
+        else
+        {
+            @if (IsHeroPage)
             {
-                <div class="loading">Loading your adventure…</div>
+                <HeroTabs />
             }
-            else if (!hero.IsCreated && !IsSettings)
-            {
-                <HeroCreation />
-            }
-            else
-            {
-                @Body
-            }
-        </main>
-    </div>
+            @Body
+        }
+    </main>
 </div>
 
 <Toasts />
 
 <div id="blazor-error-ui" data-nosnippet>
-    Something went wrong.
-    <a href="." class="reload">Reload</a>
+    @T("Something went wrong.")
+    <a href="." class="reload">@T("Reload")</a>
     <span class="dismiss">✕</span>
 </div>
 
 @code {
-    private bool navOpen;
     private HeroView? hero => Player.Hero;
 
-    private bool IsSettings => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("settings", StringComparison.OrdinalIgnoreCase);
+    private string RelativePath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    // The base address is "/", so a bare "#main" would lead to the dashboard.
+    private string SkipTarget => $"/{RelativePath.Split('#')[0]}#main";
+
+    private bool IsSettings => RelativePath.StartsWith("settings", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsHeroPage => HeroTabs.Covers(RelativePath);
 
     protected override async Task OnInitializedAsync()
     {
@@ -102,25 +91,15 @@
 
     private void OnPlayerChanged() => _ = InvokeAsync(StateHasChanged);
 
-    private void ToggleNav() => navOpen = !navOpen;
+    // Reload the hero as well: midnight may have passed, or another tab may have earned something.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Player.RefreshAsync);
 
-    private void CloseNav() => navOpen = false;
-
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    private static string StreakTitle(StreakInfo streak, int freezes) => streak.State switch
     {
-        if (navOpen)
-        {
-            navOpen = false;
-            _ = InvokeAsync(StateHasChanged);
-        }
-    }
-
-    private static string StreakTitle(StreakInfo streak) => streak.State switch
-    {
-        StreakState.Safe => $"{streak.Days}-day streak. You've practised today!",
-        StreakState.AtRisk => $"{streak.Days}-day streak. Practise today to keep it going.",
-        _ => "No streak yet. Clear a lesson to start one.",
-    };
+        StreakState.Safe => T("{0}-day streak. You've practised today!", streak.Days),
+        StreakState.AtRisk => T("{0}-day streak. Practise today to keep it going.", streak.Days),
+        _ => T("No streak yet. Clear a lesson to start one."),
+    } + (freezes > 0 ? " " + T("Streak freezes: {0}.", freezes) : "");
 
     public void Dispose()
     {

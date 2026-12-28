@@ -26,7 +26,9 @@ public sealed record HeroView(
     int Gold,
     StreakInfo Streak,
     string? Title,
-    string? Frame)
+    string? Frame,
+    int Gems = 0,
+    int StreakFreezes = 0)
 {
     public bool IsCreated => Class != HeroClass.None;
     public HeroClassInfo? ClassInfo => IsCreated ? HeroClasses.Get(Class) : null;
@@ -69,5 +71,9 @@ public sealed record BossView(
     int Hp, int UnlockAfterLessons, int LessonsCleared, int XpReward, int GoldReward,
     string? LootName, Rarity? LootRarity, BossStatus Status, int Victories)
 {
+    /// <summary>What the next win pays, before any class bonus: rematches pay less than the first win.</summary>
+    public int NextXpReward => Victories > 0 ? XpReward / RewardRules.RematchDivisor : XpReward;
+    public int NextGoldReward => Victories > 0 ? GoldReward / RewardRules.RematchDivisor : GoldReward;
+
     public double UnlockFraction => UnlockAfterLessons == 0 ? 1 : Math.Min(1, (double)LessonsCleared / UnlockAfterLessons);
 }

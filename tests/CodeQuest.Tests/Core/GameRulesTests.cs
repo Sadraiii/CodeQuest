@@ -49,6 +49,30 @@ public class StreakRulesTests
     [Fact]
     public void A_gap_restarts_at_one() =>
         Assert.Equal(new StreakUpdate(1, 9, Today, true), StreakRules.RecordActivity(5, 9, Today.AddDays(-3), Today));
+
+    [Fact]
+    public void Freezes_cover_missed_days_when_there_are_enough() =>
+        Assert.Equal(new StreakUpdate(6, 9, Today, true, FreezesUsed: 2), StreakRules.RecordActivity(5, 9, Today.AddDays(-3), Today, freezes: 2));
+
+    [Fact]
+    public void Too_few_freezes_are_not_spent_and_the_streak_restarts() =>
+        Assert.Equal(new StreakUpdate(1, 9, Today, true), StreakRules.RecordActivity(5, 9, Today.AddDays(-4), Today, freezes: 2));
+
+    [Fact]
+    public void A_freeze_keeps_the_shown_streak_alive_until_it_runs_out()
+    {
+        Assert.Equal(StreakState.AtRisk, StreakCalculator.Evaluate(5, 9, Today.AddDays(-2), Today, freezes: 1).State);
+        Assert.Equal(5, StreakCalculator.Evaluate(5, 9, Today.AddDays(-2), Today, freezes: 1).Days);
+        Assert.Equal(StreakState.None, StreakCalculator.Evaluate(5, 9, Today.AddDays(-3), Today, freezes: 1).State);
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(3, 1)]
+    [InlineData(4, 2)]
+    [InlineData(12, 4)]
+    public void Lessons_fall_into_chapters_of_three(int order, int chapter) =>
+        Assert.Equal(chapter, GemRules.ChapterOf(order));
 }
 
 public class AchievementEvaluatorTests

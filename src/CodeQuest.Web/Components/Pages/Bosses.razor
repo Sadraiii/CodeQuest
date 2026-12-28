@@ -1,62 +1,97 @@
 @page "/bosses"
 @inject IGameService Game
+@inject IDashboardService Snapshots
+@inject PlayerState Player
 
-<PageTitle>Boss Battles · CodeQuest</PageTitle>
-
-<PageHeader Title="Boss Battles" Eyebrow="Guardians of the four regions"
-            Subtitle="Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart." />
+<PageTitle>@T("Bosses") · CodeQuest</PageTitle>
 
 @if (bosses is null)
 {
-    <div class="loading">Scouting the bosses…</div>
+    <div class="loading">@T("Scouting the bosses…")</div>
 }
 else
 {
-    <div class="boss-grid">
-        @foreach (var boss in bosses)
+    @if (Featured is { } next)
+    {
+        <section class="boss-poster full-bleed status-@next.Status.ToString().ToLowerInvariant()" data-region="@next.TrackSlug" aria-labelledby="featured-boss">
+            <Landscape Region="@next.TrackSlug" />
+            <div class="boss-poster-text">
+                <h1 class="boss-page-title" tabindex="-1">@T("Bosses")</h1>
+                <h2 id="featured-boss">@next.Name</h2>
+                <p>@next.Lore</p>
+                @Facts(next)
+                @Action(next, true)
+            </div>
+            <Sprite Name="@Sprite.ForBoss(next.TrackSlug)" Height="330" Class="boss-figure" />
+        </section>
+    }
+
+    <p class="boss-rules">@T("Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart.")</p>
+
+    <ul class="boss-list">
+        @foreach (var boss in bosses.Where(b => b != Featured))
         {
-            <article class="card boss-card status-@boss.Status.ToString().ToLowerInvariant()" style="--accent: @boss.AccentColor">
-                <div class="boss-art" aria-hidden="true">
-                    <Icon Name="@(boss.Status == BossStatus.Defeated ? "trophy" : "skull")" Size="52" StrokeWidth="1.4" />
+            <li class="boss-row status-@boss.Status.ToString().ToLowerInvariant()" data-region="@boss.TrackSlug">
+                <div class="boss-scene" aria-hidden="true">
+                    <Landscape Region="@boss.TrackSlug" />
+                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="210" Class="boss-figure" />
                 </div>
-                <p class="eyebrow">@boss.Region · @boss.TrackName</p>
-                <h2>@boss.Name</h2>
-                <p class="boss-epithet">@boss.Epithet</p>
-                <p class="muted small">@boss.Lore</p>
-
-                <div class="boss-stats">
-                    <span title="Hits needed"><Icon Name="heart" Size="14" /> @boss.Hp HP</span>
-                    <span class="xp-text"><Icon Name="star" Size="14" /> +@boss.XpReward XP</span>
-                    <span class="gold-text"><Icon Name="coin" Size="14" /> +@boss.GoldReward</span>
+                <div class="boss-row-text">
+                    <h2>@boss.Name</h2>
+                    <p class="boss-epithet">@boss.Epithet</p>
+                    <p>@boss.Lore</p>
+                    @Facts(boss)
+                    @Action(boss, false)
                 </div>
-                @if (boss.LootName is not null)
-                {
-                    <p class="loot-line"><Icon Name="gem" Size="14" /> Drops <strong>@boss.LootName</strong> <RarityChip Rarity="boss.LootRarity!.Value" /></p>
-                }
-
-                @switch (boss.Status)
-                {
-                    case BossStatus.Locked:
-                        <div class="unlock-row">
-                            <ProgressBar Value="boss.UnlockFraction" Color="@boss.AccentColor" Label="Progress to unlock" Class="thin" />
-                            <span class="small muted">@boss.LessonsCleared / @boss.UnlockAfterLessons @boss.TrackName lessons cleared</span>
-                        </div>
-                        <a class="btn btn-ghost btn-block" href="/learn#@boss.TrackSlug"><Icon Name="lock" Size="16" /> Train in @boss.Region</a>
-                        break;
-                    case BossStatus.Ready:
-                        <a class="btn btn-danger btn-block" href="/bosses/@boss.Slug"><Icon Name="swords" Size="16" /> Challenge</a>
-                        break;
-                    default:
-                        <a class="btn btn-ghost btn-block" href="/bosses/@boss.Slug"><Icon Name="refresh" Size="16" /> Rematch (defeated @boss.Victories×)</a>
-                        break;
-                }
-            </article>
+            </li>
         }
-    </div>
+    </ul>
 }
 
 @code {
     private IReadOnlyList<BossView>? bosses;
 
-    protected override async Task OnInitializedAsync() => bosses = await Game.GetBossesAsync();
+    private string? nextSlug;
+
+    /// <summary>The boss to face next, the same one the dashboard shows.</summary>
+    private BossView? Featured => bosses?.FirstOrDefault(b => b.Slug == nextSlug) ?? bosses?.FirstOrDefault();
+
+    protected override async Task OnInitializedAsync()
+    {
+        nextSlug = (await Snapshots.GetSnapshotAsync()).NextBoss?.Slug;
+        bosses = await Game.GetBossesAsync();
+    }
+
+    private RenderFragment Facts(BossView boss) =>
+        @<div class="meta-row boss-facts">
+            <span>@T("{0} hits to win", boss.Hp)</span>
+            <span>+@Player.XpFor(boss.NextXpReward, boss.TrackSlug) XP</span>
+            <span class="gold-text"><Sprite Name="coin" Height="18" /> +@boss.NextGoldReward <span class="visually-hidden">@T("gold")</span></span>
+            @if (boss.LootName is not null)
+            {
+                <span>@T("Drops") <strong>@boss.LootName</strong> (@T(boss.LootRarity!.Value))</span>
+            }
+        </div>;
+
+    private static RenderFragment Action(BossView boss, bool featured) =>
+        @<div class="boss-action">
+            @switch (boss.Status)
+            {
+                case BossStatus.Locked:
+                    var left = boss.UnlockAfterLessons - boss.LessonsCleared;
+                    <div class="unlock-row">
+                        <span><Icon Name="lock" Size="16" /> @(left == 1 ? T("Clear 1 more {0} lesson to face it", boss.TrackName) : T("Clear {0} more {1} lessons to face it", left, boss.TrackName))</span>
+                        <ProgressBar Value="boss.UnlockFraction" Label="@T("Progress to unlock")" Class="thin" />
+                    </div>
+                    <a class="btn @(featured ? "btn-primary" : "btn-ghost")" href="/learn#@boss.TrackSlug">@T("Train in {0}", boss.Region)</a>
+                    break;
+                case BossStatus.Ready:
+                    <a class="btn @(featured ? "btn-primary btn-lg" : "btn-ghost")" href="/bosses/@boss.Slug"><Icon Name="swords" Size="18" /> @T("Challenge")</a>
+                    break;
+                default:
+                    <span class="unlocked-label"><Icon Name="check" Size="16" /> @(boss.Victories == 1 ? T("Defeated once") : T("Defeated {0} times", boss.Victories))</span>
+                    <a class="btn btn-ghost" href="/bosses/@boss.Slug">@T("Rematch")</a>
+                    break;
+            }
+        </div>;
 }

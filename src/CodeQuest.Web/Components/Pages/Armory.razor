@@ -1,86 +1,132 @@
 @page "/armory"
 @inject IHeroService Heroes
+@inject IGameService Game
 @inject PlayerState Player
 @inject ToastService Toasts
 
-<PageTitle>Armory · CodeQuest</PageTitle>
+<PageTitle>@T("Armory") · CodeQuest</PageTitle>
 
-<PageHeader Title="Armory" Eyebrow="Spend your gold, show off your loot"
-            Subtitle="Everything here is cosmetic. Gear never makes lessons easier, so XP only ever comes from learning.">
+<PageHeader Title="@T("Armory")"
+            Subtitle="@T("Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning.")">
     <Actions>
-        <span class="stat-chip gold big"><Icon Name="coin" Size="18" /> @Formatting.Number(Player.Hero?.Gold ?? 0) gold</span>
+        <span class="purse">
+            <span class="stat-chip"><Sprite Name="coin" Height="26" /> @T("{0} gold", Formatting.Number(Gold))</span>
+            <span class="stat-chip"><Sprite Name="gem" Height="26" /> @T(Player.Hero?.Gems == 1 ? "{0} gem" : "{0} gems", Formatting.Number(Player.Hero?.Gems ?? 0))</span>
+        </span>
     </Actions>
 </PageHeader>
 
 @if (items is null)
 {
-    <div class="loading">Opening the armory…</div>
+    <div class="loading">@T("Opening the armory…")</div>
 }
 else
 {
     @foreach (var group in items.GroupBy(i => i.Kind))
     {
-        <section aria-labelledby="kind-@group.Key">
-            <h2 id="kind-@group.Key" class="section-title">@(group.Key == ItemKind.Title ? "Titles" : "Emblem frames")</h2>
-            <div class="item-grid">
+        <section class="armory-section" aria-labelledby="kind-@group.Key">
+            <h2 id="kind-@group.Key">@(group.Key == ItemKind.Title ? T("Titles") : T("Emblem frames"))</h2>
+            <ul class="shelf">
                 @foreach (var item in group)
                 {
-                    <article class="card item-card rarity-@item.Rarity.ToString().ToLowerInvariant() @(item.Owned ? "owned" : null) @(item.Equipped ? "equipped" : null)">
-                        <div class="item-preview">
+                    <li class="good rarity-@item.Rarity.ToString().ToLowerInvariant() @(item.Owned || item.Price is not null ? null : "unpainted")" @key="item.Id">
+                        <div class="good-stand">
                             @if (item.Kind == ItemKind.Frame)
                             {
-                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="64" />
+                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="104" />
                             }
                             else
                             {
-                                <span class="title-preview">@item.Value</span>
+                                @if (item.DroppedBy is not null && BossSprite(item) is { } boss) { <Sprite Name="@boss" Height="92" Class="good-guard" /> }
+                                <h3 class="plaque">@item.Value</h3>
                             }
                         </div>
-                        <div class="item-head">
-                            <strong>@item.Name</strong>
+                        <div class="good-text">
+                            @if (item.Kind == ItemKind.Frame) { <h3>@item.Name</h3> }
                             <RarityChip Rarity="item.Rarity" />
+                            <p class="muted small">@item.Description</p>
                         </div>
-                        <p class="muted small">@item.Description</p>
-                        <div class="item-actions">
+                        <div class="good-action">
                             @if (item.Equipped)
                             {
-                                <span class="chip chip-accent"><Icon Name="check" Size="14" /> Equipped</span>
-                                <button class="btn btn-ghost btn-sm" @onclick="() => UnequipAsync(item.Kind)" disabled="@busy">Unequip</button>
+                                <span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Equipped")</span>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => UnequipAsync(item.Kind)" disabled="@busy" aria-label="@($"{T("Unequip")}: {item.Name}")">@T("Unequip")</button>
                             }
                             else if (item.Owned)
                             {
-                                <button class="btn btn-primary btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy">Equip</button>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy" aria-label="@($"{T("Equip")}: {item.Name}")">@T("Equip")</button>
                             }
                             else if (item.Price is { } price)
                             {
-                                <button class="btn btn-buy btn-sm" @onclick="() => BuyAsync(item)" disabled="@(busy || (Player.Hero?.Gold ?? 0) < price)">
-                                    <Icon Name="coin" Size="14" /> @price
+                                <button class="btn btn-ghost btn-sm" @onclick="() => BuyAsync(item)" disabled="@(busy || Gold < price)" aria-label="@T("Buy {0} for {1} gold", item.Name, Formatting.Number(price))">
+                                    @T("Buy") <Sprite Name="coin" Height="20" /> @Formatting.Number(price)
                                 </button>
+                                @if (Gold < price) { <span class="small muted">@T("{0} gold to go", Formatting.Number(price - Gold))</span> }
                             }
                             else
                             {
-                                <span class="small muted"><Icon Name="skull" Size="14" /> Dropped by @item.DroppedBy</span>
+                                <span class="small muted">@T("Dropped by {0}", item.DroppedBy)</span>
                             }
                         </div>
-                    </article>
+                    </li>
                 }
-            </div>
+            </ul>
         </section>
     }
+
+    <section class="armory-section supplies" aria-labelledby="supplies-title">
+        <div class="shelf supply-shelf" aria-hidden="true">
+            @for (var i = 0; i < GemRules.MaxStreakFreezes; i++)
+            {
+                <div class="good-stand">
+                    <span class="ice @(i < Freezes ? null : "ice-empty")">@if (i < Freezes) { <Sprite Name="flame" Height="58" /> }</span>
+                </div>
+            }
+        </div>
+        <div class="supply-text">
+            <h2 id="supplies-title">@T("Streak freeze")</h2>
+            <p>@T("Covers one day you miss, so your streak survives. Used up automatically the next time you practise.")</p>
+            <div class="good-action">
+                <button class="btn btn-ghost" @onclick="e => BuyFreezeAsync(e)" aria-label="@T("Buy {0} for {1} gems", T("Streak freeze"), GemRules.StreakFreezeCost)"
+                        disabled="@(busy || (Player.Hero?.Gems ?? 0) < GemRules.StreakFreezeCost || Freezes >= GemRules.MaxStreakFreezes)">
+                    @T("Buy") <Sprite Name="gem" Height="20" /> @GemRules.StreakFreezeCost
+                </button>
+                <span class="muted">@T("{0} / {1} held", Freezes, GemRules.MaxStreakFreezes)</span>
+            </div>
+        </div>
+    </section>
 }
 
 @code {
     private IReadOnlyList<ItemView>? items;
+    private IReadOnlyList<BossView> bosses = [];
     private bool busy;
 
-    protected override async Task OnInitializedAsync() => items = await Heroes.GetArmoryAsync();
+    private int Gold => Player.Hero?.Gold ?? 0;
+    private int Freezes => Player.Hero?.StreakFreezes ?? 0;
 
-    private Task BuyAsync(ItemView item) => RunAsync(() => Heroes.BuyItemAsync(item.Id));
+    protected override async Task OnInitializedAsync()
+    {
+        bosses = await Game.GetBossesAsync();
+        items = await Heroes.GetArmoryAsync();
+    }
+
+    /// <summary>The boss that drops this item stands behind it on the shelf.</summary>
+    private string? BossSprite(ItemView item) =>
+        bosses.FirstOrDefault(b => b.Name == item.DroppedBy) is { } boss ? Sprite.ForBoss(boss.TrackSlug) : null;
+
+    private Task BuyAsync(ItemView item) =>
+        items?.Any(i => i.Id == item.Id && i.Owned) == true ? Task.CompletedTask : RunAsync(() => Heroes.BuyItemAsync(item.Id));
     private Task EquipAsync(ItemView item) => RunAsync(() => Heroes.EquipItemAsync(item.Id));
     private Task UnequipAsync(ItemKind kind) => RunAsync(() => Heroes.UnequipAsync(kind));
 
+    // Detail counts quick clicks in a row, so a double-click buys one freeze, not two.
+    private Task BuyFreezeAsync(MouseEventArgs e) => e.Detail > 1 ? Task.CompletedTask : RunAsync(() => Game.BuyStreakFreezeAsync());
+
     private async Task RunAsync(Func<Task<GameResult>> action)
     {
+        if (busy) { return; }
+
         busy = true;
         var result = await action();
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }

@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="@Lang.Current">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d0a0f" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161a18" media="(prefers-color-scheme: dark)" />
     <base href="/" />
     <ResourcePreloader />
     <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
+    <script src="@Assets["js/theme.js"]"></script>
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CodeQuest.Web.styles.css"]" />
     <ImportMap />
@@ -15,8 +17,11 @@
 </head>
 
 <body>
+    <ArtSheet />
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
+    <script src="@Assets["js/tabs.js"]"></script>
+    <script src="@Assets["js/answers.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 

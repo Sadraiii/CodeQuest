@@ -285,4 +285,37 @@ public class GameServiceTests
         Assert.Equal(0, sheet.Stats.LessonsCompleted);
         Assert.Equal(0, sheet.AchievementsUnlocked);
     }
+
+    [Fact]
+    public async Task Leaving_a_trial_and_coming_back_keeps_the_misses()
+    {
+        await using var db = await NewHeroAsync(HeroClass.SharpKnight);
+        var game = db.Get<IGameService>();
+        var (id, correct) = await LessonAsync(db, "python", "hello-python");
+
+        await game.AnswerLessonAsync(id, (correct + 1) % 4, 0, Ct);
+        await game.AnswerLessonAsync(id, (correct + 2) % 4, 1, Ct);
+        Assert.Equal(2, (await game.GetLessonTrialAsync("python", "hello-python", Ct))!.Misses);
+
+        // A reloaded page starts counting from 0 again, but the answer has already been shown.
+        var cleared = await game.AnswerLessonAsync(id, correct, 0, Ct);
+
+        Assert.Equal(25, Assert.IsType<RewardGained>(cleared.Outcome.Events[0]).Xp);
+        Assert.Equal(0, (await game.GetLessonTrialAsync("python", "hello-python", Ct))!.Misses);
+    }
+
+    [Fact]
+    public async Task Corrected_questions_reach_existing_databases()
+    {
+        await using var db = await NewHeroAsync(HeroClass.CodeMage);
+        var (id, correct) = await LessonAsync(db, "python", "hello-python");
+        await using var context = await db.Get<IDbContextFactory<CodeQuestDbContext>>().CreateDbContextAsync(Ct);
+        await context.Questions.Where(q => q.LessonId == id).ExecuteUpdateAsync(s => s.SetProperty(q => q.Prompt, "Old").SetProperty(q => q.CorrectIndex, 99), Ct);
+        var questions = await context.Questions.CountAsync(Ct);
+
+        await context.Database.MigrateAsync(Ct); // what the app does on every start
+
+        Assert.Equal((id, correct), await LessonAsync(db, "python", "hello-python"));
+        Assert.Equal(questions, await context.Questions.CountAsync(Ct));
+    }
 }
