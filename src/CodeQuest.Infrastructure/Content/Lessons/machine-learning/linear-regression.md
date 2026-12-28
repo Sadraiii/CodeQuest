@@ -88,3 +88,10 @@ print(f"{model.predict([[6]])[0]:.2f}")                 # 72.30
 ```
 
 Each example is its own list of features, which is why `X` is a list of lists. Be careful with predictions far outside the training data: the line keeps going forever, even where real scores stop at 100.
+
+?> Why is `X` written as `[[1], [2], [3], [4], [5]]` and not `[1, 2, 3, 4, 5]`?
++ Each example is a list of its features, even when there is only one
+- The inner brackets make the numbers floats
+- scikit-learn counts examples from the brackets and ignores the numbers
+hint: What would one example look like if it had both hours studied and hours slept?
+why: `X` has one row per example and one column per feature. With one feature, each row is a list with one number.

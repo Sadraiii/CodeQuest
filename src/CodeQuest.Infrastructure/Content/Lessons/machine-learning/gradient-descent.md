@@ -107,3 +107,10 @@ model = make_pipeline(StandardScaler(), SGDRegressor(random_state=0))
 model.fit([[1], [2], [3], [4], [5]], [52, 55, 61, 64, 68])
 print(model.predict([[6]]))   # close to 72
 ```
+
+?> Why are both gradients computed before `w` or `b` changes?
+- It makes the loop shorter
++ So both gradients describe the same point on the loss surface
+- Because Python cannot change two variables in one function
+hint: If `w` moved first, which line would the gradient for `b` be measured on?
+why: Each gradient says which way is downhill from the current `w` and `b`. Changing one first would measure the other from a different point.

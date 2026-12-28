@@ -88,3 +88,10 @@ print(f"{model.predict([[6]])[0]:.2f}")                 # 72.30
 ```
 
 Hvert eksempel er sin egen liste af features, og derfor er `X` en liste af lister. Pas på med forudsigelser langt uden for træningsdata: linjen fortsætter i det uendelige, også dér hvor rigtige resultater stopper ved 100 point.
+
+?> Hvorfor skrives `X` som `[[1], [2], [3], [4], [5]]` og ikke som `[1, 2, 3, 4, 5]`?
++ Hvert eksempel er en liste af sine features, også når der kun er én
+- De inderste klammer gør tallene til floats
+- scikit-learn tæller eksemplerne ud fra klammerne og ser bort fra tallene
+hint: Hvordan ville ét eksempel se ud, hvis det både havde læsetimer og sovetimer?
+why: `X` har én række pr. eksempel og én kolonne pr. feature. Med én feature er hver række en liste med ét tal.

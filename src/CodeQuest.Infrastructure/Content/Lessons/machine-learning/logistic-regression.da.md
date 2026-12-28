@@ -102,3 +102,10 @@ print(f"{model.predict_proba([[5]])[0][1]:.2f}")   # 0.84
 ```
 
 `predict_proba` giver en sandsynlighed for hver klasse, og `predict` vælger den mest sandsynlige. scikit-learn bruger **regularisering** som standard, hvilket holder vægtene tilbage, så tallene er anderledes end i loopet ovenfor. En senere lektion forklarer, hvorfor det hjælper.
+
+?> Hvad returnerer `predict_proba` for ét eksempel her?
+- Kun den forudsagte klasse
++ En sandsynlighed for klasse 0 og en for klasse 1
+- Vægten og bias
+hint: Koden vælger et element med `[0][1]`. Hvad er der at vælge imellem efter `[0]`?
+why: Der er én række pr. eksempel og én sandsynlighed pr. klasse. `[0][1]` er det første eksempels sandsynlighed for klasse 1.

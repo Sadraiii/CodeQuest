@@ -50,6 +50,7 @@
     --csharp: light-dark(#2447b8, #9db2ff);
     --blazor: light-dark(#b8341a, #ff9b74);
     --rest-apis: light-dark(#0b6b78, #6fd0da);
+    --machine-learning: light-dark(#5b2a9d, #c4a6f7);
 
     /* Tinted fields for feedback */
     --good-field: light-dark(#dff0e2, #1d3a29);
@@ -102,6 +103,12 @@
     --sky: light-dark(#93d5dc, #0f3541); --sky-ink: light-dark(#1c1a17, #e9fbff); --sun: light-dark(#ffe27a, #f7ebc4);
     --far: light-dark(#58a99c, #1b5358); --mid: light-dark(#f4c64c, #7f6726); --near: light-dark(#d9942a, #5f4419); --near2: light-dark(#b87418, #7a5a20);
     --wall: light-dark(#0b6b78, #0d5661); --roof: light-dark(#d9391f, #a92d19); --flag: light-dark(#d9391f, #c23a22); --road: light-dark(#fff0cf, #bda780);
+}
+[data-region="machine-learning"] {
+    --accent: var(--machine-learning);
+    --sky: light-dark(#b9a3e3, #120d2b); --sky-ink: light-dark(#1c1a17, #f3eeff); --sun: light-dark(#fff4dc, #f7ebc4);
+    --far: light-dark(#8a6fc2, #2a1f55); --mid: light-dark(#5b2a9d, #33246b); --near: light-dark(#2e1a5c, #160f36); --near2: light-dark(#3d2475, #241a4d);
+    --wall: light-dark(#f2ead6, #8d86a3); --roof: light-dark(#2f8f8a, #1f6663); --road: light-dark(#e9d9b0, #9d8f70);
 }
 
 /* ---------- Base ---------- */

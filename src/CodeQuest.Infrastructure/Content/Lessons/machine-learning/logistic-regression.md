@@ -102,3 +102,10 @@ print(f"{model.predict_proba([[5]])[0][1]:.2f}")   # 0.84
 ```
 
 `predict_proba` gives one probability per class, and `predict` picks the most likely one. scikit-learn applies **regularisation** by default, which holds the weights back, so its numbers differ from the loop above. A later lesson explains why that helps.
+
+?> What does `predict_proba` return for one example here?
+- Only the predicted class
++ One probability for class 0 and one for class 1
+- The weight and the bias
+hint: The snippet picks an item with `[0][1]`. What is left to pick from after `[0]`?
+why: There is one row per example and one probability per class. `[0][1]` is the first example's probability of class 1.

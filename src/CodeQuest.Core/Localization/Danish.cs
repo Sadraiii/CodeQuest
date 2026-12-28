@@ -34,7 +34,8 @@ public static partial class Danish
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Sage).Concat(Mobile)
-            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4))
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
+            .Concat(MachineLearningGame))
         {
             result.Add(english, danish);
         }
