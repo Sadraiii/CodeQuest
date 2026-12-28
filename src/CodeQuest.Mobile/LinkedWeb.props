@@ -1,0 +1,23 @@
+<Project>
+
+  <!--
+    The web app's components and helpers, compiled into the iPhone app from where they are, so a change
+    to the web design reaches the phone on the next build. Left out, because they only make sense on a
+    server: App.razor and Routes.razor (the phone has wwwroot/index.html and Shell/MobileRoutes.razor),
+    Error.razor (HttpContext), ReconnectModal (no connection to lose), Program.cs, Endpoints/,
+    DatabasePath.cs and MonacoEditor.cs (touch screens use the plain editor).
+  -->
+  <PropertyGroup>
+    <CodeQuestWeb>$(MSBuildThisFileDirectory)../CodeQuest.Web/</CodeQuestWeb>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RazorComponent Include="$(CodeQuestWeb)Components/**/*.razor"
+                    Exclude="$(CodeQuestWeb)Components/App.razor;$(CodeQuestWeb)Components/Routes.razor;$(CodeQuestWeb)Components/Pages/Error.razor;$(CodeQuestWeb)Components/Layout/ReconnectModal.razor"
+                    Link="Components/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(CodeQuestWeb)Components/**/*.cs" Link="Components/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(CodeQuestWeb)Game/**/*.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(CodeQuestWeb)Formatting.cs" Link="Formatting.cs" />
+  </ItemGroup>
+
+</Project>

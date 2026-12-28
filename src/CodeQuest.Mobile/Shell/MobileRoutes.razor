@@ -1,0 +1,12 @@
+@namespace CodeQuest.Mobile.Shell
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using CodeQuest.Web.Components.Layout
+@using CodeQuest.Web.Components.Pages
+
+<Router AppAssembly="typeof(MobileRoutes).Assembly" NotFoundPage="typeof(NotFound)">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+</Router>
