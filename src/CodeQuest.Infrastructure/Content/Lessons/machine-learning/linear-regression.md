@@ -63,7 +63,7 @@ slope, intercept = fit([1, 2, 3, 4, 5], [52, 55, 61, 64, 68])
 print(f"{slope:.2f} {intercept:.2f}")   # 4.10 47.70
 ```
 
-`top` is positive when `x` and `y` tend to rise together, and negative when one falls as the other rises. The last line of the maths makes sure the fitted line passes through the point of averages, `(mean_x, mean_y)`.
+`top` is positive when `x` and `y` tend to rise together, and negative when one falls as the other rises. The `intercept` line makes sure the fitted line passes through the point of averages, `(mean_x, mean_y)`.
 
 The formula needs at least two different `x` values. If they are all the same, `bottom` is zero.
 

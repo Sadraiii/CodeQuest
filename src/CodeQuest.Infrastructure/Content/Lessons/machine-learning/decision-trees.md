@@ -111,7 +111,7 @@ print(export_text(tree, feature_names=["hours"]))
 |   |--- class: pass
 ```
 
-A single tree is easy to read. A **random forest** trains many different trees and lets them vote, which usually predicts better.
+A single tree is easy to read. A **random forest** trains many different trees and combines their answers, which usually predicts better.
 
 ?> A tree with no depth limit scores 100% on training data and 70% on validation data. What should you try?
 - Let it grow even deeper

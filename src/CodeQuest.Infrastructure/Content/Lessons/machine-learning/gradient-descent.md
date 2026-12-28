@@ -110,7 +110,7 @@ print(model.predict([[6]]))   # close to 72
 
 ?> Why are both gradients computed before `w` or `b` changes?
 - It makes the loop shorter
-+ So both gradients describe the same point on the loss surface
++ So both gradients are measured at the same `w` and `b`
 - Because Python cannot change two variables in one function
 hint: If `w` moved first, which line would the gradient for `b` be measured on?
 why: Each gradient says which way is downhill from the current `w` and `b`. Changing one first would measure the other from a different point.

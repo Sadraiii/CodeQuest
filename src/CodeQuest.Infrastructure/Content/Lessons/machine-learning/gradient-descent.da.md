@@ -110,7 +110,7 @@ print(model.predict([[6]]))   # tæt på 72
 
 ?> Hvorfor beregnes begge gradienter, før `w` eller `b` ændres?
 - Det gør loopet kortere
-+ Så begge gradienter beskriver det samme punkt på loss-fladen
++ Så begge gradienter måles ved samme `w` og `b`
 - Fordi Python ikke kan ændre to variabler i én funktion
 hint: Hvis `w` blev flyttet først, hvilken linje ville gradienten for `b` så blive målt på?
 why: Hver gradient fortæller, hvilken vej der går nedad fra de nuværende `w` og `b`. Ændrede du den ene først, ville den anden blive målt fra et andet punkt.

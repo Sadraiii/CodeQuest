@@ -16,6 +16,7 @@ public static partial class TaskTranslations
             2. Flyt hver centroid til gennemsnittet af sine punkter. En centroid uden punkter bliver, hvor den er.
 
             Udskriv én linje pr. centroid, i startrækkefølgen: `x y antal`, med x og y med to decimaler.
+            `antal` er, hvor mange punkter der hører til den centroid.
             """,
             [
                 "Pak grupperingen ind i et `while True:`-loop, og byg grupperne forfra i hver runde.",
@@ -47,9 +48,21 @@ public static partial class TaskTranslations
             En models resultater er logget, én linje hver: `group actual predicted`. En enkelt samlet
             score kan skjule en gruppe, der klarer sig dårligt.
 
-            Udskriv accuracy for hver gruppe i alfabetisk rækkefølge som `group accuracy` med to decimaler.
-            Udskriv derefter `gap` og forskellen mellem den bedste og den dårligste accuracy. Udskriv til sidst
-            `REVIEW`, hvis forskellen er større end 0.10, ellers `OK`.
+            Udskriv accuracy for hver gruppe (andelen af gruppens linjer, hvor predicted er lig actual) i
+            alfabetisk rækkefølge som `group accuracy` med to decimaler. Udskriv derefter `gap` og forskellen
+            mellem den bedste og den dårligste accuracy, også med to decimaler. Udskriv til sidst `REVIEW`,
+            hvis forskellen er større end 0.10, ellers `OK`.
+
+            For dette input:
+
+            ```text
+            south yes no
+            north yes yes
+            south no no
+            north no no
+            ```
+
+            skal du udskrive:
 
             ```text
             north 1.00

@@ -25,7 +25,7 @@ for model in (memoriser, line):
 0.25 0.00
 ```
 
-Hver række viser fejlen på træningsdata og derefter fejlen på nye data, begge som mean squared error. Udenadslæreren er perfekt på det, den har set, og dårlig på alt andet. Den har lært støjen med sammen med mønsteret. Det kaldes **overfitting**.
+Hver række viser fejlen på træningsdata og derefter fejlen på nye data, begge som mean squared error. Den, der husker udenad, er perfekt på det, den har set, og dårlig på alt andet. Den har lært støjen med sammen med mønsteret. Det kaldes **overfitting**.
 
 ?> Hvilken model vil du bruge?
 - Den, der husker udenad, for dens træningsfejl er 0
@@ -53,7 +53,7 @@ average = sum(ys) / len(ys)    # gennemsnittet
 print(f"{sum((y - average) ** 2 for y in ys) / len(ys):.2f}")    # 8.24
 ```
 
-Mere fleksibilitet (flere features, dybere træer, mindre k) giver som regel en lavere træningsfejl. Valideringsfejlen falder et stykke tid og begynder så at stige.
+Mere fleksibilitet (flere features, flere vægte, mindre k) giver som regel en lavere træningsfejl. Valideringsfejlen falder et stykke tid og begynder så at stige.
 
 ?> Træningsfejlen er 0,01, og valideringsfejlen er 4,30. Hvad sker der?
 - Underfitting
@@ -94,7 +94,7 @@ Uden straf trækker støjen `w` op på 2,32. En lille straf trækker den tilbage
 - De ændrer sig ikke
 - De bliver alle til 1
 hint: Det er store vægte, straffen tager betaling for.
-why: Straffen vejer tungere end fejlene, så små vægte vinder. Modellen ignorerer så meget af data og underfitter.
+why: Straffen vejer tungere end fejlene, så små vægte vinder. Så ignorerer modellen en stor del af data og underfitter.
 
 ## Valg af lambda
 

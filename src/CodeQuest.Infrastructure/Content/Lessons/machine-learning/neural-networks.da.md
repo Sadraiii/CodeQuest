@@ -16,8 +16,8 @@ Det er den samme vægtede sum, du mødte i lineær og logistisk regression. Væg
 - `7`
 + `3`
 - `1`
-hint: Multiply in pairs, add, then add the bias.
-why: 1 * 3 + 4 * 0.5 = 5, and 5 + (-2) = 3.
+hint: Gang parvis, læg sammen, og læg så bias til.
+why: 1 * 3 + 4 * 0.5 = 5, og 5 + (-2) = 3.
 
 ## Aktiveringsfunktioner
 
@@ -46,8 +46,8 @@ Hvorfor gøre det? En vægtet sum af vægtede summer er stadig bare en vægtet s
 - `-7`
 - `7`
 - `0.5`
-hint: ReLU is `max(0, z)`.
-why: `max(0, -7)` is 0.
+hint: ReLU er `max(0, z)`.
+why: `max(0, -7)` er 0.
 
 ## Lag og forward pass
 
@@ -60,8 +60,8 @@ def relu(z):
     return max(0, z)
 
 def network(a, b):
-    h1 = relu(a + b)          # how many are on
-    h2 = relu(a + b - 1)      # fires only if both are on
+    h1 = relu(a + b)          # hvor mange er tændt
+    h2 = relu(a + b - 1)      # slår kun ud, hvis begge er tændt
     return h1 - 2 * h2
 
 for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]:
@@ -75,8 +75,8 @@ Outputtene er 0, 1, 1 og 0. De skjulte neuroner laver nye features, som output-n
 + `h1 = 2`, `h2 = 1`
 - `h1 = 2`, `h2 = 0`
 - `h1 = 0`, `h2 = 2`
-hint: Put 1 and 1 into both formulas.
-why: h1 = relu(2) = 2 and h2 = relu(1) = 1, so the output is 2 - 2 * 1 = 0.
+hint: Sæt 1 og 1 ind i begge formler.
+why: h1 = relu(2) = 2 og h2 = relu(1) = 1, så outputtet er 2 - 2 * 1 = 0.
 
 ## Sådan læres vægtene
 
@@ -101,5 +101,5 @@ Netværk brillerer på store mængder data som billeder, lyd og tekst. Til en li
 - Hvor mange lag netværket skal have
 + Hvordan hver vægt påvirker loss
 - Et tilfældigt startpunkt
-hint: Gradient descent needs to know which way is downhill for each weight.
-why: It gives the gradient of the loss with respect to every weight, and gradient descent uses that to update them.
+hint: Gradient descent skal vide, hvilken vej der går ned ad bakke for hver vægt.
+why: Den giver gradienten af loss med hensyn til hver vægt, og den bruger gradient descent til at opdatere dem.

@@ -23,8 +23,8 @@ print([nearest(p) for p in points])   # [0, 1, 0, 1, 1, 1]
 - Den ved `(10, 0)`
 - Begge, halvt til hver
 - Ingen af dem, det skal have en label først
-hint: Compare the two distances.
-why: The point is 4 away from `(0, 0)` and 6 away from `(10, 0)`, so it joins the first cluster.
+hint: Sammenlign de to afstande.
+why: Punktet er 4 væk fra `(0, 0)` og 6 væk fra `(10, 0)`, så det kommer med i den første cluster.
 
 ## Flyt centroiderne, og gentag
 
@@ -58,8 +58,8 @@ Programmet udskriver `1.33 1.33` og `8.33 8.33`, én centroid i hver klump. (Hvi
 + `(4, 3)`
 - `(12, 9)`
 - `(6, 4)`
-hint: Average the x values and the y values separately.
-why: The x mean is (2 + 4 + 6) / 3 = 4 and the y mean is (4 + 4 + 1) / 3 = 3.
+hint: Tag gennemsnittet af x-værdierne og y-værdierne hver for sig.
+why: Gennemsnittet af x er (2 + 4 + 6) / 3 = 4, og gennemsnittet af y er (4 + 4 + 1) / 3 = 3.
 
 ## Hvor godt, og hvor mange?
 
@@ -82,8 +82,8 @@ Det store fald er fra 1 til 2, så 2 er et fornuftigt valg.
 + Den foretrækker så mange clusters som muligt
 - Lavere inertia betyder løsere clusters
 - k-means bliver aldrig færdig for store k
-hint: What is the inertia when every point is its own cluster?
-why: Inertia keeps falling as k grows and reaches zero with one cluster per point, which tells you nothing about the data.
+hint: Hvad er inertia, når hvert punkt er sin egen cluster?
+why: Inertia bliver ved med at falde, når k vokser, og når nul med én cluster pr. punkt, og det fortæller intet om data.
 
 ## Pas på enhederne, og scikit-learn
 
@@ -98,8 +98,8 @@ from sklearn.cluster import KMeans
 
 points = [(1, 1), (2, 1), (1, 2), (8, 8), (9, 8), (8, 9)]
 model = KMeans(n_clusters=2, n_init=10, random_state=0).fit(points)
-print(model.labels_)          # which cluster each point got
-print(model.cluster_centers_) # the centroids
+print(model.labels_)          # hvilken cluster hvert punkt fik
+print(model.cluster_centers_) # centroiderne
 print(f"{model.inertia_:.2f}")  # 2.67
 ```
 
@@ -108,5 +108,5 @@ print(f"{model.inertia_:.2f}")  # 2.67
 - Begge features tæller lige meget
 + Guld dominerer afstandene
 - k-means kaster en fejl
-hint: Which feature can differ by thousands?
-why: A difference of thousands in gold is far larger than any difference in level, so the clusters are decided almost entirely by gold.
+hint: Hvilken feature kan variere med flere tusinde?
+why: En forskel på flere tusinde i guld er langt større end nogen forskel i level, så det er næsten kun guldet, der bestemmer clusterne.

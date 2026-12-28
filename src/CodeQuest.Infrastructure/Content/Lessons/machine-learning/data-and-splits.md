@@ -60,7 +60,7 @@ why: All the oranges land in the test set, so the model never sees one while tra
 
 ## Leakage
 
-**Data leakage** is when information from the test set sneaks into training. The score then looks better than what you will get in real use.
+**Data leakage** is when training uses information the model would not have in real use, such as something from the test set. The score then looks better than what you will get in real use.
 
 A sneaky case is preparing the data before splitting it. Here the values are centred around their average:
 

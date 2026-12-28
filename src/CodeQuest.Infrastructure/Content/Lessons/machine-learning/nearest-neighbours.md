@@ -95,7 +95,7 @@ low, high = min(ages), max(ages)
 print([(a - low) / (high - low) for a in ages])   # [0.0, 0.5, 1.0]
 ```
 
-In scikit-learn the classifier is ready-made. It uses k = 5 unless you say otherwise. If two examples are equally far away and have different labels, the answer can depend on the order of the training data. This snippet is not run in the app:
+In scikit-learn the classifier is ready-made. It uses k = 5 unless you say otherwise. If the k-th closest example and the next one are equally far away but have different labels, the answer can depend on the order of the training data. This snippet is not run in the app:
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier

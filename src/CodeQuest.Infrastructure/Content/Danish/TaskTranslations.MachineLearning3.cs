@@ -43,7 +43,7 @@ public static partial class TaskTranslations
             1. tilpas `w = sum(x * y) / (sum(x * x) + lambda)` på **træningsdata**
             2. mål mean squared error på **valideringsdata**
 
-            Nævn til sidst den lambda, der giver den laveste valideringsfejl. For dette input:
+            Nævn til sidst den lambda, der giver den laveste valideringsfejl (i testene er der altid præcis én). Udskriv `w` og fejlen med to decimaler. For dette input:
 
             ```text
             1 2 3
@@ -75,7 +75,7 @@ public static partial class TaskTranslations
             """
             Find det første spørgsmål, et beslutningstræ ville stille om én talfeature.
 
-            Første linje indeholder værdierne (hele tal, i vilkårlig rækkefølge), anden linje hver værdis label. Prøv en grænse midt mellem hvert par af **forskellige** naboværdier. Send eksempler med `value <= threshold` til venstre og resten til højre. Den bedste grænse giver den laveste vægtede Gini impurity. I testene er der altid præcis én bedste.
+            Første linje indeholder værdierne (hele tal, i vilkårlig rækkefølge), anden linje hver værdis label. Prøv en grænse midt mellem hvert par af **forskellige** naboværdier. Send eksempler med `value <= threshold` til venstre og resten til højre. Den bedste grænse giver den laveste vægtede Gini impurity. I testene er der altid præcis én bedste. Udskriv grænsen med én decimal og de to impurity-værdier med tre.
 
             For dette input:
 

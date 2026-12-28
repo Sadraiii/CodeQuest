@@ -60,7 +60,7 @@ why: Alle appelsinerne havner i testdataene, så modellen ser aldrig en under tr
 
 ## Leakage
 
-**Data leakage** er, når information fra testdataene sniger sig ind i træningen. Så ser scoren bedre ud end det, du får i virkeligheden.
+**Data leakage** er, når træningen bruger information, som modellen ikke vil have i virkeligheden, for eksempel noget fra testdataene. Så ser scoren bedre ud end det, du får i virkeligheden.
 
 Et lumsk tilfælde er at forberede dataene, før du deler dem. Her bliver værdierne centreret omkring deres gennemsnit:
 

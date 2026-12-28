@@ -18,6 +18,7 @@ public static partial class LessonExerciseCatalog
             2. Move each centroid to the mean of its points. A centroid with no points stays put.
 
             Print one line per centroid, in the starting order: `x y count`, with x and y to two decimals.
+            `count` is the number of points that belong to that centroid.
             """,
             """
             import math
@@ -129,9 +130,21 @@ public static partial class LessonExerciseCatalog
             A model's results are logged, one line each: `group actual predicted`. A single overall score
             can hide a group that does badly.
 
-            Print the accuracy of each group in alphabetical order, as `group accuracy` with two decimals.
-            Then print `gap` and the difference between the best and worst accuracy. Last, print `REVIEW`
-            if the gap is more than 0.10, otherwise `OK`.
+            Print the accuracy of each group (the share of its lines where predicted equals actual) in
+            alphabetical order, as `group accuracy` with two decimals. Then print `gap` and the difference
+            between the best and worst accuracy, also with two decimals. Last, print `REVIEW` if the gap is
+            more than 0.10, otherwise `OK`.
+
+            For this input:
+
+            ```text
+            south yes no
+            north yes yes
+            south no no
+            north no no
+            ```
+
+            print:
 
             ```text
             north 1.00

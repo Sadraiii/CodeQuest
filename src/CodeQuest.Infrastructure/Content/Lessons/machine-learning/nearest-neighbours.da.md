@@ -2,7 +2,7 @@
 
 Vil du klassificere et nyt eksempel, kan du finde det kendte eksempel, der ligner mest, og kopiere dets label. Det er **nearest neighbours** (nærmeste naboer), og "ligner mest" betyder kortest afstand.
 
-Med to features er hvert eksempel et punkt. Den lige afstand mellem to punkter kommer fra Pythagoras, og Python har den indbygget som `math.dist`:
+Med to features er hvert eksempel et punkt. Afstanden i lige linje mellem to punkter kommer fra Pythagoras, og Python har den indbygget som `math.dist`:
 
 ```python
 import math
@@ -95,7 +95,7 @@ low, high = min(ages), max(ages)
 print([(a - low) / (high - low) for a in ages])   # [0.0, 0.5, 1.0]
 ```
 
-I scikit-learn er klassifikatoren lavet på forhånd. Den bruger k = 5, medmindre du siger andet. Hvis to eksempler ligger lige langt væk og har forskellige labels, kan svaret afhænge af rækkefølgen i træningsdataene. Denne kodestump bliver ikke kørt i appen:
+I scikit-learn er klassifikatoren lavet på forhånd. Den bruger k = 5, medmindre du siger andet. Hvis det k'te nærmeste eksempel og det næste ligger lige langt væk, men har forskellige labels, kan svaret afhænge af rækkefølgen i træningsdataene. Denne kodestump bliver ikke kørt i appen:
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier

@@ -6,7 +6,7 @@ En model står sjældent alene. Du udfylder manglende værdier, skalerer feature
 train = [10, 20, 30]
 new = [40]
 
-mean = sum(train) / len(train)          # learned from training data
+mean = sum(train) / len(train)          # lært af træningsdata
 print([x - mean for x in train])        # [-10.0, 0.0, 10.0]
 print([x - mean for x in new])          # [20.0]
 ```
@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 X_train = [[10], [20], [30], [40]]
 y_train = [0, 0, 1, 1]
 model = make_pipeline(StandardScaler(), LogisticRegression())
-model.fit(X_train, y_train)    # scaler and model learn from training data
+model.fit(X_train, y_train)    # scaler og model lærer af træningsdata
 print(model.predict([[35]]))   # [1]
 ```
 
@@ -30,8 +30,8 @@ print(model.predict([[35]]))   # [1]
 + Gennemsnittet og standardafvigelsen fra træningen
 - Et gennemsnit beregnet ud fra testdata
 - Ingen skalering, da det kun er ét eksempel
-hint: The model only understands numbers prepared the way it saw them.
-why: The model was fitted on data scaled with the training numbers, so new data must be transformed with exactly the same ones.
+hint: Modellen forstår kun tal, der er forberedt på samme måde som dem, den så.
+why: Modellen blev tilpasset på data skaleret med tallene fra træningen, så nye data skal omregnes med præcis de samme.
 
 ## Se ind bag gennemsnittet
 
@@ -55,8 +55,8 @@ Sådan en **bias** starter ofte i data. Ved **selection bias** afspejler eksempl
 + Tjekke scoren for hver gruppe, den berører
 - Tilføje flere lag
 - Teste den på træningsdata igen
-hint: The average mixes everyone together.
-why: A large group can lift the average while a small group gets poor results.
+hint: Gennemsnittet blander alle sammen.
+why: En stor gruppe kan løfte gennemsnittet, mens en lille gruppe får dårlige resultater.
 
 ## Verden ændrer sig
 
@@ -81,8 +81,8 @@ Gennemsnittet har flyttet sig omkring fem standardafvigelser, så noget er ander
 - Python glemmer vægtene med tiden
 - Testsættet var for stort
 - Modellen er begyndt at træne sig selv
-hint: What else goes into a prediction besides the code?
-why: The model is fixed, so if the inputs or their relation to the labels change, its predictions fit reality less well.
+hint: Hvad indgår i en forudsigelse ud over koden?
+why: Modellen ligger fast, så hvis inputtene eller deres forhold til labels ændrer sig, passer forudsigelserne dårligere til virkeligheden.
 
 ## Brug en model ansvarligt
 
@@ -108,5 +108,5 @@ Folk har desuden en tendens til at stole for meget på en computers svar (**auto
 - Den er klar til at blokere betalinger på egen hånd
 + Ikke meget: altid at svare "ikke svindel" scorer det samme
 - Den har ingen bias
-hint: Work out the baseline first.
-why: Predicting "not fraud" every time is also 99% accurate while catching nothing, so you need precision and recall.
+hint: Regn baseline ud først.
+why: At svare "ikke svindel" hver gang giver også 99% accuracy og fanger ingenting, så du har brug for precision og recall.

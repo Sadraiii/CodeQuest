@@ -19,10 +19,10 @@ internal static partial class QuestionBank
             "Watch the signs: you subtract a negative number.",
             "rate * gradient is -2.0, and 5.0 - (-2.0) is 7.0. A negative gradient moves w up."),
         ["machine-learning/logistic-regression"] = Q(
-            "A model gives a score z = 0 for an email. What probability does the sigmoid function turn it into?",
-            "1 / (1 + math.exp(-z))",
-            ["0.0", "0.5", "1.0", "It depends on the threshold"], 1,
-            "What is math.exp(0)?",
-            "math.exp(0) is 1, so the result is 1 / 2 = 0.5. The threshold only matters afterwards, when the probability becomes a decision."),
+            "A logistic regression model has w = 2 and b = -6. For which x is the probability exactly 0.5?",
+            "z = w * x + b\np = sigmoid(z)",
+            ["0", "3", "6", "-3"], 1,
+            "Which score gives a probability of 0.5?",
+            "The probability is 0.5 when the score is 0. Solving 2 * x - 6 = 0 gives x = 3, the decision boundary."),
     };
 }

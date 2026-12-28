@@ -111,7 +111,7 @@ print(export_text(tree, feature_names=["hours"]))
 |   |--- class: pass
 ```
 
-Et enkelt træ er let at læse. En **random forest** træner mange forskellige træer og lader dem stemme, hvilket som regel giver bedre forudsigelser.
+Et enkelt træ er let at læse. En **random forest** træner mange forskellige træer og samler deres svar, hvilket som regel giver bedre forudsigelser.
 
 ?> Et træ uden dybdegrænse får 100 % på træningsdata og 70 % på valideringsdata. Hvad bør du prøve?
 - Lade det vokse endnu dybere

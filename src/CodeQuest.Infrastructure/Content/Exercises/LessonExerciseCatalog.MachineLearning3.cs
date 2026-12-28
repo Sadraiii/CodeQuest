@@ -86,7 +86,7 @@ public static partial class LessonExerciseCatalog
             1. fit `w = sum(x * y) / (sum(x * x) + lambda)` on the **training** data
             2. measure the mean squared error on the **validation** data
 
-            Then name the lambda with the lowest validation error. For this input:
+            Then name the lambda with the lowest validation error (in the tests there is always exactly one). Print `w` and the error with two decimals. For this input:
 
             ```text
             1 2 3
@@ -158,7 +158,7 @@ public static partial class LessonExerciseCatalog
             """
             Find the first question a decision tree would ask about one number feature.
 
-            The first line holds the values (whole numbers, in any order), the second the label of each value. Try a threshold halfway between each pair of neighbouring **different** values. Send examples with `value <= threshold` left and the rest right. The best threshold has the lowest weighted Gini impurity. In the tests there is always exactly one best.
+            The first line holds the values (whole numbers, in any order), the second the label of each value. Try a threshold halfway between each pair of neighbouring **different** values. Send examples with `value <= threshold` left and the rest right. The best threshold has the lowest weighted Gini impurity. In the tests there is always exactly one best. Print the threshold with one decimal and the two impurities with three.
 
             For this input:
 

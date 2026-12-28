@@ -53,7 +53,7 @@ average = sum(ys) / len(ys)
 print(f"{sum((y - average) ** 2 for y in ys) / len(ys):.2f}")    # 8.24
 ```
 
-More flexibility (more features, deeper trees, smaller k) usually lowers the training error. The validation error falls for a while and then turns upwards.
+More flexibility (more features, more weights, smaller k) usually lowers the training error. The validation error falls for a while and then turns upwards.
 
 ?> Training error is 0.01 and validation error is 4.30. What is going on?
 - Underfitting

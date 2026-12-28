@@ -10,9 +10,8 @@ public static partial class Danish
         ["What is w after one gradient descent step?"] = "Hvad er w efter ét skridt med gradient descent?",
         ["Watch the signs: you subtract a negative number."] = "Hold øje med fortegnene: du trækker et negativt tal fra.",
         ["rate * gradient is -2.0, and 5.0 - (-2.0) is 7.0. A negative gradient moves w up."] = "rate * gradient er -2.0, og 5.0 - (-2.0) er 7.0. En negativ gradient flytter w opad.",
-        ["A model gives a score z = 0 for an email. What probability does the sigmoid function turn it into?"] = "En model giver en mail scoren z = 0. Hvilken sandsynlighed laver sigmoid-funktionen den om til?",
-        ["It depends on the threshold"] = "Det afhænger af tærsklen",
-        ["What is math.exp(0)?"] = "Hvad er math.exp(0)?",
-        ["math.exp(0) is 1, so the result is 1 / 2 = 0.5. The threshold only matters afterwards, when the probability becomes a decision."] = "math.exp(0) er 1, så resultatet er 1 / 2 = 0.5. Tærsklen betyder først noget bagefter, når sandsynligheden bliver til en beslutning.",
+        ["A logistic regression model has w = 2 and b = -6. For which x is the probability exactly 0.5?"] = "En model med logistisk regression har w = 2 og b = -6. For hvilket x er sandsynligheden præcis 0.5?",
+        ["Which score gives a probability of 0.5?"] = "Hvilken score giver en sandsynlighed på 0.5?",
+        ["The probability is 0.5 when the score is 0. Solving 2 * x - 6 = 0 gives x = 3, the decision boundary."] = "Sandsynligheden er 0.5, når scoren er 0. Løser du 2 * x - 6 = 0, får du x = 3, som er beslutningsgrænsen.",
     };
 }
