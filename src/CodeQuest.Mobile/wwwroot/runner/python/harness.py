@@ -3,6 +3,35 @@
 def _make_runner():
     import atexit, builtins, gc, io, os, sys, types, warnings
 
+    # CPython takes pbkdf2_hmac from OpenSSL, which Pyodide leaves out. Put it back on top of hmac.
+    import hashlib, hmac
+
+    def pbkdf2_hmac(hash_name, password, salt, iterations, dklen=None):
+        if iterations < 1:
+            raise ValueError("iteration value must be greater than 0.")
+        keyed = hmac.new(bytes(memoryview(password)), None, hash_name)
+        salt = bytes(memoryview(salt))
+        length = keyed.digest_size if dklen is None else dklen
+        if length < 1:
+            raise ValueError("key length must be greater than 0.")
+        key, block = b"", 0
+        while len(key) < length:
+            block += 1
+            step = keyed.copy()
+            step.update(salt + block.to_bytes(4, "big"))
+            last = step.digest()
+            total = int.from_bytes(last, "big")
+            for _ in range(iterations - 1):
+                step = keyed.copy()
+                step.update(last)
+                last = step.digest()
+                total ^= int.from_bytes(last, "big")
+            key += total.to_bytes(keyed.digest_size, "big")
+        return key[:length]
+
+    if not hasattr(hashlib, "pbkdf2_hmac"):
+        hashlib.pbkdf2_hmac = pbkdf2_hmac
+
     home = "/tmp/codequest-run"
     # Modules that lead to JavaScript. The web worker is the real boundary; this keeps them out of reach
     # of ordinary code.

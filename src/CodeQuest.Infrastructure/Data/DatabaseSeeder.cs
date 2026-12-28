@@ -180,6 +180,18 @@ public static class DatabaseSeeder
             if (described.TryGetValue(quest.Title, out var text)) { quest.Description = text; }
         }
 
+        var itemTexts = GameContentSeed.CreateItems().ToDictionary(i => i.Slug, i => i.Description);
+        foreach (var item in await db.Items.ToListAsync(ct))
+        {
+            if (itemTexts.TryGetValue(item.Slug, out var text)) { item.Description = text; }
+        }
+
+        var achievementTexts = GameContentSeed.CreateAchievements().ToDictionary(a => a.Slug, a => a.Description);
+        foreach (var achievement in await db.Achievements.ToListAsync(ct))
+        {
+            if (achievementTexts.TryGetValue(achievement.Slug, out var text)) { achievement.Description = text; }
+        }
+
         var itemSlugs = (await db.Items.Select(i => i.Slug).ToListAsync(ct)).ToHashSet();
         db.Items.AddRange(GameContentSeed.CreateItems().Where(i => !itemSlugs.Contains(i.Slug)));
 

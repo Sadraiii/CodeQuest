@@ -1,6 +1,7 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Progression;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
@@ -90,11 +91,18 @@ internal static class RewardEngine
     public static async Task<PlayerStats> GetStatsAsync(CodeQuestDbContext db, Learner learner, DateOnly today, CancellationToken ct)
     {
         var completions = await db.LessonCompletions.Where(c => c.LearnerId == learner.Id)
-            .Select(c => new { c.FirstTry, c.Lesson!.TrackId })
+            .Select(c => new { c.FirstTry, c.LessonId })
             .ToListAsync(ct);
-        var lessonCounts = await db.Lessons.GroupBy(l => l.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct);
-        var perTrack = completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count());
-        var tracksCompleted = lessonCounts.Count(t => t.Count > 0 && perTrack.GetValueOrDefault(t.Key) >= t.Count);
+        var lessons = await db.Lessons.OrderBy(l => l.Order)
+            .Select(l => new { l.Id, l.Slug, TrackSlug = l.Track!.Slug })
+            .ToListAsync(ct);
+        var cleared = completions.Select(c => c.LessonId).ToHashSet();
+        // A region is its own lessons; the deeper map is extra, as it is for certificates.
+        var tracksCompleted = lessons.GroupBy(l => l.TrackSlug).Count(t =>
+        {
+            var region = MapAreas.Split(t.Key, [.. t], l => l.Slug).Region;
+            return region.Count > 0 && region.All(l => cleared.Contains(l.Id));
+        });
         var bosses = await db.BossVictories.Where(v => v.LearnerId == learner.Id).Select(v => v.BossId).Distinct().CountAsync(ct);
         var items = await db.Inventory.CountAsync(i => i.LearnerId == learner.Id, ct);
         var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes);

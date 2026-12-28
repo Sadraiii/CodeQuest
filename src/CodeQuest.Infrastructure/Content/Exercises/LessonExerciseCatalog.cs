@@ -5,14 +5,15 @@ namespace CodeQuest.Infrastructure.Content.Exercises;
 
 /// <summary>
 /// One code task per lesson: a small program that reads stdin and prints to stdout, checked by its
-/// tests in the sandbox, just like a forge challenge. Python lessons use Python; every other track
-/// uses C#. Blazor and REST API tasks model the idea in a console program, because the sandbox can't
+/// tests in the sandbox, just like a forge challenge. Python, machine learning and cybersecurity lessons use Python; the other
+/// tracks use C#. Blazor and REST API tasks model the idea in a console program, because the sandbox can't
 /// host a web app. Tests check that every solution passes and every starter fails.
 /// </summary>
 public static partial class LessonExerciseCatalog
 {
     // Lazy: the per-track lists live in other partial files, whose static initialisers may run later.
-    private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() => [.. Python, .. CSharp, .. Blazor, .. RestApis]);
+    private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() => [.. Python, .. CSharp, .. Blazor, .. RestApis, .. SecurityFoundations, .. SecurityWeb, .. SecurityWeb2, .. SecurityPro,
+        .. MachineLearning1, .. MachineLearning2, .. MachineLearning3, .. MachineLearning4]);
 
     public static IReadOnlyList<Challenge> All => all.Value;
 
@@ -26,7 +27,7 @@ public static partial class LessonExerciseCatalog
     private static Challenge Task(
         string track, string lesson, string title, Difficulty difficulty, string description,
         string starter, string solution, string[] hints, ChallengeTest[] tests) =>
-        new(SlugFor(track, lesson), title, track == "python" ? CodeLanguage.Python : CodeLanguage.CSharp, track, difficulty,
+        new(SlugFor(track, lesson), title, track is "python" or "machine-learning" or "cybersecurity" ? CodeLanguage.Python : CodeLanguage.CSharp, track, difficulty,
             difficulty switch { Difficulty.Beginner => 25, Difficulty.Intermediate => 35, _ => 45 },
             description, starter, solution, hints, tests);
 

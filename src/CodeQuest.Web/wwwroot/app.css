@@ -50,6 +50,8 @@
     --csharp: light-dark(#2447b8, #9db2ff);
     --blazor: light-dark(#b8341a, #ff9b74);
     --rest-apis: light-dark(#0b6b78, #6fd0da);
+    --cybersecurity: light-dark(#6a2fa3, #cda2f7);
+    --machine-learning: light-dark(#5b2a9d, #c4a6f7);
 
     /* Tinted fields for feedback */
     --good-field: light-dark(#dff0e2, #1d3a29);
@@ -102,6 +104,20 @@
     --sky: light-dark(#93d5dc, #0f3541); --sky-ink: light-dark(#1c1a17, #e9fbff); --sun: light-dark(#ffe27a, #f7ebc4);
     --far: light-dark(#58a99c, #1b5358); --mid: light-dark(#f4c64c, #7f6726); --near: light-dark(#d9942a, #5f4419); --near2: light-dark(#b87418, #7a5a20);
     --wall: light-dark(#0b6b78, #0d5661); --roof: light-dark(#d9391f, #a92d19); --flag: light-dark(#d9391f, #c23a22); --road: light-dark(#fff0cf, #bda780);
+}
+[data-region="machine-learning"] {
+    --accent: var(--machine-learning);
+    --sky: light-dark(#b9a3e3, #120d2b); --sky-ink: light-dark(#1c1a17, #f3eeff); --sun: light-dark(#fff4dc, #f7ebc4);
+    --far: light-dark(#8a6fc2, #2a1f55); --mid: light-dark(#5b2a9d, #33246b); --near: light-dark(#2e1a5c, #160f36); --near2: light-dark(#3d2475, #241a4d);
+    --wall: light-dark(#f2ead6, #8d86a3); --roof: light-dark(#2f8f8a, #1f6663); --road: light-dark(#e9d9b0, #9d8f70);
+}
+
+[data-region="cybersecurity"] {
+    --accent: var(--cybersecurity);
+    --sky: light-dark(#c3b2ec, #181336); --sky-ink: light-dark(#1c1a17, #f3eeff); --sun: light-dark(#fff3cf, #f7ebc4);
+    --sea: light-dark(#7a6cc0, #241e54); --far: light-dark(#8f74b4, #352a66); --mid: light-dark(#5a4390, #2b2056); --near: light-dark(#3a2766, #171030); --near2: light-dark(#2a1a4e, #0e0922);
+    --wall: light-dark(#f0dcc0, #8a7590); --roof: light-dark(#5b2f8c, #4a2a70); --flag: light-dark(#f3b51f, #d99a14); --pop: light-dark(#ee7a24, #d0661c); --road: light-dark(#f1dcc0, #a8907c);
+    --star: light-dark(#fff8e4, #e9e2ff);
 }
 
 /* ---------- Base ---------- */
@@ -313,6 +329,8 @@ a.stop-boss:hover, a.stop-boss:focus-visible { transform: scale(1.06); }
 .review-strip:hover { background: #eab51c; }
 
 .postcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+/* Five or more paths: three to a row, so the last row never holds a lone card beside three empty places */
+@media (min-width: 1001px) { .postcards:has(> li:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .postcard { display: grid; gap: 0.75rem; align-content: start; }
 .postcard-art { position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-radius: var(--round); }
 .postcard-art .landscape { transition: transform 400ms ease-out; transform-origin: 70% 100%; }
