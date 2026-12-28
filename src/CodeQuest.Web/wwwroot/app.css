@@ -404,8 +404,11 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 
 /* The regions stand on top of each other as one tall poster, down to the end of the page */
 .world-map { margin-bottom: -4.5rem; }
+.course-area { list-style: none; margin-top: 1.5rem; }
 .region-map { --ground-ink: #fff; position: relative; overflow: hidden; padding-bottom: 3.5rem; color: var(--ground-ink); background: var(--near); }
 .region-map[data-region="rest-apis"] { --ground-ink: light-dark(#1c1a17, #fff); }
+/* A region's deeper map: the same land in evening light. */
+.region-map.deep .region-map-scene { filter: saturate(.8) brightness(.82) hue-rotate(-12deg); }
 .region-map-scene { width: 100cqw; height: auto; aspect-ratio: 1200 / 410; min-height: 330px; max-height: 480px; margin-inline: calc(-1 * max(var(--gutter), 50cqw - var(--page) / 2)); }
 .region-map-title { position: absolute; top: clamp(1.25rem, 3vw, 2.5rem); display: grid; justify-items: start; gap: 0.5rem; color: var(--sky-ink); font-weight: 600; font-size: 1.08rem; }
 .region-map-title h2 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); font-weight: 800; line-height: 1; }

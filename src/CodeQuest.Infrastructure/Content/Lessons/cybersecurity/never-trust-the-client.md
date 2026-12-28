@@ -97,7 +97,7 @@ why: A limit sent by the client is a security decision made by the client. The s
 
 ## Set up the practice shop
 
-You will now attack a small shop that is broken on purpose. It runs on your own computer and listens only on `127.0.0.1`, so no other machine can reach it.
+You will now attack a small shop that is broken on purpose. It runs on your own computer and listens only on `127.0.0.1`, so no other machine can reach it. Do this part on a computer with Python installed. A phone can't run the shop.
 
 1. [Download shop.py](/labs/shop.py) and save it in an empty folder.
 2. Open a terminal in that folder and run `python shop.py` (on Linux or macOS it may be `python3 shop.py`).

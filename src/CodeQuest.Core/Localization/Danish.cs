@@ -20,8 +20,12 @@ public static partial class Danish
     /// output, and "Hello, Python" must stay as it is even though a lesson has that title.
     /// </summary>
     public static string? FindAnswer(string english) =>
-        Questions.GetValueOrDefault(english) ?? SecurityFoundations.GetValueOrDefault(english)
-        ?? SecurityWeb.GetValueOrDefault(english) ?? SecurityWeb2.GetValueOrDefault(english) ?? SecurityPro.GetValueOrDefault(english);
+        Questions.GetValueOrDefault(english) ?? OtherQuestionTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
+
+    private static IEnumerable<Dictionary<string, string>> OtherQuestionTables =>
+        [.. DeepTables, SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
+
+    private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep];
 
     /// <summary>
     /// Runs on first use, because the tables live in other partial files whose static initialisers may
@@ -34,6 +38,12 @@ public static partial class Danish
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro))
         {
             result.Add(english, danish);
+        }
+
+        // The deeper maps repeat some answer options ("int", "200 OK"), so a repeat keeps the first translation.
+        foreach (var (english, danish) in DeepTables.SelectMany(t => t))
+        {
+            result.TryAdd(english, danish);
         }
 
         return result;

@@ -97,7 +97,7 @@ why: En grænse, som klienten sender, er en sikkerhedsbeslutning truffet af klie
 
 ## Sæt øvebutikken op
 
-Nu skal du angribe en lille butik, der med vilje er lavet med fejl. Den kører på din egen computer og lytter kun på `127.0.0.1`, så ingen anden maskine kan nå den.
+Nu skal du angribe en lille butik, der med vilje er lavet med fejl. Den kører på din egen computer og lytter kun på `127.0.0.1`, så ingen anden maskine kan nå den. Lav denne del på en computer med Python. En telefon kan ikke køre butikken.
 
 1. [Hent shop.py](/labs/shop.py), og gem filen i en tom mappe.
 2. Åbn en terminal i mappen, og kør `python shop.py` (på Linux eller macOS hedder kommandoen måske `python3 shop.py`).

@@ -72,7 +72,9 @@ public static class LessonContentParser
             var checkStart = body.FindIndex(l => l.StartsWith("?> ", StringComparison.Ordinal));
             var prose = checkStart < 0 ? body : body[..checkStart];
             var check = checkStart < 0 ? null : ParseCheck(body[checkStart..], $"{source} / {title}");
-            var html = Markdown.ToHtml(string.Join('\n', prose).Trim(), Pipeline);
+            var html = Markdown.ToHtml(string.Join('\n', prose).Trim(), Pipeline)
+                // Lab files are downloads, so Blazor's enhanced navigation must leave the link alone.
+                .Replace("<a href=\"/labs/", "<a download data-enhance-nav=\"false\" href=\"/labs/", StringComparison.Ordinal);
             if (string.IsNullOrWhiteSpace(html))
             {
                 throw Error(source, $"Step '{title}' has no text.");
