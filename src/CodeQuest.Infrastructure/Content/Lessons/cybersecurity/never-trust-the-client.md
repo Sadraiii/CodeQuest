@@ -145,3 +145,10 @@ curl.exe -d "name=value&other=value" http://127.0.0.1:8000/path
 ```
 
 **Hint 3.** The page limits one of the fields. Does the server?
+
+?> You changed the page so the field is read-only, and nothing else. Is the flaw fixed?
+- Yes, the browser can no longer send another value
++ No, the server still accepts whatever a request says
+- Yes, as long as the shop also uses HTTPS
+hint: Think about which side of the trust boundary your change is on.
+why: A request can be written by hand, so only a check on the server stops it.

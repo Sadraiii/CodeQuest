@@ -145,3 +145,10 @@ curl.exe -d "name=value&other=value" http://127.0.0.1:8000/path
 ```
 
 **Hint 3.** Siden begrænser et af felterne. Gør serveren det?
+
+?> Du har kun gjort feltet skrivebeskyttet på siden. Er hullet lukket?
+- Ja, browseren kan ikke længere sende en anden værdi
++ Nej, serveren accepterer stadig, hvad der end står i en request
+- Ja, så længe shoppen også bruger HTTPS
+hint: Tænk på, hvilken side af tillidsgrænsen din ændring ligger på.
+why: En request kan skrives i hånden, så kun et tjek på serveren stopper den.
