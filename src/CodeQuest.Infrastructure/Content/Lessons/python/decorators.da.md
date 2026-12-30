@@ -33,6 +33,7 @@ print("klar")
 - `klar` og derefter `dekorerer`
 - `dekorerer`, `sving`, `klar`
 - Kun `klar`
+look: 5
 hint: Hvornår bliver `announce` kaldt?
 why: `@announce` kalder `announce(attack)`, så snart `attack` er defineret. Ingen kalder `attack`, så `sving` dukker aldrig op.
 
@@ -75,6 +76,7 @@ print(double(4))
 - `16`
 + `None`
 - `8 8`
+look: 2
 hint: Hvad returnerer `wrapper` selv?
 why: `wrapper` kalder `double` to gange, men har ingen `return`, så den, der kalder, får `None`.
 
@@ -154,6 +156,7 @@ print(word())
 + `<b><i>hej</i></b>`
 - `<b>hej</b>`
 - `<i>hej</i>`
+look: 8
 hint: Læs det som `tag("b")(tag("i")(word))`.
 why: Decoratoren nærmest funktionen bliver anvendt først, så `i` pakker ordet ind, og `b` pakker det ind igen.
 
@@ -189,5 +192,6 @@ total([1, 2])
 - Den returnerer `3`, men cacher ingenting
 + Den udløser en `TypeError`
 - Den udløser en `ValueError`
+look: 7
 hint: Cachen gemmer resultater i en dictionary med argumenterne som nøgle.
 why: En liste er ikke hashable, så den kan ikke indgå i en dictionary-nøgle. Send en tuple i stedet.

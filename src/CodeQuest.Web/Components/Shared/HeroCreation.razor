@@ -6,33 +6,46 @@
 
 <section class="creation">
     <h1 tabindex="-1">@T("Create your hero")</h1>
-    <p class="page-subtitle">@T("Pick a name and a class. Your class gets +10% XP in its home region, but you can learn everything, and you can change class later in Settings.")</p>
+    <div class="creation-lint">
+        <Sprite Name="lint" Height="112" />
+        <p>@T("I'm Lint. I eat bugs. You write the code, and when it breaks I point at the line.")</p>
+    </div>
 
     <EditForm Model="this" OnSubmit="CreateAsync" FormName="create-hero">
-        <fieldset class="lineup full-bleed">
+        <fieldset class="burrow full-bleed" data-region="python">
             <legend class="visually-hidden">@T("Choose your class")</legend>
             @foreach (var info in HeroClasses.All)
             {
                 var selected = info.Class == heroClass;
-                <button type="button" class="lineup-hero @(selected ? "selected" : null)" data-region="@info.HomeTrackSlug"
+                <button type="button" class="pick @(selected ? "selected" : null)"
                         aria-pressed="@(selected ? "true" : "false")" @onclick="() => Choose(info.Class)">
-                    <span class="lineup-text">
-                        <span class="lineup-name"><span class="lineup-mark"><Icon Name="check" Size="16" /></span> <strong>@info.Name</strong></span>
+                    <span class="pick-room"><Sprite Name="@Sprite.ForClass(info.Class)" Height="200" /></span>
+                    <strong>@info.Name</strong>
+                    <span class="pick-about">
                         <span>@info.Tagline</span>
-                        <span class="lineup-bonus">@T("+10% XP") · @HomeRegion(info)</span>
-                    </span>
-                    <span class="lineup-scene">
-                        <Landscape Region="@info.HomeTrackSlug" />
-                        <Sprite Name="@Sprite.ForClass(info.Class)" Height="220" Class="lineup-figure" />
+                        <span class="pick-bonus">@T("+10% XP") · @HomeRegion(info)</span>
                     </span>
                 </button>
             }
         </fieldset>
 
+        @* Phones have no room for four descriptions: show the chosen one. The buttons already carry it for screen readers. *@
+        <p class="pick-chosen" aria-hidden="true">
+            @if (heroClass == HeroClass.None)
+            {
+                <span class="muted">@T("Choose your class")</span>
+            }
+            else
+            {
+                var chosen = HeroClasses.Get(heroClass);
+                <span>@chosen.Tagline <strong>@T("+10% XP") · @HomeRegion(chosen)</strong></span>
+            }
+        </p>
+
         <div class="creation-name">
             <label class="field">
                 <span>@T("Hero name")</span>
-                <InputText @bind-Value="name" maxlength="24" placeholder="@T("e.g. Ada")" class="input" />
+                <InputText @bind-Value="name" maxlength="24" placeholder="@T("e.g. Ada")" class="input" autocomplete="off" enterkeyhint="go" />
             </label>
             <button type="submit" class="btn btn-primary btn-lg" disabled="@busy">@T("Begin the adventure")</button>
             @if (error is not null)
@@ -41,6 +54,8 @@
             }
         </div>
     </EditForm>
+
+    <p class="creation-note">@T("Pick a name and a class. Your class gets +10% XP in its home region, but you can learn everything, and you can change class later in Settings.")</p>
 </section>
 
 @code {

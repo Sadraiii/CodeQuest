@@ -28,13 +28,14 @@ why: Arguments are evaluated first, so `print` receives `"XP:"` and `42`, and jo
 ````
 
 A check can show code: put a fenced code block straight after the `?>` line, before the options.
+When one line is the key to the answer, add `look: 2` before `hint:`, and Lint points at that line after a wrong answer.
 
 Rules the tests enforce: the file starts with a `##` step, every step has text, a check has at
 least two options and exactly one `+`, and both `hint:` and `why:` are present. Raw HTML is escaped.
 
 A Danish translation sits next to its lesson as `<lesson-slug>.da.md`, with the same steps and checks
 in the same order (the learner's saved step is shared between languages). Tests compare the two files.
-`hint:` and `why:` stay in English, because they are part of the format. Code stays as it is.
+`look:`, `hint:` and `why:` stay in English, because they are part of the format. Code stays as it is.
 A lesson without a translation is shown in English.
 
 Keep explanations short, show real code, and check facts against the official docs

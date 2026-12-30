@@ -10,7 +10,7 @@ public sealed partial class MainPage : ContentPage
     public MainPage()
     {
         SafeAreaEdges = SafeAreaEdges.None;
-        this.SetAppThemeColor(BackgroundColorProperty, Color.FromArgb("#ffffff"), Color.FromArgb("#161a18"));
+        this.SetAppThemeColor(BackgroundColorProperty, Color.FromArgb("#fffdf7"), Color.FromArgb("#1c1726"));
 
         var webView = new BlazorWebView { HostPage = "wwwroot/index.html" };
         webView.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Root) });

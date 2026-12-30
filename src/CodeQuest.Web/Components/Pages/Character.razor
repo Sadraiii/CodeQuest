@@ -13,17 +13,16 @@ else
     var hero = sheet.Hero;
     var region = hero.ClassInfo?.HomeTrackSlug ?? "python";
 
-    <header class="hero-banner full-bleed" data-region="@region">
+    <header class="hero-head">
+        <div class="hero-room" data-region="@region">
+            <span><Sprite Name="@Sprite.ForClass(hero.Class)" Height="200" /></span>
+        </div>
         <div class="hero-facts">
             <h1 tabindex="-1">@hero.Name</h1>
             @if (hero.Title is not null) { <p class="hero-title-worn">@hero.Title</p> }
             <p>@T("Level {0}", hero.Level.Level) @hero.ClassInfo?.Name · @hero.Level.Title</p>
-            <ProgressBar Value="hero.Level.Progress" Label="@T("Level progress")" />
-            <p>@T("{0} / {1} XP to level {2}", Formatting.Number(hero.Level.XpIntoLevel), Formatting.Number(hero.Level.XpForNextLevel), hero.Level.Level + 1)</p>
-        </div>
-        <div class="hero-scene">
-            <Landscape Region="@region" />
-            <Sprite Name="@Sprite.ForClass(hero.Class)" Height="280" Class="hero-figure" />
+            <ProgressBar Value="hero.Level.Progress" Label="@T("Level progress")" Class="thin" />
+            <p class="muted small">@T("{0} / {1} XP to level {2}", Formatting.Number(hero.Level.XpIntoLevel), Formatting.Number(hero.Level.XpForNextLevel), hero.Level.Level + 1)</p>
         </div>
     </header>
 
@@ -38,7 +37,7 @@ else
                             <strong>@attr.Name</strong>
                             <span class="muted small">@attr.TrackName @(attr.Home ? "· " + T("home region") : "")</span>
                         </div>
-                        <ProgressBar Value="@((double)attr.Value / AttributeView.Max)" Label="@attr.Name" />
+                        <ProgressBar Value="@((double)attr.Value / AttributeView.Max)" Label="@attr.Name" Class="thin" />
                         <span class="attribute-value">@attr.Value</span>
                     </li>
                 }

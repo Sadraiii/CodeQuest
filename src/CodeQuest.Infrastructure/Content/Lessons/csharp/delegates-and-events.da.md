@@ -49,6 +49,7 @@ Console.WriteLine(read());
 + `25`
 - `0`
 - Det kan ikke kompileres
+look: 2
 hint: Husker lambdaen værdien 10 eller variablen `gold`?
 why: Lambdaen fanger variablen, så den læser det, `gold` indeholder, når den bliver kaldt.
 

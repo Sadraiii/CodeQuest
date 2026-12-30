@@ -74,5 +74,6 @@ for n in range(5):
 + `0 1 2`
 - `0 1 2 4`
 - `3`
+look: 2
 hint: Når `n` er 3, kommer `break` før `print`.
 why: Loopet udskriver 0, 1 og 2. Når `n` er 3, afslutter `break` loopet, før der bliver udskrevet mere.

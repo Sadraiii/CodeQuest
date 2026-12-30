@@ -7,8 +7,10 @@ body { min-height: 100dvh; }
 /* The web view reaches the edges of the screen */
 .topbar { padding-top: env(safe-area-inset-top); padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
 .content { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+/* The bar at the bottom already keeps clear of the home indicator */
+@media (max-width: 820px) { .content { padding-bottom: 4.5rem; } }
 .toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
-#blazor-error-ui { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+#blazor-error-ui { bottom: calc(var(--bar, env(safe-area-inset-bottom)) + 0.75rem); }
 .loading { padding-top: calc(5rem + env(safe-area-inset-top)); }
 
 /* iOS zooms in on a field whose text is under 16px */
@@ -23,15 +25,15 @@ input, textarea, select { font-size: max(16px, 1em); }
 .link, .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .subtab { display: grid; align-items: center; }
 
-/* Narrow iPhones: without this the header wraps to two rows. The Home tab already leads home. */
+/* Narrow iPhones: without this the header runs out to the edge. The Home tab already leads home. */
 @media (max-width: 400px) {
     .topbar .brand { display: none; }
 }
 
 /* Long words and code in an answer must not push the card past the screen */
 .options { grid-template-columns: minmax(0, 1fr); }
-.ask-answer > *, .option, .option > span:last-child { min-width: 0; }
-.option > span:last-child { overflow-wrap: anywhere; }
+.ask-answer > *, .option, .option > span:not(.option-key, .option-mark) { min-width: 0; }
+.option > span:not(.option-key, .option-mark) { overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {
     .code-block, .lesson-prose pre { font-size: 0.82rem; padding-inline: 0.7rem; }

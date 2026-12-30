@@ -1,5 +1,5 @@
-@* A region of the map: its landscape, then a road that winds from lesson to lesson with the boss at the end.
-   A region with a deeper map gets a second landscape and road below the first. *@
+@* A region of the map: its landscape, then a tunnel that winds from lesson to lesson with the boss at the end.
+   A region with a deeper map goes on further down, in darker soil. *@
 @{
     var p = Track.Progress;
     var (region, deeper) = MapAreas.Split(p.Slug, Track.Lessons, l => l.Lesson.Slug);
@@ -13,9 +13,8 @@
 @code {
     [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
     [Parameter] public BossView? Boss { get; set; }
-    [Parameter] public HeroClass HeroClass { get; set; }
 
-    /// <summary>The hero stands in one region only: the one with the recommended lesson.</summary>
+    /// <summary>Lint waits in one region only: the one with the recommended lesson.</summary>
     [Parameter] public bool HeroIsHere { get; set; }
 
     private RenderFragment Map(string id, string name, string cleared, IReadOnlyList<LessonStatusView> lessons, BossView? boss, bool deep)
@@ -24,10 +23,13 @@
         var styles = MapLayout.Styles(lessons.Count, boss is not null);
         var next = lessons.FirstOrDefault(l => l.IsNext);
         return @<section class="region-map full-bleed @(deep ? "deep" : null)" id="@id" data-region="@p.Slug" aria-labelledby="map-@id">
-    <svg class="landscape region-map-scene" viewBox="0 0 1200 410" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
-        <use href="#land-@p.Slug" width="1200" height="520" />
-        <path d="M-10 372C160 340 330 392 560 378S960 344 1210 374V420H-10z" fill="var(--near)" />
-    </svg>
+    @if (!deep)
+    {
+        <svg class="landscape region-map-scene" viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+            <use href="#land-@p.Slug" width="1200" height="520" />
+        </svg>
+    }
+    <svg class="region-map-soil" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><use href="#soil-@p.Slug" width="1200" height="400" /></svg>
     <header class="region-map-title">
         <h2 id="map-@id">@name</h2>
         <p>@p.Name · @cleared</p>
@@ -72,7 +74,7 @@
         <span class="map-bead" aria-hidden="true">
             @if (item.IsCompleted) { <Icon Name="check" Size="20" /> }
             else { @item.Lesson.Order }
-            @if (item.IsNext && HeroIsHere) { <Sprite Name="@Sprite.ForClass(HeroClass)" Height="104" Class="map-hero" /> }
+            @if (item.IsNext && HeroIsHere) { <Sprite Name="lint" Height="112" Class="map-hero" /> }
         </span>
         <strong>@item.Lesson.Title</strong>
         <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>

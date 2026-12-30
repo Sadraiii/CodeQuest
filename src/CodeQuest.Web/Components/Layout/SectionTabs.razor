@@ -1,0 +1,38 @@
+@* The pages that belong together, as a second row of tabs. The hero's pages always have it. The others only show it
+   on phones, where the bar at the bottom has room for five places. *@
+@{
+    var group = Groups.FirstOrDefault(g => g.Items.Any(i => Path == i.Href || (g.Always && Path.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase))));
+}
+@if (group is { Items.Length: > 1 })
+{
+    <nav class="subtabs @(group.Always ? null : "phone-only")" aria-label="@T(group.Label)">
+        @foreach (var (label, href) in group.Items)
+        {
+            <NavLink class="subtab" href="@href" Match="NavLinkMatch.Prefix">@T(label)</NavLink>
+        }
+    </nav>
+}
+
+@code {
+    /// <summary>The page's path, relative to the base address and without a query or a fragment.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    // The icon is for the bar at the bottom on phones.
+    public sealed record Group(string Label, string Icon, bool Always, (string Label, string Href)[] Items);
+
+    /// <summary>Every place in the app. The first item of a group is where the bar at the bottom leads.</summary>
+    public static readonly Group[] Groups =
+    [
+        new("Home", "dashboard", false, [("Home", "")]),
+        new("Learn", "book-open", false, [("Learn", "learn"), ("Review", "review"), ("Forge", "playground"), ("Projects", "projects")]),
+        new("Map", "map", false, [("Map", "skill-trees"), ("Bosses", "bosses")]),
+        new("Quests", "scroll", false, [("Quests", "quests"), ("League", "league")]),
+        new("Hero", "user", true, [("Character", "character"), ("Armory", "armory"), ("Achievements", "achievements"), ("Certificates", "certificates"), ("Settings", "settings")]),
+    ];
+
+    /// <summary>The place a page belongs to, also for pages further in, such as a lesson.</summary>
+    public static Group? For(string path) => path.Length == 0 ? Groups[0]
+        : path.StartsWith("profile", StringComparison.OrdinalIgnoreCase) ? Groups[^1]
+        : path.StartsWith("challenge", StringComparison.OrdinalIgnoreCase) ? Groups[1]
+        : Groups.FirstOrDefault(g => g.Items.Any(i => i.Href.Length > 0 && path.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase)));
+}

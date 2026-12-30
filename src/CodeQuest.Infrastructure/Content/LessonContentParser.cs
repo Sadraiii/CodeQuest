@@ -1,3 +1,4 @@
+using System.Globalization;
 using CodeQuest.Core.Learning;
 using Markdig;
 
@@ -8,7 +9,8 @@ namespace CodeQuest.Infrastructure.Content;
 /// <list type="bullet">
 /// <item>Each <c>## Heading</c> starts a new step.</item>
 /// <item>A step may end with a quick check: a line starting <c>?&gt;</c> with the prompt, then options
-/// starting <c>-</c> (wrong) or <c>+</c> (right, exactly one), then <c>hint:</c> and <c>why:</c> lines.</item>
+/// starting <c>-</c> (wrong) or <c>+</c> (right, exactly one), then <c>hint:</c> and <c>why:</c> lines.
+/// If the check shows code, <c>look: 2</c> names the line Lint points at after a wrong answer.</item>
 /// </list>
 /// See <c>Content/Lessons/README.md</c> for an example. Raw HTML in the notes is escaped, not rendered.
 /// </summary>
@@ -93,6 +95,8 @@ public static class LessonContentParser
         string? hint = null;
         string? why = null;
         string? code = null;
+        var codeLines = 0;
+        int? look = null;
 
         // An optional fenced code block may follow the prompt, before the options.
         var rest = lines.Skip(1).SkipWhile(l => l.Trim().Length == 0).ToList();
@@ -101,6 +105,7 @@ public static class LessonContentParser
             var close = rest.FindIndex(1, l => l.Trim() == "```");
             if (close < 0) { throw Error(source, "The quick check's code block is never closed."); }
             code = RenderBlock(string.Join('\n', rest[..(close + 1)])).Trim();
+            codeLines = close - 1;
             rest = rest[(close + 1)..];
         }
 
@@ -122,6 +127,14 @@ public static class LessonContentParser
             {
                 why = Inline(line[4..]);
             }
+            else if (line.StartsWith("look:", StringComparison.Ordinal))
+            {
+                if (!int.TryParse(line[5..], CultureInfo.InvariantCulture, out var number) || number < 1 || number > codeLines)
+                {
+                    throw Error(source, $"'{line}' must be the number of a line in the check's code.");
+                }
+                look = number;
+            }
             else
             {
                 throw Error(source, $"Unexpected line in quick check: '{line}'. Checks must come last in a step.");
@@ -132,7 +145,7 @@ public static class LessonContentParser
         if (correct.Count != 1) { throw Error(source, "A quick check needs exactly one '+' (correct) option."); }
         if (hint is null || why is null) { throw Error(source, "A quick check needs 'hint:' and 'why:' lines."); }
 
-        return new QuickCheck(Inline(prompt), options, correct[0], hint, why, code);
+        return new QuickCheck(Inline(prompt), options, correct[0], hint, why, code, look);
     }
 
     /// <summary>Renders a Markdown block (paragraphs, code, tables) to HTML, with raw HTML escaped.</summary>

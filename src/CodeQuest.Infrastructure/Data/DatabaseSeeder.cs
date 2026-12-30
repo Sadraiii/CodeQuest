@@ -137,6 +137,23 @@ public static class DatabaseSeeder
             if (seed is not null) { track.AccentColor = seed.AccentColor; }
         }
 
+        // So are the region and lesson texts.
+        foreach (var track in existing)
+        {
+            var seed = seedTracks.FirstOrDefault(t => t.Slug == track.Slug);
+            if (seed is null) { continue; }
+
+            track.RegionLore = seed.RegionLore;
+            track.Tagline = seed.Tagline;
+            track.Description = seed.Description;
+
+            var summaries = seed.Lessons.ToDictionary(l => l.Slug, l => l.Summary);
+            foreach (var lesson in track.Lessons)
+            {
+                if (summaries.TryGetValue(lesson.Slug, out var summary)) { lesson.Summary = summary; }
+            }
+        }
+
         // Questions are app content, so existing databases get corrections too. The rows (and the review
         // cards that point at them) stay.
         var bank = QuestionBank.Create();
@@ -173,11 +190,15 @@ public static class DatabaseSeeder
         var questTitles = (await db.Quests.Select(q => q.Title).ToListAsync(ct)).ToHashSet();
         db.Quests.AddRange(GameContentSeed.CreateQuests().Where(q => !questTitles.Contains(q.Title)));
 
-        // Descriptions are app text, so existing databases get corrections too.
-        var described = GameContentSeed.CreateQuests().ToDictionary(q => q.Title, q => q.Description);
+        // Story and description texts are app content, so existing databases get corrections too. EF
+        // only writes the rows that differ.
+        var questTexts = GameContentSeed.CreateQuests().ToDictionary(q => q.Title);
         foreach (var quest in await db.Quests.ToListAsync(ct))
         {
-            if (described.TryGetValue(quest.Title, out var text)) { quest.Description = text; }
+            if (!questTexts.TryGetValue(quest.Title, out var seed)) { continue; }
+
+            quest.Description = seed.Description;
+            quest.Story = seed.Story;
         }
 
         var itemTexts = GameContentSeed.CreateItems().ToDictionary(i => i.Slug, i => i.Description);
@@ -190,6 +211,15 @@ public static class DatabaseSeeder
         foreach (var achievement in await db.Achievements.ToListAsync(ct))
         {
             if (achievementTexts.TryGetValue(achievement.Slug, out var text)) { achievement.Description = text; }
+        }
+
+        var bossTexts = GameContentSeed.CreateBosses().ToDictionary(b => b.Boss.Slug, b => b.Boss);
+        foreach (var boss in await db.Bosses.ToListAsync(ct))
+        {
+            if (!bossTexts.TryGetValue(boss.Slug, out var seed)) { continue; }
+
+            boss.Epithet = seed.Epithet;
+            boss.Lore = seed.Lore;
         }
 
         var itemSlugs = (await db.Items.Select(i => i.Slug).ToListAsync(ct)).ToHashSet();

@@ -1,11 +1,12 @@
-@* A region's poster landscape, filling whatever box it is given: the bottom always shows, the sky is cropped.
+@* A region above ground, with a little soil under it, filling whatever box it is given: the bottom always shows,
+   the sky is cropped.
    Give the box data-region (this component sets it on itself too) to use the region's colours around it. *@
-<svg class="landscape @Class" data-region="@Region" viewBox="0 0 1200 520" preserveAspectRatio="@($"{Align} slice")" aria-hidden="true" focusable="false">
+<svg class="landscape @Class" data-region="@Region" viewBox="0 0 1200 400" preserveAspectRatio="@($"{Align} slice")" aria-hidden="true" focusable="false">
     <use href="#land-@Region" width="1200" height="520" />
 </svg>
 
 @code {
-    /// <summary>The track slug: python, csharp, blazor or rest-apis.</summary>
+    /// <summary>The track slug: python, csharp, blazor, rest-apis, cybersecurity or machine-learning.</summary>
     [Parameter, EditorRequired] public string Region { get; set; } = "";
     [Parameter] public string? Class { get; set; }
 

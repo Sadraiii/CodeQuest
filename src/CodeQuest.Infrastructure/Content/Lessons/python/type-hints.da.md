@@ -48,6 +48,7 @@ else:
 + `ingen score`
 - `None`
 - En `TypeError`
+look: 2
 hint: Er `0` truthy?
 why: `0` er falsy, så `else`-grenen kører, selv om der er en score. `if score is not None:` ville udskrive `scorede 0`.
 

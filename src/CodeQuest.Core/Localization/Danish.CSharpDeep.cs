@@ -6,7 +6,7 @@ public static partial class Danish
     private static Dictionary<string, string> CSharpDeep => new()
     {
         ["The High Keep"] = "Det Høje Tårn",
-        ["The Citadel's upper floors, where types bend without breaking."] = "Citadellets øverste etager, hvor typer bøjer uden at knække.",
+        ["The Citadel's upper floor. It starts with interfaces."] = "Citadellets øverste etage. Den begynder med interfaces.",
         ["Interfaces & Polymorphism"] = "Interfaces og polymorfi",
         ["Dispatch through contracts, and know when override, hiding or no interface at all is right."] = "Kald gennem kontrakter, og vid, hvornår override, skjuling eller slet intet interface er det rigtige.",
         ["One member is overridden, the other only hidden. The variable is a Shape."] = "Det ene medlem er overskrevet, det andet kun skjult. Variablen er en Shape.",

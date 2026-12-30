@@ -1,42 +1,87 @@
-@* The landscape with every stop and the boss on its road. Drawn inside an <svg> by PathTrail. *@
-<use href="#land-@Region" width="1200" height="520" />
-@for (var i = 0; i < Lessons.Count; i++)
+@* The landscape, the soil under it and every room in the tunnel. Drawn inside an <svg> by PathTrail. *@
+<use href="#land-@Region" y="@TrailRoad.LandTop" width="1200" height="520" />
+<rect class="soil" x="-20" y="@(TrailRoad.Ground + 60)" width="1240" height="400" />
+<use href="#soil-@Region" y="@(TrailRoad.Ground - 20)" width="1200" height="400" />
+@if (Road.AheadPath is { } ahead)
 {
-    var item = Lessons[i];
-    var x = TrailRoad.X(i, Lessons.Count);
-    var css = $"stop stop-{TrailRoad.State(item)}";
-    @if (Links && (item.IsCompleted || item.IsNext))
+    <path class="tunnel tunnel-ahead" d="@ahead" />
+}
+<path class="tunnel" d="@Road.DugPath" />
+<path class="room" d="M598 506L590 440C590 340 640 286 716 284S846 342 842 440L834 506z" />
+@foreach (var stop in Road.Done)
+{
+    @Node(stop, "done", Links)
+}
+<g class="stop stop-current" role="@Role" aria-label="@(Links && Road.Here is { } h ? TrailRoad.Describe(h) : null)">
+    @{ var lint = Sprite.Find(Road.Here is null ? "lint-cheer" : "lint"); }
+    <use class="room-lint" href="#@lint.Symbol" x="@Formatting.Css(TrailRoad.RoomX - 90)" y="@Formatting.Css(TrailRoad.Floor - 186)" width="@Formatting.Css(186.0 * lint.Width / lint.Height)" height="186" />
+    @if (Road.Here is { } here)
     {
-        <a class="@css" href="/learn/@item.Lesson.TrackSlug/@item.Lesson.Slug" aria-label="@TrailRoad.Describe(item)"><TrailStop Item="item" HeroClass="HeroClass" X="x" /></a>
+        @Words(TrailRoad.RoomX, TrailRoad.Floor + 26, "stop-name here", $"{here.Lesson.Order}. {here.Lesson.Title}")
     }
-    else
-    {
-        <g class="@css" role="@(Links ? "img" : null)" aria-label="@(Links ? TrailRoad.Describe(item) : null)"><TrailStop Item="item" HeroClass="HeroClass" X="x" /></g>
-    }
+</g>
+@foreach (var stop in Road.Ahead)
+{
+    @Node(stop, "locked", false)
 }
 @if (Boss is { } boss)
 {
     var locked = boss.Status == BossStatus.Locked;
     var art = Sprite.Find(Sprite.ForBoss(boss.TrackSlug));
-    var width = 150.0 * art.Width / art.Height;
-    var left = Formatting.Css(TrailRoad.BossX - (width / 2));
-    var top = Formatting.Css(TrailRoad.Y(TrailRoad.BossX) - 138);
+    var width = Math.Min(154, 118.0 * art.Width / art.Height);
+    var height = width * art.Height / art.Width;
+    var name = locked ? T("Boss: {0}. Locked", boss.Name) : T("Boss: {0}", boss.Name);
+    RenderFragment den = @<text>
+        <path class="den" d="M1012 506L1006 446C1010 380 1050 354 1110 352S1206 384 1212 446V506z" />
+        <use class="den-boss" href="#@(locked ? art.Symbol.Replace("fig-", "eyes-") : art.Symbol)" x="@Formatting.Css(TrailRoad.DenX - (width / 2))" y="@Formatting.Css(TrailRoad.Floor - height)" width="@Formatting.Css(width)" height="@Formatting.Css(height)" />
+        @Words(TrailRoad.DenX, TrailRoad.Floor + 26, "stop-name", locked ? T("After lesson {0}", boss.UnlockAfterLessons) : boss.Name)
+    </text>;
     @if (Links && !locked)
     {
-        <a class="stop stop-boss" href="/bosses/@boss.Slug" aria-label="@T("Boss: {0}", boss.Name)"><title>@boss.Name</title><use href="#@art.Symbol" x="@left" y="@top" width="@Formatting.Css(width)" height="150" /></a>
+        <a class="stop stop-boss" href="/bosses/@boss.Slug" aria-label="@name"><title>@boss.Name</title>@den</a>
     }
     else
     {
-        <g class="stop stop-boss @(locked ? "locked" : null)" role="@(Links ? "img" : null)" aria-label="@(Links ? T("Boss: {0}. Locked", boss.Name) : null)"><use href="#@art.Symbol" x="@left" y="@top" width="@Formatting.Css(width)" height="150" /></g>
+        <g class="stop stop-boss @(locked ? "locked" : null)" role="@Role" aria-label="@(Links ? name : null)">@den</g>
     }
 }
 
 @code {
     [Parameter, EditorRequired] public string Region { get; set; } = "";
-    [Parameter, EditorRequired] public IReadOnlyList<LessonStatusView> Lessons { get; set; } = [];
+    [Parameter, EditorRequired] public TrailRoad Road { get; set; } = default!;
     [Parameter] public BossView? Boss { get; set; }
-    [Parameter] public HeroClass HeroClass { get; set; }
 
     /// <summary>False for the decorative close-up on phones.</summary>
     [Parameter] public bool Links { get; set; }
+
+    private string? Role => Links ? "img" : null;
+
+    private RenderFragment Node(TrailRoad.Spot stop, string state, bool link)
+    {
+        var lesson = stop.Lesson.Lesson;
+        RenderFragment room = @<text>
+            <ellipse class="bead" cx="@Formatting.Css(stop.X)" cy="@Formatting.Css(stop.Y)" rx="37" ry="30" />
+            @Words(stop.X, stop.Y + 9, "stop-number", Formatting.Number(lesson.Order))
+            @Title(stop, lesson.Title)
+        </text>;
+        if (!link)
+        {
+            return @<g class="stop stop-@state" role="@Role" aria-label="@(Links ? TrailRoad.Describe(stop.Lesson) : null)">@room</g>;
+        }
+        return @<a class="stop stop-@state" href="/learn/@lesson.TrackSlug/@lesson.Slug" aria-label="@TrailRoad.Describe(stop.Lesson)">@room</a>;
+    }
+
+    /// <summary>A name in one line, or two when it is long, growing away from the room.</summary>
+    private static MarkupString Title(TrailRoad.Spot stop, string title)
+    {
+        var middle = title.Length <= 15 ? -1 : Enumerable.Range(0, title.Length).Where(i => title[i] == ' ')
+            .OrderBy(i => Math.Abs(i - (title.Length / 2))).DefaultIfEmpty(-1).First();
+        if (middle < 0) { return Words(stop.X, stop.NameY, "stop-name", title); }
+        var top = stop.NameY > stop.Y ? stop.NameY : stop.NameY - 17;
+        return new(Words(stop.X, top, "stop-name", title[..middle]).Value + Words(stop.X, top + 17, "stop-name", title[(middle + 1)..]).Value);
+    }
+
+    /// <summary>An SVG text. &lt;text&gt; means something else in Razor, so it goes in as markup.</summary>
+    private static MarkupString Words(double x, double y, string css, string words) =>
+        new($"<text class=\"{css}\" x=\"{Formatting.Css(x)}\" y=\"{Formatting.Css(y)}\" text-anchor=\"middle\">{System.Net.WebUtility.HtmlEncode(words)}</text>");
 }

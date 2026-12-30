@@ -1,12 +1,18 @@
-@* A region's lessons as stops on the road through its landscape. Cleared stops are painted, the hero stands at the
-   next one, and the boss waits at the end. Drawn twice: the whole road on wide screens, and a close-up around the
-   hero on phones (decorative there, since the Learn page lists the same lessons). *@
-<div class="trail" data-region="@Region">
-    <svg class="landscape trail-wide" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="group" aria-label="@T("The road through the region")">
-        <TrailScene Region="@Region" Lessons="Shown" Boss="ShownBoss" HeroClass="HeroClass" Links="true" />
+@* A region's lessons as rooms in the tunnel under it. Finished ones are lit, Lint waits in the next one, and the boss
+   sits in the dark at the end. Drawn twice: the whole tunnel on wide screens, and a close-up of Lint's room on phones
+   (decorative there, since the Learn page lists the same lessons). *@
+@{
+    var (region, deeper) = MapAreas.Split(Region, Lessons, l => l.Lesson.Slug);
+    var down = TrailRoad.OnDeeper(region, deeper);
+    var boss = down ? null : Boss; // the boss stands at the end of the region's own tunnel
+    var road = new TrailRoad(down ? deeper : region, boss is not null);
+}
+<div class="trail @(down ? "deep" : null)" data-region="@Region">
+    <svg class="landscape trail-wide" viewBox="0 0 @TrailRoad.Width @TrailRoad.Height" preserveAspectRatio="xMidYMax slice" role="group" aria-label="@T("The tunnel under the region")">
+        <TrailScene Region="@Region" Road="road" Boss="boss" Links="true" />
     </svg>
-    <svg class="landscape trail-near" viewBox="@NearView" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <TrailScene Region="@Region" Lessons="Shown" Boss="ShownBoss" HeroClass="HeroClass" />
+    <svg class="landscape trail-near" viewBox="495 66 440 474" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <TrailScene Region="@Region" Road="road" Boss="boss" />
     </svg>
 </div>
 
@@ -14,37 +20,4 @@
     [Parameter, EditorRequired] public string Region { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<LessonStatusView> Lessons { get; set; } = [];
     [Parameter] public BossView? Boss { get; set; }
-    [Parameter] public HeroClass HeroClass { get; set; }
-
-    /// <summary>One map's lessons at a time: the deeper map takes over once the hero is on it.</summary>
-    private IReadOnlyList<LessonStatusView> Shown
-    {
-        get
-        {
-            var (region, deeper) = MapAreas.Split(Region, Lessons, l => l.Lesson.Slug);
-            return OnDeeper(region, deeper) ? deeper : region;
-        }
-    }
-
-    // The boss stands at the end of the region's own road.
-    private BossView? ShownBoss
-    {
-        get
-        {
-            var (region, deeper) = MapAreas.Split(Region, Lessons, l => l.Lesson.Slug);
-            return OnDeeper(region, deeper) ? null : Boss;
-        }
-    }
-
-    private static bool OnDeeper(IReadOnlyList<LessonStatusView> region, IReadOnlyList<LessonStatusView> deeper) =>
-        deeper.Count > 0 && region.All(l => l.IsCompleted);
-
-    private string NearView
-    {
-        get
-        {
-            var x = Math.Clamp(TrailRoad.X(TrailRoad.Current(Shown), Shown.Count) - 190, 0, 780);
-            return $"{Formatting.Css(x)} 160 420 360";
-        }
-    }
 }

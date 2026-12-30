@@ -30,6 +30,7 @@ print(b.hp)
 + `100`
 - `0`
 - En fejl
+look: 2
 hint: Ændrer det `b`, at `a` bliver ramt?
 why: Hver instans har sine egne attributter. Kun `a.hp` faldt til 50. `b.hp` er stadig standardværdien, 100.
 

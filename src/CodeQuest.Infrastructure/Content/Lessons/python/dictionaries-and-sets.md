@@ -23,6 +23,7 @@ prices["axe"] = 45
 + `40`
 - `45`
 - A `KeyError`
+look: 2
 hint: Assigning to an existing key replaces its value.
 why: `"bow"` was already a key, so `prices["bow"] = 40` overwrote 35 with 40.
 

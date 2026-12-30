@@ -39,7 +39,7 @@ public partial class DanishTextTests
     /// <summary>These components keep their labels in a list and call <c>T(label)</c>, which the test above can't see.</summary>
     [Theory]
     [InlineData("Layout/NavMenu.razor")]
-    [InlineData("Shared/HeroTabs.razor")]
+    [InlineData("Layout/SectionTabs.razor")]
     [InlineData("Shared/ThemePicker.razor")]
     public void Every_label_kept_in_a_list_has_a_Danish_entry(string component)
     {
@@ -128,10 +128,10 @@ public partial class DanishTextTests
     }
 
     [Fact]
-    public void The_Sage_speaks_Danish()
+    public void Lint_speaks_Danish()
     {
         using var danish = new UseLanguage("da");
-        Assert.StartsWith("Hvad skal dit program udskrive", Sage.Diagnose(null, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.StartsWith("Hvad skal dit program udskrive", Lint.Diagnose(null, CodeLanguage.Python), StringComparison.Ordinal);
     }
 
     /// <summary>

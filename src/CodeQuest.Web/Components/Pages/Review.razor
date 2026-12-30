@@ -5,8 +5,10 @@
 
 <PageTitle>@T("Review") · CodeQuest</PageTitle>
 
-<PageHeader Title="@T("Review")"
-            Subtitle="@T("Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp.")" />
+<header class="review-head">
+    <h1 tabindex="-1">@T("Review")</h1>
+    <p class="muted">@T("Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow.")</p>
+</header>
 
 @if (session is null)
 {
@@ -21,17 +23,17 @@ else
                 <header class="review-scene">
                     <div class="review-scene-text">
                         <p>@card.TrackName</p>
-                        <h2 id="review-title">@card.LessonTitle</h2>
+                        <h2 id="review-title" tabindex="-1" @ref="heading">@card.LessonTitle</h2>
                         <p>@T("Card {0} of {1}", position + 1, session.Due.Count)</p>
                     </div>
-                    <Sprite Name="sage" Height="138" />
+                    <Sprite Name="@(solved ? "lint-cheer" : result is { Correct: false } ? "lint-think" : "lint")" Height="150" />
                 </header>
                 <ProgressBar Value="@((double)position / session.Due.Count)" Label="@T("Review progress")" Class="thin" />
 
                 <p class="question-prompt">@card.Question.Prompt</p>
                 @if (card.Question.Code is { } snippet)
                 {
-                    <pre class="code-block"><code>@snippet</code></pre>
+                    <pre class="code-block ink"><code>@snippet</code></pre>
                 }
 
                 <div class="options" role="group" aria-label="@T("Answers")">
@@ -41,6 +43,7 @@ else
                         <button class="option @OptionState(index)" disabled="@(busy || solved)" @onclick="() => AnswerAsync(index)">
                             <span class="option-key">@((char)('A' + index))</span>
                             <span>@card.Question.Options[index]</span>
+                                <OptionMark State="@OptionState(index)" />
                         </button>
                     }
                 </div>
@@ -83,22 +86,21 @@ else
             }
             else
             {
-                <div class="review-done" data-region="@HomeRegion">
-                    <Landscape Region="@HomeRegion" />
+                <div class="review-done">
                     <div class="review-done-text">
                         @if (reviewed > 0)
                         {
-                            <h2 id="review-title">@T("Training complete")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("Training complete")</h2>
                             <p>@T(reviewed == 1 ? "You reviewed {0} card and got {1} right first time." : "You reviewed {0} cards and got {1} right first time.", reviewed, correct)</p>
                         }
                         else if (session.TotalCards == 0)
                         {
-                            <h2 id="review-title">@T("No cards yet")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("No cards yet")</h2>
                             <p>@T("Clear a lesson and its trial question becomes your first card.")</p>
                         }
                         else
                         {
-                            <h2 id="review-title">@T("All caught up")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("All caught up")</h2>
                             <p>@T("Nothing is due today.")</p>
                         }
                         @if (session.NextDueOn is { } nextDue)
@@ -107,10 +109,7 @@ else
                         }
                         <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
                     </div>
-                    <div class="review-done-figures">
-                        <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="190" />
-                        <Sprite Name="sage" Height="150" />
-                    </div>
+                    <Sprite Name="@(reviewed > 0 ? "lint-cheer" : "lint-rest")" Height="140" />
                 </div>
             }
         </section>
@@ -186,6 +185,19 @@ else
         }
     }
 
+    private ElementReference heading;
+    private bool moved;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A new card or the end: start at its top.
+        if (moved)
+        {
+            moved = false;
+            await heading.FocusAsync();
+        }
+    }
+
     private async Task Next()
     {
         if (!solved) { return; }
@@ -195,6 +207,7 @@ else
         wrong.Clear();
         solved = false;
         firstTry = false;
+        moved = true;
 
         if (session is not null && position < session.Due.Count)
         {
@@ -206,10 +219,6 @@ else
             session = await Learning.GetReviewAsync();
         }
     }
-
-    /// <summary>The region behind the resting hero: the one their class comes from.</summary>
-    private string HomeRegion =>
-        Player.Hero is { Class: not HeroClass.None } hero ? HeroClasses.Get(hero.Class).HomeTrackSlug : "python";
 
     private string? OptionState(int index) =>
         solved && result?.CorrectIndex == index ? "correct"

@@ -30,6 +30,7 @@ print(b.hp)
 + `100`
 - `0`
 - An error
+look: 2
 hint: Does hitting `a` change `b`?
 why: Each instance has its own attributes. Only `a.hp` dropped to 50. `b.hp` is still the default, 100.
 

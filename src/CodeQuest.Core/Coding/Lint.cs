@@ -3,11 +3,11 @@ using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Core.Coding;
 
-/// <summary>What the Sage says, and which rung of the ladder it came from.</summary>
+/// <summary>What Lint says, and which rung of the ladder it came from.</summary>
 /// <param name="Text">Plain text; spans in backticks are code.</param>
-public sealed record SageAdvice(SageRung Rung, string Text);
+public sealed record LintAdvice(LintRung Rung, string Text);
 
-public enum SageRung
+public enum LintRung
 {
     /// <summary>A question about what the last submission actually did.</summary>
     Diagnosis = 1,
@@ -20,11 +20,11 @@ public enum SageRung
 }
 
 /// <summary>
-/// The Sage reads the learner's last submission and answers with a question that points at the
+/// Lint reads the learner's last submission and answers with a question that points at the
 /// problem, never the fix: which line differs, what an error means, which input might break the code.
 /// It runs entirely on the learner's own results, so it needs no AI service and works offline.
 /// </summary>
-public static class Sage
+public static class Lint
 {
     private static readonly string[] PythonErrors =
         ["NameError", "TypeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "IndentationError", "SyntaxError", "EOFError", "AttributeError"];
@@ -191,7 +191,7 @@ public static class Sage
         {
             if (want[i] != got[i])
             {
-                return T("In test {0}, line {1} should be `{2}`, but yours is `{3}`. Which part of your code makes that line, and what does it do with this input?", number, i + 1, want[i], got[i]);
+                return T("In test {0}, line {1} should be `{2}`, but yours is `{3}`. Which part of your code makes that line?", number, i + 1, want[i], got[i]);
             }
         }
 

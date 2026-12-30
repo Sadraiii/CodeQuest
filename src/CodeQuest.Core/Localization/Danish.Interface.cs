@@ -85,7 +85,7 @@ public static partial class Danish
 
         // Achievements
         ["Achievements"] = "Bedrifter",
-        ["Every achievement marks a real milestone in your learning, and pays out XP and gold the moment it unlocks."] = "Hver bedrift markerer en rigtig milepæl i din læring og giver XP og guld, så snart den låses op.",
+        ["Achievements pay out as soon as they unlock."] = "Du får belønningen, så snart du låser en bedrift op.",
         ["Polishing the trophies…"] = "Pudser trofæerne…",
         ["<strong>{0}</strong> of {1} unlocked"] = "<strong>{0}</strong> af {1} låst op",
         ["Unlocked {0}"] = "Låst op {0}",
@@ -93,7 +93,7 @@ public static partial class Danish
 
         // Armory
         ["Armory"] = "Rustkammer",
-        ["Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning."] = "Udstyr er kun til pynt, og forsyninger beskytter kun din streak. Intet her gør lektionerne lettere, så XP får du kun ved at lære.",
+        ["Gear changes how you look. Supplies protect your streak. Nothing here makes a lesson easier."] = "Udstyr ændrer dit udseende. Forsyninger beskytter din streak. Intet her gør en lektion lettere.",
         ["{0} gold"] = "{0} guld",
         ["{0} gem"] = "{0} ædelsten",
         ["{0} gems"] = "{0} ædelsten",
@@ -104,7 +104,7 @@ public static partial class Danish
         ["Titles"] = "Titler",
         ["Emblem frames"] = "Rammer til emblemet",
         ["Equipped"] = "I brug",
-        ["Unequip"] = "Tag af",
+        ["Unequip"] = "Fjern",
         ["Equip"] = "Brug",
         ["Dropped by {0}"] = "Fås ved at besejre {0}",
 
@@ -129,7 +129,7 @@ public static partial class Danish
         ["You won with {0} hearts to spare."] = "Du vandt med {0} hjerter i behold.",
         ["Visit the Armory"] = "Besøg rustkammeret",
         ["Defeated"] = "Nederlag",
-        ["You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice."] = "Du ramte {0} af {1} gange. Læs forklaringerne igen, og prøv så på ny. Hvert forsøg er øvelse.",
+        ["You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice."] = "Du fik {0} af {1} træffere ind. Læs forklaringerne igen, og prøv på ny. Hvert forsøg er øvelse.",
         ["Fight again"] = "Kæmp igen",
         ["Train first"] = "Træn først",
         ["Loot: {0} ({1})"] = "Bytte: {0} ({1})",
@@ -197,13 +197,12 @@ public static partial class Danish
         ["Output"] = "Output",
         ["Plus {0} hidden test, so make it work for any input."] = "Plus {0} skjult test, så få det til at virke for alle input.",
         ["Plus {0} hidden tests, so make it work for any input."] = "Plus {0} skjulte tests, så få det til at virke for alle input.",
-        ["The Sage"] = "Vismanden",
-        ["Ask the Sage"] = "Spørg Vismanden",
+        ["Ask Lint"] = "Spørg Lint",
         ["How much help so far"] = "Hjælp indtil nu",
         ["Look closer"] = "Se nærmere",
         ["Hints {0}/{1}"] = "Hints {0}/{1}",
         ["Solution"] = "Løsning",
-        ["Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP."] = "Sidder du fast? Vismanden læser dit seneste forsøg og svarer med et spørgsmål, der peger på problemet. Det er gratis at spørge og koster aldrig XP.",
+        ["Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP."] = "Sidder du fast? Lint læser dit seneste forsøg og stiller et spørgsmål om det, der gik galt. Det er gratis at spørge og koster aldrig XP.",
         ["Hint"] = "Hint",
         ["Change your code and Submit or Run again, then ask"] = "Ret din kode, tryk på Aflever eller Kør igen, og spørg så",
         ["Where do I start?"] = "Hvor skal jeg begynde?",
@@ -259,7 +258,7 @@ public static partial class Danish
         // League
         ["League"] = "Liga",
         ["Weekly league"] = "Ugens liga",
-        ["Race your own past. Every point of XP you earn this week counts, and the league resets on Monday."] = "Kæmp mod dig selv. Hvert XP-point, du optjener i denne uge, tæller, og ligaen starter forfra på mandag.",
+        ["You race your own earlier weeks. All XP from this week counts, and Monday starts again."] = "Du kæmper mod dine egne tidligere uger. Al XP fra denne uge tæller, og mandag starter forfra.",
         ["Gathering the league…"] = "Samler ligaen…",
         ["{0} day left"] = "{0} dag tilbage",
         ["{0} days left"] = "{0} dage tilbage",
@@ -269,7 +268,7 @@ public static partial class Danish
         ["Sapphire"] = "Safir",
         ["Diamond"] = "Diamant",
         ["{0} XP to {1}"] = "{0} XP til {1}",
-        ["The top tier. Keep the flame lit."] = "Den øverste liga. Hold ilden ved lige.",
+        ["This is the top tier."] = "Det her er den øverste liga.",
         ["Standings"] = "Stilling",
         ["#{0} of {1}"] = "Nr. {0} af {1}",
         ["Your past weeks join the table as ghosts once you have one. Next week, try to beat this one."] = "Dine tidligere uger kommer med i tabellen som spøgelser, når du har nogen. Prøv at slå denne uges resultat i næste uge.",
@@ -277,7 +276,6 @@ public static partial class Danish
 
         // Lessons
         ["Learn"] = "Lær",
-        ["Each region of the world teaches one technology. Each lesson walks you through the idea in short steps with quick checks, then ends in a trial: pass it to earn XP and gold and unlock the next lesson."] = "Hver region i verdenen lærer dig én teknologi. Hver lektion gennemgår emnet i korte trin med små tjek undervejs og slutter med en prøve. Består du den, får du XP og guld, og den næste lektion låses op.",
         ["Loading tracks…"] = "Henter forløbene…",
         ["Up next"] = "Næste",
         ["Cleared"] = "Gennemført",
@@ -305,7 +303,7 @@ public static partial class Danish
         ["Right first time: full XP and a gold bonus"] = "Rigtigt i første forsøg: fuld XP og guldbonus",
         ["A wrong answer gives you a hint"] = "Et forkert svar giver dig et hint",
         ["After {0} misses the answer is revealed, for half XP"] = "Efter {0} forkerte svar vises det rigtige, og du får halv XP",
-        ["This lesson is sealed. Clear the earlier lessons in {0} first."] = "Denne lektion er forseglet. Gennemfør først de tidligere lektioner i {0}.",
+        ["This lesson is locked. Clear the earlier lessons in {0} first."] = "Denne lektion er låst. Gennemfør først de tidligere lektioner i {0}.",
         ["Back to the region"] = "Tilbage til regionen",
         ["Back"] = "Tilbage",
         ["Write the code"] = "Skriv koden",
@@ -335,15 +333,11 @@ public static partial class Danish
         ["Request ID:"] = "Request-id:",
         ["Not found"] = "Ikke fundet",
         ["This path isn't on the map"] = "Den vej findes ikke på kortet",
-        ["The page you were looking for doesn't exist. Head back to base and pick another quest."] = "Siden, du ledte efter, findes ikke. Gå tilbage til basen, og vælg en anden mission.",
+        ["That page doesn't exist. Go back to the dashboard."] = "Den side findes ikke. Gå tilbage til forsiden.",
         ["Back to dashboard"] = "Tilbage til forsiden",
 
         // Projects
         ["Projects"] = "Projekter",
-        ["Guided projects for every track"] = "Guidede projekter til hvert forløb",
-        ["Progressive projects per technology, from CLI tools to full apps"] = "Projekter i stigende sværhedsgrad for hver teknologi, fra kommandolinjeværktøjer til hele apps",
-        ["Cross-track builds, such as a Blazor front end talking to your own REST API"] = "Projekter på tværs af forløb, for eksempel en Blazor-frontend, der taler med dit eget REST API",
-        ["Milestones with checks, and XP for every step"] = "Milepæle med tjek og XP for hvert trin",
 
         // Quests
         ["Unrolling the quest log…"] = "Ruller missionsloggen ud…",
@@ -355,7 +349,7 @@ public static partial class Danish
         ["Boss hunts"] = "Bossjagter",
 
         // Spaced review
-        ["Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp."] = "Hver lektion, du gennemfører, bliver til et kort. Svarer du rigtigt, kommer det igen senere, og svarer du forkert, kommer det igen i morgen. Et par minutter her holder gamle lektioner friske.",
+        ["Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow."] = "Hver lektion, du gennemfører, bliver til et kort. Svarer du rigtigt, kommer det igen senere, og svarer du forkert, kommer det igen i morgen.",
         ["Setting up the training dummies…"] = "Stiller træningsdukkerne op…",
         ["Card {0} of {1}"] = "Kort {0} af {1}",
         ["Review progress"] = "Fremskridt i repetitionen",
@@ -398,10 +392,11 @@ public static partial class Danish
         ["Pick a name and a class. Your class gets +10% XP in its home region, but you can learn everything, and you can change class later in Settings."] = "Vælg et navn og en klasse. Din klasse får +10 % XP i sin hjemregion, men du kan lære det hele, og du kan skifte klasse senere under Indstillinger.",
         ["e.g. Ada"] = "f.eks. Ada",
         ["Choose your class"] = "Vælg din klasse",
+        ["I'm Lint. I eat bugs. You write the code, and when it breaks I point at the line."] = "Jeg hedder Lint. Jeg spiser bugs. Du skriver koden, og når den går i stykker, peger jeg på linjen.",
         ["Begin the adventure"] = "Begynd eventyret",
 
         // Skill trees
-        ["Every lesson is a stop on the road through a region. Clear its trial to light it up, and face the region's boss at the end."] = "Hver lektion er et punkt på vejen gennem en region. Bestå prøven for at tænde det, og mød regionens boss til sidst.",
+        ["One room per lesson. Pass its trial to light it. The boss is at the far end."] = "Ét rum pr. lektion. Bestå prøven for at tænde lys i det. Bossen er for enden.",
         ["Loading skill trees…"] = "Henter landkortet…",
         ["defeated"] = "besejret",
         ["ready to fight"] = "klar til kamp",
@@ -419,14 +414,14 @@ public static partial class Danish
         ["A streak freeze covered the day you missed. {0} left."] = "En streak-beskyttelse dækkede den dag, du missede. {0} tilbage.",
         ["Level {0}!"] = "Niveau {0}!",
         ["{0}-day streak"] = "Streak på {0} dage",
-        ["Your flame burns brighter."] = "Din flamme brænder klarere.",
+        ["See you tomorrow."] = "Vi ses i morgen.",
         ["New title: {0}"] = "Ny titel: {0}",
         ["New frame: {0}"] = "Ny ramme: {0}",
         ["{0} · find it in the Armory"] = "{0} · find den i rustkammeret",
         ["+{0} gold"] = "+{0} guld",
         ["+{0} gem"] = "+{0} ædelsten",
         ["+{0} gems"] = "+{0} ædelsten",
-        ["Your power grows."] = "Din styrke vokser.",
+        ["Same rank, bigger number."] = "Samme rang, større tal.",
         ["You are now an {0}."] = "Du er nu {0}.",
         ["You are now a {0}."] = "Du er nu {0}.",
 
@@ -471,7 +466,7 @@ public static partial class Danish
         ["{0} path · Lesson {1} of {2}"] = "{0}-forløbet · Lektion {1} af {2}",
         ["+{0} XP · about {1} min"] = "+{0} XP · ca. {1} min.",
         ["Every lesson cleared"] = "Alle lektioner er gennemført",
-        ["Legendary! Sharpen your skills in the Forge or take on a boss while new regions are mapped."] = "Legendarisk! Skærp dine evner i smedjen, eller udfordr en boss, mens nye regioner bliver kortlagt.",
+        ["You've cleared every lesson. The Forge and the bosses are still open."] = "Du har gennemført alle lektioner. Smedjen og bosserne er stadig åbne.",
         ["Today's quests"] = "Dagens missioner",
         ["{0} of {1} done"] = "{0} af {1} klaret",
         ["1 card is ready for review"] = "1 kort er klar til repetition",
@@ -486,15 +481,19 @@ public static partial class Danish
         ["Open the map"] = "Åbn kortet",
         ["{0} of {1} lessons cleared"] = "{0} af {1} lektioner gennemført",
         ["Adventure log"] = "Eventyrlog",
-        ["Empty for now. Clear your first trial to start writing it."] = "Tom indtil videre. Bestå din første prøve for at begynde på den.",
+        ["Empty. Clear a trial and it shows up here."] = "Tom. Bestå en prøve, så dukker den op her.",
         ["Chapter chests"] = "Kapitelkister",
         ["{0} gold and {1} gems in each"] = "{0} guld og {1} ædelsten i hver",
         ["{0} · Chapter {1}"] = "{0} · Kapitel {1}",
         ["Open"] = "Åbn",
         ["Opened"] = "Åbnet",
 
-        // The road through a region
-        ["The road through the region"] = "Vejen gennem regionen",
+        // The tunnel under a region
+        ["The tunnel under the region"] = "Tunnelen under regionen",
+        ["Right answer"] = "Rigtigt svar",
+        ["Wrong answer"] = "Forkert svar",
+        ["After lesson {0}"] = "Efter lektion {0}",
+        ["Look at line {0}."] = "Se på linje {0}.",
         ["Lesson {0}: {1}. Cleared"] = "Lektion {0}: {1}. Gennemført",
         ["Lesson {0}: {1}. You are here"] = "Lektion {0}: {1}. Du er her",
         ["Lesson {0}: {1}. Locked"] = "Lektion {0}: {1}. Låst",

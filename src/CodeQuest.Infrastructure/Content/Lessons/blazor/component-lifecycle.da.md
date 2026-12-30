@@ -59,6 +59,7 @@ Den typiske fejl er at skrive `@quests.Count` uden at tjekke for `null`. Det kas
 + `-1`
 - `0`
 - Den kaster en exception
+look: 1
 hint: Blazor doesn't wait for the task before the first render. What is `quests` then?
 why: The component renders as soon as the incomplete task is returned. `quests` is still `null`, so the fallback `-1` is shown, and the count replaces it when the task completes.
 

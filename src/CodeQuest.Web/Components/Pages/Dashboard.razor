@@ -22,7 +22,7 @@ else
         <div class="poster-text">
             @if (snapshot.RecommendedNext is { } next)
             {
-                <p class="eyebrow">@(path is null ? T("{0} path · Lesson {1}", next.TrackName, next.Order) : T("{0} path · Lesson {1} of {2}", next.TrackName, next.Order, path.Lessons.Count))</p>
+                <p class="eyebrow">@(path is null ? T("{0} path · Lesson {1}", next.TrackName, next.Order) : T("{0} path · Lesson {1} of {2}", next.TrackName, next.Order, LessonCount(path, next.Slug)))</p>
                 <h1 id="next-title" tabindex="-1">@next.Title</h1>
                 <p>@next.Summary</p>
                 <div class="poster-actions">
@@ -33,12 +33,12 @@ else
             else
             {
                 <h1 id="next-title" tabindex="-1">@T("Every lesson cleared")</h1>
-                <p>@T("Legendary! Sharpen your skills in the Forge or take on a boss while new regions are mapped.")</p>
+                <p>@T("You've cleared every lesson. The Forge and the bosses are still open.")</p>
             }
         </div>
         @if (path is not null)
         {
-            <PathTrail Region="@path.Progress.Slug" Lessons="path.Lessons" Boss="trackBoss" HeroClass="hero.Class" />
+            <PathTrail Region="@path.Progress.Slug" Lessons="path.Lessons" Boss="trackBoss" />
         }
     </section>
 
@@ -102,13 +102,11 @@ else
                     <li data-region="@track.Slug">
                         <a class="postcard" href="/learn#@track.Slug">
                             <div class="postcard-art"><Landscape Region="@track.Slug" /></div>
-                            <div>
-                                <span class="postcard-title"><strong>@track.Name</strong> <span class="path-pct">@T("{0}%", track.Percent)</span></span>
-                                <span class="muted">@track.Region</span>
-                            </div>
+                            <span class="postcard-title"><strong>@track.Name</strong> <span class="muted">@track.Region</span></span>
                             <span class="beads" role="img" aria-label="@T("{0} of {1} lessons cleared", track.LessonsCompleted, track.LessonCount)">
                                 @for (var i = 0; i < track.LessonCount; i++) { <i class="@(i < track.LessonsCompleted ? "on" : null)"></i> }
                             </span>
+                            <span class="path-pct">@T("{0}%", track.Percent)</span>
                         </a>
                     </li>
                 }
@@ -119,7 +117,7 @@ else
             <header class="section-head"><h2 id="recent-title">@T("Adventure log")</h2></header>
             @if (snapshot.RecentLessons.Count == 0)
             {
-                <p class="muted">@T("Empty for now. Clear your first trial to start writing it.")</p>
+                <p class="muted">@T("Empty. Clear a trial and it shows up here.")</p>
             }
             else
             {
@@ -172,6 +170,13 @@ else
 }
 
 @code {
+    /// <summary>The region's own lessons, or all of them once the learner is on the deeper map.</summary>
+    private static int LessonCount(TrackDetail track, string next)
+    {
+        var (region, _) = MapAreas.Split(track.Progress.Slug, track.Lessons, l => l.Lesson.Slug);
+        return region.Any(l => l.Lesson.Slug == next) ? region.Count : track.Lessons.Count;
+    }
+
     private DashboardSnapshot? snapshot;
     private TrackDetail? currentTrack;
     private BossView? trackBoss;

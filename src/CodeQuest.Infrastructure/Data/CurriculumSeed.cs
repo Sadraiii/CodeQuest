@@ -11,7 +11,7 @@ internal static class CurriculumSeed
 {
     public static IReadOnlyList<Track> CreateTracks() =>
     [
-        Track(1, "python", "Python", "var(--python)", "python", "Serpent Woods", "An ancient forest where every path is indented just so.",
+        Track(1, "python", "Python", "var(--python)", "python", "Serpent Woods", "A forest where every path is indented four spaces.",
             "From your first print() to idiomatic, tested Python.",
             "Learn Python by writing real code: values and control flow first, then functions, data structures, errors, classes and testing.",
             ("hello-python", "Hello, Python", "Run your first program and learn how Python reads your code.", Difficulty.Beginner),
@@ -27,7 +27,7 @@ internal static class CurriculumSeed
             ("classes", "Classes & Objects", "Model things with classes, methods and dataclasses.", Difficulty.Intermediate),
             ("testing-with-pytest", "Testing with pytest", "Prove your code works with small, fast tests.", Difficulty.Advanced)),
 
-        Track(2, "csharp", "C#", "var(--csharp)", "csharp", "Sharp Citadel", "A fortress of strong types, guarded by the compiler itself.",
+        Track(2, "csharp", "C#", "var(--csharp)", "csharp", "Sharp Citadel", "A citadel where the compiler checks everyone at the door.",
             "Modern C# on .NET, from types to async and LINQ.",
             "Write modern C#: types and control flow, classes and records, collections and LINQ, generics, async/await, dependency injection and testing.",
             ("hello-csharp", "Hello, C#", "Top-level statements, Console output and how a .NET program runs.", Difficulty.Beginner),
@@ -41,7 +41,7 @@ internal static class CurriculumSeed
             ("async-await", "Async & Await", "Do I/O without blocking using Task, async and await.", Difficulty.Advanced),
             ("dependency-injection", "Dependency Injection", "Wire services together with Microsoft.Extensions.DependencyInjection.", Difficulty.Advanced)),
 
-        Track(3, "blazor", "Blazor", "var(--blazor)", "blazor", "Ember Forge", "Smiths here hammer components into living interfaces.",
+        Track(3, "blazor", "Blazor", "var(--blazor)", "blazor", "Ember Forge", "A forge where pages are made one component at a time.",
             "Build interactive web UI with C# and Razor components.",
             "Build web apps with Blazor: components, data binding, forms and validation, routing, dependency injection, state, render modes and JS interop.",
             ("first-component", "Your First Component", "Razor syntax, parameters and rendering a component.", Difficulty.Beginner),
@@ -63,7 +63,7 @@ internal static class CurriculumSeed
             ("jwt-auth", "Authentication with JWT", "Protect endpoints with bearer tokens.", Difficulty.Advanced),
             ("pagination-and-versioning", "Pagination & Versioning", "Return large collections in pages and evolve an API safely.", Difficulty.Advanced)),
 
-        Track(5, "cybersecurity", "Cybersecurity", "var(--cybersecurity)", "shield", "Lantern Keep", "Every gate here is checked twice, and every stranger once more.",
+        Track(5, "cybersecurity", "Cybersecurity", "var(--cybersecurity)", "shield", "Lantern Keep", "Nothing a client sends gets in here unchecked.",
             "Find, prove, fix and report security flaws, with permission.",
             "Go from web requests and networking to web security, a testing method, infrastructure and a written, authorized assessment. All attack practice stays on your own machines.",
             ("never-trust-the-client", "Never Trust the Client", "A server can't control what a client sends, so it has to check.", Difficulty.Beginner),
@@ -79,7 +79,7 @@ internal static class CurriculumSeed
             ("hardening-and-privilege", "Hardening & Privilege", "Shrink what an attacker can reach and what they can become.", Difficulty.Advanced),
             ("identity-and-networks", "Identity & Network Defence", "Active Directory, segmentation, cloud basics and logs.", Difficulty.Advanced),
             ("authorized-assessment", "The Authorized Assessment", "Permission, scope, risk rating, reporting and retesting.", Difficulty.Advanced)),
-        Track(6, "machine-learning", "Machine Learning", "var(--machine-learning)", "sparkles", "Oracle Observatory", "Star-readers here learn from what they have seen, then dare to predict.",
+        Track(6, "machine-learning", "Machine Learning", "var(--machine-learning)", "sparkles", "Oracle Observatory", "Fit a line to the stars you've seen, then guess the next one.",
             "Teach programs to learn from data, from first principles in Python.",
             "Understand how machines learn: data and splits, nearest neighbours, regression, gradient descent, classification, evaluation, trees, clustering and neural networks, written from scratch in Python and compared with scikit-learn.",
             ("what-is-machine-learning", "What Is Machine Learning?", "Features, labels, and learning a rule from examples.", Difficulty.Beginner),

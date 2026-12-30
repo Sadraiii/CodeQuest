@@ -1,0 +1,12 @@
+@* Says in a sign and in words whether a chosen answer was right, so colour isn't the only clue. *@
+@if (State is "correct" or "wrong")
+{
+    <span class="option-mark">
+        <Icon Name="@(State == "correct" ? "check" : "close")" Size="20" />
+        <span class="visually-hidden">@(State == "correct" ? T("Right answer") : T("Wrong answer"))</span>
+    </span>
+}
+
+@code {
+    [Parameter] public string? State { get; set; }
+}

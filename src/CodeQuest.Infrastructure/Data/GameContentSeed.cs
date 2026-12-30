@@ -7,33 +7,33 @@ internal static class GameContentSeed
 {
     public static IReadOnlyList<Quest> CreateQuests() =>
     [
-        new() { Title = "Warm-up", Description = "Clear 1 lesson today.", Story = "Every hero's day starts with a stretch.", Kind = QuestKind.Daily, Metric = QuestMetric.LessonsCompleted, Target = 1, XpReward = 20, GoldReward = 10, Icon = "bolt" },
-        new() { Title = "Double down", Description = "Clear 2 lessons today.", Story = "The guild master wants to see real effort.", Kind = QuestKind.Daily, Metric = QuestMetric.LessonsCompleted, Target = 2, XpReward = 40, GoldReward = 20, Icon = "layers" },
-        new() { Title = "XP hunter", Description = "Earn 100 XP today.", Story = "Bring back a full pouch of experience.", Kind = QuestKind.Daily, Metric = QuestMetric.XpEarned, Target = 100, XpReward = 30, GoldReward = 15, Icon = "star" },
-        new() { Title = "Sharpen the blade", Description = "Review 3 cards today.", Story = "Old lessons go dull if you never touch them.", Kind = QuestKind.Daily, Metric = QuestMetric.CardsReviewed, Target = 3, XpReward = 25, GoldReward = 10, Icon = "refresh" },
-        new() { Title = "Into the Serpent Woods", Description = "Clear every lesson in the Serpent Woods.", Story = "Whispers say the woods reward those who mind their indentation.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 12, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 1 },
-        new() { Title = "Storm the Sharp Citadel", Description = "Clear every lesson in the Sharp Citadel.", Story = "The citadel's gates open only to those who respect their types.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 10, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 2 },
-        new() { Title = "Light the Ember Forge", Description = "Clear every lesson in the Ember Forge.", Story = "The forge has gone cold. Only a component smith can relight it.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 3 },
-        new() { Title = "Secure the Gateway Plains", Description = "Clear every lesson in the Gateway Plains.", Story = "Travellers vanish on the plains. Somebody is returning 500s.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 4 },
-        new() { Title = "Hold Lantern Keep", Description = "Clear every lesson in Lantern Keep.", Story = "The keep only trusts what it has checked for itself.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map", TrackId = 5 },
-        new() { Title = "Read the Stars", Description = "Clear every Machine Learning lesson.", Story = "The observatory has many charts and nobody left who can read them.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 12, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 6 },
-        new() { Title = "Question the Oracle", Description = "Defeat the Overfit Oracle.", Story = "It remembers every night it has seen and cannot foretell a single new one.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 6 },
-        new() { Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Cut one head and two more appear, unless your blocks line up.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 1 },
-        new() { Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "It strikes wherever a value was assumed to exist.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 2 },
-        new() { Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It re-renders forever, growing stronger with every StateHasChanged.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 3 },
-        new() { Title = "Slay the Dragon", Description = "Defeat the 500 Dragon.", Story = "Its breath turns every response into an Internal Server Error.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 4 },
-        new() { Title = "Unmask the Phantom", Description = "Defeat the Phantom Packet.", Story = "It wears whatever name you are willing to believe.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 5 },
-        new() { Title = "Week warrior", Description = "Practise 7 days in a row.", Story = "Legends are built one day at a time.", Kind = QuestKind.Side, Metric = QuestMetric.DaysActive, Target = 7, XpReward = 150, GoldReward = 75, Icon = "flame" },
-        new() { Title = "Apprentice smith", Description = "Pass 3 coding challenges.", Story = "The forge master won't hand you a hammer until you've struck something real.", Kind = QuestKind.Side, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 150, GoldReward = 75, Icon = "code" },
-        new() { Title = "Scholar's path", Description = "Clear 20 lessons in any region.", Story = "The library tower takes note of the diligent.", Kind = QuestKind.Side, Metric = QuestMetric.LessonsCompleted, Target = 20, XpReward = 200, GoldReward = 100, Icon = "book-open" },
+        new() { Title = "Warm-up", Description = "Clear 1 lesson today.", Story = "One lesson. Then you can say you did something.", Kind = QuestKind.Daily, Metric = QuestMetric.LessonsCompleted, Target = 1, XpReward = 20, GoldReward = 10, Icon = "bolt" },
+        new() { Title = "Double down", Description = "Clear 2 lessons today.", Story = "Two today. The guild master is counting.", Kind = QuestKind.Daily, Metric = QuestMetric.LessonsCompleted, Target = 2, XpReward = 40, GoldReward = 20, Icon = "layers" },
+        new() { Title = "XP hunter", Description = "Earn 100 XP today.", Story = "Any 100 XP will do.", Kind = QuestKind.Daily, Metric = QuestMetric.XpEarned, Target = 100, XpReward = 30, GoldReward = 15, Icon = "star" },
+        new() { Title = "Sharpen the blade", Description = "Review 3 cards today.", Story = "You knew this last week. Check that you still do.", Kind = QuestKind.Daily, Metric = QuestMetric.CardsReviewed, Target = 3, XpReward = 25, GoldReward = 10, Icon = "refresh" },
+        new() { Title = "Into the Serpent Woods", Description = "Clear every lesson in the Serpent Woods.", Story = "Check your indentation. The woods will.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 12, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 1 },
+        new() { Title = "Storm the Sharp Citadel", Description = "Clear every lesson in the Sharp Citadel.", Story = "The gate checks your types before it opens.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 10, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 2 },
+        new() { Title = "Light the Ember Forge", Description = "Clear every lesson in the Ember Forge.", Story = "The forge is out. Finishing Blazor should relight it.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 3 },
+        new() { Title = "Secure the Gateway Plains", Description = "Clear every lesson in the Gateway Plains.", Story = "Somebody on the plains keeps returning 500. Find out who.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 7, XpReward = 400, GoldReward = 160, Icon = "map", TrackId = 4 },
+        new() { Title = "Hold Lantern Keep", Description = "Clear every lesson in Lantern Keep.", Story = "The keep assumes your input is hostile. It is often right.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map", TrackId = 5 },
+        new() { Title = "Read the Stars", Description = "Clear every Machine Learning lesson.", Story = "The observatory has plenty of data and no model yet.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 12, XpReward = 500, GoldReward = 200, Icon = "map", TrackId = 6 },
+        new() { Title = "Question the Oracle", Description = "Defeat the Overfit Oracle.", Story = "100% on the training data. Ask it about tomorrow.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 6 },
+        new() { Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Fix one indent and two more break. Line up your blocks.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 1 },
+        new() { Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "You were sure that variable had a value.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 2 },
+        new() { Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It grows every time something calls StateHasChanged, which is often.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 3 },
+        new() { Title = "Slay the Dragon", Description = "Defeat the 500 Dragon.", Story = "It answers everything with Internal Server Error, including hello.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 4 },
+        new() { Title = "Unmask the Phantom", Description = "Defeat the Phantom Packet.", Story = "It says it is the admin. Did you check?", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords", TrackId = 5 },
+        new() { Title = "Week warrior", Description = "Practise 7 days in a row.", Story = "Seven days straight. Your calendar has noticed.", Kind = QuestKind.Side, Metric = QuestMetric.DaysActive, Target = 7, XpReward = 150, GoldReward = 75, Icon = "flame" },
+        new() { Title = "Apprentice smith", Description = "Pass 3 coding challenges.", Story = "The forge master wants three passing programs before lending you a hammer.", Kind = QuestKind.Side, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 150, GoldReward = 75, Icon = "code" },
+        new() { Title = "Scholar's path", Description = "Clear 20 lessons in any region.", Story = "The librarian is keeping a tally.", Kind = QuestKind.Side, Metric = QuestMetric.LessonsCompleted, Target = 20, XpReward = 200, GoldReward = 100, Icon = "book-open" },
     ];
 
     public static IReadOnlyList<Item> CreateItems() =>
     [
-        Title("the-curious", "the Curious", "For those who always ask why.", Rarity.Common, 50),
-        Title("bug-hunter", "Bug Hunter", "Tracks down defects by their footprints.", Rarity.Rare, 150),
-        Title("loop-whisperer", "Loop Whisperer", "Never met an off-by-one they couldn't calm.", Rarity.Rare, 150),
-        Title("code-legend", "Code Legend", "Spoken of in hushed tones across every region.", Rarity.Legendary, 1000),
+        Title("the-curious", "the Curious", "Asks why. Then asks again.", Rarity.Common, 50),
+        Title("bug-hunter", "Bug Hunter", "Reads the stack trace all the way to the bottom.", Rarity.Rare, 150),
+        Title("loop-whisperer", "Loop Whisperer", "Knows that range(3) stops at 2.", Rarity.Rare, 150),
+        Title("code-legend", "Code Legend", "Costs 1,000 gold. Mostly tells people you had 1,000 gold.", Rarity.Legendary, 1000),
         Title("hydra-tamer", "Hydra Tamer", "Proof you lined up every block.", Rarity.Epic, null),
         Title("null-slayer", "Null Slayer", "Proof you checked for null.", Rarity.Epic, null),
         Title("forge-master", "Forge Master", "Proof you tamed the render loop.", Rarity.Epic, null),
@@ -43,7 +43,7 @@ internal static class GameContentSeed
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
-        Frame("starlight-frame", "Starlight Frame", "Woven from the night sky above the Gateway Plains.", Rarity.Legendary, 800, "starlight"),
+        Frame("starlight-frame", "Starlight Frame", "The one with stars. Priced to match.", Rarity.Legendary, 800, "starlight"),
     ];
 
     /// <summary>Bosses, with the slug of the track they guard and the slug of the item they drop.</summary>
@@ -52,37 +52,37 @@ internal static class GameContentSeed
         ("python", "hydra-tamer", new Boss
         {
             Slug = "indentation-hydra", Name = "The Indentation Hydra", Epithet = "Guardian of the Serpent Woods",
-            Lore = "Each of its heads sits at a different indent. Answer cleanly and they fall into line.",
+            Lore = "Its heads are all indented differently. Answer correctly to line them up.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
         ("csharp", "null-slayer", new Boss
         {
             Slug = "null-reference-wraith", Name = "The Null Reference Wraith", Epithet = "Haunter of the Sharp Citadel",
-            Lore = "It feeds on values that were never there. Only precise knowledge can pin it down.",
+            Lore = "It lives in the values you forgot to check. Answer correctly to hit it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
         ("blazor", "forge-master", new Boss
         {
             Slug = "render-loop-golem", Name = "The Render Loop Golem", Epithet = "Warden of the Ember Forge",
-            Lore = "Built from components that re-render forever. Break the loop with what you know.",
+            Lore = "Its components have been re-rendering for some time. Answer correctly to stop it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
         ("rest-apis", "gatekeeper", new Boss
         {
             Slug = "the-500-dragon", Name = "The 500 Dragon", Epithet = "Terror of the Gateway Plains",
-            Lore = "Its roar crashes every server on the plains. Answer correctly to send back a 200.",
+            Lore = "It has crashed every server on the plains. Answer correctly to send back a 200.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
         ("cybersecurity", "gate-warden", new Boss
         {
             Slug = "the-phantom-packet", Name = "The Phantom Packet", Epithet = "Trickster of Lantern Keep",
-            Lore = "It claims to be anyone and says its price is whatever you will accept. Check every word.",
+            Lore = "It sends any user ID and any price it likes. Answer correctly to reject it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
         ("machine-learning", "star-reader", new Boss
         {
             Slug = "overfit-oracle", Name = "The Overfit Oracle", Epithet = "Seer of the Oracle Observatory",
-            Lore = "It learned every past star by heart and is wrong about each new one. Show it what generalising means.",
+            Lore = "It memorised every old star and gets each new one wrong. Answer correctly to beat it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
     ];

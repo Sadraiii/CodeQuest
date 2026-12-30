@@ -55,6 +55,7 @@ finally:
 + `A C D`
 - `A C`
 - `C D`
+look: 3
 hint: Linjen efter den, der fejler, bliver aldrig kørt.
 why: `A` bliver udskrevet, og så udløser `1 / 0` en exception. `B` bliver sprunget over, `except`-blokken udskriver `C`, og `finally` udskriver altid `D`.
 
@@ -89,5 +90,6 @@ except KeyError as e:
 + `Mangler KeyError`
 - `Mangler e`
 - Ingenting: fejlen bliver ikke fanget
+look: 4
 hint: `type(e).__name__` er navnet på den klasse, din exception tilhører.
 why: Den exception, der bliver udløst, er en `KeyError`, så den bliver fanget, og `type(e).__name__` er `"KeyError"`.

@@ -27,6 +27,7 @@ else:
 + `rich`
 - `comfortable`
 - `poor`
+look: 1
 hint: How many branches of one if/elif/else chain can run?
 why: `gold > 100` is true, so the first branch runs and the rest are skipped, even though `gold > 50` is also true.
 

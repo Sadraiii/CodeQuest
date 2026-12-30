@@ -23,6 +23,7 @@ print(double(4))
 - `4`
 + `None`
 - An error
+look: 2
 hint: Is the result of `n * 2` sent anywhere?
 why: The function computes `n * 2` but never returns it, so the call evaluates to `None`.
 
@@ -78,5 +79,6 @@ print(score)
 - Prints `0`
 + Raises `NameError`
 - Prints `None`
+look: 2
 hint: Where does `score` exist?
 why: `score` is local to `level_up`. Outside the function there is no variable called `score`, so Python raises `NameError`.

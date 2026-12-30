@@ -7,7 +7,7 @@
 <PageTitle>@T("Armory") · CodeQuest</PageTitle>
 
 <PageHeader Title="@T("Armory")"
-            Subtitle="@T("Gear is cosmetic and supplies only protect your streak. Nothing here makes lessons easier, so XP only ever comes from learning.")">
+            Subtitle="@T("Gear changes how you look. Supplies protect your streak. Nothing here makes a lesson easier.")">
     <Actions>
         <span class="purse">
             <span class="stat-chip"><Sprite Name="coin" Height="26" /> @T("{0} gold", Formatting.Number(Gold))</span>
@@ -33,16 +33,19 @@ else
                         <div class="good-stand">
                             @if (item.Kind == ItemKind.Frame)
                             {
-                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="104" />
+                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="92" />
+                            }
+                            else if (item.DroppedBy is not null && BossSprite(item) is { } boss)
+                            {
+                                <Sprite Name="@boss" Height="96" Class="good-guard" />
                             }
                             else
                             {
-                                @if (item.DroppedBy is not null && BossSprite(item) is { } boss) { <Sprite Name="@boss" Height="92" Class="good-guard" /> }
-                                <h3 class="plaque">@item.Value</h3>
+                                <span class="pennant" aria-hidden="true"></span>
                             }
                         </div>
                         <div class="good-text">
-                            @if (item.Kind == ItemKind.Frame) { <h3>@item.Name</h3> }
+                            <h3>@(item.Kind == ItemKind.Frame ? item.Name : item.Value)</h3>
                             <RarityChip Rarity="item.Rarity" />
                             <p class="muted small">@item.Description</p>
                         </div>

@@ -61,6 +61,7 @@ class B : A { public new string Name() => "B"; }
 - `B`
 - `AB`
 - Det kan ikke kompileres
+look: 1
 hint: Er `Name` virtual? Se på variablens type.
 why: Et medlem, der ikke er virtual, vælges ud fra variablens type ved kompilering, `A`. `new` skjuler medlemmet for `B`-variabler, men overskriver det ikke.
 

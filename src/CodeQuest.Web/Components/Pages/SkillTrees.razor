@@ -6,7 +6,7 @@
 <PageTitle>@T("Map") · CodeQuest</PageTitle>
 
 <PageHeader Title="@T("Map")"
-            Subtitle="@T("Every lesson is a stop on the road through a region. Clear its trial to light it up, and face the region's boss at the end.")" />
+            Subtitle="@T("One room per lesson. Pass its trial to light it. The boss is at the far end.")" />
 
 @if (tracks is null || snapshot is null)
 {
@@ -18,7 +18,7 @@ else
         @foreach (var track in tracks)
         {
             <RegionMap Track="track" Boss="@(bosses?.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug))"
-                       HeroClass="snapshot.Hero.Class" HeroIsHere="@(snapshot.RecommendedNext?.TrackSlug == track.Progress.Slug)" />
+                       HeroIsHere="@(snapshot.RecommendedNext?.TrackSlug == track.Progress.Slug)" />
         }
     </div>
 }

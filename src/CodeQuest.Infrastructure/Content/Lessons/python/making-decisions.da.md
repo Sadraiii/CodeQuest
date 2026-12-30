@@ -27,6 +27,7 @@ else:
 + `rig`
 - `velstående`
 - `fattig`
+look: 1
 hint: Hvor mange grene i den samme if/elif/else-kæde kan blive kørt?
 why: `gold > 100` er sandt, så den første gren bliver kørt, og resten bliver sprunget over, selvom `gold > 50` også er sandt.
 

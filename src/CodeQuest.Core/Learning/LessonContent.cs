@@ -5,8 +5,9 @@ namespace CodeQuest.Core.Learning;
 /// tries the idea right after reading about it, with a hint before the answer.
 /// </summary>
 /// <param name="CodeHtml">An optional code snippet shown under the prompt, already rendered to HTML.</param>
+/// <param name="LookAt">The line of that snippet (from 1) that Lint points at after a wrong answer.</param>
 public sealed record QuickCheck(
-    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null);
+    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null, int? LookAt = null);
 
 /// <summary>One screen of a lesson: a short explanation (rendered HTML) and an optional check.</summary>
 public sealed record LessonStep(string Title, string Html, QuickCheck? Check);

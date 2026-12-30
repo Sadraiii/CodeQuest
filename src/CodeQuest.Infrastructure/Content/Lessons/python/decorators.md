@@ -33,6 +33,7 @@ print("ready")
 - `ready` then `decorating`
 - `decorating`, `swing`, `ready`
 - `ready` only
+look: 5
 hint: When is `announce` called?
 why: `@announce` calls `announce(attack)` as soon as `attack` is defined. Nobody calls `attack`, so `swing` never appears.
 
@@ -75,6 +76,7 @@ print(double(4))
 - `16`
 + `None`
 - `8 8`
+look: 2
 hint: What does `wrapper` itself return?
 why: `wrapper` calls `double` twice but has no `return`, so the caller gets `None`.
 
@@ -154,6 +156,7 @@ print(word())
 + `<b><i>hi</i></b>`
 - `<b>hi</b>`
 - `<i>hi</i>`
+look: 8
 hint: Read it as `tag("b")(tag("i")(word))`.
 why: The decorator nearest the function is applied first, so `i` wraps the word and `b` wraps that.
 
@@ -189,5 +192,6 @@ total([1, 2])
 - It returns `3` but caches nothing
 + It raises a `TypeError`
 - It raises a `ValueError`
+look: 7
 hint: The cache stores results in a dictionary keyed by the arguments.
 why: A list is not hashable, so it can't be part of a dictionary key. Pass a tuple instead.

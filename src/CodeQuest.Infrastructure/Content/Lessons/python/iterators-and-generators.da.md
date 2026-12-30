@@ -22,6 +22,7 @@ print(list(it))
 + `[2, 3]`
 - `[1]`
 - `[3]`
+look: 2
 hint: Iteratoren husker, hvad der allerede er taget.
 why: `next(it)` brugte `1`. `list(it)` kan kun samle det, der er tilbage, så den får `[2, 3]`.
 
@@ -57,6 +58,7 @@ next(g)
 - Kun `B`
 - Kun `A`
 + `B` og derefter `A`
+look: 5
 hint: Hvornår begynder kroppen at køre?
 why: `gen()` opretter kun generatoren. `B` bliver udskrevet først, og `A` kommer, når `next(g)` kører kroppen frem til `yield`.
 
@@ -81,6 +83,7 @@ print(2 in evens, 2 in evens)
 - `True True`
 - `False False`
 - En `TypeError`
+look: 1
 hint: `in` læser fra generatoren, indtil den finder et match.
 why: Den første test bruger værdier frem til `2`. Den anden leder i resten (`4`), finder ikke `2` og bruger generatoren op.
 

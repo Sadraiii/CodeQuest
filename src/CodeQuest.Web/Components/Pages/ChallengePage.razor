@@ -5,24 +5,26 @@
 
 @if (loaded && view is null)
 {
-    <section class="card empty-state">
-        <Icon Name="hammer" Size="40" />
-        <h1 tabindex="-1">@T("This challenge isn't in the forge")</h1>
-        <a class="btn btn-primary" href="/playground">@T("Back to the playground")</a>
+    <section class="lesson-sealed">
+        <div>
+            <h1 tabindex="-1">@T("This challenge isn't in the forge")</h1>
+            <a class="btn btn-primary" href="/playground">@T("Back to the playground")</a>
+        </div>
+        <Sprite Name="lint-think" Height="160" />
     </section>
 }
 else if (view is not null)
 {
     var summary = view.Summary;
-    <LessonBand Region="@summary.TrackSlug" Slim="true">
-        <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
-            <a href="/playground"><Icon Name="arrow-left" Size="14" /> @T("Forge")</a>
-        </nav>
-        <h1 tabindex="-1">@summary.Title</h1>
-    </LessonBand>
-
-    <div class="lesson" data-region="@summary.TrackSlug">
-        <CodeTask View="view" PassedLabel="@T("Forged")" ClearedText="@T("Challenge forged!")" />
+    <div class="lesson challenge-page" data-region="@summary.TrackSlug">
+        <CodeTask View="view" PassedLabel="@T("Forged")" ClearedText="@T("Challenge forged!")">
+            <Header>
+                <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+                    <a href="/playground"><Icon Name="arrow-left" Size="14" /> @T("Forge")</a>
+                </nav>
+                <h1 class="lesson-step-title" tabindex="-1">@summary.Title</h1>
+            </Header>
+        </CodeTask>
     </div>
 }
 

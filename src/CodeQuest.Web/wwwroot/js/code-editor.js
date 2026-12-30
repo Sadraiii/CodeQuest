@@ -24,9 +24,11 @@ function loadMonaco() {
     return monacoPromise;
 }
 
+// The bench is ink in both themes, so both palettes are dark.
+const ink = { base: 'vs-dark', number: '#8d82a6', active: '#f5eedf', cursor: '#f2a93b', select: '#f2a93b33', comment: 'a49bb8', keyword: 'ff9f90', string: '7ccabf', num: 'f2c06b', type: 'a9b8ff' };
 const palettes = {
-    light: { base: 'vs', bg: '#f3f3ee', line: '#e9e9e2', number: '#8b897f', active: '#1c1a17', cursor: '#c8301b', select: '#f5c43366', comment: '6d6b62', keyword: 'b3261e', string: '1d6b43', num: '8a4b00', type: '2447b8' },
-    dark: { base: 'vs-dark', bg: '#101412', line: '#1a201d', number: '#6f7a74', active: '#efece3', cursor: '#ff8a70', select: '#f5c43333', comment: '87928b', keyword: 'ff9a86', string: '8fd6a5', num: 'f3c56b', type: '9db2ff' },
+    light: { ...ink, bg: '#2b2140', line: '#352a4d' },
+    dark: { ...ink, bg: '#120d1b', line: '#1d1629' },
 };
 
 function defineThemes(monaco) {

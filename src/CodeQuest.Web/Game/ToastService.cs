@@ -89,7 +89,7 @@ public sealed class ToastService
         RewardGained r => new Toast(Guid.NewGuid(), ToastKind.Reward, Rewards(r.Xp, r.Gold, r.Gems), r.Reason, r.Gems > 0 && r.Xp == 0 ? "gem" : "star") { PlainXp = r.Gold == 0 && r.Gems == 0 ? r.Xp : 0 },
         StreakSaved f => new Toast(Guid.NewGuid(), ToastKind.Streak, T("Streak saved"), f.FreezesUsed == 1 ? T("A streak freeze covered the day you missed. {0} left.", f.FreezesLeft) : T("{0} streak freezes covered the days you missed. {1} left.", f.FreezesUsed, f.FreezesLeft), "flame"),
         LeveledUp l => new Toast(Guid.NewGuid(), ToastKind.LevelUp, T("Level {0}!", l.Level), LevelUpMessage(l), "crown"),
-        StreakExtended s => new Toast(Guid.NewGuid(), ToastKind.Streak, T("{0}-day streak", s.Days), T("Your flame burns brighter."), "flame"),
+        StreakExtended s => new Toast(Guid.NewGuid(), ToastKind.Streak, T("{0}-day streak", s.Days), T("See you tomorrow."), "flame"),
         AchievementUnlocked a => new Toast(Guid.NewGuid(), ToastKind.Achievement, T("Achievement: {0}", a.Name), a.Description, a.Icon, a.Rarity),
         LootDropped d => new Toast(Guid.NewGuid(), ToastKind.Loot, T(d.Kind == ItemKind.Title ? "New title: {0}" : "New frame: {0}", d.Name), T("{0} · find it in the Armory", T(d.Rarity)), "gem", d.Rarity),
         _ => null,
@@ -107,6 +107,6 @@ public sealed class ToastService
     /// <summary>Announces a new rank only when the level-up actually reached one.</summary>
     private static string LevelUpMessage(LeveledUp l) =>
         l.Level > 1 && CodeQuest.Core.Progression.LevelCalculator.TitleFor(l.Level - 1) == l.Title
-            ? T("Your power grows.")
+            ? T("Same rank, bigger number.")
             : T(StartsWithVowel(l.Title) ? "You are now an {0}." : "You are now a {0}.", l.Title);
 }

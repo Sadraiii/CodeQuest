@@ -81,6 +81,7 @@ public IActionResult Update(int id, HeroChanges changes, bool notify)
 + `id` from the route, `notify` from the query string
 - `id` from the query string, `notify` from the body
 - Both from the route
+look: 1
 hint: Only one of the two names is in the route template.
 why: `id` matches `{id:int}`. `notify` is a simple type that isn't in the template, so it comes from the query string. `changes` is the body.
 

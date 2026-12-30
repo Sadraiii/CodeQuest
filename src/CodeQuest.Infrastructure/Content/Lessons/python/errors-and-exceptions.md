@@ -55,6 +55,7 @@ finally:
 + `A C D`
 - `A C`
 - `C D`
+look: 3
 hint: The line after the failing one never runs.
 why: `A` prints, then `1 / 0` raises. `B` is skipped, the `except` block prints `C`, and `finally` always prints `D`.
 
@@ -89,5 +90,6 @@ except KeyError as e:
 + `Missing KeyError`
 - `Missing e`
 - Nothing: the error isn't caught
+look: 4
 hint: `type(e).__name__` is the name of the exception's class.
 why: The raised exception is a `KeyError`, so it's caught, and `type(e).__name__` is `"KeyError"`.

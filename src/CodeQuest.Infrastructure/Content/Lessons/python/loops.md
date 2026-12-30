@@ -74,5 +74,6 @@ for n in range(5):
 + `0 1 2`
 - `0 1 2 4`
 - `3`
+look: 2
 hint: `break` happens before the `print` when `n` is 3.
 why: The loop prints 0, 1 and 2. When `n` is 3, `break` ends the loop before printing.

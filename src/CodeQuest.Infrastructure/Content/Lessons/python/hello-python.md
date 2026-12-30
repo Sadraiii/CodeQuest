@@ -8,7 +8,7 @@ print("Hello, world!")
 
 `print()` is a built-in **function**: you call it by writing its name followed by parentheses, and whatever you put inside the parentheses is what it shows. Text in quotes is a **string**. Single or double quotes both work, as long as they match.
 
-> **Try it:** save the line as `hello.py` and run `python hello.py` in a terminal (on some systems the command is `python3`). Or run it right here, in the Coding Playground.
+> **Try it:** save the line as `hello.py` and run `python hello.py` in a terminal (on some systems the command is `python3`). Or run it right here, in the Forge.
 
 ?> Which line prints the text `Ready`?
 - `print(Ready)`

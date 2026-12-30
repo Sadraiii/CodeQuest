@@ -23,6 +23,7 @@ print(double(4))
 - `4`
 + `None`
 - En fejl
+look: 2
 hint: Bliver resultatet af `n * 2` sendt nogen steder hen?
 why: Funktionen beregner `n * 2`, men returnerer aldrig resultatet, så kaldet giver `None`.
 
@@ -78,5 +79,6 @@ print(score)
 - Udskriver `0`
 + Udløser en `NameError`
 - Udskriver `None`
+look: 2
 hint: Hvor findes `score`?
 why: `score` er lokal i `level_up`. Uden for funktionen er der ingen variabel, der hedder `score`, så Python udløser en `NameError`.

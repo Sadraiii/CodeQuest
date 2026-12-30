@@ -52,6 +52,7 @@ public class LessonContentTests
             ```
             - `11`
             + `2`
+            look: 1
             hint: Numbers add.
             why: `1 + 1` is 2.
             """;
@@ -60,6 +61,7 @@ public class LessonContentTests
 
         Assert.Equal(2, check.Options.Count);
         Assert.Equal(1, check.CorrectIndex);
+        Assert.Equal(1, check.LookAt);
         Assert.Contains("print(1 + 1)", check.CodeHtml, StringComparison.Ordinal);
         Assert.Contains("<pre>", check.CodeHtml, StringComparison.Ordinal);
     }
@@ -115,6 +117,8 @@ public class LessonContentTests
     [InlineData("## Step\nText\n?> Q\n- A\n- B\nhint: h\nwhy: w")]
     [InlineData("## Step\nText\n?> Q\n+ A\n+ B\nhint: h\nwhy: w")]
     [InlineData("## Step\nText\n?> Q\n- A\n+ B\nwhy: w")]
+    [InlineData("## Step\nText\n?> Q\n- A\n+ B\nlook: 1\nhint: h\nwhy: w")]
+    [InlineData("## Step\nText\n?> Q\n```\na\n```\n- A\n+ B\nlook: 2\nhint: h\nwhy: w")]
     [InlineData("## Step\nText\n?> Q\n- A\n+ B\nhint: h\nwhy: w\nMore prose after the check")]
     [InlineData("## Empty step\n\n## Step\nText")]
     public void Parser_rejects_malformed_notes(string markdown)

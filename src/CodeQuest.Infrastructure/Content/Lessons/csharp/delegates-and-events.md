@@ -49,6 +49,7 @@ Console.WriteLine(read());
 + `25`
 - `0`
 - It doesn't compile
+look: 2
 hint: Does the lambda remember the value 10, or the variable `gold`?
 why: The lambda captures the variable, so it reads whatever `gold` holds when it is called.
 

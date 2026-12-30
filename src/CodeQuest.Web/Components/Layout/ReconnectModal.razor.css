@@ -22,11 +22,11 @@
 #components-reconnect-modal {
     width: min(22rem, calc(100vw - 2rem));
     margin: 20vh auto;
-    padding: 2rem;
+    padding: 1.5rem;
     color: var(--text);
     background: var(--bg);
     border: 0;
-    border-radius: var(--round);
+    border-radius: var(--leaf);
 }
 
 #components-reconnect-modal::backdrop {
@@ -35,9 +35,8 @@
 
 .components-reconnect-container {
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 1rem;
-    text-align: center;
     font-size: 1.1rem;
 }
 
