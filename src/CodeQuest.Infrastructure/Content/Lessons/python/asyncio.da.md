@@ -59,6 +59,7 @@ await asyncio.sleep(2)
 - 2 sekunder
 + 3 sekunder
 - Slet ingen tid
+look: 2
 hint: Bliver den anden sleep startet, før den første er færdig?
 why: Hvert `await` bliver færdigt, før næste linje kører, så ventetiderne lægges sammen. Det er tasks, der får dem til at overlappe.
 

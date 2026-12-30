@@ -24,7 +24,7 @@ else
                         <h2 id="review-title">@card.LessonTitle</h2>
                         <p>@T("Card {0} of {1}", position + 1, session.Due.Count)</p>
                     </div>
-                    <Sprite Name="sage" Height="138" />
+                    <Sprite Name="@(solved ? "lint-cheer" : result is { Correct: false } ? "lint-think" : "lint")" Height="150" />
                 </header>
                 <ProgressBar Value="@((double)position / session.Due.Count)" Label="@T("Review progress")" Class="thin" />
 
@@ -108,8 +108,7 @@ else
                         <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
                     </div>
                     <div class="review-done-figures">
-                        <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="190" />
-                        <Sprite Name="sage" Height="150" />
+                        <Sprite Name="@(reviewed > 0 ? "lint-cheer" : "lint-rest")" Height="190" />
                     </div>
                 </div>
             }

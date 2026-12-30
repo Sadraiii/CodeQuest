@@ -48,6 +48,7 @@ else:
 + `no score`
 - `None`
 - A `TypeError`
+look: 2
 hint: Is `0` truthy?
 why: `0` is falsy, so the `else` branch runs even though a score exists. `if score is not None:` would print `scored 0`.
 

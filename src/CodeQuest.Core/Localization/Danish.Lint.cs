@@ -2,8 +2,8 @@ namespace CodeQuest.Core.Localization;
 
 public static partial class Danish
 {
-    /// <summary>What the Sage says about an attempt. Text in backticks is shown as code.</summary>
-    private static readonly Dictionary<string, string> Sage = new()
+    /// <summary>What Lint says about an attempt. Text in backticks is shown as code.</summary>
+    private static readonly Dictionary<string, string> Lint = new()
     {
         ["What should your program print for the first example? Press Run and compare its output with the example, line by line."] = "Hvad skal dit program udskrive for det første eksempel? Tryk på Kør, og sammenlign outputtet med eksemplet linje for linje.",
         ["Every test passes. Could you explain each line to a friend? If so, you've really learned it."] = "Alle tests er bestået. Kan du forklare hver linje til en ven? Så har du virkelig lært det.",

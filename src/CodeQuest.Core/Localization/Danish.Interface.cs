@@ -197,13 +197,12 @@ public static partial class Danish
         ["Output"] = "Output",
         ["Plus {0} hidden test, so make it work for any input."] = "Plus {0} skjult test, så få det til at virke for alle input.",
         ["Plus {0} hidden tests, so make it work for any input."] = "Plus {0} skjulte tests, så få det til at virke for alle input.",
-        ["The Sage"] = "Vismanden",
-        ["Ask the Sage"] = "Spørg Vismanden",
+        ["Ask Lint"] = "Spørg Lint",
         ["How much help so far"] = "Hjælp indtil nu",
         ["Look closer"] = "Se nærmere",
         ["Hints {0}/{1}"] = "Hints {0}/{1}",
         ["Solution"] = "Løsning",
-        ["Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP."] = "Sidder du fast? Vismanden læser dit seneste forsøg og svarer med et spørgsmål, der peger på problemet. Det er gratis at spørge og koster aldrig XP.",
+        ["Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP."] = "Sidder du fast? Lint læser dit seneste forsøg og stiller et spørgsmål om det, der gik galt. Det er gratis at spørge og koster aldrig XP.",
         ["Hint"] = "Hint",
         ["Change your code and Submit or Run again, then ask"] = "Ret din kode, tryk på Aflever eller Kør igen, og spørg så",
         ["Where do I start?"] = "Hvor skal jeg begynde?",
@@ -401,7 +400,7 @@ public static partial class Danish
         ["Begin the adventure"] = "Begynd eventyret",
 
         // Skill trees
-        ["Every lesson is a stop on the road through a region. Clear its trial to light it up, and face the region's boss at the end."] = "Hver lektion er et punkt på vejen gennem en region. Bestå prøven for at tænde det, og mød regionens boss til sidst.",
+        ["Every region has a tunnel under it, with a room for each lesson. Clear the trial to light the room. The boss waits at the far end."] = "Under hver region går en tunnel med et rum til hver lektion. Bestå prøven for at tænde lys i rummet. Bossen venter for enden.",
         ["Loading skill trees…"] = "Henter landkortet…",
         ["defeated"] = "besejret",
         ["ready to fight"] = "klar til kamp",
@@ -493,8 +492,10 @@ public static partial class Danish
         ["Open"] = "Åbn",
         ["Opened"] = "Åbnet",
 
-        // The road through a region
-        ["The road through the region"] = "Vejen gennem regionen",
+        // The tunnel under a region
+        ["The tunnel under the region"] = "Tunnelen under regionen",
+        ["After lesson {0}"] = "Efter lektion {0}",
+        ["Look at line {0}."] = "Se på linje {0}.",
         ["Lesson {0}: {1}. Cleared"] = "Lektion {0}: {1}. Gennemført",
         ["Lesson {0}: {1}. You are here"] = "Lektion {0}: {1}. Du er her",
         ["Lesson {0}: {1}. Locked"] = "Lektion {0}: {1}. Låst",

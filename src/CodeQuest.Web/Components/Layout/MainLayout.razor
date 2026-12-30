@@ -42,7 +42,7 @@
         </div>
     </header>
 
-    <main id="main" tabindex="-1" class="content @(RelativePath.Split('?', '#')[0].Length == 0 ? "content-home" : null)">
+    <main id="main" tabindex="-1" class="content @(PagePath.Length == 0 ? "content-home" : null)">
         @if (hero is null)
         {
             <div class="loading">@T("Loading your adventure…")</div>
@@ -53,13 +53,23 @@
         }
         else
         {
-            @if (IsHeroPage)
-            {
-                <HeroTabs />
-            }
+            <SectionTabs Path="@PagePath" />
             @Body
         }
     </main>
+
+    @if (hero is { IsCreated: true })
+    {
+        <nav class="bottom-bar" aria-label="@T("Main")">
+            @foreach (var place in SectionTabs.Groups)
+            {
+                <a class="place @(SectionTabs.For(PagePath) == place ? "active" : null)" href="/@place.Items[0].Href" aria-current="@(SectionTabs.For(PagePath) == place ? "true" : null)">
+                    <Icon Name="@place.Icon" Size="24" />
+                    <span>@T(place.Label)</span>
+                </a>
+            }
+        </nav>
+    }
 </div>
 
 <Toasts />
@@ -80,7 +90,7 @@
 
     private bool IsSettings => RelativePath.StartsWith("settings", StringComparison.OrdinalIgnoreCase);
 
-    private bool IsHeroPage => HeroTabs.Covers(RelativePath);
+    private string PagePath => RelativePath.Split('?', '#')[0];
 
     protected override async Task OnInitializedAsync()
     {

@@ -100,5 +100,6 @@ def may_open(user, doc):
 + Hvis adgangstjekket går i stykker, gives der adgang
 - `user` burde tjekkes efter `doc`
 - Intet, for fejlene bliver håndteret
+look: 5
 hint: Følg den vej, hvor tjekket aldrig giver et svar.
 why: Det kaldes at fejle åbent. Når et sikkerhedstjek ikke kan afgøre noget, skal svaret være nej.

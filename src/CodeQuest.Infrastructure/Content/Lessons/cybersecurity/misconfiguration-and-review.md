@@ -100,5 +100,6 @@ def may_open(user, doc):
 + If the permission check breaks, access is granted
 - `user` should be checked after `doc`
 - Nothing, because errors are handled
+look: 5
 hint: Follow the path where the check never produces an answer.
 why: This is failing open. When a security check can't decide, the answer has to be no.

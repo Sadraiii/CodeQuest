@@ -81,6 +81,7 @@ public IActionResult Update(int id, HeroChanges changes, bool notify)
 + `id` fra ruten, `notify` fra query string
 - `id` fra query string, `notify` fra bodyen
 - Begge fra ruten
+look: 1
 hint: Kun det ene af de to navne står i rutens skabelon.
 why: `id` matcher `{id:int}`. `notify` er en simpel type, som ikke står i skabelonen, så den kommer fra query string. `changes` er bodyen.
 

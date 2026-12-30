@@ -23,6 +23,7 @@ prices["økse"] = 45
 + `40`
 - `45`
 - En `KeyError`
+look: 2
 hint: Når du tildeler til en nøgle, der allerede findes, bliver dens værdi erstattet.
 why: `"bue"` var allerede en nøgle, så `prices["bue"] = 40` erstattede 35 med 40.
 

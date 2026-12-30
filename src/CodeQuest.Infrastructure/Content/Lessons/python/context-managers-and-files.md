@@ -53,6 +53,7 @@ with open("data.txt", "w", encoding="utf-8") as f:
 + Nothing
 - `abcabc`
 - The file is gone
+look: 1
 hint: When does mode `"w"` empty the file: on the first write, or on open?
 why: Opening with `"w"` truncates the file immediately, even if you never write to it.
 
@@ -95,6 +96,7 @@ print("c")
 - `a` then a traceback
 + `a`, `c`
 - `c` only
+look: 9
 hint: Suppressing an exception doesn't jump back into the block.
 why: The rest of the block (`b`) is skipped, `__exit__` swallows the error, and execution continues after the `with`.
 

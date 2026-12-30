@@ -53,6 +53,7 @@ with open("data.txt", "w", encoding="utf-8") as f:
 + Ingenting
 - `abcabc`
 - Filen er væk
+look: 1
 hint: Hvornår tømmer tilstanden `"w"` filen: ved første skrivning eller ved åbning?
 why: Når du åbner med `"w"`, bliver filen tømt med det samme, også selv om du aldrig skriver til den.
 
@@ -95,6 +96,7 @@ print("c")
 - `a` og derefter en traceback
 + `a`, `c`
 - Kun `c`
+look: 9
 hint: At undertrykke en exception hopper ikke tilbage ind i blokken.
 why: Resten af blokken (`b`) bliver sprunget over, `__exit__` sluger fejlen, og kørslen fortsætter efter `with`.
 

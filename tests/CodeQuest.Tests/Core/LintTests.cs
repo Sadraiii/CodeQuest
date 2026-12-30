@@ -3,7 +3,7 @@ using CodeQuest.Core.Game;
 
 namespace CodeQuest.Tests.Core;
 
-public class SageTests
+public class LintTests
 {
     private static SubmissionResult Result(RunStatus status, params TestResultView[] tests) =>
         new(false, status, null, [], tests, false, 1, false, GameOutcome.Empty);
@@ -11,7 +11,7 @@ public class SageTests
     private static TestResultView Visible(string expected, string actual, RunStatus status = RunStatus.Success, string stderr = "") =>
         new(1, false, "3\n", expected, actual, false, status, stderr);
 
-    private static string Python(SubmissionResult? result) => Sage.Diagnose(result, CodeLanguage.Python);
+    private static string Python(SubmissionResult? result) => Lint.Diagnose(result, CodeLanguage.Python);
 
     [Fact]
     public void Before_any_attempt_it_suggests_comparing_with_the_first_example() =>
@@ -42,7 +42,7 @@ public class SageTests
         var crash = Visible("3", "", RunStatus.RuntimeError, "Traceback (most recent call last):\nTypeError: can only concatenate str (not \"int\") to str");
 
         Assert.Contains("`input()` always gives you text", Python(Result(RunStatus.RuntimeError, crash)), StringComparison.Ordinal);
-        Assert.Contains("FormatException", Sage.Diagnose(Result(RunStatus.RuntimeError, Visible("3", "", RunStatus.RuntimeError, "Unhandled exception. System.FormatException: bad")), CodeLanguage.CSharp), StringComparison.Ordinal);
+        Assert.Contains("FormatException", Lint.Diagnose(Result(RunStatus.RuntimeError, Visible("3", "", RunStatus.RuntimeError, "Unhandled exception. System.FormatException: bad")), CodeLanguage.CSharp), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -53,7 +53,7 @@ public class SageTests
         var compile = new SubmissionResult(false, RunStatus.CompileError, null,
             [new CodeDiagnostic(DiagnosticSeverity.Error, message, 1, 14, code)], [], false, 1, false, GameOutcome.Empty);
 
-        Assert.Contains(expected, Sage.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
+        Assert.Contains(expected, Lint.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class SageTests
         var compile = new SubmissionResult(false, RunStatus.CompileError, null,
             [new CodeDiagnostic(DiagnosticSeverity.Error, "; expected", 4, 20, "CS1002")], [], false, 1, false, GameOutcome.Empty);
 
-        Assert.Contains("Line 4", Sage.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
+        Assert.Contains("Line 4", Lint.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
         Assert.Contains("loop", Python(Result(RunStatus.Success, Visible("1", "", RunStatus.TimedOut))), StringComparison.Ordinal);
     }
 
@@ -92,9 +92,9 @@ public class SageTests
         static RunOutcome Run(RunStatus status, string stdout, string stderr = "") =>
             new(status, [], [new ExecutionResult(status, stdout, stderr, 0, TimeSpan.Zero, [])]);
 
-        Assert.Contains("NameError", Sage.Diagnose(Run(RunStatus.RuntimeError, "", "NameError: name 'x' is not defined"), example, CodeLanguage.Python), StringComparison.Ordinal);
-        Assert.Contains("capital letters", Sage.Diagnose(Run(RunStatus.Success, "welcome, ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
-        Assert.Contains("Press Submit", Sage.Diagnose(Run(RunStatus.Success, "Welcome, Ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.Contains("NameError", Lint.Diagnose(Run(RunStatus.RuntimeError, "", "NameError: name 'x' is not defined"), example, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.Contains("capital letters", Lint.Diagnose(Run(RunStatus.Success, "welcome, ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
+        Assert.Contains("Press Submit", Lint.Diagnose(Run(RunStatus.Success, "Welcome, Ada!\n"), example, CodeLanguage.Python), StringComparison.Ordinal);
     }
 
     [Fact]

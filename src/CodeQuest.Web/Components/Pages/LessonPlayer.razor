@@ -18,58 +18,43 @@ else if (view is not null)
 {
     var trial = view.Trial;
     var lesson = trial.Lesson;
-    <LessonBand Region="@lesson.TrackSlug" Slim="@(current > 0)">
+    <header class="lesson-bar full-bleed">
         <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
             <a href="/learn#@lesson.TrackSlug"><Icon Name="arrow-left" Size="14" /> @trial.Region</a>
         </nav>
         <h1 tabindex="-1">@lesson.Title</h1>
-        @if (current == 0)
+        @if (!trial.IsLocked)
         {
-            <p class="lesson-summary">@lesson.Summary</p>
-            <p class="lesson-facts">
-                <span>@T("Lesson {0}", lesson.Order)</span>
-                <span>@T(lesson.Difficulty)</span>
-                <span>@T("{0} min", lesson.EstimatedMinutes)</span>
-                <span>+@RewardRules.WithClassBonus(lesson.XpReward, trial.HomeTrack) XP</span>
-                @if (trial.HomeTrack) { <span>@T("Class bonus +10%")</span> }
-            </p>
+            <ol class="steps" aria-label="@T("Lesson steps")">
+                @for (var i = 0; i <= view.TrialStep; i++)
+                {
+                    var index = i;
+                    var isTrial = index == view.TrialStep;
+                    var isCode = view.CodeTask is not null && index == view.CodeStep;
+                    var state = index == current ? "current" : index < reached || trial.IsCompleted ? "done" : "upcoming";
+                    var name = isTrial ? T("Trial") : isCode ? T("Code task") : view.Steps[index].Title;
+                    <li class="step-item @state">
+                        <button disabled="@(index > reached && !trial.IsCompleted)" title="@name" @onclick="() => GoTo(index)" aria-current="@(index == current ? "step" : null)">
+                            <span class="step-dot">@if (state == "done") { <Icon Name="check" Size="15" /> } else { @(index + 1) }</span>
+                            <span class="step-name">@name</span>
+                        </button>
+                    </li>
+                }
+            </ol>
         }
-    </LessonBand>
+    </header>
 
     <div class="lesson" data-region="@lesson.TrackSlug">
     @if (trial.IsLocked)
     {
         <section class="lesson-sealed">
-            <Sprite Name="lock" Height="56" />
+            <Sprite Name="lint" Height="200" />
             <p>@T("This lesson is sealed. Clear the earlier lessons in {0} first.", trial.Region)</p>
             <a class="btn btn-ghost" href="/learn#@lesson.TrackSlug">@T("Back to the region")</a>
         </section>
     }
     else
     {
-        <ol class="step-road" aria-label="@T("Lesson steps")">
-            @for (var i = 0; i <= view.TrialStep; i++)
-            {
-                var index = i;
-                var isTrial = index == view.TrialStep;
-                var isCode = view.CodeTask is not null && index == view.CodeStep;
-                var state = index == current ? "current" : index < reached || trial.IsCompleted ? "done" : "upcoming";
-                <li class="step-item @state">
-                    <button disabled="@(index > reached && !trial.IsCompleted)" @onclick="() => GoTo(index)" aria-current="@(index == current ? "step" : null)">
-                        @if (index == current) { <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="84" Class="step-hero" /> }
-                        <span class="step-dot">
-                            @if (isTrial && !trial.IsCompleted) { <Icon Name="swords" Size="15" /> }
-                            else if (isCode && state != "done") { <Icon Name="code" Size="15" /> }
-                            else if (state == "done" || isTrial) { <Icon Name="check" Size="15" /> }
-                            else { @(index + 1) }
-                        </span>
-                        <span class="step-name">@(isTrial ? T("Trial") : isCode ? T("Code task") : view.Steps[index].Title)</span>
-                    </button>
-                </li>
-            }
-        </ol>
-        <p class="step-count">@T("Step {0} of {1}", current + 1, view.TrialStep + 1)</p>
-
         @if (view.CodeTask is { } task && current == view.CodeStep)
         {
             <CodeTask View="task" PassedLabel="@T("Passed")" ClearedText="@T("Code task cleared!")" OnCleared="CodeCleared">
@@ -93,20 +78,33 @@ else if (view is not null)
         else if (current < view.Steps.Count)
         {
             var step = view.Steps[current];
-            <section class="lesson-step" aria-labelledby="step-title">
-                <h2 id="step-title" class="lesson-step-title" tabindex="-1" @ref="stepHeading">@step.Title</h2>
-                <LessonPassages Html="@step.Html" />
+            <section class="lesson-step @(step.Check is null ? null : "lesson-split full-bleed")" aria-labelledby="step-title">
+                <div class="lesson-notes">
+                    @if (current == 0)
+                    {
+                        <p class="lesson-facts">
+                            <span>@T("Lesson {0}", lesson.Order)</span>
+                            <span>@T(lesson.Difficulty)</span>
+                            <span>@T("{0} min", lesson.EstimatedMinutes)</span>
+                            <span>+@RewardRules.WithClassBonus(lesson.XpReward, trial.HomeTrack) XP</span>
+                            @if (trial.HomeTrack) { <span>@T("Class bonus +10%")</span> }
+                        </p>
+                    }
+                    <h2 id="step-title" class="lesson-step-title" tabindex="-1" @ref="stepHeading">@step.Title</h2>
+                    <LessonPassages Html="@step.Html" />
+                </div>
 
-                @if (step.Check is { } check)
-                {
-                    <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)" />
-                }
-
-                <div class="lesson-nav">
-                    <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>
-                    <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
-                        <span>@(current + 1 == view.TrialStep ? T("Start the trial") : view.CodeTask is not null && current + 1 == view.CodeStep ? T("Write the code") : T("Continue"))</span> <Icon Name="arrow-right" Size="16" />
-                    </button>
+                <div class="lesson-side">
+                    @if (step.Check is { } check)
+                    {
+                        <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)" />
+                    }
+                    <div class="lesson-nav">
+                        <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>
+                        <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
+                            <span>@(current + 1 == view.TrialStep ? T("Start the trial") : view.CodeTask is not null && current + 1 == view.CodeStep ? T("Write the code") : T("Continue"))</span> <Icon Name="arrow-right" Size="16" />
+                        </button>
+                    </div>
                 </div>
             </section>
         }
@@ -156,7 +154,7 @@ else if (view is not null)
                         @if (result is { Correct: false } && !solved)
                         {
                             <div class="feedback feedback-hint" role="status">
-                                <Icon Name="lightbulb" Size="18" />
+                                <Sprite Name="lint-think" Height="104" />
                                 <div>
                                     <strong>@T("Not quite.")</strong> @result.Hint
                                     @if (result.CorrectIndex is { } shown)
@@ -170,7 +168,7 @@ else if (view is not null)
                         @if (solved && result is not null)
                         {
                             <div class="feedback feedback-success" role="status">
-                                <Icon Name="check-circle" Size="18" />
+                                <Sprite Name="lint-cheer" Height="104" />
                                 <div>
                                     <strong>@(result.LessonCleared ? T("Trial cleared!") : T("Correct!"))</strong> @result.Explanation
                                     @if (result.LessonCleared) { <p class="feedback-reveal small muted"><Icon Name="refresh" Size="13" /> @T("Added to your review deck. It comes back tomorrow.")</p> }

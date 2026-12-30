@@ -1,18 +1,22 @@
 @* A lesson's quick check: try, get a hint, and see the answer after a couple of misses. Graded here
-   because it earns nothing. *@
+   because it earns nothing. Lint stands beside it, and after a wrong answer points at the line to look at. *@
 
-<div class="quick-check" role="group" aria-labelledby="@headingId">
-    <h3 class="quick-check-label" id="@headingId">@T("Quick check")</h3>
-    <div class="ask-answer">
-    <div class="ask">
+<div class="quick-check @(wrong.Count > 0 || IsSolved ? "answered" : null)" role="group" aria-labelledby="@headingId">
+    <h3 class="visually-hidden" id="@headingId">@T("Quick check")</h3>
     <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
-    @if (Check.CodeHtml is { } code)
+    @if (Check.CodeHtml is not null)
     {
-        <div class="lesson-prose quick-check-code">@((MarkupString)code)</div>
+        <pre class="check-code"><code>@for (var i = 0; i < lines.Length; i++)
+        {<span class="@(PointsAt == i + 1 ? "line looked-at" : "line")"><i aria-hidden="true">@(i + 1)</i>@((MarkupString)lines[i])
+</span>}</code></pre>
     }
+    <div class="check-lint" style="@(PointsAt is { } line ? $"--look: {line}" : null)" aria-hidden="true">
+        <Sprite Name="@Pose" Height="230" />
+        @if (PointsAt is not null)
+        {
+            <svg class="tongue" viewBox="0 0 40 30" width="40" height="30"><path d="M0 9C8 30 17 27 24 15S33 15 37 15" /></svg>
+        }
     </div>
-
-    <div class="answer">
     <div class="options" role="group" aria-label="@T("Answers")">
         @for (var i = 0; i < Check.Options.Count; i++)
         {
@@ -27,16 +31,14 @@
     @if (IsSolved)
     {
         <div class="feedback feedback-success" role="status">
-            <Icon Name="check-circle" Size="18" />
             <div><strong>@(wrong.Count == 0 && !Done ? T("Spot on!") : T("That's it."))</strong> @((MarkupString)Check.Explanation)</div>
         </div>
     }
     else if (wrong.Count > 0)
     {
         <div class="feedback feedback-hint" role="status">
-            <Icon Name="lightbulb" Size="18" />
             <div>
-                <strong>@T("Not quite.")</strong> @((MarkupString)Check.Hint)
+                <strong>@T("Not quite.")</strong> @(PointsAt is { } at ? T("Look at line {0}.", at) + " " : "")@((MarkupString)Check.Hint)
                 @if (Revealed)
                 {
                     <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + Check.CorrectIndex))) @((MarkupString)Check.Explanation) @T("Select it to continue.")</p>
@@ -44,8 +46,6 @@
             </div>
         </div>
     }
-    </div>
-    </div>
 </div>
 
 @code {
@@ -59,6 +59,21 @@
     private readonly string headingId = $"check-{Guid.NewGuid():N}";
     private readonly HashSet<int> wrong = [];
     private bool solved;
+    private string[] lines = [];
+
+    protected override void OnParametersSet() => lines = Lines(Check.CodeHtml);
+
+    /// <summary>The snippet's lines, without the pre and code tags around them. Notes have no markup inside code.</summary>
+    private static string[] Lines(string? html)
+    {
+        if (html is null) { return []; }
+        var start = html.IndexOf("<code", StringComparison.Ordinal);
+        var from = html.IndexOf('>', start) + 1;
+        return html[from..html.LastIndexOf("</code>", StringComparison.Ordinal)].TrimEnd('\n').Split('\n');
+    }
+
+    private int? PointsAt => wrong.Count > 0 && !IsSolved ? Check.LookAt : null;
+    private string Pose => IsSolved ? "lint-cheer" : PointsAt is not null ? "lint-point" : wrong.Count > 0 ? "lint-think" : "lint";
 
     private bool IsSolved => solved || Done;
     private bool Revealed => wrong.Count >= RewardRules.MissesBeforeReveal;

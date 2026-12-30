@@ -71,13 +71,16 @@ public class ComponentTests : BunitContext
 
         string[] names =
         [
-            "crest", "chest", "flame", "coin", "gem", "star", "flag", "lock", "skull", "sage", "hero-none",
+            "crest", "chest", "flame", "coin", "gem", "star", "flag", "lock", "skull", "hero-none",
+            "lint", "lint-point", "lint-hint", "lint-cheer", "lint-think", "lint-brave", "lint-rest", "lint-head",
             .. Enum.GetValues<CodeQuest.Core.Entities.HeroClass>().Select(Sprite.ForClass),
             .. Regions.Select(Sprite.ForBoss),
         ];
         Assert.All(names, name => Assert.True(Sprite.Exists(name), name));
         Assert.All(names, name => Assert.Contains(Sprite.Find(name).Symbol, sheet));
         Assert.All(Regions, region => Assert.Contains($"land-{region}", sheet));
+        Assert.All(Regions, region => Assert.Contains($"soil-{region}", sheet));
+        Assert.All(Regions, region => Assert.Contains(Sprite.Find(Sprite.ForBoss(region)).Symbol.Replace("fig-", "eyes-", StringComparison.Ordinal), sheet));
     }
 
     [Fact]
@@ -92,8 +95,7 @@ public class ComponentTests : BunitContext
         var cut = Render<PathTrail>(p => p
             .Add(c => c.Region, "python")
             .Add(c => c.Lessons, [Lesson(1, true, false), Lesson(2, false, true), Lesson(3, false, false)])
-            .Add(c => c.Boss, boss)
-            .Add(c => c.HeroClass, CodeQuest.Core.Entities.HeroClass.CodeMage));
+            .Add(c => c.Boss, boss));
 
         var stops = cut.FindAll(".trail-wide .stop");
         Assert.Equal(["stop stop-done", "stop stop-current", "stop stop-locked", "stop stop-boss locked"], stops.Select(s => s.GetAttribute("class")));

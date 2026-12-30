@@ -32,6 +32,7 @@ print("fuld" if Chest() else "tom")
 + `tom`
 - `0`
 - En `TypeError`
+look: 2
 hint: Der er ingen `__bool__`. Hvad spørger Python så om?
 why: Uden `__bool__` bruger Python `__len__`. En længde på 0 tæller som falsk.
 

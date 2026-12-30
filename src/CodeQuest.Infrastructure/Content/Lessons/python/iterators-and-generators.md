@@ -22,6 +22,7 @@ print(list(it))
 + `[2, 3]`
 - `[1]`
 - `[3]`
+look: 2
 hint: The iterator remembers what has already been taken.
 why: `next(it)` consumed `1`. `list(it)` can only collect what is left, so it gets `[2, 3]`.
 
@@ -57,6 +58,7 @@ next(g)
 - `B` only
 - `A` only
 + `B` then `A`
+look: 5
 hint: When does the body start running?
 why: `gen()` only creates the generator. `B` is printed first, and `A` appears when `next(g)` runs the body up to `yield`.
 
@@ -81,6 +83,7 @@ print(2 in evens, 2 in evens)
 - `True True`
 - `False False`
 - A `TypeError`
+look: 1
 hint: `in` reads from the generator until it finds a match.
 why: The first test consumes values up to `2`. The second searches what is left (`4`), finds no `2`, and uses the generator up.
 

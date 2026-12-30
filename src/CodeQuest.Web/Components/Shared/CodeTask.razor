@@ -35,31 +35,31 @@
     </div>
 
     <aside class="challenge-help">
-        <div class="sage-box">
-            <Sprite Name="sage" Height="104" Label="@T("The Sage")" Class="sage-figure" />
-            <h2 class="section-title small-title">@T("Ask the Sage")</h2>
-            <ol class="sage-ladder" aria-label="@T("How much help so far")">
+        <div class="helper-box">
+            <Sprite Name="@(result?.Passed == true ? "lint-cheer" : talk.Count > 0 ? "lint-hint" : "lint")" Height="150" Class="helper-figure" />
+            <h2 class="section-title small-title">@T("Ask Lint")</h2>
+            <ol class="helper-ladder" aria-label="@T("How much help so far")">
                 <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
                 <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
                 <li class="@(Rung >= 3 ? "on" : null)">@T("Solution")</li>
             </ol>
-            <ol class="sage-talk" aria-live="polite">
+            <ol class="helper-talk" aria-live="polite">
                 @if (talk.Count == 0)
                 {
-                    <li class="sage-line">@T("Stuck? The Sage reads your last attempt and answers with a question that points at the problem. Asking is free and never costs XP.")</li>
+                    <li class="helper-line">@T("Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP.")</li>
                 }
                 @foreach (var line in talk)
                 {
-                    <li class="sage-line @(line.Hint ? "is-hint" : null)">
-                        @if (line.Hint) { <span class="sage-tag">@T("Hint")</span> }
+                    <li class="helper-line @(line.Hint ? "is-hint" : null)">
+                        @if (line.Hint) { <span class="helper-tag">@T("Hint")</span> }
                         <span>@((MarkupString)line.Html)</span>
                     </li>
                 }
             </ol>
-            <div class="sage-actions">
+            <div class="helper-actions">
                 @if (result?.Passed != true)
                 {
-                    <button class="btn btn-ghost btn-sm" @onclick="AskSage" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
+                    <button class="btn btn-ghost btn-sm" @onclick="AskLint" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
                         @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
                     </button>
                 }
@@ -216,7 +216,7 @@
         hints.Clear();
         hints.AddRange(view.RevealedHints);
         talk.Clear();
-        talk.AddRange(view.RevealedHints.Select(h => new SageLine(h, Hint: true)));
+        talk.AddRange(view.RevealedHints.Select(h => new HelpLine(h, Hint: true)));
         answeredFor = null;
         solution = view.Solution;
         canRevealSolution = view.CanRevealSolution;
@@ -293,37 +293,37 @@
         if (await Challenges.RevealHintAsync(Slug) is { } hint)
         {
             hints.Add(hint);
-            talk.Add(new SageLine(hint, Hint: true));
+            talk.Add(new HelpLine(hint, Hint: true));
         }
     }
 
-    private sealed record SageLine(string Html, bool Hint = false);
+    private sealed record HelpLine(string Html, bool Hint = false);
 
     private static readonly object NoAttempt = new();
-    private readonly List<SageLine> talk = [];
+    private readonly List<HelpLine> talk = [];
     private object? answeredFor;
 
     /// <summary>How far up the help ladder the learner has gone: look closer, then hints, then the solution.</summary>
     private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : talk.Count > 0 ? 1 : 0;
 
-    /// <summary>The Sage only comments once on each attempt, so asking again needs a new Submit.</summary>
+    /// <summary>Lint only comments once on each attempt, so asking again needs a new Submit.</summary>
     private bool AlreadyAnswered => answeredFor is not null && answeredFor == (LastAttempt ?? NoAttempt);
 
     /// <summary>What Submit or Run last came back with, whichever was pressed last.</summary>
     private object? LastAttempt => (object?)result ?? tryOutcome;
 
-    private void AskSage()
+    private void AskLint()
     {
         if (AlreadyAnswered) { return; }
         answeredFor = LastAttempt ?? NoAttempt;
         var advice = result is null && tryOutcome is not null
-            ? Sage.Diagnose(tryOutcome, view.VisibleTests.FirstOrDefault(), view.Summary.Language)
-            : Sage.Diagnose(result, view.Summary.Language);
-        talk.Add(new SageLine(SageHtml(advice)));
+            ? Lint.Diagnose(tryOutcome, view.VisibleTests.FirstOrDefault(), view.Summary.Language)
+            : Lint.Diagnose(result, view.Summary.Language);
+        talk.Add(new HelpLine(HelpHtml(advice)));
     }
 
-    /// <summary>Encodes the Sage's plain text and turns `backticks` into code.</summary>
-    private static string SageHtml(string text) =>
+    /// <summary>Encodes Lint's plain text and turns `backticks` into code.</summary>
+    private static string HelpHtml(string text) =>
         System.Text.RegularExpressions.Regex.Replace(System.Net.WebUtility.HtmlEncode(text), "`([^`]+)`", "<code>$1</code>");
 
     private async Task PeekAsync()

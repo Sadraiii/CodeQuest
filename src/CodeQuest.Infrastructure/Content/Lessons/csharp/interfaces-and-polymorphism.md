@@ -61,6 +61,7 @@ class B : A { public new string Name() => "B"; }
 - `B`
 - `AB`
 - It doesn't compile
+look: 1
 hint: Is `Name` virtual? Look at the variable's type.
 why: A non-virtual member is chosen from the variable's compile-time type, `A`. `new` hides the member for `B` variables but does not override it.
 

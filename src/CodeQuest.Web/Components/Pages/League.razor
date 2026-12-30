@@ -89,6 +89,7 @@ else
 
     // ---------- The race: this week and the past weeks on one road, with a sign where each tier starts ----------
 
+    private const double RoadY = 430;
     private const double RoadStart = 190;
     private const double TierLength = 215;
     private const double RoadEnd = 1140;
@@ -125,10 +126,11 @@ else
     private RenderFragment Race(string region, List<Racer> racers) => __builder =>
     {
         <use href="#land-@region" width="1200" height="520" />
+        <path class="tunnel" d="M-20 @RoadY H1220" />
         @for (var tier = 1; tier < LeagueRules.Thresholds.Count; tier++)
         {
             var x = RoadStart + (TierLength * tier);
-            <g class="tier-sign tier-@(((LeagueTier)tier).ToString().ToLowerInvariant())" transform="translate(@Formatting.Css(x) @Formatting.Css(TrailRoad.Y(x) - 14))">
+            <g class="tier-sign tier-@(((LeagueTier)tier).ToString().ToLowerInvariant())" transform="translate(@Formatting.Css(x) @Formatting.Css(RoadY - 14))">
                 <rect class="tier-post" x="-4" y="-150" width="8" height="150" rx="2" />
                 <rect class="tier-plate" x="-50" y="-176" width="100" height="48" rx="6" />
                 @Words(0, -155, "tier-name", T((LeagueTier)tier))
@@ -139,7 +141,7 @@ else
         {
             var height = racer.Entry.IsYou ? 130.0 : 100.0;
             var width = height * 120 / 170;
-            var y = TrailRoad.Y(racer.X);
+            var y = RoadY;
             <g class="@(racer.Entry.IsYou ? "racer you" : "racer")">
                 <use href="#@Sprite.Find(Figure(racer.Entry)).Symbol" x="@Formatting.Css(racer.X - (width / 2))" y="@Formatting.Css(y - height + 2)" width="@Formatting.Css(width)" height="@Formatting.Css(height)" />
                 <circle cx="@Formatting.Css(racer.X)" cy="@Formatting.Css(y + 14)" r="14" />

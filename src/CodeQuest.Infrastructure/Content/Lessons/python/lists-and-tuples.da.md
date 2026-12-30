@@ -23,6 +23,7 @@ items.pop(0)
 + `["skjold", "eliksir"]`
 - `["sværd", "eliksir"]`
 - `["eliksir"]`
+look: 3
 hint: `pop(0)` fjerner elementet på position 0.
 why: Efter `append` er listen `["sværd", "skjold", "eliksir"]`. `pop(0)` fjerner `"sværd"`, så `["skjold", "eliksir"]` er tilbage.
 
@@ -56,6 +57,7 @@ result = nums.sort()
 - `[3, 1, 2]`
 + `None`
 - En fejl
+look: 2
 hint: Hvilken af dem returnerer den sorterede liste: `sorted(nums)` eller `nums.sort()`?
 why: `.sort()` ændrer selve `nums` og returnerer `None`. Brug `sorted(nums)`, når du vil have den sorterede liste som en værdi.
 
