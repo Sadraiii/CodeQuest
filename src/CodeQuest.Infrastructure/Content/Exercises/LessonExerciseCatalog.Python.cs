@@ -151,7 +151,17 @@ public static partial class LessonExerciseCatalog
                 "`range(start, stop, step)` can count backwards when `step` is negative.",
                 "The `stop` value is never included, so to reach 1 you stop at 0.",
             ],
-            [Show("3\n", "3\n2\n1\nLiftoff!"), Hide("0\n", "Liftoff!"), Hide("5\n", "5\n4\n3\n2\n1\nLiftoff!")]),
+            [Show("3\n", "3\n2\n1\nLiftoff!"), Hide("0\n", "Liftoff!"), Hide("5\n", "5\n4\n3\n2\n1\nLiftoff!")]) with
+            {
+                Pieces = new(
+                    """
+                    n = int(input())
+                    for i in range(«n», «0», «-1»):
+                        «print(i)»
+                    «print("Liftoff!")»
+                    """,
+                    "1", "print(n)"),
+            },
 
         Task("python", "functions", "Damage formula", Difficulty.Beginner,
             """

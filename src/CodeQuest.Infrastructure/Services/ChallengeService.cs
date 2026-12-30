@@ -184,6 +184,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
             progress?.FailedSubmissions ?? 0,
             CanRevealSolution(progress),
             showSolution ? challenge.Solution : null,
-            homeTrack);
+            homeTrack,
+            challenge.Pieces);
     }
 }

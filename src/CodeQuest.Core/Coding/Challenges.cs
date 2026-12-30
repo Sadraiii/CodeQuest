@@ -10,7 +10,11 @@ public sealed record ChallengeTest(string Input, string ExpectedOutput, bool Hid
 /// <summary>A small program to write, checked by running it against tests.</summary>
 public sealed record Challenge(
     string Slug, string Title, CodeLanguage Language, string TrackSlug, Difficulty Difficulty, int XpReward,
-    string Description, string StarterCode, string Solution, IReadOnlyList<string> Hints, IReadOnlyList<ChallengeTest> Tests);
+    string Description, string StarterCode, string Solution, IReadOnlyList<string> Hints, IReadOnlyList<ChallengeTest> Tests)
+{
+    /// <summary>Set on early tasks that can be built from ready-made pieces instead of typed.</summary>
+    public CodePieces? Pieces { get; init; }
+}
 
 public sealed record ChallengeSummaryView(
     string Slug, string Title, CodeLanguage Language, string TrackSlug, string TrackName, string AccentColor,
@@ -28,7 +32,7 @@ public sealed record ChallengeView(
     ChallengeSummaryView Summary, string DescriptionHtml, string StarterCode,
     IReadOnlyList<ChallengeTest> VisibleTests, int HiddenTestCount,
     IReadOnlyList<string> RevealedHints, int HintCount,
-    int FailedSubmissions, bool CanRevealSolution, string? Solution, bool HomeTrack);
+    int FailedSubmissions, bool CanRevealSolution, string? Solution, bool HomeTrack, CodePieces? Pieces = null);
 
 public sealed record TestResultView(int Number, bool Hidden, string? Input, string? Expected, string Actual, bool Passed, RunStatus Status, string Stderr);
 

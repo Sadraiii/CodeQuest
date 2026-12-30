@@ -1055,6 +1055,26 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .code-keys button { flex: none; min-width: 46px; height: 44px; padding: 0 0.6rem; border: 0; border-radius: 3px 10px 10px 10px; font: 600 1.1rem/1 var(--font-mono); color: #fffdf7; background: #43345f; touch-action: manipulation; }
 .code-keys button:active { color: var(--ink); background: var(--yellow); }
 .editor-slot[hidden] { display: none; }
+
+/* A program with gaps and the pieces that fill them. A piece is a paper card, in the tray and in the program alike. */
+.pieces { padding: 0.75rem 1rem 1rem; }
+.pieces-code { margin: 0; padding: 0; list-style: none; counter-reset: line; font-family: var(--font-mono); font-size: 1rem; }
+.pieces-code li { counter-increment: line; display: flex; align-items: baseline; gap: 0.6rem; min-height: 50px; padding: 3px 0; }
+.pieces-code li::before { content: counter(line); flex: none; min-width: 1.4rem; line-height: 44px; border-radius: 3px 8px 8px 3px; text-align: center; color: var(--text-muted); }
+.pieces-code li.has-error::before { color: #fffdf7; background: var(--red); }
+.pieces-code code { flex: 1; min-width: 0; padding-left: calc(var(--indent) + 4ch); text-indent: -4ch; font: inherit; line-height: 44px; white-space: pre-wrap; background: none; color: inherit; }
+.gap, .piece { text-indent: 0; min-width: 44px; min-height: 44px; padding: 0 0.6rem; border: 2px solid transparent; border-radius: 3px 12px 12px 12px; font: 600 1rem/1.2 var(--font-mono); cursor: pointer; touch-action: manipulation; }
+.gap { margin: 0 1px; background: #43345f; }
+.gap.whole:not(.filled) { min-width: 9rem; }
+.gap.active { border-color: var(--yellow); }
+.gap.filled, .piece { color: var(--ink); background: #fffdf7; }
+.pieces-tray { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.piece:active { background: var(--yellow); }
+.piece.used { color: transparent; background: none; border: 2px dashed #6d5c8f; }
+.piece[aria-disabled] { opacity: 0.55; cursor: default; }
+.pieces-help { margin: 0.75rem 0 0; }
+.gaps-left { margin: -0.25rem 0 0; padding: 0 1rem 0.75rem; font-weight: 700; }
+.gaps-left:empty { padding: 0; }
 .stdin-box { padding: 0.75rem 1rem; border-bottom: 1px solid var(--rule); }
 .stdin-box summary { cursor: pointer; font-weight: 700; }
 .stdin-box[open] summary { margin-bottom: 0.5rem; }

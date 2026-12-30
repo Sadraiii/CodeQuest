@@ -50,6 +50,19 @@ public class LessonExerciseTests
         });
     }
 
+    [Fact]
+    public void Pieces_build_the_solution_and_the_leftovers_are_not_answers()
+    {
+        var tasks = LessonExerciseCatalog.All.Where(c => c.Pieces is not null).ToList();
+        Assert.NotEmpty(tasks);
+        Assert.All(tasks, c =>
+        {
+            Assert.Equal(c.Solution, c.Pieces!.Compose(c.Pieces.Answers));
+            Assert.Equal(c.Pieces.Bank.Count, c.Pieces.Bank.Distinct().Count());
+            Assert.True(c.Pieces.Bank.Count > c.Pieces.Answers.Count);
+        });
+    }
+
     [Theory]
     [MemberData(nameof(AllTasks))]
     public async Task Every_solution_passes_and_every_starter_fails(string slug)
