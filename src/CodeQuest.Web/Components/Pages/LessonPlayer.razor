@@ -150,6 +150,7 @@ else if (view is not null)
                             <button class="option @OptionState(index)" disabled="@(busy || solved)" @onclick="() => AnswerAsync(index)">
                                 <span class="option-key">@((char)('A' + index))</span>
                                 <span>@trial.Question.Options[index]</span>
+                                <OptionMark State="@OptionState(index)" />
                             </button>
                         }
                     </div>

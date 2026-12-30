@@ -46,10 +46,10 @@ def python():
     """Serpent Woods: the hills in the back are a snake that has been asleep for a very long time."""
     g = lambda x: 330 + 9 * sin(x / 150) + 5 * sin(x / 61)
     out = hill("-20,330! 120,300 300,318 520,270 700,244 880,262 1060,222 1220,236!")
-    snake = tube("470,350 560,262 650,250 730,300 800,340 880,300 950,214 1040,176 1110,204", [30, 46, 50, 46, 40, 46, 46, 42, 50], 90, caps=True)
-    out += P("var(--b)", snake) + P("var(--a)", *[move(poly("0,-9 9,0 0,9 -9,0"), *t) for t in ((556, 270, 1.1), (600, 252, 1.3), (650, 251, 1.3), (698, 275, 1.1), (884, 296, 1.1), (917, 256, 1.3), (956, 214, 1.3), (1004, 184, 1.2))])
-    out += eye(1108, 192, "shut", r=9) + P("var(--accent2)", tube("1134,212 1152,220 1166,212", [4, 3, 3], 12))
-    for x, k, tone, kind in ((560, .62, "var(--a)", "round"), (742, .95, "var(--a)", "umbrella"), (858, 1, "var(--b)", "round"), (1010, .72, "var(--a)", "tall"), (1168, 1.05, "var(--a)", "round")):
+    snake = tube("470,350 560,262 650,250 730,300 800,340 870,300 930,214 1000,170 1066,196", [30, 46, 50, 46, 40, 46, 46, 42, 54], 90, caps=True)
+    out += P("var(--b)", snake) + P("var(--a)", *[move(poly("0,-9 9,0 0,9 -9,0"), *t) for t in ((556, 270, 1.1), (600, 252, 1.3), (650, 251, 1.3), (698, 275, 1.1), (874, 296, 1.1), (902, 254, 1.3), (938, 208, 1.3), (978, 178, 1.2))])
+    out += eye(1064, 184, "shut", r=9) + P("var(--accent2)", tube("1090,206 1108,214 1122,206", [4, 3, 3], 12))
+    for x, k, tone, kind in ((560, .62, "var(--a)", "round"), (742, .95, "var(--a)", "umbrella"), (858, 1, "var(--b)", "round"), (1000, .6, "var(--a)", "tall"), (1192, .9, "var(--a)", "round")):
         out += tree(x, g(x), k, tone, kind)
     return out + earth(g)
 
@@ -123,8 +123,8 @@ LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest
 
 # What is buried in each region's soil
 GLYPHS = {
-    "python": ("[ ]", ":", "def", "#", "( )", "**"), "csharp": ("{ }", ";", "=>", "< >", "??", "{ }"), "blazor": ("</>", "@", "{ }", "< >", "@", "/>"),
-    "rest-apis": ("/", "{ }", "404", "?", "200", ":"), "cybersecurity": ("***", "0x", "key", "***", "#", "!="), "machine-learning": ("0.7", "x", "y", "[ ]", "sum", "0.2"),
+    "python": ("[ ]", "def", "#"), "csharp": ("{ }", "=>", "??"), "blazor": ("</>", "@", "{ }"),
+    "rest-apis": ("{ }", "404", "?"), "cybersecurity": ("0x", "key", "!="), "machine-learning": ("0.7", "x", "sum"),
 }
 
 
@@ -132,7 +132,7 @@ def soil(region):
     """Strata, stones and buried code, 1200 by 400, to lay over a field of soil."""
     out = P("var(--soil2)", Polygon([(x, 170 + 16 * sin(x / 150)) for x in range(-20, 1221, 12)] + [(x, 232 + 12 * sin(x / 120 + 1)) for x in range(1220, -21, -12)]), digits=0)
     out += P("var(--dug)", *[move(shape("-14,7! -10,-6 5,-10 15,7!"), x, y, k) for x, y, k in ((40, 330, 1.5), (330, 356, 1.1), (286, 56, .9), (846, 352, .9), (1030, 50, .9), (610, 372, 1.2))])
-    spots = ((168, 318, -14), (392, 60, 14), (584, 316, 12), (905, 318, 9), (1046, 88, -10), (76, 92, 8))
+    spots = ((36, 262, -14), (318, 258, 10), (548, 312, 12))  # between the rooms and names of TrailRoad
     for (x, y, angle), glyph in zip(spots, GLYPHS[region]):
         text = glyph.replace("<", "&lt;").replace(">", "&gt;")
         # <text> means something else in Razor, so build.py wraps this in markup.

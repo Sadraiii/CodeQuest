@@ -13,7 +13,7 @@ Pick a hero class, journey through five regions, clear lesson trials, forge real
 ![Tests](https://img.shields.io/badge/tests-303%20passing-34d399)
 ![Status](https://img.shields.io/badge/phase-5%20in%20progress-d9a74a)
 
-<img src="docs/images/dashboard.webp" alt="The CodeQuest dashboard: a mage walks a road through a forest towards a hydra, above today's quests, the next boss and all four paths" width="100%" />
+<img src="docs/images/dashboard.webp" alt="The CodeQuest dashboard: Lint the anteater sits in a lit tunnel under a forest, with a hydra at the far end, above today's quests and all paths" width="100%" />
 
 </div>
 
@@ -28,8 +28,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Six regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), each drawn as a winding trail of lessons. The first four have a harder second map (22 advanced lessons) |
-| 🎨 **Its own look** | Painted wooden heroes and bosses in poster landscapes, with a light and a dark theme |
+| 🗺️ **Six regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), each with a tunnel of lessons under it. The first four have a harder second map (22 advanced lessons) |
+| 🎨 **Its own look** | Lint the anteater helps you find bugs, and every region has a tunnel of lessons under it. Light and dark theme |
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
@@ -44,14 +44,14 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 <table>
   <tr>
     <td width="50%"><img src="docs/images/dashboard-danish-dark.webp" alt="The dashboard in Danish with the dark theme" /><p align="center"><b>Danish and dark</b>: switch language in the top bar and theme in Settings</p></td>
-    <td width="50%"><img src="docs/images/hero-creation.webp" alt="Four heroes standing in their own regions, with a name field below" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
+    <td width="50%"><img src="docs/images/hero-creation.webp" alt="Lint introduces the app above four heroes to choose from, with a name field below" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/learn.webp" alt="The Learn page with a landscape above each region's lessons" /><p align="center"><b>Learn</b>: every region and lesson, with the next one marked</p></td>
-    <td width="50%"><img src="docs/images/skill-trees.webp" alt="A road through the Serpent Woods with a stop for each lesson and the hydra at its end" /><p align="center"><b>Skill trees</b>: the road through each region, ending at its boss</p></td>
+    <td width="50%"><img src="docs/images/learn.webp" alt="The Learn page with the next lesson highlighted by Lint" /><p align="center"><b>Learn</b>: every region and lesson, with the next one marked</p></td>
+    <td width="50%"><img src="docs/images/skill-trees.webp" alt="A tunnel under the Serpent Woods with a room for each lesson and the hydra at its end" /><p align="center"><b>Skill trees</b>: the road through each region, ending at its boss</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/lesson.webp" alt="A lesson step with the explanation beside its code, and a quick check below" /><p align="center"><b>Lessons</b>: short steps, each with real code and a quick check</p></td>
+    <td width="50%"><img src="docs/images/lesson.webp" alt="A lesson step with the explanation on the left, and Lint pointing at a line of code on the right" /><p align="center"><b>Lessons</b>: short steps, each with real code and a quick check</p></td>
     <td width="50%"><img src="docs/images/challenge.webp" alt="A code task with the brief, examples and Lint's question on the left, and the editor and failing test on the right" /><p align="center"><b>Code tasks and Lint</b>: a question about your own mistake first, hints after, the solution last</p></td>
   </tr>
   <tr>
@@ -59,7 +59,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
     <td width="50%"><img src="docs/images/playground.webp" alt="The playground with Python code and its output" /><p align="center"><b>Forge</b>: run real Python and C#</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/bosses.webp" alt="The Null Reference Wraith standing in front of the Sharp Citadel" /><p align="center"><b>Bosses</b>: one guardian per region</p></td>
+    <td width="50%"><img src="docs/images/bosses.webp" alt="The Null Reference Wraith in its den under the Sharp Citadel" /><p align="center"><b>Bosses</b>: one guardian per region</p></td>
     <td width="50%"><img src="docs/images/battle.webp" alt="A battle: the mage faces the wraith above a question with four answers" /><p align="center"><b>Battle</b>: the boss's health against your three hearts</p></td>
   </tr>
   <tr>
@@ -75,7 +75,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
     <td width="50%"><img src="docs/images/achievements.webp" alt="Achievements as medals on ribbons, with the rest listed below" /><p align="center"><b>Achievements</b>: earned and still to earn</p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/images/certificate.webp" alt="A Python certificate with the hero in the Serpent Woods" /><p align="center"><b>Certificates</b>: one per region, ready to print</p></td>
+    <td colspan="2"><img src="docs/images/certificate.webp" alt="A Python certificate with Lint and the Serpent Woods" /><p align="center"><b>Certificates</b>: one per region, ready to print</p></td>
   </tr>
 </table>
 
@@ -187,16 +187,18 @@ Every one of the 36 lessons now has notes: **109 short steps, each ending in a q
 - **Quick checks can show code.** Put a fenced code block under the `?>` line (see `Content/Lessons/README.md`).
 - **No overlap with trials.** Quick checks practise the idea; the trial at the end asks something different.
 
-## What's new: painted wooden toys, in English and Danish
+## What's new: Lint, and tunnels under every region
 
-The app has a new look on every screen. Heroes and bosses are painted wooden toys, and the four regions are poster landscapes they stand in. The rules are in [docs/design.md](docs/design.md).
+The app has a new look on every screen, with one helper all the way through: Lint, a tamandua (a small anteater) who eats bugs. The rules are in [docs/design.md](docs/design.md).
 
-- **Pictures do the work.** Bosses stand in their own region, battles are a scene with your hero on one side, the skill trees are roads you travel, and the league is a race against last week's you.
-- **Lists instead of cards.** Quests, lessons and records are plain rows, and each screen has one red button for the next thing to do.
+- **Lint points at the line.** After a wrong answer about code, Lint shows you which line to look at. Otherwise Lint keeps quiet until you ask.
+- **Lessons are rooms in a tunnel.** The ones you have finished are lit. The boss waits in the dark at the end.
+- **Made for a phone.** A bar at the bottom holds the five main places, and every screen fits an iPhone upright or on its side.
+- **Lists instead of cards**, one main button per screen, and shorter texts.
 - **Light and dark themes**, following your device or picked in Settings.
 - **Danish as well as English.** Switch with EN and DA in the top bar. All 36 lessons, the questions, code tasks, quests and Lint's hints are translated. Code and its output stay in English.
 - **Type**: [Gabarito](https://fonts.google.com/specimen/Gabarito) for headings, [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) for text and [IBM Plex Mono](https://github.com/IBM/plex) for code, all bundled.
-- **The drawings are code**: SVG symbols in `Components/Shared/ArtSheet.razor`, so they stay sharp at any size and change colour with the theme.
+- **The drawings are code**: the scripts in `tools/art` write them as SVG symbols to `Components/Shared/ArtSheet.razor`, so they stay sharp at any size and change colour with the theme.
 - The game's rules and your saved progress are unchanged.
 
 ## What's in Phase 4
@@ -307,7 +309,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **New look, Danish, curriculum and boot.dev-style features**: wooden-toy look with light and dark themes (done), Danish (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Lint hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
+| 5 | **New look, Danish, curriculum and boot.dev-style features**: the Lint look with light and dark themes (done), Danish (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Lint hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

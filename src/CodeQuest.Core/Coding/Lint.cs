@@ -191,7 +191,7 @@ public static class Lint
         {
             if (want[i] != got[i])
             {
-                return T("In test {0}, line {1} should be `{2}`, but yours is `{3}`. Which part of your code makes that line, and what does it do with this input?", number, i + 1, want[i], got[i]);
+                return T("In test {0}, line {1} should be `{2}`, but yours is `{3}`. Which part of your code makes that line?", number, i + 1, want[i], got[i]);
             }
         }
 

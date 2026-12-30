@@ -18,7 +18,6 @@ else
             <li class="cert-row @(c.Earned ? "earned" : null)" data-region="@c.TrackSlug">
                 <div class="cert-art">
                     <Landscape Region="@c.TrackSlug" />
-                    <Sprite Name="@Sprite.ForBoss(c.TrackSlug)" Height="64" Class="@(c.BossDefeated ? "cert-boss defeated" : "cert-boss")" />
                 </div>
                 <div class="cert-about">
                     <h2>@c.TrackName</h2>

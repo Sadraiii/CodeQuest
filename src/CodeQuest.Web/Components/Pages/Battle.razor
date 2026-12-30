@@ -70,6 +70,7 @@ else if (battle is not null)
                         <button class="option @OptionState(index)" disabled="@(busy || checkedAnswer is not null)" @onclick="() => AttackAsync(index)">
                             <span class="option-key">@((char)('A' + index))</span>
                             <span>@question.Options[index]</span>
+                                <OptionMark State="@OptionState(index)" />
                         </button>
                     }
                 </div>
@@ -82,7 +83,7 @@ else if (battle is not null)
                         <div><strong>@(checkedAnswer.Correct ? T("A direct hit!") : T("The boss strikes back!"))</strong> @checkedAnswer.Explanation</div>
                     </div>
                     <div class="trial-actions">
-                        <button class="btn btn-primary" @onclick="ContinueAsync" disabled="@busy">@T("Continue") <Icon Name="arrow-right" Size="16" /></button>
+                        <button class="btn btn-primary" @ref="continueButton" @onclick="ContinueAsync" disabled="@busy">@T("Continue") <Icon Name="arrow-right" Size="16" /></button>
                     </div>
                 </div>
             }
@@ -142,6 +143,8 @@ else if (battle is not null)
     private int round;
     private ElementReference roundHeading;
     private bool moved;
+    private ElementReference continueButton;
+    private bool answered;
 
     private QuestionView? Current => battle is null || round >= battle.Questions.Count ? null : battle.Questions[round];
 
@@ -172,6 +175,7 @@ else if (battle is not null)
         answers.Add(new BattleAnswer(question.Id, choice));
         if (checkedAnswer.Correct) { hits++; } else { hearts--; shake = true; }
         busy = false;
+        answered = true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -181,6 +185,12 @@ else if (battle is not null)
         {
             moved = false;
             await roundHeading.FocusAsync();
+        }
+        else if (answered)
+        {
+            // The answers are switched off now, so the keyboard needs a new place.
+            answered = false;
+            await continueButton.FocusAsync(preventScroll: true);
         }
     }
 

@@ -85,7 +85,7 @@ public static partial class Danish
 
         // Achievements
         ["Achievements"] = "Bedrifter",
-        ["Achievements pay out as soon as they unlock."] = "Bedrifter udbetales, så snart de låses op.",
+        ["Achievements pay out as soon as they unlock."] = "Du får belønningen, så snart du låser en bedrift op.",
         ["Polishing the trophies…"] = "Pudser trofæerne…",
         ["<strong>{0}</strong> of {1} unlocked"] = "<strong>{0}</strong> af {1} låst op",
         ["Unlocked {0}"] = "Låst op {0}",
@@ -104,7 +104,7 @@ public static partial class Danish
         ["Titles"] = "Titler",
         ["Emblem frames"] = "Rammer til emblemet",
         ["Equipped"] = "I brug",
-        ["Unequip"] = "Tag af",
+        ["Unequip"] = "Fjern",
         ["Equip"] = "Brug",
         ["Dropped by {0}"] = "Fås ved at besejre {0}",
 
@@ -129,7 +129,7 @@ public static partial class Danish
         ["You won with {0} hearts to spare."] = "Du vandt med {0} hjerter i behold.",
         ["Visit the Armory"] = "Besøg rustkammeret",
         ["Defeated"] = "Nederlag",
-        ["You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice."] = "Du ramte {0} af {1} gange. Læs forklaringerne igen, og prøv så på ny. Hvert forsøg er øvelse.",
+        ["You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice."] = "Du fik {0} af {1} træffere ind. Læs forklaringerne igen, og prøv på ny. Hvert forsøg er øvelse.",
         ["Fight again"] = "Kæmp igen",
         ["Train first"] = "Træn først",
         ["Loot: {0} ({1})"] = "Bytte: {0} ({1})",
@@ -276,7 +276,6 @@ public static partial class Danish
 
         // Lessons
         ["Learn"] = "Lær",
-        ["Each lesson is a few short steps and a trial. Pass the trial for XP, gold and the next lesson."] = "Hver lektion er nogle få korte trin og en prøve. Bestå prøven, og få XP, guld og den næste lektion.",
         ["Loading tracks…"] = "Henter forløbene…",
         ["Up next"] = "Næste",
         ["Cleared"] = "Gennemført",
@@ -339,10 +338,6 @@ public static partial class Danish
 
         // Projects
         ["Projects"] = "Projekter",
-        ["Guided projects for every track"] = "Guidede projekter til hvert forløb",
-        ["Progressive projects per technology, from CLI tools to full apps"] = "Projekter i stigende sværhedsgrad for hver teknologi, fra kommandolinjeværktøjer til hele apps",
-        ["Cross-track builds, such as a Blazor front end talking to your own REST API"] = "Projekter på tværs af forløb, for eksempel en Blazor-frontend, der taler med dit eget REST API",
-        ["Milestones with checks, and XP for every step"] = "Milepæle med tjek og XP for hvert trin",
 
         // Quests
         ["Unrolling the quest log…"] = "Ruller missionsloggen ud…",
@@ -495,6 +490,8 @@ public static partial class Danish
 
         // The tunnel under a region
         ["The tunnel under the region"] = "Tunnelen under regionen",
+        ["Right answer"] = "Rigtigt svar",
+        ["Wrong answer"] = "Forkert svar",
         ["After lesson {0}"] = "Efter lektion {0}",
         ["Look at line {0}."] = "Se på linje {0}.",
         ["Lesson {0}: {1}. Cleared"] = "Lektion {0}: {1}. Gennemført",

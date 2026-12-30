@@ -35,8 +35,8 @@
     </div>
 
     <aside class="challenge-help">
-        <div class="helper-box">
-            <h2 class="section-title small-title">@T("Ask Lint")</h2>
+        <div class="helper-box" id="ask-lint">
+            <h2 class="section-title small-title" tabindex="-1" @ref="helper">@T("Ask Lint")</h2>
             @if (talk.Count == 0)
             {
                 <p class="helper-intro muted">@T("Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP.")</p>
@@ -105,13 +105,16 @@
             <div class="bench-actions">
                 <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
                 <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
+                <button class="btn btn-ghost to-lint" @onclick="() => helper.FocusAsync()">@T("Ask Lint")</button>
                 <p class="small muted">@T("Run tries the first example. Submit checks every test.")</p>
                 <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
+            <div @ref="output" tabindex="-1" class="bench-output">
             @if (result is null)
             {
                 <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
             }
+            </div>
         </div>
 
         @if (result is not null)
@@ -209,6 +212,20 @@
     private RunOutcome? tryOutcome;
     private bool busy;
 
+    private ElementReference helper;
+    private ElementReference output;
+    private bool came;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The result is below the buttons, so on a phone it would arrive out of sight.
+        if (came && !busy)
+        {
+            came = false;
+            await output.FocusAsync();
+        }
+    }
+
     protected override void OnParametersSet()
     {
         // Only reset when a different task arrives, so a parent re-render keeps the learner's results.
@@ -266,6 +283,7 @@
         finally
         {
             busy = false;
+            came = true;
         }
     }
 
@@ -286,6 +304,7 @@
         finally
         {
             busy = false;
+            came = true;
         }
     }
 

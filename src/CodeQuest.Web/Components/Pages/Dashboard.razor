@@ -22,7 +22,7 @@ else
         <div class="poster-text">
             @if (snapshot.RecommendedNext is { } next)
             {
-                <p class="eyebrow">@(path is null ? T("{0} path · Lesson {1}", next.TrackName, next.Order) : T("{0} path · Lesson {1} of {2}", next.TrackName, next.Order, path.Lessons.Count))</p>
+                <p class="eyebrow">@(path is null ? T("{0} path · Lesson {1}", next.TrackName, next.Order) : T("{0} path · Lesson {1} of {2}", next.TrackName, next.Order, LessonCount(path, next.Slug)))</p>
                 <h1 id="next-title" tabindex="-1">@next.Title</h1>
                 <p>@next.Summary</p>
                 <div class="poster-actions">
@@ -170,6 +170,13 @@ else
 }
 
 @code {
+    /// <summary>The region's own lessons, or all of them once the learner is on the deeper map.</summary>
+    private static int LessonCount(TrackDetail track, string next)
+    {
+        var (region, _) = MapAreas.Split(track.Progress.Slug, track.Lessons, l => l.Lesson.Slug);
+        return region.Any(l => l.Lesson.Slug == next) ? region.Count : track.Lessons.Count;
+    }
+
     private DashboardSnapshot? snapshot;
     private TrackDetail? currentTrack;
     private BossView? trackBoss;

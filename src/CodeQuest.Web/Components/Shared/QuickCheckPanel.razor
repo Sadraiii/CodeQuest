@@ -14,16 +14,17 @@
         <Sprite Name="@Pose" Height="230" />
         @if (PointsAt is not null)
         {
-            <svg class="tongue" viewBox="0 0 40 30" width="40" height="30"><path d="M0 9C8 30 17 27 24 15S33 15 37 15" /></svg>
+            <svg class="tongue" viewBox="0 0 48 30" width="48" height="30"><path d="M2 4C12 30 22 28 30 16S40 15 45 15" /></svg>
         }
     </div>
-    <div class="options" role="group" aria-label="@T("Answers")">
+    <div class="options @(shortOptions ? "short" : null)" role="group" aria-label="@T("Answers")">
         @for (var i = 0; i < Check.Options.Count; i++)
         {
             var index = i;
             <button class="option @OptionState(index)" disabled="@IsSolved" @onclick="() => AnswerAsync(index)">
                 <span class="option-key">@((char)('A' + index))</span>
                 <span>@((MarkupString)Check.Options[index])</span>
+                <OptionMark State="@OptionState(index)" />
             </button>
         }
     </div>
@@ -61,7 +62,16 @@
     private bool solved;
     private string[] lines = [];
 
-    protected override void OnParametersSet() => lines = Lines(Check.CodeHtml);
+    /// <summary>Four short answers stand two by two.</summary>
+    private bool shortOptions;
+
+    protected override void OnParametersSet()
+    {
+        lines = Lines(Check.CodeHtml);
+        shortOptions = Check.Options.Count == 4 && Check.Options.All(o => Tag.Replace(o, "").Length <= 16);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex Tag = new("<[^>]+>");
 
     /// <summary>The snippet's lines, without the pre and code tags around them. Notes have no markup inside code.</summary>
     private static string[] Lines(string? html)

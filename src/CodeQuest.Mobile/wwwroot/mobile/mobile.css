@@ -8,7 +8,7 @@ body { min-height: 100dvh; }
 .topbar { padding-top: env(safe-area-inset-top); padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
 .content { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 .toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
-#blazor-error-ui { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+#blazor-error-ui { bottom: calc(var(--bar, env(safe-area-inset-bottom)) + 0.75rem); }
 .loading { padding-top: calc(5rem + env(safe-area-inset-top)); }
 
 /* iOS zooms in on a field whose text is under 16px */

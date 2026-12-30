@@ -23,7 +23,7 @@ else
                 <header class="review-scene">
                     <div class="review-scene-text">
                         <p>@card.TrackName</p>
-                        <h2 id="review-title">@card.LessonTitle</h2>
+                        <h2 id="review-title" tabindex="-1" @ref="heading">@card.LessonTitle</h2>
                         <p>@T("Card {0} of {1}", position + 1, session.Due.Count)</p>
                     </div>
                     <Sprite Name="@(solved ? "lint-cheer" : result is { Correct: false } ? "lint-think" : "lint")" Height="150" />
@@ -43,6 +43,7 @@ else
                         <button class="option @OptionState(index)" disabled="@(busy || solved)" @onclick="() => AnswerAsync(index)">
                             <span class="option-key">@((char)('A' + index))</span>
                             <span>@card.Question.Options[index]</span>
+                                <OptionMark State="@OptionState(index)" />
                         </button>
                     }
                 </div>
@@ -89,17 +90,17 @@ else
                     <div class="review-done-text">
                         @if (reviewed > 0)
                         {
-                            <h2 id="review-title">@T("Training complete")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("Training complete")</h2>
                             <p>@T(reviewed == 1 ? "You reviewed {0} card and got {1} right first time." : "You reviewed {0} cards and got {1} right first time.", reviewed, correct)</p>
                         }
                         else if (session.TotalCards == 0)
                         {
-                            <h2 id="review-title">@T("No cards yet")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("No cards yet")</h2>
                             <p>@T("Clear a lesson and its trial question becomes your first card.")</p>
                         }
                         else
                         {
-                            <h2 id="review-title">@T("All caught up")</h2>
+                            <h2 id="review-title" tabindex="-1" @ref="heading">@T("All caught up")</h2>
                             <p>@T("Nothing is due today.")</p>
                         }
                         @if (session.NextDueOn is { } nextDue)
@@ -184,6 +185,19 @@ else
         }
     }
 
+    private ElementReference heading;
+    private bool moved;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // A new card or the end: start at its top.
+        if (moved)
+        {
+            moved = false;
+            await heading.FocusAsync();
+        }
+    }
+
     private async Task Next()
     {
         if (!solved) { return; }
@@ -193,6 +207,7 @@ else
         wrong.Clear();
         solved = false;
         firstTry = false;
+        moved = true;
 
         if (session is not null && position < session.Due.Count)
         {
