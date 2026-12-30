@@ -117,4 +117,22 @@ public class RecordsTests
         Assert.True(python.XpEarned > 0);
         Assert.DoesNotContain(certificates, c => c.TrackSlug != "python" && c.Earned);
     }
+
+    [Fact]
+    public async Task Pathfinder_needs_the_regions_own_lessons_but_not_its_deeper_map()
+    {
+        await using var db = await NewHeroAsync(new FixedTimeProvider(Wednesday));
+
+        await ClearAsync(db, "python", 11);
+        Assert.False(await HasPathfinderAsync(db));
+
+        await ClearAsync(db, "python", 12);
+        Assert.True(await HasPathfinderAsync(db));
+    }
+
+    private static async Task<bool> HasPathfinderAsync(TestDatabase db)
+    {
+        await using var context = await db.Get<IDbContextFactory<CodeQuestDbContext>>().CreateDbContextAsync(Ct);
+        return await context.LearnerAchievements.AnyAsync(a => a.Achievement!.Slug == "pathfinder", Ct);
+    }
 }

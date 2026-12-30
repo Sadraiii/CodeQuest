@@ -1,4 +1,6 @@
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -77,11 +79,13 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
 
         return [.. tracks.Select(track =>
         {
-            var ids = track.Lessons.Select(l => l.Id).ToHashSet();
+            // A certificate covers the region itself. Its deeper map is extra, so certificates already earned stay earned.
+            var region = MapAreas.Split(track.Slug, [.. track.Lessons.OrderBy(l => l.Order)], l => l.Slug).Region;
+            var ids = region.Select(l => l.Id).ToHashSet();
             var mine = completions.Where(c => ids.Contains(c.LessonId)).ToList();
             var boss = bosses.FirstOrDefault(b => b.TrackId == track.Id);
             var won = boss is null ? null : victories.Where(v => v.BossId == boss.Id).OrderBy(v => v.DefeatedAtUtc).FirstOrDefault();
-            var allCleared = track.Lessons.Count > 0 && mine.Count >= track.Lessons.Count;
+            var allCleared = region.Count > 0 && mine.Count >= region.Count;
 
             DateOnly? earnedOn = allCleared && won is not null
                 ? LocalDate(new[] { mine.Max(c => c.CompletedAtUtc), won.DefeatedAtUtc }.Max())
@@ -89,7 +93,7 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
 
             return new CertificateView(
                 track.Slug, T(track.Name), T(track.Region), track.AccentColor, learner.DisplayName,
-                mine.Count, track.Lessons.Count, tasks.Count(s => s.StartsWith(track.Slug + ".", StringComparison.Ordinal)),
+                mine.Count, region.Count, region.Count(l => tasks.Contains(LessonExerciseCatalog.SlugFor(track.Slug, l.Slug))),
                 won is not null, boss is null ? null : T(boss.Name), mine.Sum(c => c.XpEarned), earnedOn);
         })];
     }

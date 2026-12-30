@@ -7,7 +7,7 @@ namespace CodeQuest.Tests.Web;
 
 public class ComponentTests : BunitContext
 {
-    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis"];
+    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity"];
 
     [Theory]
     [InlineData(0.5, "50")]

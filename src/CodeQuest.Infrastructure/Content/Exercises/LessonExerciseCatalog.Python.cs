@@ -424,5 +424,396 @@ public static partial class LessonExerciseCatalog
                 Show("ada_99\n9lives\nal\n", "True\nFalse\nFalse"),
                 Hide("aaaaaaaaaaaaa\nada lovelace\nada!\nGrace\n", "False\nFalse\nFalse\nTrue"),
             ]),
+
+        Task("python", "iterators-and-generators", "Loot in batches", Difficulty.Intermediate,
+            """
+            Loot is carried out of the cave a few items at a time. Finish the generator `batches(items, size)` so
+            it yields lists of at most `size` items, including a smaller last one.
+
+            The program reads the size, then a line of item names. For `3` and `a b c d` it prints:
+
+            ```text
+            Batch 1: a b c
+            Batch 2: d
+            ```
+
+            `batches` must work with any iterable, so don't use `len()` or slicing on `items`.
+            """,
+            """
+            def batches(items, size):
+                batch = []
+                for item in items:
+                    batch.append(item)
+                    if len(batch) == size:
+                        yield batch
+                        batch = []
+
+            size = int(input())
+            words = input().split()
+            for number, batch in enumerate(batches(iter(words), size), start=1):
+                print(f"Batch {number}: {' '.join(batch)}")
+            """,
+            """
+            def batches(items, size):
+                batch = []
+                for item in items:
+                    batch.append(item)
+                    if len(batch) == size:
+                        yield batch
+                        batch = []
+                if batch:
+                    yield batch
+
+            size = int(input())
+            words = input().split()
+            for number, batch in enumerate(batches(iter(words), size), start=1):
+                print(f"Batch {number}: {' '.join(batch)}")
+            """,
+            [
+                "What is still in `batch` when the loop over `items` ends?",
+                "Code after the `for` loop runs once the input is used up. You can `yield` there too.",
+                "Only yield the leftover if it isn't empty.",
+            ],
+            [Show("3\na b c d e f g\n", "Batch 1: a b c\nBatch 2: d e f\nBatch 3: g"), Hide("2\nx y\n", "Batch 1: x y"), Hide("5\nsolo\n", "Batch 1: solo")]),
+
+        Task("python", "decorators", "Retry the lock", Difficulty.Advanced,
+            """
+            A rusty chest lock sometimes jams. Write the decorator `retry(times)`: call the function up to
+            `times` times. After each `ConnectionError`, print `attempt N failed`. If the last attempt fails,
+            let the error through.
+
+            The program reads the number of attempts, then how many times the lock jams. For `3` and `2`:
+
+            ```text
+            running open_chest
+            attempt 1 failed
+            attempt 2 failed
+            loot: gold
+            ```
+
+            The first line comes from the function's name, so keep it with `functools.wraps`.
+            """,
+            """
+            def retry(times):
+                def decorate(func):
+                    def wrapper(*args, **kwargs):
+                        return func(*args, **kwargs)
+                    return wrapper
+                return decorate
+
+            attempts = int(input())
+            jams = int(input())
+            calls = 0
+
+            @retry(attempts)
+            def open_chest():
+                global calls
+                calls += 1
+                if calls <= jams:
+                    raise ConnectionError("lock jammed")
+                return "gold"
+
+            print(f"running {open_chest.__name__}")
+            try:
+                print(f"loot: {open_chest()}")
+            except ConnectionError as error:
+                print(f"gave up: {error}")
+            """,
+            """
+            from functools import wraps
+
+            def retry(times):
+                def decorate(func):
+                    @wraps(func)
+                    def wrapper(*args, **kwargs):
+                        for attempt in range(1, times + 1):
+                            try:
+                                return func(*args, **kwargs)
+                            except ConnectionError:
+                                print(f"attempt {attempt} failed")
+                                if attempt == times:
+                                    raise
+                    return wrapper
+                return decorate
+
+            attempts = int(input())
+            jams = int(input())
+            calls = 0
+
+            @retry(attempts)
+            def open_chest():
+                global calls
+                calls += 1
+                if calls <= jams:
+                    raise ConnectionError("lock jammed")
+                return "gold"
+
+            print(f"running {open_chest.__name__}")
+            try:
+                print(f"loot: {open_chest()}")
+            except ConnectionError as error:
+                print(f"gave up: {error}")
+            """,
+            [
+                "Loop over `range(1, times + 1)` inside `wrapper`, with `try`/`except ConnectionError` in the loop.",
+                "`return` from inside the `try` when the call succeeds.",
+                "On the last attempt, a bare `raise` sends the same error on.",
+            ],
+            [Show("3\n2\n", "running open_chest\nattempt 1 failed\nattempt 2 failed\nloot: gold"), Hide("2\n5\n", "running open_chest\nattempt 1 failed\nattempt 2 failed\ngave up: lock jammed"), Hide("1\n0\n", "running open_chest\nloot: gold")]),
+
+        Task("python", "context-managers-and-files", "All or nothing", Difficulty.Intermediate,
+            """
+            A shop takes several purchases as one order. If the gold runs out partway, the whole order must be
+            undone. Finish the `transaction` context manager so it restores `purse` when a `ValueError` is raised, and
+            then lets the error continue.
+
+            The first line is the starting gold. Every other line is an order: a list of prices. After each
+            order, print `ok` or `rolled back` and the gold left. For `100`, `30 20` and `40 40`:
+
+            ```text
+            ok 50
+            rolled back 50
+            ```
+            """,
+            """
+            import sys
+            from contextlib import contextmanager
+
+            @contextmanager
+            def transaction(purse):
+                yield purse
+
+            def buy(purse, price):
+                purse["gold"] -= price
+                if purse["gold"] < 0:
+                    raise ValueError("not enough gold")
+
+            purse = {"gold": int(input())}
+            for line in sys.stdin:
+                try:
+                    with transaction(purse):
+                        for price in line.split():
+                            buy(purse, int(price))
+                    print("ok", purse["gold"])
+                except ValueError:
+                    print("rolled back", purse["gold"])
+            """,
+            """
+            import sys
+            from contextlib import contextmanager
+
+            @contextmanager
+            def transaction(purse):
+                before = purse.copy()
+                try:
+                    yield purse
+                except ValueError:
+                    purse.update(before)
+                    raise
+
+            def buy(purse, price):
+                purse["gold"] -= price
+                if purse["gold"] < 0:
+                    raise ValueError("not enough gold")
+
+            purse = {"gold": int(input())}
+            for line in sys.stdin:
+                try:
+                    with transaction(purse):
+                        for price in line.split():
+                            buy(purse, int(price))
+                    print("ok", purse["gold"])
+                except ValueError:
+                    print("rolled back", purse["gold"])
+            """,
+            [
+                "Save a copy of `purse` before the `yield`.",
+                "An error in the `with` block is raised at the `yield`, so put `try`/`except ValueError` around it.",
+                "Restore the copy, then `raise` again so the program can print `rolled back`.",
+            ],
+            [Show("100\n30 20\n40 40\n50\n", "ok 50\nrolled back 50\nok 0"), Hide("10\n11\n4 4\n3\n", "rolled back 10\nok 2\nrolled back 2")]),
+
+        Task("python", "type-hints", "Zero is a score", Difficulty.Intermediate,
+            """
+            Each line holds a name and a score. `parse_score` promises `int | None`: the number for a whole
+            number of 0 or more, otherwise `None`. Fix the program so a score of 0 counts.
+
+            Print one line per player, then the best one (the first, if tied). For `ada 40`, `bob x` and `cy 0`:
+
+            ```text
+            ada: 40
+            bob: invalid
+            cy: 0
+            best: ada 40
+            ```
+
+            With no valid score, the last line is `best: none`.
+            """,
+            """
+            import sys
+
+            def parse_score(text: str) -> int | None:
+                return int(text) if text.isdecimal() else None
+
+            best: tuple[str, int] | None = None
+            for line in sys.stdin:
+                name, text = line.split()
+                score = parse_score(text)
+                if score:
+                    print(f"{name}: {score}")
+                    if best is None or score > best[1]:
+                        best = (name, score)
+                else:
+                    print(f"{name}: invalid")
+
+            print(f"best: {best[0]} {best[1]}" if best else "best: none")
+            """,
+            """
+            import sys
+
+            def parse_score(text: str) -> int | None:
+                return int(text) if text.isdecimal() else None
+
+            best: tuple[str, int] | None = None
+            for line in sys.stdin:
+                name, text = line.split()
+                score = parse_score(text)
+                if score is None:
+                    print(f"{name}: invalid")
+                    continue
+                print(f"{name}: {score}")
+                if best is None or score > best[1]:
+                    best = (name, score)
+
+            print(f"best: {best[0]} {best[1]}" if best else "best: none")
+            """,
+            [
+                "`parse_score` is already right. Look at how its result is tested.",
+                "`0` is falsy. Which comparison is only true for a missing value?",
+                "Use `if score is None:` for the invalid case.",
+            ],
+            [Show("ada 40\nbob x\ncy 0\n", "ada: 40\nbob: invalid\ncy: 0\nbest: ada 40"), Hide("zed 0\n", "zed: 0\nbest: zed 0"), Hide("al -3\n", "al: invalid\nbest: none")]),
+
+        Task("python", "protocols-and-dunder-methods", "A coin that behaves", Difficulty.Advanced,
+            """
+            Finish the class `Gold` so that `+`, `==`, `<` and sets work with it. Two purses with the same amount
+            are equal and count as one in a set.
+
+            The program reads amounts on one line. For `10 30 20 10` it prints:
+
+            ```text
+            total: Gold(70)
+            richest: Gold(30)
+            distinct: 3
+            ```
+            """,
+            """
+            class Gold:
+                def __init__(self, amount):
+                    self.amount = amount
+
+                def __repr__(self):
+                    return f"Gold({self.amount})"
+
+            purses = [Gold(int(n)) for n in input().split()]
+            print("total:", sum(purses, Gold(0)))
+            print("richest:", max(purses))
+            print("distinct:", len(set(purses)))
+            """,
+            """
+            class Gold:
+                def __init__(self, amount):
+                    self.amount = amount
+
+                def __repr__(self):
+                    return f"Gold({self.amount})"
+
+                def __add__(self, other):
+                    if not isinstance(other, Gold):
+                        return NotImplemented
+                    return Gold(self.amount + other.amount)
+
+                def __eq__(self, other):
+                    if not isinstance(other, Gold):
+                        return NotImplemented
+                    return self.amount == other.amount
+
+                def __lt__(self, other):
+                    if not isinstance(other, Gold):
+                        return NotImplemented
+                    return self.amount < other.amount
+
+                def __hash__(self):
+                    return hash(self.amount)
+
+            purses = [Gold(int(n)) for n in input().split()]
+            print("total:", sum(purses, Gold(0)))
+            print("richest:", max(purses))
+            print("distinct:", len(set(purses)))
+            """,
+            [
+                "`sum()` needs `__add__`, and it should return a new `Gold`.",
+                "`max()` can compare with `__lt__` alone.",
+                "A set needs both `__eq__` and `__hash__`.",
+            ],
+            [Show("10 30 20 10\n", "total: Gold(70)\nrichest: Gold(30)\ndistinct: 3"), Hide("5\n", "total: Gold(5)\nrichest: Gold(5)\ndistinct: 1"), Hide("7 7 7\n", "total: Gold(21)\nrichest: Gold(7)\ndistinct: 1")]),
+
+        Task("python", "asyncio", "Scouts in parallel", Difficulty.Advanced,
+            """
+            Scouts are sent out together and report back when they are done. The starter waits for one scout
+            before sending the next. Run them concurrently with an `asyncio.TaskGroup`.
+
+            Each input line holds a name and how long the trip takes. Every scout prints `back: name` on return,
+            so the fastest comes first. After all are back, print the reports in **input** order. For `ada 3`,
+            `bob 1` and `cy 2`:
+
+            ```text
+            back: bob
+            back: cy
+            back: ada
+            reports: ADA BOB CY
+            ```
+            """,
+            """
+            import asyncio
+            import sys
+
+            async def scout(name, length):
+                await asyncio.sleep(length * 0.02)
+                print(f"back: {name}")
+                return name.upper()
+
+            async def main(trips):
+                reports = []
+                for name, length in trips:
+                    reports.append(await scout(name, length))
+                print("reports:", *reports)
+
+            trips = [(name, int(length)) for name, length in map(str.split, sys.stdin)]
+            asyncio.run(main(trips))
+            """,
+            """
+            import asyncio
+            import sys
+
+            async def scout(name, length):
+                await asyncio.sleep(length * 0.02)
+                print(f"back: {name}")
+                return name.upper()
+
+            async def main(trips):
+                async with asyncio.TaskGroup() as group:
+                    tasks = [group.create_task(scout(name, length)) for name, length in trips]
+                print("reports:", *[task.result() for task in tasks])
+
+            trips = [(name, int(length)) for name, length in map(str.split, sys.stdin)]
+            asyncio.run(main(trips))
+            """,
+            [
+                "Open `async with asyncio.TaskGroup() as group:` and call `group.create_task(...)` for every trip.",
+                "Keep the tasks in a list, in input order.",
+                "After the `async with` block, every task is done: read `task.result()`.",
+            ],
+            [Show("ada 3\nbob 1\ncy 2\n", "back: bob\nback: cy\nback: ada\nreports: ADA BOB CY"), Hide("x 4\ny 1\n", "back: y\nback: x\nreports: X Y"), Hide("solo 1\n", "back: solo\nreports: SOLO")]),
     ];
 }

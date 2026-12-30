@@ -8,11 +8,21 @@ namespace CodeQuest.Infrastructure.Data;
 /// (shown after a wrong answer) and an explanation (shown once answered). Facts follow the official
 /// docs: docs.python.org, learn.microsoft.com and MDN.
 /// </summary>
-internal static class QuestionBank
+internal static partial class QuestionBank
 {
     public static IReadOnlyDictionary<string, Question> Create()
     {
-        var bank = Write();
+        var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro())
+            .Concat(MachineLearning1()).Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4())
+            .ToDictionary();
+        foreach (var track in new[] { "python", "csharp", "blazor", "rest-apis" })
+        {
+            foreach (var lesson in Deep.DeepLesson.For(track))
+            {
+                bank.Add($"{track}/{lesson.Slug}", lesson.Question);
+            }
+        }
+
         foreach (var (key, question) in bank)
         {
             (question.Options, question.CorrectIndex) = AnswerOrder.Arrange(key, question.Options, question.CorrectIndex);
@@ -253,7 +263,7 @@ internal static class QuestionBank
             "Versioning lets new clients adopt the change while old clients keep working until v1 is deprecated and retired."),
     };
 
-    private static Question Q(string prompt, string? code, string[] options, int correct, string hint, string explanation) => new()
+    internal static Question Q(string prompt, string? code, string[] options, int correct, string hint, string explanation) => new()
     {
         Prompt = prompt,
         Code = code,

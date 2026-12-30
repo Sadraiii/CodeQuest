@@ -1,0 +1,51 @@
+namespace CodeQuest.Core.Localization;
+
+public static partial class Danish
+{
+    /// <summary>The Master's Foundry: lesson titles, summaries, trial questions and answer options.</summary>
+    private static Dictionary<string, string> BlazorDeep => new()
+    {
+        ["The Master Foundry"] = "Mesterstøberiet",
+        ["Where seasoned smiths shape state, lifecycles and speed."] = "Her former erfarne smede tilstand, livscyklusser og fart.",
+        ["Component Lifecycle in Depth"] = "Komponentens livscyklus i dybden",
+        ["Initialization, parameters, rendering and cleanup."] = "Initialisering, parametre, rendering og oprydning.",
+        ["In an app with global interactivity, a page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?"] = "I en app med global interaktivitet henter en side på /hero/{Id:int} helten i OnInitializedAsync. Hvad sker der, når man går fra /hero/1 til /hero/2?",
+        ["The component is recreated and loads hero 2"] = "Komponenten oprettes på ny og henter helt 2",
+        ["The same instance is reused and still shows hero 1"] = "Den samme instans genbruges og viser stadig helt 1",
+        ["Blazor throws an exception"] = "Blazor kaster en exception",
+        ["OnInitializedAsync runs twice for hero 2"] = "OnInitializedAsync kører to gange for helt 2",
+        ["Think about which lifecycle methods have already run by then."] = "Tænk på, hvilke livscyklusmetoder der allerede har kørt på det tidspunkt.",
+        ["Blazor reuses the component, so initialization doesn't run again. Load data that depends on parameters in OnParametersSetAsync."] = "Blazor genbruger komponenten, så initialiseringen kører ikke igen. Hent data, der afhænger af parametre, i OnParametersSetAsync.",
+        ["Component Communication"] = "Kommunikation mellem komponenter",
+        ["EventCallback, two-way binding and cascading values."] = "EventCallback, tovejsbinding og cascading values.",
+        ["Which parameters make @bind-Level=\"level\" work on a child component?"] = "Hvilke parametre får @bind-Level=\"level\" til at virke på en underkomponent?",
+        ["Level and LevelChanged"] = "Level og LevelChanged",
+        ["Level and OnLevel"] = "Level og OnLevel",
+        ["Value and Changed"] = "Value og Changed",
+        ["BindLevel and LevelEvent"] = "BindLevel og LevelEvent",
+        ["Think of the naming pattern behind @bind-Value."] = "Tænk på navnemønsteret bag @bind-Value.",
+        ["@bind-Level needs a Level parameter and an EventCallback parameter named LevelChanged with the same type."] = "@bind-Level kræver en Level-parameter og en EventCallback-parameter ved navn LevelChanged med samme type.",
+        ["State Management"] = "Håndtering af tilstand",
+        ["Scoped state, the URL, browser storage and PersistentState."] = "Scoped tilstand, URL'en, browserens lager og PersistentState.",
+        ["In an Interactive Server app, what goes wrong with this service?"] = "Hvad går galt med denne service i en app med Interactive Server?",
+        ["Every user shares the same cart"] = "Alle brugere deler den samme kurv",
+        ["Each user gets two carts"] = "Hver bruger får to kurve",
+        ["The cart is emptied on every render"] = "Kurven tømmes ved hver rendering",
+        ["How many copies of a static field does one server process have?"] = "Hvor mange kopier af et statisk felt har én serverproces?",
+        ["A static field is one value for the whole process, so all users read and write the same list. Use a scoped service."] = "Et statisk felt er én værdi for hele processen, så alle brugere læser og skriver den samme liste. Brug en scoped service.",
+        ["Authentication and Authorization"] = "Authentication og authorization",
+        ["Protect pages, parts of pages and the work behind them."] = "Beskyt sider, dele af sider og arbejdet bagved.",
+        ["A delete button is wrapped in <AuthorizeView Roles=\"Admin\">. Where must the permission also be checked?"] = "En slet-knap ligger inde i <AuthorizeView Roles=\"Admin\">. Hvor skal rettigheden også tjekkes?",
+        ["Nowhere, hiding it is enough"] = "Ingen steder, det er nok at skjule den",
+        ["In the service or API that performs the delete"] = "I den service eller det API, der udfører sletningen",
+        ["In the CSS"] = "I CSS'en",
+        ["In OnAfterRender"] = "I OnAfterRender",
+        ["Hiding something only changes what is drawn."] = "At skjule noget ændrer kun, hvad der bliver tegnet.",
+        ["AuthorizeView controls the UI. The operation itself must check the user's permission on the server."] = "AuthorizeView styrer brugerfladen. Selve handlingen skal tjekke brugerens rettighed på serveren.",
+        ["Performance and Deployment"] = "Performance og deployment",
+        ["Render less, virtualize long lists and run Blazor in production."] = "Rendér mindre, virtualisér lange lister, og kør Blazor i drift.",
+        ["Which component renders only the visible rows of a long list?"] = "Hvilken komponent renderer kun de synlige rækker i en lang liste?",
+        ["Think about what happens to the rows you never scroll to."] = "Tænk på, hvad der sker med de rækker, du aldrig scroller hen til.",
+        ["Virtualize renders the items around the visible area and uses spacers for the rest."] = "Virtualize renderer emnerne omkring det synlige område og bruger pladsholdere til resten.",
+    };
+}

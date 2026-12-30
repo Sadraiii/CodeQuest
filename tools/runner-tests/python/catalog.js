@@ -1,0 +1,98 @@
+// Reads the Python code tasks straight from the C# catalogs, so the tests need no .NET SDK.
+// It understands just what those files use: string literals (raw, regular, verbatim), calls,
+// collection expressions, named arguments and simple names. Anything else throws.
+const fs = require('fs');
+const path = require('path');
+
+function parser(source) {
+    let i = 0;
+    const fail = (what) => { throw new Error(`${what} at line ${source.slice(0, i).split('\n').length}`); };
+    const skip = () => {
+        for (;;) {
+            const m = /^(\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/.exec(source.slice(i));
+            if (!m) return;
+            i += m[0].length;
+        }
+    };
+    const eat = (token) => { skip(); if (!source.startsWith(token, i)) return false; i += token.length; return true; };
+    const ESCAPES = { n: '\n', t: '\t', r: '\r', '"': '"', '\\': '\\', 0: '\0' };
+
+    function string() {
+        const raw = /^"{3,}/.exec(source.slice(i));
+        if (raw) {
+            const quote = raw[0];
+            const end = source.indexOf(quote, i + quote.length);
+            if (end < 0) fail('Unterminated raw string');
+            let body = source.slice(i + quote.length, end);
+            i = end + quote.length;
+            if (!body.includes('\n')) return body;
+            const lines = body.replace(/\r\n/g, '\n').split('\n');
+            const indent = lines.pop();
+            lines.shift();
+            return lines.map((l) => (l.startsWith(indent) ? l.slice(indent.length) : l.trim() === '' ? '' : fail('Bad raw string indent'))).join('\n');
+        }
+        const verbatim = source[i] === '@';
+        i += verbatim ? 2 : 1;
+        let out = '';
+        while (source[i] !== '"' || (verbatim && source[i + 1] === '"')) {
+            if (i >= source.length) fail('Unterminated string');
+            if (verbatim && source[i] === '"') { out += '"'; i += 2; }
+            else if (!verbatim && source[i] === '\\') {
+                const e = ESCAPES[source[i + 1]];
+                if (e === undefined) fail('Unknown escape');
+                out += e; i += 2;
+            } else out += source[i++];
+        }
+        i++;
+        return out;
+    }
+
+    function list(close) {
+        const items = [];
+        while (!eat(close)) {
+            const named = /^\s*([A-Za-z_]\w*)\s*:/.exec(source.slice(i));
+            if (named) { i += named[0].length; items.push({ name: named[1], value: expression() }); }
+            else items.push(expression());
+            if (!eat(',')) { if (!eat(close)) fail(`Expected ${close}`); break; }
+        }
+        return items;
+    }
+
+    function expression() {
+        skip();
+        if (source[i] === '"' || source.startsWith('@"', i)) return string();
+        if (eat('[')) return list(']');
+        const word = /^[A-Za-z_][\w.]*|^-?\d[\d_]*/.exec(source.slice(i));
+        if (!word) fail('Unexpected token');
+        i += word[0].length;
+        if (eat('(')) return { call: word[0], args: list(')') };
+        return word[0];
+    }
+
+    return { at(index) { i = index; return expression(); } };
+}
+
+const tests = (items) => items.map((t) => ({ input: t.args[0], expected: t.args[1] }));
+
+module.exports = function pythonTasks(repo) {
+    const content = path.join(repo, 'src/CodeQuest.Infrastructure/Content');
+    const tasks = [];
+    const read = (file, pattern, map) => {
+        const source = fs.readFileSync(path.join(content, file), 'utf8').replace(/\r\n/g, '\n');
+        const p = parser(source);
+        for (const match of source.matchAll(pattern)) tasks.push(map(p.at(match.index).args));
+    };
+    read('Exercises/LessonExerciseCatalog.Python.cs', /\bTask\(\s*"python"/g,
+        (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    for (const part of ['Foundations', 'Web', 'Web2', 'Pro']) {
+        read(`Exercises/LessonExerciseCatalog.Security${part}.cs`, /\bTask\(\s*"cybersecurity"/g,
+            (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    }
+    for (const part of [1, 2, 3, 4]) {
+        read(`Exercises/LessonExerciseCatalog.MachineLearning${part}.cs`, /\bTask\(\s*"machine-learning"/g,
+            (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    }
+    read('Challenges/ChallengeCatalog.cs', /\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g,
+        (a) => ({ slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) }));
+    return tasks;
+};

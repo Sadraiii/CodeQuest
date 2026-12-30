@@ -1,25 +1,45 @@
-@* One region of the map: its landscape, then a road that winds from lesson to lesson with the boss at the end. *@
+@* A region of the map: its landscape, then a road that winds from lesson to lesson with the boss at the end.
+   A region with a deeper map gets a second landscape and road below the first. *@
 @{
     var p = Track.Progress;
-    var styles = MapLayout.Styles(Track.Lessons.Count);
+    var (region, deeper) = MapAreas.Split(p.Slug, Track.Lessons, l => l.Lesson.Slug);
 }
-<section class="region-map full-bleed" id="@p.Slug" data-region="@p.Slug" aria-labelledby="map-@p.Slug">
+@Map(p.Slug, p.Region, T("{0} of {1} lessons cleared", region.Count(l => l.IsCompleted), region.Count), region, Boss, false)
+@if (deeper.Count > 0 && MapAreas.For(p.Slug) is { } area)
+{
+    @Map($"{p.Slug}-deep", T(area.Name), T("{0} of {1} lessons cleared", deeper.Count(l => l.IsCompleted), deeper.Count), deeper, null, true)
+}
+
+@code {
+    [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
+    [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public HeroClass HeroClass { get; set; }
+
+    /// <summary>The hero stands in one region only: the one with the recommended lesson.</summary>
+    [Parameter] public bool HeroIsHere { get; set; }
+
+    private RenderFragment Map(string id, string name, string cleared, IReadOnlyList<LessonStatusView> lessons, BossView? boss, bool deep)
+    {
+        var p = Track.Progress;
+        var styles = MapLayout.Styles(lessons.Count, boss is not null);
+        var next = lessons.FirstOrDefault(l => l.IsNext);
+        return @<section class="region-map full-bleed @(deep ? "deep" : null)" id="@id" data-region="@p.Slug" aria-labelledby="map-@id">
     <svg class="landscape region-map-scene" viewBox="0 0 1200 410" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
         <use href="#land-@p.Slug" width="1200" height="520" />
         <path d="M-10 372C160 340 330 392 560 378S960 344 1210 374V420H-10z" fill="var(--near)" />
     </svg>
     <header class="region-map-title">
-        <h2 id="map-@p.Slug">@p.Region</h2>
-        <p>@p.Name · @T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</p>
-        @if (HeroIsHere && Next is { } next)
+        <h2 id="map-@id">@name</h2>
+        <p>@p.Name · @cleared</p>
+        @if (HeroIsHere && next is not null)
         {
             <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>
         }
     </header>
     <ol class="map-road">
-        @for (var i = 0; i < Track.Lessons.Count; i++)
+        @for (var i = 0; i < lessons.Count; i++)
         {
-            var item = Track.Lessons[i];
+            var item = lessons[i];
             var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
             <li class="map-stop @state" style="@styles[i]" title="@item.Lesson.Summary">
                 <span class="map-segment" aria-hidden="true"></span>
@@ -33,7 +53,7 @@
                 }
             </li>
         }
-        @if (Boss is { } boss)
+        @if (boss is not null)
         {
             <li class="map-stop map-boss @boss.Status.ToString().ToLowerInvariant()" style="@styles[^1]" title="@boss.Lore">
                 <span class="map-segment" aria-hidden="true"></span>
@@ -45,17 +65,8 @@
             </li>
         }
     </ol>
-</section>
-
-@code {
-    [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
-    [Parameter] public BossView? Boss { get; set; }
-    [Parameter] public HeroClass HeroClass { get; set; }
-
-    /// <summary>The hero stands in one region only: the one with the recommended lesson.</summary>
-    [Parameter] public bool HeroIsHere { get; set; }
-
-    private LessonStatusView? Next => Track.Lessons.FirstOrDefault(l => l.IsNext);
+</section>;
+    }
 
     private RenderFragment Stop(LessonStatusView item) => @<text>
         <span class="map-bead" aria-hidden="true">

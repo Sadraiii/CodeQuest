@@ -1,4 +1,5 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Infrastructure.Data.Deep;
 
 namespace CodeQuest.Infrastructure.Data;
 
@@ -61,6 +62,38 @@ internal static class CurriculumSeed
             ("openapi", "Describing APIs with OpenAPI", "Generate an OpenAPI document and explore your API.", Difficulty.Intermediate),
             ("jwt-auth", "Authentication with JWT", "Protect endpoints with bearer tokens.", Difficulty.Advanced),
             ("pagination-and-versioning", "Pagination & Versioning", "Return large collections in pages and evolve an API safely.", Difficulty.Advanced)),
+
+        Track(5, "cybersecurity", "Cybersecurity", "var(--cybersecurity)", "shield", "Lantern Keep", "Every gate here is checked twice, and every stranger once more.",
+            "Find, prove, fix and report security flaws, with permission.",
+            "Go from web requests and networking to web security, a testing method, infrastructure and a written, authorized assessment. All attack practice stays on your own machines.",
+            ("never-trust-the-client", "Never Trust the Client", "A server can't control what a client sends, so it has to check.", Difficulty.Beginner),
+            ("how-machines-talk", "How Machines Talk", "DNS, TCP/IP, ports, TLS and firewalls.", Difficulty.Beginner),
+            ("linux-and-windows", "Linux & Windows Basics", "Users, permissions, processes and services on both systems.", Difficulty.Beginner),
+            ("threat-modelling", "Threat Modelling & Your Lab", "Ask what can go wrong, and build a safe place to try it.", Difficulty.Beginner),
+            ("access-control", "Broken Access Control", "Check who may do what, on the server, for every object.", Difficulty.Intermediate),
+            ("authentication", "Authentication & Sessions", "Passwords, sessions and tokens done properly.", Difficulty.Intermediate),
+            ("sql-injection", "SQL Injection & Safe Data", "Keep data out of your commands and design the database to limit damage.", Difficulty.Intermediate),
+            ("xss-and-csrf", "XSS & CSRF", "Stop pages running an attacker's script or sending forged requests.", Difficulty.Intermediate),
+            ("misconfiguration-and-review", "Misconfiguration & Code Review", "Unsafe settings, risky dependencies, silent logs and how to spot them.", Difficulty.Intermediate),
+            ("testing-method", "A Testing Method", "Reconnaissance, scanning and manual checks on a target you may test.", Difficulty.Intermediate),
+            ("hardening-and-privilege", "Hardening & Privilege", "Shrink what an attacker can reach and what they can become.", Difficulty.Advanced),
+            ("identity-and-networks", "Identity & Network Defence", "Active Directory, segmentation, cloud basics and logs.", Difficulty.Advanced),
+            ("authorized-assessment", "The Authorized Assessment", "Permission, scope, risk rating, reporting and retesting.", Difficulty.Advanced)),
+        Track(6, "machine-learning", "Machine Learning", "var(--machine-learning)", "sparkles", "Oracle Observatory", "Star-readers here learn from what they have seen, then dare to predict.",
+            "Teach programs to learn from data, from first principles in Python.",
+            "Understand how machines learn: data and splits, nearest neighbours, regression, gradient descent, classification, evaluation, trees, clustering and neural networks, written from scratch in Python and compared with scikit-learn.",
+            ("what-is-machine-learning", "What Is Machine Learning?", "Features, labels, and learning a rule from examples.", Difficulty.Beginner),
+            ("data-and-splits", "Data & Train/Test Splits", "Hold data back to measure a model honestly, and avoid leakage.", Difficulty.Beginner),
+            ("nearest-neighbours", "Nearest Neighbours", "Classify by distance to the closest known examples.", Difficulty.Beginner),
+            ("linear-regression", "Linear Regression", "Fit a line and measure how wrong it is.", Difficulty.Intermediate),
+            ("gradient-descent", "Gradient Descent", "Improve a model one small step downhill at a time.", Difficulty.Intermediate),
+            ("logistic-regression", "Logistic Regression", "Turn a score into a probability and a decision.", Difficulty.Intermediate),
+            ("measuring-models", "Measuring Models", "Accuracy, precision, recall and the confusion matrix.", Difficulty.Intermediate),
+            ("overfitting", "Overfitting & Regularisation", "Tell memorising from learning, and rein a model in.", Difficulty.Intermediate),
+            ("decision-trees", "Decision Trees", "Split data with questions that make groups purer.", Difficulty.Advanced),
+            ("k-means-clustering", "k-means Clustering", "Find groups in data that has no labels.", Difficulty.Advanced),
+            ("neural-networks", "Neural Networks", "Neurons, layers, activations and a forward pass.", Difficulty.Advanced),
+            ("machine-learning-in-practice", "ML in Practice", "Pipelines, bias, drift and using models responsibly.", Difficulty.Advanced)),
     ];
 
     private static Track Track(
@@ -81,9 +114,10 @@ internal static class CurriculumSeed
             SortOrder = id,
         };
 
-        for (var i = 0; i < lessons.Length; i++)
+        var all = lessons.Concat(DeepLesson.For(slug).Select(d => (d.Slug, d.Title, d.Summary, d.Difficulty))).ToList();
+        for (var i = 0; i < all.Count; i++)
         {
-            var (lessonSlug, title, summary, difficulty) = lessons[i];
+            var (lessonSlug, title, summary, difficulty) = all[i];
             track.Lessons.Add(new Lesson
             {
                 Slug = lessonSlug,

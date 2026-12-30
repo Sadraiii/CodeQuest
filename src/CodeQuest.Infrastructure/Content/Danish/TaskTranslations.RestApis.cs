@@ -160,5 +160,186 @@ public static partial class TaskTranslations
                 "Det første element på en side er `(page - 1) * size + 1`, og det sidste er det mindste af `page * size` og `total`.",
                 "`Math.Clamp(value, min, max)` holder et tal inden for et interval.",
             ]),
+
+        ["rest-apis.controllers"] = new(
+            "Bind actionen",
+            """
+            En `[ApiController]` finder selv ud af, hvor hver parameter i en action kommer fra. Gør det
+            samme.
+
+            Den første linje er rutens skabelon. Den anden viser de typer, der er registreret i DI,
+            adskilt af mellemrum (`-` for ingen). Hver af de øvrige linjer er en parameter: `type name`.
+
+            Udskriv `name: source` for hver parameter ud fra den første regel, der passer:
+
+            1. Typen er `CancellationToken`: `special`
+            2. Typen er registreret i DI: `services`
+            3. Navnet står i rutens skabelon: `route`
+            4. Typen er `IFormFile`: `form`
+            5. Typen er `int`, `bool`, `string` eller `Guid`: `query`
+            6. Alt andet: `body`
+
+            En parameter i ruten kan have en constraint, som i `{id:int}`, og navne sammenlignes uden
+            forskel på store og små bogstaver. En action kan kun læse én body: hvis to eller flere
+            parametre bindes til `body`, udskriver du kun `error: more than one body parameter`.
+
+            ```text
+            heroes/{id:int}
+            HeroStore
+            int id
+            HeroChanges changes
+            HeroStore store
+            bool notify
+            ```
+
+            ```text
+            id: route
+            changes: body
+            store: services
+            notify: query
+            ```
+            """,
+            [
+                "Saml navnene fra ruten først: tag de segmenter, der starter med `{`, fjern klammerne, og klip ved `:`.",
+                "Et `switch`-udtryk på typen med `when` til de to opslag holder reglerne i rækkefølge.",
+                "Gem alle resultater, før du udskriver, så tjekket for to bodies kan erstatte hele dit output.",
+            ]),
+
+        ["rest-apis.error-handling"] = new(
+            "Én form for alle fejl",
+            """
+            Byg det ene sted, der laver exceptions om til problem details. Hver linje i inputtet er en
+            exception-type og dens besked. Udskriv én linje JSON pr. exception:
+
+            | Exception | `title` | `status` | `detail` |
+            |---|---|---|---|
+            | `KeyNotFoundException` | `Not Found` | 404 | beskeden |
+            | `ArgumentException` og underklasser | `Bad Request` | 400 | beskeden |
+            | `TimeoutException` | `Service Unavailable` | 503 | beskeden |
+            | alt andet | `Server Error` | 500 | udeladt |
+
+            Inputtet kan nævne `ArgumentOutOfRangeException`, som er en underklasse af
+            `ArgumentException`. En uventet fejl må ikke lække sin besked.
+
+            ```text
+            KeyNotFoundException No hero 7
+            InvalidOperationException Password for db01 rejected
+            ```
+
+            ```text
+            {"title":"Not Found","status":404,"detail":"No hero 7"}
+            {"title":"Server Error","status":500}
+            ```
+            """,
+            [
+                "Et type pattern som `ArgumentException => ...` matcher også underklasser.",
+                "`JsonIgnoreCondition.WhenWritingNull` udelader en property med `null` fra JSON.",
+                "`line.Split(' ', 2)` deler kun ved det første mellemrum, så beskeden forbliver hel.",
+            ]),
+
+        ["rest-apis.caching-and-concurrency"] = new(
+            "Pas på helten",
+            """
+            Der er gemt én helt, som hedder `Ada`, i version 1. Heltens ETag er versionen i
+            anførselstegn: `"1"`. Hver linje er en request:
+
+            - `GET <if-none-match>`: hvis headeren passer, udskriver du `304`. Ellers udskriver du
+              `200 "<version>" <name>`.
+            - `PUT <if-match> <name>`: hvis headeren mangler, udskriver du `428`. Hvis den ikke passer,
+              udskriver du `412`. Ellers gemmer du navnet, lægger 1 til versionen og udskriver
+              `200 "<version>" <name>`.
+
+            Et `-` betyder, at headeren ikke blev sendt. En header er `*` (passer på alt) eller et eller
+            flere tags adskilt af kommaer, uden mellemrum. `If-None-Match` sammenligner svagt: `W/"1"`
+            passer på `"1"`. `If-Match` sammenligner stærkt: et svagt tag passer aldrig.
+
+            ```text
+            GET -
+            PUT "1" Grace
+            PUT "1" Linus
+            ```
+
+            ```text
+            200 "1" Ada
+            200 "2" Grace
+            412
+            ```
+            """,
+            [
+                "Det aktuelle tag har anførselstegnene med: `$\"\\\"{version}\\\"\"`.",
+                "Ved svag sammenligning fjerner du et indledende `W/`, før du sammenligner.",
+                "Ved stærk sammenligning skal tagget være præcis lig det aktuelle, så et `W/`-tag fejler af sig selv.",
+            ]),
+
+        ["rest-apis.rate-limiting"] = new(
+            "Fyld spanden",
+            """
+            Skriv en token bucket-limiter med én spand for hver klient. Den første linje er
+            `capacity period`: en spand kan rumme op til `capacity` tokens og får ét tilbage for hver
+            `period` sekunder. Hver af de øvrige linjer er `time client` med tiden i hele sekunder, og
+            tiden går aldrig baglæns.
+
+            - En ny klient starter med en fuld spand.
+            - Hvis spanden har et token, så tag det, og udskriv `200`.
+            - Ellers udskriver du `429 retry-after <seconds>`: tiden, indtil det næste token kommer.
+
+            En spands påfyldningsur starter, når der tages et token fra en fuld spand. Derefter
+            fyldes der på for hver `period` sekunder, og en fuld spand får ikke noget.
+
+            ```text
+            2 10
+            0 ada
+            1 ada
+            2 ada
+            10 ada
+            ```
+
+            ```text
+            200
+            200
+            429 retry-after 8
+            200
+            ```
+            """,
+            [
+                "Gem for hver klient antallet af tokens og tidspunktet, hvor den aktuelle periode begyndte.",
+                "Fyld først på, når der kommer en request: der er gået `(now - since) / period` hele perioder.",
+                "Flyt `since` frem med de perioder, du har brugt, og ikke til `now`, medmindre spanden er fuld.",
+            ]),
+
+        ["rest-apis.testing-apis"] = new(
+            "Styr uret",
+            """
+            Invitationskoder udløber en time efter, at de er lavet. For at kunne teste det uden at
+            vente tager servicen en `TimeProvider`, og testen leverer et ur, den selv kan flytte.
+
+            Gør `FakeClock` og `Invites` færdige. Uret starter `2030-01-01 12:00` UTC og flytter sig kun,
+            når det får besked. Hver linje i inputtet er en kommando:
+
+            - `create`: lav den næste invitation (id'er tæller op fra 1), og udskriv
+              `201 <id> expires <HH:mm>`.
+            - `use <id>`: udskriv `404` for et ukendt id, `410`, når der er gået en time eller mere, og
+              ellers `200`.
+            - `advance <minutes>`: flyt uret, og udskriv ingenting.
+
+            ```text
+            create
+            advance 59
+            use 1
+            advance 1
+            use 1
+            ```
+
+            ```text
+            201 1 expires 13:00
+            200
+            410
+            ```
+            """,
+            [
+                "`TimeProvider.GetUtcNow()` er virtual: lav en override, der returnerer et felt.",
+                "`Advance` lægger til det felt. Intet andet ændrer tiden.",
+                "Gem udløbstiden for hver invitation. Invitationens id er dens plads i listen, talt fra 1.",
+            ]),
     };
 }
