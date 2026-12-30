@@ -15,7 +15,7 @@ body { min-height: 100dvh; }
 
 /* iOS zooms in on a field whose text is under 16px */
 input, textarea, select { font-size: max(16px, 1em); }
-.editor-textarea, .stdin-input { font-size: 16px; }
+.editor-textarea, .editor-gutter, .stdin-input { font-size: 16px; }
 
 /* At least 44pt under a finger */
 .brand, .tab, .hud-hero { min-width: 44px; min-height: 44px; }

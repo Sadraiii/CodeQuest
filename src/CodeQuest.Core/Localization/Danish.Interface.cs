@@ -490,6 +490,8 @@ public static partial class Danish
 
         // The tunnel under a region
         ["The tunnel under the region"] = "Tunnelen under regionen",
+        ["Code keys"] = "Kodetaster",
+        ["Indent"] = "Indryk",
         ["Right answer"] = "Rigtigt svar",
         ["Wrong answer"] = "Forkert svar",
         ["After lesson {0}"] = "Efter lektion {0}",

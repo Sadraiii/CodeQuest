@@ -1044,6 +1044,16 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .code-editor { position: relative; width: 100%; overflow: hidden; border-radius: 0; }
 .code-editor:focus-within { outline: 2px solid var(--focus); outline-offset: -2px; }
 .editor-textarea { width: 100%; height: 100%; resize: none; border: 0; outline: none; padding: 0.9rem 1rem; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; tab-size: 4; }
+.editor-plain { display: flex; }
+.editor-gutter { flex: none; min-width: 2.6rem; padding: 0.9rem 0 0.9rem 0.6rem; overflow: hidden; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; text-align: right; color: var(--text-muted); user-select: none; }
+.editor-gutter span { display: block; padding-right: 0.5rem; }
+.editor-gutter .marked { color: #fffdf7; background: var(--red); border-radius: 3px 8px 8px 3px; }
+.editor-plain .editor-textarea { flex: 1; min-width: 0; padding-left: 0.6rem; }
+/* The characters a phone keyboard hides, in a row on top of it. code-editor.js sets the place. */
+.code-keys { position: fixed; left: 0; right: 0; z-index: 60; display: flex; gap: 2px; padding: 4px max(6px, env(safe-area-inset-left)); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; background: #2b2140; }
+.code-keys[hidden] { display: none; }
+.code-keys button { flex: none; min-width: 46px; height: 44px; padding: 0 0.6rem; border: 0; border-radius: 3px 10px 10px 10px; font: 600 1.1rem/1 var(--font-mono); color: #fffdf7; background: #43345f; touch-action: manipulation; }
+.code-keys button:active { color: var(--ink); background: var(--yellow); }
 .editor-slot[hidden] { display: none; }
 .stdin-box { padding: 0.75rem 1rem; border-bottom: 1px solid var(--rule); }
 .stdin-box summary { cursor: pointer; font-weight: 700; }
@@ -1353,7 +1363,9 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .toast-close { width: 44px; height: 44px; }
     .kbd-hint { display: none; }
     /* Phones zoom in on a field with smaller text than this */
-    .editor-textarea, .stdin-input { font-size: 1rem; }
+    .editor-textarea, .editor-gutter, .stdin-input { font-size: 1rem; }
+    /* While you type, the keyboard needs the room */
+    body:has(textarea:focus, input:not([type=radio], [type=checkbox]):focus) .bottom-bar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1392,6 +1404,8 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .steps .step-item button { justify-content: center; width: 100%; min-width: 0; padding: 0.3rem 0.4rem; }
     .step-item:not(.current) .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .step-item.current .step-name { min-width: 0; }
+    .bench-actions { gap: 0.5rem; }
+    .bench-actions .btn { flex: 1 0 auto; min-width: 0; padding-inline: 0.7rem; }
 }
 @media (max-width: 560px) {
     /* Seven steps or more leave no room for a name; it stands in the heading below */

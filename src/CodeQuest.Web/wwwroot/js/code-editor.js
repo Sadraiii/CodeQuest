@@ -153,8 +153,18 @@ export async function create(host, options, dotnet) {
         };
     }
 
-    // Fallback: a plain textarea that still handles Tab and Ctrl/Cmd+Enter.
+    return createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, scheduleSave });
+}
+
+// iPhones turn typed quotes and dashes into typographic ones, which no compiler accepts.
+const plainText = (text) => text.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u2014/g, '--');
+
+/** A textarea with line numbers and, on touch screens, a row of the characters a phone keyboard hides. */
+function createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, scheduleSave }) {
     host.classList.add('editor-plain');
+    const gutter = document.createElement('div');
+    gutter.className = 'editor-gutter';
+    gutter.setAttribute('aria-hidden', 'true');
     const area = document.createElement('textarea');
     area.className = 'editor-textarea';
     area.spellcheck = false;
@@ -165,41 +175,113 @@ export async function create(host, options, dotnet) {
     area.value = initial;
     area.readOnly = !!options.readOnly;
     area.setAttribute('aria-label', options.label);
+
+    let marked = new Set();
+    const drawGutter = () => {
+        const count = area.value.split('\n').length;
+        gutter.replaceChildren(...Array.from({ length: count }, (_, i) => {
+            const number = document.createElement('span');
+            number.textContent = i + 1;
+            if (marked.has(i + 1)) { number.className = 'marked'; }
+            return number;
+        }));
+        gutter.scrollTop = area.scrollTop;
+    };
+    const changed = () => { marked = new Set(); drawGutter(); scheduleSave(() => area.value); };
+    const insert = (text) => document.execCommand('insertText', false, text); // unlike setRangeText, this keeps undo working
+
     const leave = tabLeavesAfterEscape();
     area.addEventListener('keydown', (e) => {
         if (leave(e)) { return; }
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dotnet?.invokeMethodAsync('RunFromEditor'); }
-        if (e.key === 'Tab' && !e.shiftKey) {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); }
+    });
+    area.addEventListener('beforeinput', (e) => {
+        if (e.isComposing) { return; }
+        // A new line starts at the indentation of the line above, one step in after : or {
+        if (e.inputType === 'insertLineBreak') {
+            const line = area.value.slice(0, area.selectionStart).split('\n').at(-1);
+            const indent = line.match(/^[ \t]*/)[0] + (/[:{]\s*$/.test(line) ? '    ' : '');
+            if (indent) { e.preventDefault(); insert(`\n${indent}`); }
+        } else if (e.inputType === 'insertText' && e.data && plainText(e.data) !== e.data) {
             e.preventDefault();
-            const { selectionStart: s, selectionEnd: end } = area;
-            area.setRangeText('    ', s, end, 'end');
-            scheduleSave(() => area.value);
+            insert(plainText(e.data));
         }
     });
-    // Phones have no Tab key: a new line starts at the indentation of the line above, one step in after : or {
-    area.addEventListener('beforeinput', (e) => {
-        if (e.inputType !== 'insertLineBreak' || e.isComposing) { return; }
-        const line = area.value.slice(0, area.selectionStart).split('\n').at(-1);
-        const indent = line.match(/^[ \t]*/)[0] + (/[:{]\s*$/.test(line) ? '    ' : '');
-        if (!indent) { return; }
-        e.preventDefault();
-        document.execCommand('insertText', false, `\n${indent}`); // unlike setRangeText, this keeps undo working
-    });
-    area.addEventListener('input', () => scheduleSave(() => area.value));
-    host.appendChild(area);
+    area.addEventListener('input', changed);
+    area.addEventListener('scroll', () => { gutter.scrollTop = area.scrollTop; }, { passive: true });
+    host.append(gutter, area);
+    drawGutter();
+
+    const keys = options.readOnly || !matchMedia('(pointer: coarse)').matches ? null : codeKeys(area, insert, options);
     return {
         kind: 'plain',
         getValue: () => area.value,
-        setValue: (value) => { area.value = value ?? ''; cancelSave(); },
-        setLanguage: () => { },
-        setMarkers: () => { },
+        setValue: (value) => { area.value = value ?? ''; marked = new Set(); drawGutter(); cancelSave(); },
+        setLanguage: (language) => keys?.setLanguage(language),
+        setMarkers: (markers) => { marked = new Set(markers.map((m) => m.line)); drawGutter(); },
         reveal: (line) => {
             const lines = area.value.split('\n');
             const offset = lines.slice(0, line - 1).reduce((sum, l) => sum + l.length + 1, 0);
             area.focus();
             area.setSelectionRange(offset, offset + (lines[line - 1]?.length ?? 0));
         },
-        dispose: () => { stopSaving(); area.remove(); },
+        dispose: () => { stopSaving(); keys?.dispose(); gutter.remove(); area.remove(); },
+    };
+}
+
+// '|' is where the cursor ends up.
+const keysFor = {
+    python: ['(|)', '"|"', ':', '=', '[|]', '{|}', '_', '#', '<', '>', '+', '-', '*', '/', '%', "'|'"],
+    csharp: ['(|)', '{|}', ';', '"|"', '=', '[|]', '<', '>', '.', '=>', '_', '+', '-', '*', '/', '%', '!', '&&', '||', "'|'", '$"|"'],
+};
+
+/** The row of keys. It sits right above the on-screen keyboard while the code has the focus. */
+function codeKeys(area, insert, options) {
+    const row = document.createElement('div');
+    row.className = 'code-keys';
+    row.setAttribute('role', 'toolbar');
+    row.setAttribute('aria-label', options.keysLabel);
+    row.hidden = true;
+
+    const add = (text, label, press) => {
+        const key = document.createElement('button');
+        key.type = 'button';
+        key.tabIndex = -1;
+        key.textContent = text;
+        if (label) { key.setAttribute('aria-label', label); }
+        key.addEventListener('mousedown', (e) => e.preventDefault()); // keeps the focus, and so the keyboard
+        key.addEventListener('click', () => { area.focus({ preventScroll: true }); press(); });
+        row.append(key);
+    };
+    const setLanguage = (language) => {
+        row.replaceChildren();
+        add('\u21e5', options.indentLabel, () => insert('    '));
+        for (const spec of keysFor[language] ?? keysFor.python) {
+            const at = spec === '||' ? -1 : spec.indexOf('|');
+            const text = at < 0 ? spec : spec.slice(0, at) + spec.slice(at + 1);
+            add(text, null, () => {
+                const chosen = area.value.slice(area.selectionStart, area.selectionEnd);
+                insert(at < 0 ? spec : spec.slice(0, at) + chosen + spec.slice(at + 1));
+                if (at >= 0) { area.selectionStart = area.selectionEnd = area.selectionEnd - (spec.length - 1 - at); }
+            });
+        }
+    };
+    setLanguage(options.language);
+
+    // iOS lays the keyboard over the page, so the row follows the part that can still be seen.
+    const view = window.visualViewport;
+    const place = () => { row.style.top = `${view.offsetTop + view.height - row.offsetHeight}px`; };
+    const show = () => { row.hidden = false; place(); };
+    const hide = () => { row.hidden = true; };
+    area.addEventListener('focus', show);
+    area.addEventListener('blur', hide);
+    view.addEventListener('resize', place);
+    view.addEventListener('scroll', place);
+    document.body.append(row);
+    return {
+        setLanguage,
+        dispose: () => { view.removeEventListener('resize', place); view.removeEventListener('scroll', place); row.remove(); },
     };
 }
 

@@ -57,20 +57,21 @@
             @Body
         }
     </main>
-
-    @if (hero is { IsCreated: true })
-    {
-        <nav class="bottom-bar" aria-label="@T("Main")">
-            @foreach (var place in SectionTabs.Groups)
-            {
-                <a class="place @(SectionTabs.For(PagePath) == place ? "active" : null)" href="/@place.Items[0].Href" aria-current="@(SectionTabs.For(PagePath) == place ? "true" : null)">
-                    <Icon Name="@place.Icon" Size="24" />
-                    <span>@T(place.Label)</span>
-                </a>
-            }
-        </nav>
-    }
 </div>
+
+@* Outside the shell: that is a size container, and in some browsers a container holds on to fixed elements inside it. *@
+@if (hero is { IsCreated: true })
+{
+    <nav class="bottom-bar" aria-label="@T("Main")">
+        @foreach (var place in SectionTabs.Groups)
+        {
+            <a class="place @(SectionTabs.For(PagePath) == place ? "active" : null)" href="/@place.Items[0].Href" aria-current="@(SectionTabs.For(PagePath) == place ? "true" : null)">
+                <Icon Name="@place.Icon" Size="24" />
+                <span>@T(place.Label)</span>
+            </a>
+        }
+    </nav>
+}
 
 <Toasts />
 

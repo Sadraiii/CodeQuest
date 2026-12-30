@@ -59,7 +59,7 @@
 
         module = loaded;
         var created = await loaded.InvokeAsync<IJSObjectReference>("create", host,
-            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave.") }, self);
+            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent") }, self);
         if (disposed)
         {
             await loaded.InvokeVoidAsync("dispose", created);
