@@ -66,7 +66,7 @@ Two settings limit the damage if something slips through:
 
 Neither one repairs the bug. A script that can't read the cookie can still send requests as the visitor.
 
-To try XSS yourself, use a deliberately vulnerable app on your own computer, such as OWASP Juice Shop, published to your machine only:
+To try XSS yourself, use a deliberately vulnerable app on your own computer (a phone can't run one), such as OWASP Juice Shop, published to your machine only:
 
 ```text
 docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop

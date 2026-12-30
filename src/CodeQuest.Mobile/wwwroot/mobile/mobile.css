@@ -22,3 +22,25 @@ input, textarea, select { font-size: max(16px, 1em); }
 .language-option, .toast-close { min-width: 44px; min-height: 44px; }
 .link, .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
 .subtab { display: grid; align-items: center; }
+
+/* Narrow iPhones: without this the header wraps to two rows. The Home tab already leads home. */
+@media (max-width: 400px) {
+    .topbar .brand { display: none; }
+}
+
+/* Long words and code in an answer must not push the card past the screen */
+.options { grid-template-columns: minmax(0, 1fr); }
+.ask-answer > *, .option, .option > span:last-child { min-width: 0; }
+.option > span:last-child { overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+    .code-block, .lesson-prose pre { font-size: 0.82rem; padding-inline: 0.7rem; }
+    .lesson-prose :is(th, td) { padding-inline: 0.35rem; font-size: 0.85rem; }
+}
+
+.arena .breadcrumb a { min-height: 44px; }
+
+/* Practice files are run on a computer, and the app can't download them */
+.lesson-prose a[download] { pointer-events: none; color: inherit; text-decoration: none; }
+.lesson-prose a[download]::after { content: " (on a computer)"; }
+:lang(da) .lesson-prose a[download]::after { content: " (på en computer)"; }
