@@ -1,18 +1,15 @@
 @page "/certificates/{TrackSlug}"
 @inject IRecordsService Records
-@inject PlayerState Player
 @inject IJSRuntime JS
 
 <PageTitle>@(certificate is null ? T("Certificate") : T("{0} certificate", certificate.TrackName)) · CodeQuest</PageTitle>
 
 @if (loaded && certificate is not { Earned: true })
 {
-    <section class="banner lost full-bleed" data-region="@Region">
-        <Landscape Region="@Region" />
-        <div class="banner-text">
-            <h1 tabindex="-1">@T("This certificate isn't earned yet")</h1>
-            <a class="btn btn-primary" href="/certificates">@T("See what's left")</a>
-        </div>
+    <section class="unearned" data-region="@Region">
+        <div class="unearned-art"><Landscape Region="@Region" /></div>
+        <h1 tabindex="-1">@T("This certificate isn't earned yet")</h1>
+        <a class="btn btn-primary" href="/certificates">@T("See what's left")</a>
     </section>
 }
 else if (certificate is { } c)
@@ -22,11 +19,8 @@ else if (certificate is { } c)
     </nav>
 
     <article class="certificate" data-region="@c.TrackSlug">
-        <div class="certificate-art">
-            <Landscape Region="@c.TrackSlug" />
-            <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="170" Class="certificate-hero" />
-        </div>
         <div class="certificate-text">
+            <Sprite Name="lint-head" Height="60" Class="cert-seal" />
             <p>@T("CodeQuest certifies that")</p>
             <h1 class="cert-name" tabindex="-1">@c.LearnerName</h1>
             <p>@T("has completed")</p>
@@ -41,7 +35,9 @@ else if (certificate is { } c)
             <p class="cert-date">@T("Earned on {0}", LongDate(c.EarnedOn!.Value))</p>
             <p class="cert-note">@T("Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.")</p>
         </div>
-        <Sprite Name="crest" Height="64" Class="cert-seal" />
+        <div class="certificate-art">
+            <Landscape Region="@c.TrackSlug" />
+        </div>
     </article>
 
     <div class="cert-actions no-print">

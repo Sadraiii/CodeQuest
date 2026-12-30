@@ -138,7 +138,7 @@ public class ToastServiceTests
 
         service.Show(outcome);
 
-        Assert.Equal("Your power grows.", Assert.Single(service.Toasts).Message);
+        Assert.Equal("Same rank, bigger number.", Assert.Single(service.Toasts).Message);
     }
 
     [Fact]

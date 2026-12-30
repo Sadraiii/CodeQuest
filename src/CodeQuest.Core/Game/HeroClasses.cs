@@ -15,10 +15,10 @@ public static class HeroClasses
 
     private static readonly HeroClassInfo[] Classes =
     [
-        new(HeroClass.CodeMage, "Code Mage", "Bends logic to their will with clean, readable spells.", "python", "Arcana", "wand", "var(--python)"),
-        new(HeroClass.SharpKnight, "Sharp Knight", "A disciplined warrior armed with strong types.", "csharp", "Might", "sword", "var(--csharp)"),
-        new(HeroClass.WebWeaver, "Web Weaver", "Forges living interfaces from components.", "blazor", "Craft", "hammer", "var(--blazor)"),
-        new(HeroClass.ApiRanger, "API Ranger", "Scouts the roads between systems and keeps them safe.", "rest-apis", "Agility", "target", "var(--rest-apis)"),
+        new(HeroClass.CodeMage, "Code Mage", "Writes readable Python and calls it magic.", "python", "Arcana", "wand", "var(--python)"),
+        new(HeroClass.SharpKnight, "Sharp Knight", "Will not go into battle until it compiles.", "csharp", "Might", "sword", "var(--csharp)"),
+        new(HeroClass.WebWeaver, "Web Weaver", "Builds pages out of components.", "blazor", "Craft", "hammer", "var(--blazor)"),
+        new(HeroClass.ApiRanger, "API Ranger", "Carries requests between servers and checks the status code on the way back.", "rest-apis", "Agility", "target", "var(--rest-apis)"),
     ];
 
     /// <summary>All classes, with their text in the current language.</summary>

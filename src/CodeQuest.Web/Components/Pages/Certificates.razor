@@ -18,7 +18,7 @@ else
             <li class="cert-row @(c.Earned ? "earned" : null)" data-region="@c.TrackSlug">
                 <div class="cert-art">
                     <Landscape Region="@c.TrackSlug" />
-                    <Sprite Name="@Sprite.ForBoss(c.TrackSlug)" Height="104" Class="@(c.BossDefeated ? "cert-boss defeated" : "cert-boss")" />
+                    <Sprite Name="@Sprite.ForBoss(c.TrackSlug)" Height="64" Class="@(c.BossDefeated ? "cert-boss defeated" : "cert-boss")" />
                 </div>
                 <div class="cert-about">
                     <h2>@c.TrackName</h2>
@@ -41,7 +41,7 @@ else
                     else
                     {
                         <span>@T("Not earned yet")</span>
-                        <ProgressBar Value="@Progress(c)" Label="@T("Progress to the certificate")" />
+                        <ProgressBar Value="@Progress(c)" Label="@T("Progress to the certificate")" Class="thin" />
                     }
                     <span class="small muted">@T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</span>
                 </div>

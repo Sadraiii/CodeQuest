@@ -10,7 +10,6 @@
 <div class="settings">
     <section class="setting" aria-labelledby="setting-hero">
         <h2 id="setting-hero">@T("Hero")</h2>
-        <div class="setting-hero">
             <EditForm Model="this" OnSubmit="SaveAsync" FormName="hero-settings" class="setting-body">
                 <label class="field">
                     <span>@T("Hero name")</span>
@@ -31,8 +30,6 @@
                     <span role="status">@if (saved) { <span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Saved.")</span> }</span>
                 </div>
             </EditForm>
-            <Sprite Name="@Sprite.ForClass(heroClass)" Height="210" Class="setting-figure" />
-        </div>
     </section>
 
     <section class="setting" aria-labelledby="setting-display">
@@ -47,7 +44,7 @@
         </div>
     </section>
 
-    <section class="setting" aria-labelledby="setting-reset">
+    <section class="setting setting-danger" aria-labelledby="setting-reset">
         <h2 id="setting-reset">@T("Start over")</h2>
         <div class="setting-body">
             <p>@T("Reset XP, gold, gems, streak and freezes, lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone.")</p>

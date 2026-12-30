@@ -5,8 +5,10 @@
 
 <PageTitle>@T("Review") · CodeQuest</PageTitle>
 
-<PageHeader Title="@T("Review")"
-            Subtitle="@T("Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow. A few minutes here keeps old lessons sharp.")" />
+<header class="review-head">
+    <h1 tabindex="-1">@T("Review")</h1>
+    <p class="muted">@T("Every lesson you clear becomes a card. Answer it right and it comes back later; miss it and it returns tomorrow.")</p>
+</header>
 
 @if (session is null)
 {
@@ -31,7 +33,7 @@ else
                 <p class="question-prompt">@card.Question.Prompt</p>
                 @if (card.Question.Code is { } snippet)
                 {
-                    <pre class="code-block"><code>@snippet</code></pre>
+                    <pre class="code-block ink"><code>@snippet</code></pre>
                 }
 
                 <div class="options" role="group" aria-label="@T("Answers")">
@@ -83,8 +85,7 @@ else
             }
             else
             {
-                <div class="review-done" data-region="@HomeRegion">
-                    <Landscape Region="@HomeRegion" />
+                <div class="review-done">
                     <div class="review-done-text">
                         @if (reviewed > 0)
                         {
@@ -107,9 +108,7 @@ else
                         }
                         <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
                     </div>
-                    <div class="review-done-figures">
-                        <Sprite Name="@(reviewed > 0 ? "lint-cheer" : "lint-rest")" Height="190" />
-                    </div>
+                    <Sprite Name="@(reviewed > 0 ? "lint-cheer" : "lint-rest")" Height="140" />
                 </div>
             }
         </section>
@@ -205,10 +204,6 @@ else
             session = await Learning.GetReviewAsync();
         }
     }
-
-    /// <summary>The region behind the resting hero: the one their class comes from.</summary>
-    private string HomeRegion =>
-        Player.Hero is { Class: not HeroClass.None } hero ? HeroClasses.Get(hero.Class).HomeTrackSlug : "python";
 
     private string? OptionState(int index) =>
         solved && result?.CorrectIndex == index ? "correct"

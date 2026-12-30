@@ -6,7 +6,7 @@ public static partial class Danish
     private static Dictionary<string, string> RestApisDeep => new()
     {
         ["The Far Frontier"] = "Den Fjerne Grænse",
-        ["Past the gates, where APIs must survive real traffic."] = "Hinsides portene, hvor API'er skal klare rigtig trafik.",
+        ["Past the gates, clients retry. Some of them retry a lot."] = "Uden for portene prøver klienterne igen. Nogle prøver rigtig mange gange.",
         ["Controllers"] = "Controllere",
         ["Attribute routing, parameter binding and automatic validation with [ApiController]."] = "Attribute routing, binding af parametre og automatisk validering med [ApiController].",
         ["A client posts {\"name\":\"Ada\"} to this [ApiController] action. What happens?"] = "En klient sender {\"name\":\"Ada\"} med POST til denne action i en [ApiController]. Hvad sker der?",

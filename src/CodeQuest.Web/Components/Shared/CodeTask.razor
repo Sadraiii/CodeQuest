@@ -5,7 +5,7 @@
 @inject PlayerState Player
 
 @{ var summary = view.Summary; }
-<div class="challenge-layout" style="--accent: @summary.AccentColor">
+<div class="challenge-layout full-bleed" style="--accent: @summary.AccentColor">
     <div class="challenge-brief">
         @Header
         <div class="task-facts">
@@ -36,18 +36,12 @@
 
     <aside class="challenge-help">
         <div class="helper-box">
-            <Sprite Name="@(result?.Passed == true ? "lint-cheer" : talk.Count > 0 ? "lint-hint" : "lint")" Height="150" Class="helper-figure" />
             <h2 class="section-title small-title">@T("Ask Lint")</h2>
-            <ol class="helper-ladder" aria-label="@T("How much help so far")">
-                <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
-                <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
-                <li class="@(Rung >= 3 ? "on" : null)">@T("Solution")</li>
-            </ol>
+            @if (talk.Count == 0)
+            {
+                <p class="helper-intro muted">@T("Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP.")</p>
+            }
             <ol class="helper-talk" aria-live="polite">
-                @if (talk.Count == 0)
-                {
-                    <li class="helper-line">@T("Stuck? Lint reads your last attempt and asks a question about the part that went wrong. Asking is free and never costs XP.")</li>
-                }
                 @foreach (var line in talk)
                 {
                     <li class="helper-line @(line.Hint ? "is-hint" : null)">
@@ -56,17 +50,25 @@
                     </li>
                 }
             </ol>
-            <div class="helper-actions">
-                @if (result?.Passed != true)
-                {
-                    <button class="btn btn-ghost btn-sm" @onclick="AskLint" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
-                        @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
-                    </button>
-                }
-                @if (hints.Count < view.HintCount)
-                {
-                    <button class="btn btn-ghost btn-sm" @onclick="HintAsync">@T("Hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
-                }
+            <Sprite Name="@Pose" Height="110" Class="helper-figure" />
+            <div class="helper-foot">
+                <ol class="helper-ladder" aria-label="@T("How much help so far")">
+                    <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
+                    <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
+                    <li class="@(Rung >= 3 ? "on" : null)">@T("Solution")</li>
+                </ol>
+                <div class="helper-actions">
+                    @if (result?.Passed != true)
+                    {
+                        <button class="btn btn-ghost btn-sm" @onclick="AskLint" disabled="@(busy || AlreadyAnswered)" title="@(AlreadyAnswered ? T("Change your code and Submit or Run again, then ask") : null)">
+                            @(LastAttempt is null ? T("Where do I start?") : T("What went wrong?"))
+                        </button>
+                    }
+                    @if (hints.Count < view.HintCount)
+                    {
+                        <button class="btn btn-ghost btn-sm" @onclick="HintAsync">@T("Hint {0} of {1}", hints.Count + 1, view.HintCount)</button>
+                    }
+                </div>
             </div>
         </div>
 
@@ -74,7 +76,7 @@
             @if (solution is not null)
             {
                 <h2 class="section-title small-title"><Icon Name="scroll" Size="16" /> @T("Solution")</h2>
-                <pre class="code-block"><code>@solution</code></pre>
+                <pre class="code-block ink"><code>@solution</code></pre>
                 @if (!summary.IsCompleted) { <p class="small muted">@T("Type it out yourself to make it stick. Passing now earns no XP.")</p> }
             }
             else if (canRevealSolution)
@@ -106,6 +108,10 @@
                 <p class="small muted">@T("Run tries the first example. Submit checks every test.")</p>
                 <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
+            @if (result is null)
+            {
+                <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
+            }
         </div>
 
         @if (result is not null)
@@ -168,10 +174,6 @@
                     }
                 </ol>
             }
-        }
-        else
-        {
-            <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
         }
 
         @Footer
@@ -305,6 +307,10 @@
 
     /// <summary>How far up the help ladder the learner has gone: look closer, then hints, then the solution.</summary>
     private int Rung => solution is not null && !view.Summary.IsCompleted ? 3 : hints.Count > 0 ? 2 : talk.Count > 0 ? 1 : 0;
+
+    private string Pose => result?.Passed == true ? "lint-cheer"
+        : result is not null || tryOutcome is { Status: not RunStatus.Success } ? "lint-think"
+        : talk.Count > 0 ? "lint-hint" : "lint";
 
     /// <summary>Lint only comments once on each attempt, so asking again needs a new Submit.</summary>
     private bool AlreadyAnswered => answeredFor is not null && answeredFor == (LastAttempt ?? NoAttempt);

@@ -17,13 +17,18 @@ else if (battle is not null)
 {
     var boss = battle.Boss;
     <section class="arena full-bleed @SceneState" data-region="@boss.TrackSlug" aria-labelledby="boss-name">
-        <Landscape Region="@boss.TrackSlug" Align="xMidYMax" />
+        <svg class="soil-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <use href="#soil-@boss.TrackSlug" width="1200" height="400" />
+        </svg>
         <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
             <a href="/bosses"><Icon Name="arrow-left" Size="16" /> @T("Bosses")</a>
         </nav>
         <div class="arena-side arena-hero">
-            <div class="nameplate">
-                <strong class="nameplate-name">@Player.Hero?.Name</strong>
+            <div class="arena-room">
+                <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="230" Class="arena-figure" />
+            </div>
+            <div class="arena-tag">
+                <strong class="arena-name">@Player.Hero?.Name</strong>
                 <span class="hearts" role="img" aria-label="@T(hearts == 1 ? "{0} heart left" : "{0} hearts left", hearts)">
                     @for (var i = 0; i < BattleRules.HeroHearts; i++)
                     {
@@ -31,17 +36,18 @@ else if (battle is not null)
                     }
                 </span>
             </div>
-            <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="210" Class="arena-figure" />
         </div>
         <div class="arena-side arena-boss">
-            <div class="nameplate">
-                <h1 id="boss-name" class="nameplate-name" tabindex="-1">@boss.Name</h1>
+            <div class="arena-room">
+                <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="260" Class="arena-figure" />
+            </div>
+            <div class="arena-tag">
+                <h1 id="boss-name" class="arena-name" tabindex="-1">@boss.Name</h1>
                 <div class="hp-row" style="--hits: @boss.Hp">
                     <ProgressBar Value="@((double)(boss.Hp - hits) / boss.Hp)" Label="@T("Boss health")" Class="hp-bar" />
                     <span>@(boss.Hp - hits)/@boss.Hp</span>
                 </div>
             </div>
-            <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="270" Class="arena-figure" />
         </div>
     </section>
 
@@ -85,6 +91,7 @@ else if (battle is not null)
     else if (result == BattleResult.Victory)
     {
         <section class="battle-end" aria-labelledby="end-title">
+            <Sprite Name="lint-cheer" Height="180" Class="battle-end-lint" />
             <div class="battle-end-text">
                 <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Victory!")</h2>
                 <p>@T("{0} falls.", boss.Name) @(hearts == BattleRules.HeroHearts ? T("Flawless!") : T(hearts == 1 ? "You won with {0} heart to spare." : "You won with {0} hearts to spare.", hearts))</p>
@@ -104,6 +111,7 @@ else if (battle is not null)
     else if (result == BattleResult.Defeat)
     {
         <section class="battle-end" aria-labelledby="end-title">
+            <Sprite Name="lint-think" Height="180" Class="battle-end-lint" />
             <div class="battle-end-text">
                 <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Defeated")</h2>
                 <p>@T("You landed {0} of {1} hits. Review the explanations, then try again. Every attempt is practice.", hits, boss.Hp)</p>

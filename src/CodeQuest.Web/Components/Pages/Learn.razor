@@ -5,8 +5,18 @@
 
 <PageTitle>@T("Learn") · CodeQuest</PageTitle>
 
-<PageHeader Title="@T("Learn")"
-            Subtitle="@T("Each region of the world teaches one technology. Each lesson walks you through the idea in short steps with quick checks, then ends in a trial: pass it to earn XP and gold and unlock the next lesson.")" />
+<header class="learn-head">
+    <h1 tabindex="-1">@T("Learn")</h1>
+    @if (tracks is not null)
+    {
+        <nav class="course-nav" aria-label="@T("All paths")">
+            @foreach (var track in tracks)
+            {
+                <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@T("{0}%", track.Progress.Percent)</span></a>
+            }
+        </nav>
+    }
+</header>
 
 @if (tracks is null)
 {
@@ -14,70 +24,42 @@
 }
 else
 {
-    <nav class="course-nav" aria-label="@T("All paths")">
-        @foreach (var track in tracks)
-        {
-            <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@T("{0}%", track.Progress.Percent)</span></a>
-        }
-    </nav>
-
     @foreach (var track in tracks)
     {
         var p = track.Progress;
+        @* Cleared lessons are folded away, so the next one is near the top. *@
+        var cleared = track.Lessons.TakeWhile(l => l.IsCompleted).ToList();
         <section class="course" id="@p.Slug" data-region="@p.Slug" aria-labelledby="track-@p.Slug">
-            <header class="banner full-bleed">
-                @* The top of the poster: its open sky holds the words. *@
-                <Landscape Region="@p.Slug" Align="xMaxYMin" />
-                <div class="banner-text">
-                    <p class="eyebrow">@p.Region</p>
-                    <h2 id="track-@p.Slug">@p.Name</h2>
-                    <p>@track.Description</p>
-                </div>
+            <header class="course-head">
+                <div class="course-strip"><Landscape Region="@p.Slug" /></div>
+                <h2 id="track-@p.Slug">@p.Name</h2>
+                <p class="eyebrow">@p.Region</p>
+                <p class="course-about muted">@track.Description</p>
             </header>
-            <div class="course-progress">
-                <span>@T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</span>
-                <ProgressBar Value="p.Fraction" Label="@T("{0} progress", p.Name)" />
-            </div>
-            <ol class="course-lessons">
-                @foreach (var item in track.Lessons)
+            <div class="course-body">
+                @if (cleared.Count > 0)
                 {
-                    var lesson = item.Lesson;
-                    if (MapAreas.For(p.Slug) is { } area && area.FirstLesson == lesson.Slug)
-                    {
-                        <li class="course-area"><h3>@T(area.Name)</h3><p class="muted">@T(area.Lore)</p></li>
-                    }
-                    <li>
-                        @if (item.IsNext)
-                        {
-                            <a class="course-row next" href="/learn/@p.Slug/@lesson.Slug">
-                                <span class="course-mark" aria-hidden="true">@lesson.Order</span>
-                                <span class="course-next-text">
-                                    <span class="eyebrow">@T("Up next")</span>
-                                    <strong>@lesson.Title</strong>
-                                    <span>@lesson.Summary</span>
-                                    <span class="course-facts">@Facts(lesson)</span>
-                                </span>
-                                @* One red button on the page: the lesson the dashboard recommends too. *@
-                                <span class="btn btn-lg @(lesson.Id == recommendedId ? "btn-primary" : "btn-ghost")">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></span>
-                            </a>
-                        }
-                        else if (item.IsCompleted)
-                        {
-                            <a class="course-row done" href="/learn/@p.Slug/@lesson.Slug">
-                                <span class="course-mark" aria-hidden="true"><Icon Name="check" Size="18" /></span>
-                                @Row(lesson, T("Cleared"))
-                            </a>
-                        }
-                        else
-                        {
-                            <div class="course-row locked">
-                                <span class="course-mark" aria-hidden="true">@lesson.Order</span>
-                                @Row(lesson, T("Locked"))
-                            </div>
-                        }
-                    </li>
+                    <details class="course-cleared">
+                        <summary class="course-progress">
+                            <span>@T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</span>
+                            <ProgressBar Value="p.Fraction" Label="@T("{0} progress", p.Name)" />
+                        </summary>
+                        <ol class="course-lessons">
+                            @foreach (var item in cleared) { @Entry(p, item) }
+                        </ol>
+                    </details>
                 }
-            </ol>
+                else
+                {
+                    <div class="course-progress">
+                        <span>@T("{0} of {1} lessons cleared", p.LessonsCompleted, p.LessonCount)</span>
+                        <ProgressBar Value="p.Fraction" Label="@T("{0} progress", p.Name)" />
+                    </div>
+                }
+                <ol class="course-lessons">
+                    @foreach (var item in track.Lessons.Skip(cleared.Count)) { @Entry(p, item) }
+                </ol>
+            </div>
         </section>
     }
 }
@@ -94,10 +76,55 @@ else
 
     private string Facts(LessonView lesson) => $"{T(lesson.Difficulty)} · {T("+{0} XP · about {1} min", Player.XpFor(lesson.XpReward, lesson.TrackSlug), lesson.EstimatedMinutes)}";
 
+    private RenderFragment Entry(TrackProgressView p, LessonStatusView item) => @<text>
+        @{ var lesson = item.Lesson; }
+        @if (MapAreas.For(p.Slug) is { } area && area.FirstLesson == lesson.Slug)
+        {
+            <li class="course-area"><h3>@T(area.Name)</h3><p class="muted">@T(area.Lore)</p></li>
+        }
+        <li>
+            @* One highlighted row on the page: the lesson the dashboard recommends too. *@
+            @if (item.IsNext && lesson.Id == recommendedId)
+            {
+                <a class="course-row next" href="/learn/@p.Slug/@lesson.Slug">
+                    <Sprite Name="lint" Height="104" />
+                    <span class="course-next-text">
+                        <span class="eyebrow">@T("Up next")</span>
+                        <strong>@lesson.Title</strong>
+                        <span>@lesson.Summary</span>
+                        <span class="course-facts">@Facts(lesson)</span>
+                    </span>
+                    <span class="btn btn-primary">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="18" /></span>
+                </a>
+            }
+            else if (item.IsNext || item.IsCompleted)
+            {
+                <a class="course-row @(item.IsCompleted ? "done" : "open")" href="/learn/@p.Slug/@lesson.Slug">
+                    @if (item.IsCompleted)
+                    {
+                        <span class="course-mark" aria-hidden="true"><Icon Name="check" Size="18" /></span>
+                        @Row(lesson, T("Cleared"))
+                    }
+                    else
+                    {
+                        <span class="course-mark" aria-hidden="true">@lesson.Order</span>
+                        @Row(lesson, T("Up next"))
+                    }
+                </a>
+            }
+            else
+            {
+                <div class="course-row locked">
+                    <span class="course-mark" aria-hidden="true">@lesson.Order</span>
+                    @Row(lesson, T("Locked"))
+                </div>
+            }
+        </li>
+    </text>;
+
     private RenderFragment Row(LessonView lesson, string state) => @<text>
-        <strong>@lesson.Title</strong>
-        <span class="course-summary">@lesson.Summary</span>
-        <span class="course-facts">@Facts(lesson)</span>
+        <span class="course-title"><strong>@lesson.Title</strong> <span class="course-summary">@lesson.Summary</span></span>
+        <span class="course-xp">+@Player.XpFor(lesson.XpReward, lesson.TrackSlug) XP</span>
         <span class="visually-hidden">@state</span>
     </text>;
 }

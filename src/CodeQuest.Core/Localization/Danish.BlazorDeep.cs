@@ -6,7 +6,7 @@ public static partial class Danish
     private static Dictionary<string, string> BlazorDeep => new()
     {
         ["The Master Foundry"] = "Mesterstøberiet",
-        ["Where seasoned smiths shape state, lifecycles and speed."] = "Her former erfarne smede tilstand, livscyklusser og fart.",
+        ["For components that have to remember things and still render fast."] = "Til komponenter, der skal huske ting og stadig rendere hurtigt.",
         ["Component Lifecycle in Depth"] = "Komponentens livscyklus i dybden",
         ["Initialization, parameters, rendering and cleanup."] = "Initialisering, parametre, rendering og oprydning.",
         ["In an app with global interactivity, a page at /hero/{Id:int} loads the hero in OnInitializedAsync. What happens on navigating from /hero/1 to /hero/2?"] = "I en app med global interaktivitet henter en side på /hero/{Id:int} helten i OnInitializedAsync. Hvad sker der, når man går fra /hero/1 til /hero/2?",

@@ -1,14 +1,14 @@
 @page "/not-found"
-@inject PlayerState Player
 
 <PageTitle>@T("Not found") · CodeQuest</PageTitle>
 
-<section class="banner lost full-bleed" data-region="rest-apis">
-    <Landscape Region="rest-apis" />
-    <div class="banner-text">
+<section class="deadend full-bleed" data-region="python">
+    <div class="deadend-text">
         <h1 tabindex="-1">@T("This path isn't on the map")</h1>
-        <p>@T("The page you were looking for doesn't exist. Head back to base and pick another quest.")</p>
+        <p>@T("That page doesn't exist. Go back to the dashboard.")</p>
         <a class="btn btn-primary" href="/">@T("Back to dashboard")</a>
     </div>
-    <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="190" Class="lost-figure" />
+    <div class="deadend-tunnel">
+        <Sprite Name="lint-think" Height="190" />
+    </div>
 </section>

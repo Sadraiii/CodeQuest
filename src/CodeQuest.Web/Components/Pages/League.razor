@@ -20,7 +20,7 @@ else
                 <strong>@T("{0} XP this week", Formatting.Number(league.ThisWeekXp))</strong><br />
                 @(league.NextTierXp is { } next
                     ? T("{0} XP to {1}", Formatting.Number(next - league.ThisWeekXp), T((LeagueTier)((int)league.Tier + 1)))
-                    : T("The top tier. Keep the flame lit."))
+                    : T("This is the top tier."))
             </p>
             <div class="poster-actions">
                 <a class="btn btn-primary" href="/learn">@T("Earn more XP") <Icon Name="arrow-right" Size="18" /></a>
@@ -53,7 +53,7 @@ else
             <p class="muted league-note">
                 @(league.Table.Count == 1
                     ? T("Your past weeks join the table as ghosts once you have one. Next week, try to beat this one.")
-                    : T("Race your own past. Every point of XP you earn this week counts, and the league resets on Monday."))
+                    : T("You race your own earlier weeks. All XP from this week counts, and Monday starts again."))
             </p>
         </section>
 
@@ -120,19 +120,33 @@ else
         return [.. league.Table.Select((e, i) => new Racer(e, i + 1, x[i]))];
     }
 
-    private static string NearView(List<Racer> racers) =>
-        $"{Formatting.Css(Math.Clamp(racers.First(r => r.Entry.IsYou).X - 210, 0, 780))} 160 420 360";
+    /// <summary>The phone's close-up: everyone nearby and the sign of the next tier.</summary>
+    private static string NearView(List<Racer> racers)
+    {
+        var you = racers.First(r => r.Entry.IsYou);
+        var tier = (int)LeagueRules.TierFor(you.Entry.Xp) + 1;
+        var right = tier < LeagueRules.Thresholds.Count ? RoadStart + (TierLength * tier) + 62 : racers.Max(r => r.X) + 70;
+        // Steps back to take in the runners behind, but not so far that the signs get too small to read.
+        var width = Math.Clamp(right - racers.Min(r => r.X) + 58, 390, 560);
+        var height = width * 290 / 390;
+        return $"{Formatting.Css(Math.Clamp(right - width, 0, 1200 - width))} {Formatting.Css(480 - height)} {Formatting.Css(width)} {Formatting.Css(height)}";
+    }
 
     private RenderFragment Race(string region, List<Racer> racers) => __builder =>
     {
-        <use href="#land-@region" width="1200" height="520" />
-        <path class="tunnel" d="M-20 @RoadY H1220" />
+        <use href="#land-@region" y="-60" width="1200" height="520" />
+        <rect class="soil" x="-20" y="330" width="1240" height="300" />
+        <use href="#soil-@region" y="250" width="1200" height="400" />
+        @* Lit as far as the learner has run, still to dig after that. *@
+        var run = Formatting.Css(racers.First(r => r.Entry.IsYou).X);
+        <path class="tunnel tunnel-ahead" d="M@(run) @RoadY H1220" />
+        <path class="tunnel" d="M-20 @RoadY H@(run)" />
         @for (var tier = 1; tier < LeagueRules.Thresholds.Count; tier++)
         {
             var x = RoadStart + (TierLength * tier);
             <g class="tier-sign tier-@(((LeagueTier)tier).ToString().ToLowerInvariant())" transform="translate(@Formatting.Css(x) @Formatting.Css(RoadY - 14))">
-                <rect class="tier-post" x="-4" y="-150" width="8" height="150" rx="2" />
-                <rect class="tier-plate" x="-50" y="-176" width="100" height="48" rx="6" />
+                <rect class="tier-post" x="-4" y="-150" width="8" height="150" />
+                <path class="tier-plate" d="M-50 -176h86a18 18 0 0 1 18 18v12a18 18 0 0 1-18 18h-68a18 18 0 0 1-18-18z" />
                 @Words(0, -155, "tier-name", T((LeagueTier)tier))
                 @Words(0, -137, "tier-from", $"{Formatting.Number(LeagueRules.Thresholds[tier])} XP")
             </g>

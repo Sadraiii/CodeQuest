@@ -4,7 +4,7 @@
 <PageTitle>@T("Achievements") · CodeQuest</PageTitle>
 
 <PageHeader Title="@T("Achievements")"
-            Subtitle="@T("Every achievement marks a real milestone in your learning, and pays out XP and gold the moment it unlocks.")" />
+            Subtitle="@T("Achievements pay out as soon as they unlock.")" />
 
 @if (achievements is null)
 {
@@ -23,7 +23,7 @@ else
             @foreach (var a in unlocked)
             {
                 <li class="medal-spot rarity-@a.Rarity.ToString().ToLowerInvariant()" @key="a.Id">
-                    <span class="medal"><Icon Name="@a.Icon" Size="38" /></span>
+                    <span class="medal" aria-hidden="true">@a.Target</span>
                     <h2>@a.Name</h2>
                     <p class="small muted">@a.Description</p>
                     <p class="small"><RarityChip Rarity="a.Rarity" /> · @Reward(a)</p>
@@ -40,8 +40,8 @@ else
             <ul class="sheet-rows">
                 @foreach (var a in locked)
                 {
-                    <li class="to-earn" @key="a.Id">
-                        <span class="to-earn-icon"><Icon Name="@a.Icon" Size="24" /></span>
+                    <li class="to-earn rarity-@a.Rarity.ToString().ToLowerInvariant()" @key="a.Id">
+                        <span class="medal" aria-hidden="true">@a.Target</span>
                         <div>
                             <strong>@a.Name</strong> <RarityChip Rarity="a.Rarity" />
                             <span class="small muted">@a.Description @if (a.Target > 1) { <span class="quest-count">@a.Current/@a.Target</span> }</span>

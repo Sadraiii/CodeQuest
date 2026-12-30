@@ -52,7 +52,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/lesson.webp" alt="A lesson step with the explanation beside its code, and a quick check below" /><p align="center"><b>Lessons</b>: short steps, each with real code and a quick check</p></td>
-    <td width="50%"><img src="docs/images/challenge.webp" alt="A code task with the brief, examples and the Sage's question on the left, and the editor and failing test on the right" /><p align="center"><b>Code tasks and the Sage</b>: a question about your own mistake first, hints after, the solution last</p></td>
+    <td width="50%"><img src="docs/images/challenge.webp" alt="A code task with the brief, examples and Lint's question on the left, and the editor and failing test on the right" /><p align="center"><b>Code tasks and Lint</b>: a question about your own mistake first, hints after, the solution last</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/trial-cleared.webp" alt="A cleared trial with XP, gold and an achievement" /><p align="center"><b>Trials</b>: XP, gold, and a new review card</p></td>
@@ -120,10 +120,10 @@ dotnet test
 
 - **Your hero.** On first launch you pick a name and one of four classes. Your class sets your home region (+10% XP there) and your emblem. You can rename or change class later in Settings.
 - **Lessons.** Each lesson is a few short steps: an explanation, a real code example, and a quick check. A wrong answer gets a hint; after two misses you see the answer. Quick checks earn nothing, so there's no pressure, but you can't skip them. Your place is saved, so you can stop mid-lesson.
-- **Code tasks.** After the notes, every lesson asks you to write a small program in a split view: the task on the left, the editor on the right. **Run** tries it on the first example; **Submit** checks it against every test, including hidden ones. Pass them all to unlock the trial. Stuck? **Ask the Sage** (below).
+- **Code tasks.** After the notes, every lesson asks you to write a small program in a split view: the task on the left, the editor on the right. **Run** tries it on the first example; **Submit** checks it against every test, including hidden ones. Pass them all to unlock the trial. Stuck? **Ask Lint** (below).
 - **Lesson trials.** Each lesson ends with a trial question. A wrong answer shows a hint instead of the answer. After two misses the answer is revealed, and you earn half XP so you still finish the lesson. Getting it right first try earns a +5 gold bonus. Lessons unlock in order, and replays are for practice only.
 - **Bosses.** Each region's boss wakes up once you've cleared 4 of its lessons. The boss has 4 HP and you have 3 hearts, and every question comes from lessons you've already cleared. The server re-checks every answer. The first win pays 200 XP, 100 gold and a unique Epic title. Rematches pay a quarter.
-- **The Sage.** Every code task and forge challenge has a help ladder. First the Sage reads your last attempt and asks a question that points at the problem: the line that differs, what an error means, or which input might break your code. Then come the task's written hints, one at a time, and the solution last. Asking is always free.
+- **Lint.** Lint is a tamandua, an anteater, who eats bugs. Every code task and forge challenge has a help ladder. First Lint reads your last attempt and asks a question that points at the problem: the line that differs, what an error means, or which input might break your code. Then come the task's written hints, one at a time, and the solution last. Asking is always free.
 - **Gems and chests.** Gems are the rare currency. You earn 1 for each code task or forge challenge you pass without revealing the solution, 3 for a boss's first defeat, and 2 (plus 30 gold) from each chapter chest. Every region is split into chapters of three lessons, and clearing a chapter unlocks its chest on the dashboard. Spend gems on a **streak freeze** (3 gems, hold up to 2; each covers one missed day automatically) or to **peek at a solution early** (1 gem, and the task then pays no XP).
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
 - **Spaced review.** Every cleared lesson becomes a card on the **Review** page. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
@@ -141,15 +141,15 @@ dotnet test
 - **Certificates** (Hero → **Certificates**): one per region, earned by clearing all its lessons and beating its boss. Each shows your name, the date you earned it, lessons, code tasks, the boss and XP, and has a clean print style.
 - Every README screenshot is refreshed for the new top bar (gems) and features.
 
-## What's new: the Sage
+## What's new: Lint
 
-boot.dev's tutor answers questions with questions. CodeQuest's Sage does the same, without an AI service: it reads your own results.
+boot.dev's tutor answers questions with questions. CodeQuest's Lint does the same, without an AI service: it reads your own results.
 
-- **Look closer**: press *What went wrong?* and the Sage names what it sees in your last Submit, as a question. For example: "In test 1, line 2 should be `ada grace linus`, but yours is `ada linus ada grace`. Which part of your code makes that line?"
+- **Look closer**: press *What went wrong?* and Lint names what it sees in your last Submit, as a question. For example: "In test 1, line 2 should be `ada grace linus`, but yours is `ada linus ada grace`. Which part of your code makes that line?"
 - It recognises printing nothing, extra or missing lines, wrong order, capitals and spacing, compile errors (by C# error code), timeouts, and common runtime errors in Python (`TypeError` from `input()` text, `IndexError`, `EOFError`…) and C# (`FormatException`, `NullReferenceException`…). If only a hidden test fails, it asks about edge cases and never reveals the hidden input.
 - **Hints**: the task's written hints, one per press. **Solution**: after two tries, or early for a gem.
 - The ladder at the top of the panel shows how much help you've used. It answers once per attempt, so you change something before asking again.
-- It's all in `CodeQuest.Core/Coding/Sage.cs`, a pure function with its own tests. An optional AI tutor (with your own API key) could plug in later; nothing here sends your code anywhere.
+- It's all in `CodeQuest.Core/Coding/Lint.cs`, a pure function with its own tests. An optional AI tutor (with your own API key) could plug in later; nothing here sends your code anywhere.
 
 ## What's new: gems and chapter chests
 
@@ -194,7 +194,7 @@ The app has a new look on every screen. Heroes and bosses are painted wooden toy
 - **Pictures do the work.** Bosses stand in their own region, battles are a scene with your hero on one side, the skill trees are roads you travel, and the league is a race against last week's you.
 - **Lists instead of cards.** Quests, lessons and records are plain rows, and each screen has one red button for the next thing to do.
 - **Light and dark themes**, following your device or picked in Settings.
-- **Danish as well as English.** Switch with EN and DA in the top bar. All 36 lessons, the questions, code tasks, quests and Sage hints are translated. Code and its output stay in English.
+- **Danish as well as English.** Switch with EN and DA in the top bar. All 36 lessons, the questions, code tasks, quests and Lint's hints are translated. Code and its output stay in English.
 - **Type**: [Gabarito](https://fonts.google.com/specimen/Gabarito) for headings, [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) for text and [IBM Plex Mono](https://github.com/IBM/plex) for code, all bundled.
 - **The drawings are code**: SVG symbols in `Components/Shared/ArtSheet.razor`, so they stay sharp at any size and change colour with the theme.
 - The game's rules and your saved progress are unchanged.
@@ -307,7 +307,7 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 | 2 | **RPG gamification**: hero classes, regions, trials, bosses, gold, loot, quests, achievements, toasts | ✅ Done |
 | 3 | **Learning engine**: lesson player, Markdown lesson notes, quick checks, saved progress, spaced review | ✅ Done |
 | 4 | **Coding playground**: Monaco editor, sandboxed Python and C# execution, forge challenges with tests | ✅ Done |
-| 5 | **New look, Danish, curriculum and boot.dev-style features**: wooden-toy look with light and dark themes (done), Danish (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Sage hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
+| 5 | **New look, Danish, curriculum and boot.dev-style features**: wooden-toy look with light and dark themes (done), Danish (done), full lesson content for all 36 lessons (done), code in every lesson with Run and Submit (done), gems and chests (done), the Lint hint ladder (done), weekly league, bug hunts and certificates (done), next: guided projects | 🚧 In progress |
 | 6 | **Advanced**: adaptive difficulty, recommendations, analytics | |
 
 ## Credits

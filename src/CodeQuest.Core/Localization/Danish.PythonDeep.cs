@@ -6,7 +6,7 @@ public static partial class Danish
     private static Dictionary<string, string> PythonDeep => new()
     {
         ["The Deep Woods"] = "Den Dybe Skov",
-        ["Older trees, longer roots. Python's deeper machinery lives here."] = "Ældre træer og længere rødder. Her bor Pythons dybere maskineri.",
+        ["Python you can put off for a while. It starts with generators."] = "Det Python, du godt kan udskyde lidt. Det begynder med generators.",
         ["Iterators & Generators"] = "Iteratorer og generatorer",
         ["Produce values one at a time and build pipelines that barely use memory."] = "Lav værdier én ad gangen, og byg kæder, der næsten ikke bruger hukommelse.",
         ["Can a generator start over once it has been used up?"] = "Kan en generator starte forfra, når den er brugt op?",

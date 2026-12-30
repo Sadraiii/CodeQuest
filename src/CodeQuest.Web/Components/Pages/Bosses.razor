@@ -11,41 +11,43 @@
 }
 else
 {
-    @if (Featured is { } next)
-    {
-        <section class="boss-poster full-bleed status-@next.Status.ToString().ToLowerInvariant()" data-region="@next.TrackSlug" aria-labelledby="featured-boss">
-            <Landscape Region="@next.TrackSlug" />
-            <div class="boss-poster-text">
-                <h1 class="boss-page-title" tabindex="-1">@T("Bosses")</h1>
-                <h2 id="featured-boss">@next.Name</h2>
-                <p>@next.Lore</p>
-                @Facts(next)
-                @Action(next, true)
-            </div>
-            <Sprite Name="@Sprite.ForBoss(next.TrackSlug)" Height="330" Class="boss-figure" />
-        </section>
-    }
-
-    <p class="boss-rules">@T("Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart.")</p>
-
-    <ul class="boss-list">
-        @foreach (var boss in bosses.Where(b => b != Featured))
+    @* The whole page is underground: the boss you can fight gets the lit soil and a den, the others wait in the dark. *@
+    <div class="lair full-bleed" data-region="@(Featured?.TrackSlug ?? "python")">
+        @if (Featured is { } next)
         {
-            <li class="boss-row status-@boss.Status.ToString().ToLowerInvariant()" data-region="@boss.TrackSlug">
-                <div class="boss-scene" aria-hidden="true">
-                    <Landscape Region="@boss.TrackSlug" />
-                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="210" Class="boss-figure" />
+            <section class="lair-next status-@next.Status.ToString().ToLowerInvariant()" aria-labelledby="featured-boss">
+                <svg class="soil-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                    <use href="#soil-@next.TrackSlug" width="1200" height="400" />
+                </svg>
+                <div class="lair-next-text">
+                    <h1 class="boss-page-title" tabindex="-1">@T("Bosses")</h1>
+                    <h2 id="featured-boss">@next.Name</h2>
+                    <p>@next.Lore</p>
+                    @Facts(next)
+                    @Action(next, true)
                 </div>
-                <div class="boss-row-text">
-                    <h2>@boss.Name</h2>
-                    <p class="boss-epithet">@boss.Epithet</p>
-                    <p>@boss.Lore</p>
-                    @Facts(boss)
-                    @Action(boss, false)
-                </div>
-            </li>
+                <div class="lair-den">@Figure(next)</div>
+            </section>
         }
-    </ul>
+
+        <p class="boss-rules">@T("Each region is guarded by a boss. Clear enough lessons to face it, then win by answering review questions from what you've learned. Every right answer is a hit; every wrong one costs a heart.")</p>
+
+        <ul class="boss-list">
+            @foreach (var boss in bosses.Where(b => b != Featured))
+            {
+                <li class="boss-row status-@boss.Status.ToString().ToLowerInvariant()" data-region="@boss.TrackSlug">
+                    @Figure(boss)
+                    <div class="boss-row-text">
+                        <h2>@boss.Name</h2>
+                        <p class="boss-epithet">@boss.Epithet</p>
+                        <p class="boss-lore">@boss.Lore</p>
+                        @Facts(boss)
+                    </div>
+                    @Action(boss, false)
+                </li>
+            }
+        </ul>
+    </div>
 }
 
 @code {
@@ -60,6 +62,27 @@ else
     {
         nextSlug = (await Snapshots.GetSnapshotAsync()).NextBoss?.Slug;
         bosses = await Game.GetBossesAsync();
+    }
+
+    /// <summary>The boss's drawing. One you can't fight yet is only a pair of eyes.</summary>
+    private static RenderFragment Figure(BossView boss)
+    {
+        var art = Sprite.Find(Sprite.ForBoss(boss.TrackSlug));
+        var locked = boss.Status == BossStatus.Locked;
+        // The eyes are small in the drawing, so the view closes in on them.
+        var (x, y, wide) = boss.TrackSlug switch
+        {
+            "python" => (147, 93, 220),
+            "csharp" => (122, 88, 110),
+            "blazor" => (112, 45, 110),
+            "rest-apis" => (84, 72, 110),
+            "cybersecurity" => (120, 60, 130),
+            _ => (119, 83, 110),
+        };
+        var view = locked ? $"{x - (wide / 2)} {y - (wide * 3 / 10)} {wide} {wide * 3 / 5}" : $"0 0 {art.Width} {art.Height}";
+        return @<svg class="boss-figure" viewBox="@view" aria-hidden="true" focusable="false">
+            <use href="#@(locked ? art.Symbol.Replace("fig-", "eyes-") : art.Symbol)" width="@art.Width" height="@art.Height" />
+        </svg>;
     }
 
     private RenderFragment Facts(BossView boss) =>

@@ -1,9 +1,21 @@
 @page "/projects"
 
-<ComingSoon Title="@T("Projects")" Region="blazor" Figure="hero-weaver"
-            Headline="@T("Guided projects for every track")"
-            Features="@([
-                T("Progressive projects per technology, from CLI tools to full apps"),
-                T("Cross-track builds, such as a Blazor front end talking to your own REST API"),
-                T("Milestones with checks, and XP for every step"),
-            ])" />
+<PageTitle>@T("Projects") · CodeQuest</PageTitle>
+
+@* Not built yet: says so, says what will be here, and points at what works today. *@
+<section class="projects" data-region="blazor">
+    <div>
+        <h1 tabindex="-1">@T("Projects")</h1>
+        <p class="projects-status">@T("Still under construction. You can practise in the Forge until it opens.")</p>
+        <a class="btn btn-primary" href="/playground">@T("Open the Forge") <Icon Name="arrow-right" Size="18" /></a>
+    </div>
+    <Sprite Name="lint-rest" Height="140" />
+    <div class="projects-plan">
+        <h2>@T("Guided projects for every track")</h2>
+        <ul>
+            <li>@T("Progressive projects per technology, from CLI tools to full apps")</li>
+            <li>@T("Cross-track builds, such as a Blazor front end talking to your own REST API")</li>
+            <li>@T("Milestones with checks, and XP for every step")</li>
+        </ul>
+    </div>
+</section>

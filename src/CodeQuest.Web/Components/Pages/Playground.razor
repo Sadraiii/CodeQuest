@@ -5,12 +5,9 @@
 
 <PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
-@* The landscape follows the language: the woods for Python, the citadel for C#. *@
-<LessonBand Region="@Region(language)" Slim="true">
+<div class="lesson forge" data-region="@Region(language)">
     <h1 tabindex="-1">@T("Forge")</h1>
-</LessonBand>
 
-<div class="lesson" data-region="@Region(language)">
     <section class="bench playground-bench" aria-label="@T("Scratchpad")">
         <header class="bench-bar">
             <div class="lang-tabs" role="group" aria-label="@T("Language")">
@@ -69,35 +66,33 @@
         }
         else
         {
-            <div class="challenge-groups">
-                @foreach (var (heading, note, list) in new[]
-                {
-                    (T("Challenges"), T("Write it from scratch."), challenges.Where(c => !c.IsBugHunt).ToList()),
-                    (T("Bug hunts"), T("The code is written but has a bug. Find it and fix it."), challenges.Where(c => c.IsBugHunt).ToList()),
-                })
-                {
-                    <div>
+            @foreach (var (heading, note, list) in new[]
+            {
+                (T("Challenges"), T("Write it from scratch."), challenges.Where(c => !c.IsBugHunt).ToList()),
+                (T("Bug hunts"), T("The code is written but has a bug. Find it and fix it."), challenges.Where(c => c.IsBugHunt).ToList()),
+            })
+            {
+                <div class="challenge-group">
+                    <header>
                         <h3>@heading</h3>
                         <p class="muted small">@note</p>
-                        <ul class="challenge-list">
-                            @foreach (var c in list)
-                            {
-                                <li>
-                                    <a class="challenge-row" href="/playground/@c.Slug">
-                                        <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" Size="36" />
-                                        <span class="challenge-row-body">
-                                            <strong>@c.Title</strong>
-                                            <span class="small muted">@c.TrackName · @T(c.Difficulty)</span>
-                                        </span>
-                                        @if (c.IsCompleted) { <span class="challenge-done"><Icon Name="check" Size="16" /> @T("Forged")</span> }
-                                        else { <span class="xp-text">+@Player.XpFor(c.XpReward, c.TrackSlug) XP</span> }
-                                    </a>
-                                </li>
-                            }
-                        </ul>
-                    </div>
-                }
-            </div>
+                    </header>
+                    <ul class="challenge-list">
+                        @foreach (var c in list)
+                        {
+                            <li>
+                                <a class="challenge-row" href="/playground/@c.Slug">
+                                    <TrackBadge Slug="@c.TrackSlug" Name="@c.TrackName" AccentColor="@c.AccentColor" />
+                                    <strong>@c.Title</strong>
+                                    <span class="challenge-level">@T(c.Difficulty)</span>
+                                    @if (c.IsCompleted) { <span class="challenge-done"><Icon Name="check" Size="16" /> @T("Forged")</span> }
+                                    else { <span class="challenge-xp">+@Player.XpFor(c.XpReward, c.TrackSlug) XP</span> }
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
         }
     </section>
 </div>

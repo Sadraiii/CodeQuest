@@ -7,10 +7,10 @@ public static class MapAreas
 {
     public static IReadOnlyList<MapArea> Deep { get; } =
     [
-        new("python", "The Deep Woods", "Older trees, longer roots. Python's deeper machinery lives here.", "iterators-and-generators"),
-        new("csharp", "The High Keep", "The Citadel's upper floors, where types bend without breaking.", "interfaces-and-polymorphism"),
-        new("blazor", "The Master Foundry", "Where seasoned smiths shape state, lifecycles and speed.", "component-lifecycle"),
-        new("rest-apis", "The Far Frontier", "Past the gates, where APIs must survive real traffic.", "controllers"),
+        new("python", "The Deep Woods", "Python you can put off for a while. It starts with generators.", "iterators-and-generators"),
+        new("csharp", "The High Keep", "The Citadel's upper floor. It starts with interfaces.", "interfaces-and-polymorphism"),
+        new("blazor", "The Master Foundry", "For components that have to remember things and still render fast.", "component-lifecycle"),
+        new("rest-apis", "The Far Frontier", "Past the gates, clients retry. Some of them retry a lot.", "controllers"),
     ];
 
     public static MapArea? For(string trackSlug) => Deep.FirstOrDefault(a => a.TrackSlug == trackSlug);

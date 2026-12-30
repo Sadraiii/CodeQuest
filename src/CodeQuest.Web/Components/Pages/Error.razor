@@ -3,18 +3,14 @@
 
 <PageTitle>@T("Error") · CodeQuest</PageTitle>
 
-<section class="banner lost full-bleed" data-region="blazor">
-    <Landscape Region="blazor" />
-    <div class="banner-text">
-        <h1 tabindex="-1">@T("Something went wrong.")</h1>
-        <p>@T("An error occurred while processing your request.")</p>
-        <a class="btn btn-primary" href="/">@T("Back to dashboard")</a>
-        @if (ShowRequestId)
-        {
-            <p class="small">@T("Request ID:") <code>@RequestId</code></p>
-        }
-    </div>
-    <Sprite Name="boss-blazor" Height="230" Class="lost-figure" />
+<section class="failure">
+    <h1 tabindex="-1">@T("Something went wrong.")</h1>
+    <p>@T("An error occurred while processing your request.")</p>
+    <a class="btn btn-primary" href="/">@T("Back to dashboard")</a>
+    @if (ShowRequestId)
+    {
+        <p class="small muted">@T("Request ID:") <code>@RequestId</code></p>
+    }
 </section>
 
 @code{
