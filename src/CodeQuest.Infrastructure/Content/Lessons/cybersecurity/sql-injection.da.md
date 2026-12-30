@@ -95,7 +95,7 @@ why: Forespørgslen kan stadig injiceres og skal parameteriseres. Den begrænsed
 
 ## Øv dig i et lab
 
-DVWA (Damn Vulnerable Web Application) har en side med SQL injection og justerbar sværhedsgrad. Den er lavet til at blive brudt ind i, så hold den på din egen maskine. [Projektets Docker-opsætning](https://github.com/digininja/DVWA) lytter kun på localhost: Lav det på en computer: en telefon kan ikke køre laboratoriet.
+DVWA (Damn Vulnerable Web Application) har en side med SQL injection og justerbar sværhedsgrad. Den er lavet til at blive brudt ind i, så hold den på din egen maskine (en telefon kan ikke køre den). [Projektets Docker-opsætning](https://github.com/digininja/DVWA) lytter kun på localhost:
 
 ```bash
 git clone https://github.com/digininja/DVWA.git
