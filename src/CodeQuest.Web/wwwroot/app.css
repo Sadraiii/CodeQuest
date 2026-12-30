@@ -418,7 +418,7 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 .region-map.deep .region-map-soil { top: 0; }
 .region-map > :not(.region-map-soil, .region-map-title) { position: relative; }
 .region-map-title { position: absolute; top: clamp(1.25rem, 3vw, 2.5rem); display: grid; justify-items: start; gap: 0.5rem; color: var(--sky-ink); font-weight: 600; font-size: 1.08rem; }
-.region-map-title h2 { font-size: clamp(2.3rem, 4.8vw, 3.6rem); font-weight: 800; line-height: 1; }
+.region-map-title h2 { font-size: clamp(1.9rem, min(10vw, 1.4rem + 3.8vw), 3.6rem); font-weight: 800; line-height: 1; }
 .region-map-title .btn { margin-top: 0.5rem; }
 
 /* MapLayout.cs places the stops, once for each width: w(ide), m(edium) and n(arrow) */
@@ -1385,10 +1385,17 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .shell { padding-bottom: var(--bar); }
     .toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
 
-    .steps { flex-wrap: nowrap; margin: 0; }
-    .step-item button { min-width: 44px; justify-content: center; padding: 0.3rem 0.5rem; }
+    /* Up to eight steps in one row: the current one's name gives way first, then they all share the width */
+    .steps { flex: 1 0 calc(100% + 1rem); flex-wrap: nowrap; gap: 0; min-width: 0; margin: 0 -0.5rem; }
+    .step-item { flex: 0 1 48px; min-width: 0; }
+    .step-item.current { flex: 0 1000 auto; min-width: min(44px, 12.5%); }
+    .steps .step-item button { justify-content: center; width: 100%; min-width: 0; padding: 0.3rem 0.4rem; }
     .step-item:not(.current) .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .step-item.current .step-name { max-width: 46vw; }
+    .step-item.current .step-name { min-width: 0; }
+}
+@media (max-width: 560px) {
+    /* Seven steps or more leave no room for a name; it stands in the heading below */
+    .steps:has(> :nth-child(7)) .current .step-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 }
 @media (max-width: 1000px) {
     .lesson-step.lesson-split { grid-template-columns: minmax(0, 1fr); min-height: 0; background: none; }

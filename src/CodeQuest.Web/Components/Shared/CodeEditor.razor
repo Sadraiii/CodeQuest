@@ -21,6 +21,7 @@
     private IJSObjectReference? editor;
     private DotNetObjectReference<CodeEditor>? self;
     private CodeLanguage renderedLanguage;
+    private bool disposed;
 
     public static string MonacoLanguage(CodeLanguage language) => language == CodeLanguage.CSharp ? "csharp" : "python";
 
@@ -28,10 +29,14 @@
     {
         if (firstRender)
         {
-            self = DotNetObjectReference.Create(this);
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/code-editor.js");
-            editor = await module.InvokeAsync<IJSObjectReference>("create", host,
-                new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave.") }, self);
+            try
+            {
+                await StartAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page was closed while the editor loaded.
+            }
             renderedLanguage = Language;
         }
         else if (editor is not null && module is not null && renderedLanguage != Language)
@@ -39,6 +44,31 @@
             renderedLanguage = Language;
             await module.InvokeVoidAsync("setLanguage", editor, MonacoLanguage(Language));
         }
+    }
+
+    /// <summary>Loads the editor. The learner may leave the page during either call, so check after each.</summary>
+    private async Task StartAsync()
+    {
+        self = DotNetObjectReference.Create(this);
+        var loaded = await JS.InvokeAsync<IJSObjectReference>("import", "./js/code-editor.js");
+        if (disposed)
+        {
+            await loaded.DisposeAsync();
+            return;
+        }
+
+        module = loaded;
+        var created = await loaded.InvokeAsync<IJSObjectReference>("create", host,
+            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave.") }, self);
+        if (disposed)
+        {
+            await loaded.InvokeVoidAsync("dispose", created);
+            await created.DisposeAsync();
+            await loaded.DisposeAsync();
+            return;
+        }
+
+        editor = created;
     }
 
     public async Task<string> GetCodeAsync() =>
@@ -73,11 +103,13 @@
 
     public async ValueTask DisposeAsync()
     {
+        disposed = true;
         try
         {
             if (editor is not null && module is not null) { await module.InvokeVoidAsync("dispose", editor); }
             if (editor is not null) { await editor.DisposeAsync(); }
-            if (module is not null) { await module.DisposeAsync(); }
+            // While the editor is still being made, StartAsync needs the module to clean up after itself.
+            if (editor is not null && module is not null) { await module.DisposeAsync(); }
         }
         catch (JSDisconnectedException)
         {
