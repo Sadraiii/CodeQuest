@@ -66,7 +66,7 @@ To indstillinger begrænser skaden, hvis noget slipper igennem:
 
 Ingen af dem retter fejlen. Et script, der ikke kan læse cookien, kan stadig sende requests som den besøgende.
 
-Vil du prøve XSS selv, så brug en bevidst sårbar app på din egen computer, for eksempel OWASP Juice Shop, der kun er udstillet til din egen maskine:
+Vil du prøve XSS selv, så brug en bevidst sårbar app på din egen computer (en telefon kan ikke køre den), for eksempel OWASP Juice Shop, der kun er udstillet til din egen maskine:
 
 ```text
 docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop

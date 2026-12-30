@@ -117,7 +117,7 @@ why: The auditor falls through to the last line, which only allows reading your 
 
 The basic test is simple. Create two users, A and B. Log in as A, note every ID and URL you see, then log in as B and ask for A's things. Try each method, not only GET.
 
-Practise on a deliberately vulnerable shop on your own machine. OWASP Juice Shop runs in Docker, and this command makes it reachable from your computer only:
+Practise on a deliberately vulnerable shop on your own machine (a phone can't run it). OWASP Juice Shop runs in Docker, and this command makes it reachable from your computer only:
 
 ```bash
 docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop

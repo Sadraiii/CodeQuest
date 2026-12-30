@@ -95,7 +95,7 @@ why: The query is still injectable and must be parameterized. The restricted acc
 
 ## Practise in a lab
 
-DVWA (Damn Vulnerable Web Application) has an SQL injection page with adjustable difficulty. It is made to be broken into, so keep it on your own machine. The [project's Docker setup](https://github.com/digininja/DVWA) listens on localhost only:
+DVWA (Damn Vulnerable Web Application) has an SQL injection page with adjustable difficulty. It is made to be broken into, so keep it on your own machine (a phone can't run it). The [project's Docker setup](https://github.com/digininja/DVWA) listens on localhost only:
 
 ```bash
 git clone https://github.com/digininja/DVWA.git

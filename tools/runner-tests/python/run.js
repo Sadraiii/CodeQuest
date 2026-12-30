@@ -350,7 +350,10 @@ print(len(found) > 0, sorted(ran))
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('machine-learning.')).map((t) => t.slug).sort(), learning.sort());
         assert.equal(tasks.length, lessons.length + security.length + learning.length + challenges);
     });
+    // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
+    const BUDGET_MS = 5000 / 3;
     let cases = 0;
+    let slowest = 0;
     for (const task of tasks) {
         await test(`${task.slug}: solution passes ${task.tests.length} test(s), starter fails`, async () => {
             const inputs = task.tests.map((t) => t.input);
@@ -359,7 +362,11 @@ print(len(found) > 0, sorted(ran))
             solution.runs.forEach((r, i) => assert.equal(normalize(r.stdout), normalize(task.tests[i].expected), `test ${i + 1}`));
             assert.equal(solution.runs.length, inputs.length);
             cases += inputs.length;
+            const longest = Math.max(...solution.runs.map((r) => r.durationMs));
+            slowest = Math.max(slowest, longest);
+            assert.ok(longest < BUDGET_MS, `a run took ${longest} ms, too close to the 5 s limit for a phone`);
             const starter = await run(task.starter, inputs);
+            assert.ok(!starter.runs.some((r) => r.stderr.includes('ModuleNotFoundError')), 'starter imports a module the app lacks');
             assert.ok(starter.status !== 'Success' || starter.runs.some((r, i) => normalize(r.stdout) !== normalize(task.tests[i].expected)), 'starter passed');
         });
     }
@@ -371,7 +378,7 @@ print(len(found) > 0, sorted(ran))
 
     await browser.close();
     server.close();
-    console.log(`\n${passed} passed, ${failures.length} failed; ${tasks.length} catalog tasks, ${cases} solution test cases matched`);
+    console.log(`\n${passed} passed, ${failures.length} failed; ${tasks.length} catalog tasks, ${cases} solution test cases matched, slowest run ${slowest} ms`);
     process.exit(failures.length ? 1 : 0);
 }
 
