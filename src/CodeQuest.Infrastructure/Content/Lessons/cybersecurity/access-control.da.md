@@ -117,7 +117,7 @@ why: En auditor ender på den sidste linje, som kun tillader at læse sin egen f
 
 Den grundlæggende test er enkel. Opret to brugere, A og B. Log ind som A, skriv alle ID'er og URL'er ned, log derefter ind som B, og bed om A's ting. Prøv alle metoder, ikke kun GET.
 
-Øv dig på en bevidst sårbar butik på din egen maskine. OWASP Juice Shop kører i Docker, og denne kommando gør den kun tilgængelig fra din egen computer:
+Øv dig på en bevidst sårbar butik på din egen maskine. OWASP Juice Shop kører i Docker, og denne kommando gør den kun tilgængelig fra din egen computer: Lav det på en computer: en telefon kan ikke køre laboratoriet.
 
 ```bash
 docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop

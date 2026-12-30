@@ -243,6 +243,18 @@ using (var error = new StreamWriter(Console.OpenStandardError(256))) error.Write
         console.log(`info ${name}: ${r.status} ${JSON.stringify(r.runs[0]?.stdout)} ${r.runs[0]?.stderr.split('\n')[0] ?? ''}`);
     }
 
+    // Every C# lesson has a task, and so has every C# forge challenge: none may be left out of the dump.
+    const content = path.join(__dirname, '../../../src/CodeQuest.Infrastructure/Content');
+    const lessons = ['csharp', 'blazor', 'rest-apis'].flatMap((track) => fs.readdirSync(path.join(content, 'Lessons', track))
+        .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => `${track}.${f.slice(0, -3)}`));
+    const challenges = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').match(/CodeLanguage\.CSharp/g).length;
+    const slugs = new Set(tasks.map((t) => t.slug));
+    const missing = lessons.filter((l) => !slugs.has(l));
+    check(`catalog has the expected C# tasks (${tasks.length})`, !missing.length && tasks.length === lessons.length + challenges,
+        { missing, lessons: lessons.length, challenges, dumped: tasks.length });
+
+    // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
+    const BUDGET_MS = 5000 / 3;
     let solved = 0;
     let slowest = 0;
     started = Date.now();
@@ -250,9 +262,14 @@ using (var error = new StreamWriter(Console.OpenStandardError(256))) error.Write
         r = await run(task.solution, task.tests.map((t) => t.input));
         const ok = r.status === 'Success' && r.runs.length === task.tests.length
             && task.tests.every((t, i) => normalize(r.runs[i].stdout) === t.expected);
-        slowest = Math.max(slowest, ...r.runs.map((y) => y.durationMs));
+        const longest = Math.max(0, ...r.runs.map((y) => y.durationMs));
+        slowest = Math.max(slowest, longest);
         if (ok) solved++;
-        check(`solution ${task.slug} (${task.tests.length} tests)`, ok, r);
+        check(`solution ${task.slug} (${task.tests.length} tests)`, ok && longest < BUDGET_MS, r);
+        // The starter must compile on the phone too, and not already pass.
+        const starter = await run(task.starter, task.tests.map((t) => t.input));
+        const passes = starter.status === 'Success' && task.tests.every((t, i) => normalize(starter.runs[i].stdout) === t.expected);
+        check(`starter ${task.slug} compiles and fails`, !['CompileError', 'Unavailable'].includes(starter.status) && !passes, starter);
     }
     console.log(`${solved}/${tasks.length} reference solutions pass, ${Date.now() - started} ms total, slowest run ${slowest} ms`);
 
