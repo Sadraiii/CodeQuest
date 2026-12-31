@@ -118,7 +118,36 @@ def oracle():
     return out + P(b, tube("184,166 210,176 206,196", [28, 24, 20], caps=True)) + P(CREAM, dot(204, 200, 10))
 
 
+def minotaur():
+    """Brute force: it tries every path, one wall at a time. The plasters are from the walls."""
+    a, b, horn, thread = "#a8583c", "#7e3e2a", "#f6d9b0", "#ee6a5f"
+    out = shade(150, 240, 116)
+    # the thread that was meant to help, after every path in the maze
+    out += f'<path d="M250 232C286 214 300 226 280 234S236 214 262 196S306 188 296 210S250 222 238 206" fill="none" stroke="{thread}" stroke-width="5" stroke-linecap="round"/>'
+    out += P(b, tube("214,206 244,190 252,150 268,140", [14, 9, 7, 9], 30)) + P(INK, dot(270, 137, 9, 11))
+    out += P(b, shape("150,172! 206,168 218,206 212,238! 164,238!")) + P(a, shape("92,176! 150,172 158,206 146,238! 96,238!")) + P(INK, poly("92,227 148,227 150,239 86,239"), poly("162,227 213,227 218,239 160,239"))
+    out += P(b, tube("204,104 236,136 222,172", [50, 42, 32], 30, caps=True))
+    out += P(a, shape("70,104! 104,66 170,56 218,78 230,122 210,184! 92,190! 74,150")) + P(b, shape("170,56! 218,78 230,122 210,184! 170,186! 186,120"))
+    out += P(VEST, shape("88,168! 150,174 214,162! 218,206 158,200! 150,210! 88,204!")) + P(GOLD, poly("88,168 150,174 214,162 214,172 150,184 88,178"))
+    # tally of the paths so far, chalked on its own chest
+    out += "".join(f'<path d="M{x} 126l2 20M{x + 8} 126l2 20M{x + 16} 125l2 20M{x + 24} 125l2 20M{x - 4} 142l34-12" stroke="{horn}" stroke-width="3" stroke-linecap="round"/>' for x in (118, 156))
+    out += P(a, tube("96,124 66,150 50,162", [50, 42, 32], 30, caps=True))
+    # the head goes first, always
+    out += P(horn, shape("104,46! 132,30 134,4 122,-8! 152,2 154,36 128,60!"), shape("62,44! 36,38 22,16 28,-2! 6,14 12,48 50,62!")) + P("#d9b98a", shape("122,-8! 134,4 132,18! 144,14!"), shape("28,-2! 22,16 27,28! 13,26!"))
+    out += P(b, shape("112,62! 142,54 152,68! 134,82 112,80!")) + P(a, shape("50,44! 84,32 118,46 126,80 104,118! 52,120! 34,82"))
+    out += P(b, shape("56,36! 72,24 80,34 92,22 104,42! 82,56 62,52!"))
+    out += P(horn, shape("26,98! 50,86 88,90 104,108 94,132 56,138 28,124")) + P(INK, dot(44, 106, 5, 6), dot(66, 107, 5, 6), tube("44,126 62,128 80,121", [3, 4, 3], 14)) + f'<path d="M46 113q8 15 18 1" fill="none" stroke="{GOLD}" stroke-width="5"/>'
+    out += eye(58, 72, "lid", (-4, 2), 10, b) + eye(88, 73, "open", (-4, 2), 9)
+    plaster = lambda x, y, angle: P(WHITE, turn(box(x - 13, y - 5, x + 13, y + 5), angle, origin=(x, y)), turn(box(x - 13, y - 5, x + 13, y + 5), angle + 90, origin=(x, y))) + P(TONGUE, turn(box(x - 3, y - 3, x + 3, y + 3), angle, origin=(x, y)))
+    out += plaster(108, 58, 40) + plaster(204, 96, 20)
+    # in its fist the ball of thread, nearly used up
+    out += f'<path d="M34 176C10 196 40 214 74 222S130 246 170 234S230 240 250 232" fill="none" stroke="{thread}" stroke-width="5" stroke-linecap="round"/>'
+    out += P(thread, dot(34, 168, 19)) + f'<path d="M20 160q14-8 28 2M18 170q15-7 32 3M24 180q10-6 22 0" fill="none" stroke="#c94c42" stroke-width="3"/>'
+    return out + P(b, *[tube(f"{52 - k * 3},{158 + k * 8} {42 - k * 3},{160 + k * 8}", [10, 9], 8, caps=True) for k in range(3)])
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
+    "fig-minotaur": ("0 -12 306 258", minotaur),
 }
