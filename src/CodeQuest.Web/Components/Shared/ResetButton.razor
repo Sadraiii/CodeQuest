@@ -1,6 +1,6 @@
 @* Reset wipes the learner's draft, so it asks first whenever there is something to lose. *@
 
-<button type="button" class="bench-tool" @onclick="PressAsync" disabled="@Disabled"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+<button type="button" class="bench-tool" @ref="reset" @onclick="PressAsync" disabled="@Disabled"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
 @if (asking)
 {
     <div class="bench-ask" role="alertdialog" aria-label="@Question" @onkeydown="KeyAsync">
@@ -21,7 +21,9 @@
 
     private bool asking;
     private bool focus;
+    private bool refocus;
     private ElementReference keep;
+    private ElementReference reset;
 
     private async Task PressAsync()
     {
@@ -38,11 +40,16 @@
 
     private async Task ConfirmAsync()
     {
-        asking = false;
+        Close();
         await OnReset.InvokeAsync();
     }
 
-    private void Close() => asking = false;
+    // The question's buttons disappear with it, so the keyboard goes back to Reset.
+    private void Close()
+    {
+        asking = false;
+        refocus = true;
+    }
 
     private void KeyAsync(KeyboardEventArgs e)
     {
@@ -56,6 +63,11 @@
         {
             focus = false;
             await keep.FocusAsync();
+        }
+        else if (refocus && !Disabled)
+        {
+            refocus = false;
+            await reset.FocusAsync();
         }
     }
 }
