@@ -2,6 +2,7 @@
 @inject ILearningService Learning
 @inject PlayerState Player
 @inject TimeProvider Time
+@inject IJSRuntime JS
 
 <PageTitle>@T("Review") · CodeQuest</PageTitle>
 
@@ -50,7 +51,7 @@ else
 
                 @if (result is { Correct: false } && !solved)
                 {
-                    <div class="feedback feedback-hint" role="status">
+                    <div class="feedback feedback-hint" role="status" @ref="answered">
                         <Icon Name="lightbulb" Size="18" />
                         <div>
                             <strong>@T("Not quite.")</strong> @result.Hint
@@ -77,7 +78,7 @@ else
                             </p>
                         </div>
                     </div>
-                    <div class="trial-actions">
+                    <div class="trial-actions" @ref="answered">
                         <button class="btn btn-primary" @onclick="Next">
                             @(position + 1 < session.Due.Count ? T("Next card") : T("Finish")) <Icon Name="arrow-right" Size="16" />
                         </button>
@@ -173,6 +174,7 @@ else
             if (result.Correct) { correct++; }
         }
 
+        showAnswer = true;
         if (result.Correct)
         {
             solved = true;
@@ -187,6 +189,8 @@ else
 
     private ElementReference heading;
     private bool moved;
+    private ElementReference answered;
+    private bool showAnswer;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -195,6 +199,12 @@ else
         {
             moved = false;
             await heading.FocusAsync();
+        }
+
+        if (showAnswer)
+        {
+            showAnswer = false;
+            await JS.InvokeVoidAsync("player.reveal", answered);
         }
     }
 

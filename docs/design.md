@@ -47,6 +47,9 @@ Gabarito for headings, numbers and buttons. Hanken Grotesk for reading. IBM Plex
 - Everything you tap is at least 44px high. Inputs have at least 16px text, or iPhones zoom in.
 - Nothing may depend on hovering, and no page may scroll sideways at 375px.
 - `env(safe-area-inset-*)` keeps things clear of the notch and the home bar.
+- What a tap brings up (output, an answer, the next button) must not end up behind the bottom bar: call `player.reveal(element)` after rendering.
+- Spending gold or gems takes two taps: Buy, then Pay.
+- The Home Screen icons in `wwwroot/icons` are `favicon.svg` at 70% on `#f5c433`, like the iPhone app's icon.
 
 ## Words
 
