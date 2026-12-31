@@ -47,8 +47,8 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
     <td width="50%"><img src="docs/images/hero-creation.webp" alt="Lint introduces the app above four heroes to choose from, with a name field below" /><p align="center"><b>Create your hero</b>: name and class on first launch</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/learn.webp" alt="The Learn page with the next lesson highlighted by Lint" /><p align="center"><b>Learn</b>: every region and lesson, with the next one marked</p></td>
-    <td width="50%"><img src="docs/images/skill-trees.webp" alt="A tunnel under the Serpent Woods with a room for each lesson and the hydra at its end" /><p align="center"><b>Skill trees</b>: the road through each region, ending at its boss</p></td>
+    <td width="50%"><img src="docs/images/learn.webp" alt="The Learn page with the next lesson highlighted by Lint" /><p align="center"><b>Learn</b>: search every lesson, or open a region to see its road</p></td>
+    <td width="50%"><img src="docs/images/skill-trees.webp" alt="A tunnel under the Serpent Woods with a room for each lesson and the hydra at its end" /><p align="center"><b>Map</b>: one region open at a time, its road ending at the boss</p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/lesson.webp" alt="A lesson step with the explanation on the left, and Lint pointing at a line of code on the right" /><p align="center"><b>Lessons</b>: short steps, each with real code and a quick check</p></td>

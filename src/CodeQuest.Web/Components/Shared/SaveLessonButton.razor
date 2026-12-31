@@ -1,0 +1,29 @@
+@* The bookmark on a lesson. Saved lessons are listed on the Learn page. *@
+@inject ITrackService Tracks
+
+<button type="button" class="save-lesson" aria-pressed="@(saved ? "true" : "false")" aria-label="@T("Save lesson")" @onclick="ToggleAsync">
+    <Icon Name="@(saved ? "bookmark-on" : "bookmark")" Size="22" />
+    <span aria-hidden="true">@(saved ? T("Saved") : T("Save lesson"))</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string TrackSlug { get; set; } = "";
+    [Parameter, EditorRequired] public string LessonSlug { get; set; } = "";
+
+    private bool saved;
+    private (string, string) shown;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The lesson page re-renders on every step; only a different lesson needs a new look-up.
+        if (shown == (TrackSlug, LessonSlug)) { return; }
+        shown = (TrackSlug, LessonSlug);
+        saved = await Tracks.IsSavedAsync(TrackSlug, LessonSlug);
+    }
+
+    private async Task ToggleAsync()
+    {
+        await Tracks.SetSavedAsync(TrackSlug, LessonSlug, !saved);
+        saved = !saved;
+    }
+}
