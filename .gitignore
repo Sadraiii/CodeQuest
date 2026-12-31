@@ -487,3 +487,9 @@ node_modules/
 
 # Monaco editor, fetched on first build
 .monaco/
+
+# Progress kept when a backup file is opened
+*.before-restore.json*
+
+# Visual Studio's "Backup*/" rule above would hide this source folder
+!src/CodeQuest.Core/Backup/
