@@ -49,6 +49,7 @@ Gabarito for headings, numbers and buttons. Hanken Grotesk for reading. IBM Plex
 - Nothing may depend on hovering, and no page may scroll sideways at 375px.
 - `env(safe-area-inset-*)` keeps things clear of the notch and the home bar.
 - What a tap brings up (output, an answer, the next button) must not end up behind the bottom bar: call `player.reveal(element)` after rendering.
+- The hero's pages are a list on the character page (`.hero-pages`), and each of them has a way back to it. `wide-only` and `phone-only` pick between that and the tabs. The language switch is only in Settings, once there is a hero.
 - Spending gold or gems takes two taps: Buy, then Pay.
 - The Home Screen icons in `wwwroot/icons` are `favicon.svg` at 70% on `#f5c433`, like the iPhone app's icon.
 
@@ -75,3 +76,5 @@ An early code task can have `Pieces`: the program with gaps, plus a few pieces t
 ## The player on a phone
 
 Up to 820px, a page with `.player` (a lesson, a forge challenge) has the whole screen: no top or bottom bar, a slim marigold bar with a close button and the steps, and a `.dock` at the bottom with the one main button. Write the dock beside the wide layout's own buttons; CSS shows one or the other. A code task shows one part at a time (`data-part`): the task, the code or Lint. The dock is sticky, not fixed, because `.shell` is a size container. Each lesson step has its own address (`?step=2`), so the back swipe goes one step back.
+
+A boss battle is a player too, but only while the fight is on (`InFight`), and its verdict is what sticks to the bottom. Leaving after the first answer asks first, on every screen: a `NavigationLock` opens the `.ask-leave` dialog, so the cross, the menu and the back swipe all do the same.

@@ -5,6 +5,7 @@ using Bunit;
 using TestContext = Xunit.TestContext;
 using CodeQuest.Web.Components.Pages;
 using CodeQuest.Web.Game;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeQuest.Tests.Web;
@@ -134,6 +135,27 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
 
         await page.Find(".good .btn-primary").ClickAsync(new());
         Assert.True(player.Hero!.Gold < gold);
+    }
+
+    [Fact]
+    public async Task Leaving_a_fight_asks_first_once_a_round_is_played()
+    {
+        await using var context = new BunitContext();
+        using var scope = factory.Services.CreateScope();
+        context.Services.AddFallbackServiceProvider(scope.ServiceProvider);
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        await scope.ServiceProvider.GetRequiredService<PlayerState>().RefreshAsync();
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("/bosses/null-reference-wraith");
+        var page = context.Render<Battle>(p => p.Add(b => b.Slug, "null-reference-wraith"));
+
+        await page.WaitForElement(".option").ClickAsync(new());
+        await page.InvokeAsync(() => navigation.NavigateTo("/quests"));
+        Assert.EndsWith("/bosses/null-reference-wraith", navigation.Uri, StringComparison.Ordinal);
+        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "player.ask");
+
+        await page.Find(".ask-leave .btn-ghost").ClickAsync(new());
+        Assert.EndsWith("/quests", navigation.Uri, StringComparison.Ordinal);
     }
 
     [Fact]
