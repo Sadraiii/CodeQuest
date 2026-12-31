@@ -54,6 +54,18 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.StartsWith("NameError", error.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(CodeLanguage.Python, "while True:\n    pass")]
+    [InlineData(CodeLanguage.CSharp, "while (true) { }")]
+    public async Task A_stopped_program_has_no_result(CodeLanguage language, string loop)
+    {
+        if (language == CodeLanguage.Python) { await RequirePythonAsync(); }
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        stop.CancelAfter(TimeSpan.FromMilliseconds(500));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => runner.RunAsync(language, loop, [""], stop.Token));
+    }
+
     [Fact]
     public async Task Python_infinite_loops_time_out()
     {

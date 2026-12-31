@@ -2,6 +2,7 @@
 @inject ICodeRunner Runner
 @inject IChallengeService Challenges
 @inject PlayerState Player
+@implements IDisposable
 
 <PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
@@ -24,7 +25,7 @@
                     @runtime.Description
                 </p>
             }
-            <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+            <ResetButton @key="language" Disabled="busy" Question="@T("Reset wipes your code and brings back the start.")" HasWork="HasWorkAsync" OnReset="ResetAsync" />
         </header>
 
         <div class="playground-code">
@@ -36,18 +37,24 @@
                                 Height="400" OnRunRequested="RunAsync" />
                 </div>
             }
+            <div class="resize resize-height" data-resize="height" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="@T("Editor height")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             <div class="bench-actions">
                 <button class="btn btn-primary" @onclick="RunAsync" disabled="@busy"><Icon Name="play" Size="16" /> @T("Run")</button>
+                @if (busy)
+                {
+                    <button class="btn btn-ghost" @onclick="Stop">@T("Stop")</button>
+                }
                 <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Ctrl</kbd> + <kbd>Enter</kbd> runs too")). @((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
             </div>
         </div>
 
         <div class="playground-side">
+            <div class="resize resize-width" data-resize="width" role="separator" aria-orientation="vertical" tabindex="0" aria-label="@T("Editor width")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             <details class="stdin-box">
                 <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
                 <textarea class="input stdin-input" rows="3" @bind="stdin" aria-label="@T("Input")" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
             </details>
-            <RunConsole Outcome="outcome" Busy="busy" Language="language" OnDiagnosticClick="RevealAsync" />
+            <RunConsole Outcome="outcome" Busy="busy" Stopped="stopped" Language="language" OnDiagnosticClick="RevealAsync" />
         </div>
     </section>
 
@@ -107,6 +114,8 @@
     private RunOutcome? outcome;
     private string stdin = "";
     private bool busy;
+    private bool stopped;
+    private CancellationTokenSource? running;
 
     protected override async Task OnInitializedAsync()
     {
@@ -145,6 +154,7 @@
         if (lang == language) { return; }
         language = lang;
         outcome = null;
+        stopped = false;
         await Task.CompletedTask;
     }
 
@@ -153,28 +163,44 @@
         if (busy) { return; }
         busy = true;
         outcome = null;
+        stopped = false;
+        using var stop = running = new CancellationTokenSource();
         StateHasChanged();
         try
         {
             var ran = language;
             var editor = Editors[ran];
             var code = await editor.GetCodeAsync();
-            var result = await Runner.RunAsync(ran, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")]);
+            var result = await Runner.RunAsync(ran, code, [stdin.ReplaceLineEndings("\n") + (stdin.EndsWith('\n') ? "" : "\n")], stop.Token);
             // Switched to the other language meanwhile? Its console isn't the place for this output.
             if (ran == language) { outcome = result; }
             await editor.ShowDiagnosticsAsync(result.Compilation.Concat(result.Runs.SelectMany(r => r.Diagnostics)));
         }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            stopped = true;
+        }
         finally
         {
+            running = null;
             busy = false;
         }
     }
+
+    private void Stop() => running?.Cancel();
+
+    // Leaving the page ends a program that is still running.
+    public void Dispose() => Stop();
+
+    private async Task<bool> HasWorkAsync() =>
+        (await Editors[language].GetCodeAsync()).ReplaceLineEndings("\n") != Starter(language).ReplaceLineEndings("\n");
 
     private async Task ResetAsync()
     {
         await Editors[language].SetCodeAsync(Starter(language));
         await Editors[language].ShowDiagnosticsAsync([]);
         outcome = null;
+        stopped = false;
     }
 
     private Task RevealAsync(CodeDiagnostic diagnostic) => Editors[language].RevealAsync(diagnostic.Line, diagnostic.Column);

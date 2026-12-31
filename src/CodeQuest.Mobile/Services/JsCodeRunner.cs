@@ -48,8 +48,15 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
         try
         {
             var reply = await js.InvokeAsync<JsonElement>($"codeQuestRunners.{script}.run", limit.Token, code, stdin, options);
+            cancellationToken.ThrowIfCancellationRequested();
             using var parsed = reply.ValueKind == JsonValueKind.String ? JsonDocument.Parse(reply.GetString()!) : null;
             return Read(language, parsed?.RootElement ?? reply);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Giving up on the answer doesn't end the program: its script has to.
+            await js.InvokeVoidAsync($"codeQuestRunners.{script}.stop", CancellationToken.None);
+            throw;
         }
         catch (Exception error) when (IsRunnerFailure(error, cancellationToken))
         {

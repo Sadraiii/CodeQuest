@@ -105,6 +105,20 @@ public class ChallengeTests
     }
 
     [Fact]
+    public async Task A_stopped_submission_is_not_a_try()
+    {
+        await using var db = await NewHeroAsync();
+        var service = db.Get<IChallengeService>();
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        stop.CancelAfter(TimeSpan.FromMilliseconds(500));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.SubmitAsync("quest-grade", "while (true) { }", stop.Token));
+
+        var after = await service.SubmitAsync("quest-grade", "var x = ;", Ct);
+        Assert.Equal(1, after.FailedSubmissions);
+    }
+
+    [Fact]
     public async Task Hints_come_one_at_a_time_and_the_solution_waits_for_real_tries()
     {
         await using var db = await NewHeroAsync();

@@ -4,6 +4,7 @@
 @inject ICodeRunner Runner
 @inject PlayerState Player
 @inject IJSRuntime JS
+@implements IDisposable
 
 @{ var summary = view.Summary; }
 <div class="challenge-layout full-bleed" data-part="@part.ToString().ToLowerInvariant()" style="--accent: @summary.AccentColor">
@@ -110,7 +111,7 @@
                 {
                     <button class="bench-tool" @onclick="SwitchMode" disabled="@busy">@(tapping ? T("Type it") : T("Use the pieces"))</button>
                 }
-                <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+                <ResetButton @key="(Slug, tapping)" Disabled="busy" Question="@(tapping ? T("Reset takes every piece out again.") : T("Reset wipes your code and brings back the start."))" HasWork="HasWorkAsync" OnReset="ResetAsync" />
             </header>
             @if (view.Pieces is not null)
             {
@@ -123,11 +124,16 @@
             {
                 <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
                             Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
+                <div class="resize resize-height" data-resize="height" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="@T("Editor height")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             }
             <p class="gaps-left" role="status">@(gapsLeft == 0 ? null : T(gapsLeft == 1 ? "There is still {0} empty gap." : "There are still {0} empty gaps.", gapsLeft))</p>
             <div class="bench-actions">
                 <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
                 <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
+                @if (busy)
+                {
+                    <button class="btn btn-ghost" @onclick="Stop">@T("Stop")</button>
+                }
                 <button class="btn btn-ghost to-lint" @onclick="() => helper.FocusAsync()">@T("Ask Lint")</button>
                 <p class="small muted">@T("Run tries the first example. Submit checks every test.")</p>
                 @if (!tapping)
@@ -138,7 +144,7 @@
             <div @ref="output" tabindex="-1" class="bench-output">
             @if (result is null)
             {
-                <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
+                <RunConsole CtrlEnterRuns="false" Outcome="tryOutcome" Busy="busy" Stopped="stopped" Language="summary.Language" OnDiagnosticClick="RevealAsync" />
             }
             </div>
         </div>
@@ -218,7 +224,12 @@
                 <button class="btn btn-primary" @onclick="() => Turn(Part.Code)"><Icon Name="arrow-left" Size="16" /> @T("Back to the code")</button>
                 break;
             default:
-                @if (ContinueLabel is null)
+                @* While a program runs, Stop takes Lint's place, so Run and Submit don't move under a second tap *@
+                @if (busy)
+                {
+                    <button class="btn btn-ghost" @onclick="Stop">@T("Stop")</button>
+                }
+                else if (ContinueLabel is null)
                 {
                     <button class="btn btn-ghost" @onclick="() => Turn(Part.Lint)">@T("Ask Lint")</button>
                 }
@@ -270,6 +281,8 @@
     private SubmissionResult? result;
     private RunOutcome? tryOutcome;
     private bool busy;
+    private bool stopped;
+    private CancellationTokenSource? running;
 
     private enum Part { Task, Code, Lint }
 
@@ -323,7 +336,14 @@
         failed = view.FailedSubmissions;
         result = null;
         tryOutcome = null;
+        stopped = false;
+        Stop();
     }
+
+    private void Stop() => running?.Cancel();
+
+    // Leaving the page ends a program that is still running.
+    public void Dispose() => Stop();
 
     /// <summary>Input as separate lines, with empty ones spelled out so they can't be missed.</summary>
     private static string Show(string input) => input.Length == 0
@@ -344,12 +364,15 @@
     {
         if (busy || !Ready()) { return; }
         busy = true;
+        stopped = false;
+        using var stop = running = new CancellationTokenSource();
         StateHasChanged();
         try
         {
             var code = await GetCodeAsync();
             tryOutcome = null;
-            result = await Challenges.SubmitAsync(Slug, code);
+            result = null;
+            result = await Challenges.SubmitAsync(Slug, code, stop.Token);
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
             await ShowDiagnosticsAsync(result.Compilation);
@@ -361,8 +384,13 @@
                 await OnCleared.InvokeAsync(result);
             }
         }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            stopped = true;
+        }
         finally
         {
+            running = null;
             busy = false;
             came = true;
         }
@@ -374,16 +402,23 @@
         busy = true;
         result = null;
         tryOutcome = null;
+        stopped = false;
+        using var stop = running = new CancellationTokenSource();
         StateHasChanged();
         try
         {
             var code = await GetCodeAsync();
             var input = view.VisibleTests.FirstOrDefault()?.Input ?? "";
-            tryOutcome = await Runner.RunAsync(view.Summary.Language, code, [input]);
+            tryOutcome = await Runner.RunAsync(view.Summary.Language, code, [input], stop.Token);
             await ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            stopped = true;
         }
         finally
         {
+            running = null;
             busy = false;
             came = true;
         }
@@ -448,8 +483,15 @@
         solution = (await Challenges.GetChallengeAsync(Slug))?.Solution;
     }
 
+    private async Task<bool> HasWorkAsync()
+    {
+        if (tapping) { return board is not null && board.EmptyGaps < view.Pieces!.Answers.Count; }
+        return editor is not null && (await editor.GetCodeAsync()).ReplaceLineEndings("\n") != view.StarterCode.ReplaceLineEndings("\n");
+    }
+
     private async Task ResetAsync()
     {
+        stopped = false;
         if (tapping) { board?.Clear(); }
         else if (editor is not null) { await editor.SetCodeAsync(view.StarterCode); }
         await ShowDiagnosticsAsync([]);
@@ -478,6 +520,7 @@
     {
         tapping = !tapping;
         gapsLeft = 0;
+        stopped = false;
         result = null;
         tryOutcome = null;
     }

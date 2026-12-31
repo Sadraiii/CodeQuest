@@ -87,6 +87,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
 
         var outcome = await runner.RunAsync(challenge.Language, code, [.. challenge.Tests.Select(t => t.Input)], cancellationToken);
+        // Stop ends the program, never the saving: once it has run, the result is kept whole.
+        cancellationToken = CancellationToken.None;
         var tests = challenge.Tests.Select((test, i) =>
         {
             var run = i < outcome.Runs.Count ? outcome.Runs[i] : null;

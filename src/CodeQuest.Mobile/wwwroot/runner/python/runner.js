@@ -21,6 +21,8 @@
     let host = null; // the live worker
     let queue = Promise.resolve();
     let nextId = 1;
+    let stops = 0; // how often the learner has pressed Stop
+    let abort = null; // ends the program that is running now
 
     // fetch() first; XMLHttpRequest for web views whose custom scheme fetch() rejects (status 0 is normal there).
     async function load(url) {
@@ -122,6 +124,7 @@
             let started = 0;
             const finish = (status, exitCode, durationMs, kill) => {
                 clearTimeout(timer);
+                abort = null;
                 worker.onmessage = worker.onerror = null;
                 if (kill) stop();
                 // Cutting at the limit can split a surrogate pair, which .NET refuses to read as JSON.
@@ -133,6 +136,7 @@
                 });
             };
             const elapsed = () => performance.now() - started;
+            abort = () => finish('RuntimeError', null, started ? elapsed() : 0, true);
             worker.onerror = (event) => {
                 event.preventDefault();
                 out.stderr += 'Fatal Python error: the interpreter stopped unexpectedly\n';
@@ -184,7 +188,13 @@
 
     const unavailable = (error) => `Python couldn't be started: ${error && error.message || error}`;
 
-    async function run(code, inputs, given) {
+    // Stop: ends the running program, and everything still waiting its turn. .NET throws the result away.
+    function cancel() {
+        stops++;
+        abort?.();
+    }
+
+    async function run(code, inputs, given, since) {
         const options = settings(given);
         const list = inputs && inputs.length ? inputs : [''];
         const runs = [];
@@ -195,11 +205,12 @@
             } catch (error) {
                 return outcome('Unavailable', runs, unavailable(error));
             }
+            if (since !== stops) break; // stopped while Python was starting, or between two inputs
             // A new worker has an empty folder anyway; otherwise the folder is emptied once per call, as on the server.
             const result = await runOne(live, String(code), String(list[i] ?? ''), i === 0, options);
             runs.push(result);
             // A program stuck in a loop would use up the whole time limit again on every input.
-            if (result.status === 'TimedOut') break;
+            if (result.status === 'TimedOut' || since !== stops) break;
         }
         const failed = runs.find((r) => r.status !== 'Success');
         return outcome(failed ? failed.status : 'Success', runs, null);
@@ -216,7 +227,11 @@
 
     window.codeQuestRunners = window.codeQuestRunners || {};
     window.codeQuestRunners.python = {
-        run: (code, inputs, options) => enqueue(() => run(code, inputs, options)),
+        run: (code, inputs, options) => {
+            const since = stops;
+            return enqueue(() => run(code, inputs, options, since));
+        },
+        stop: cancel,
         status: (options) => enqueue(() => status(options)),
     };
 })();
