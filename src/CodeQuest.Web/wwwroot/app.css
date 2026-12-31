@@ -52,6 +52,7 @@
     --rest-apis: light-dark(#7d5210, #eebf6a);
     --cybersecurity: light-dark(#1f5a7a, #8cc7ea);
     --machine-learning: light-dark(#6a47a5, #c9b0f2);
+    --algorithms: light-dark(#9c2f5c, #f7a3c2);
 
     /* Tinted fields for feedback */
     --good-field: light-dark(#d8ebe6, #1f3f3e);
@@ -88,6 +89,7 @@
 [data-region="rest-apis"] { --accent: var(--rest-apis); --sky: light-dark(#cfe7f3, #162f45); --sky-ink: light-dark(#2b2140, #f0f4f5); --sun: light-dark(#f9d27a, #f3dfb0); --hills: light-dark(#e3bd86, #4b4a4a); --a: light-dark(#f3e3c6, #a99a86); --b: light-dark(#d6bd94, #857662); --accent2: light-dark(#d9573f, #c04a36); --grass: light-dark(#98ab4d, #5d6d36); --soil: light-dark(#84552f, #46301f); --soil2: light-dark(#764a27, #3b2818); --dug: light-dark(#4b2d15, #24160b); }
 [data-region="cybersecurity"] { --accent: var(--cybersecurity); --sky: light-dark(#2f4d78, #101d37); --sky-ink: #fbf3e2; --beam: light-dark(#5d7291, #2c3a52); --sea: light-dark(#1f3659, #0b1529); --foam: light-dark(#4a6791, #24375a); --hills: light-dark(#45605f, #21343a); --a: light-dark(#e6dac2, #9c95a0); --b: light-dark(#b5a78f, #6f6a7c); --accent2: #f2a93b; --grass: light-dark(#6f9488, #3a5a56); --soil: light-dark(#2f4f55, #1a2f36); --soil2: light-dark(#28454b, #15272d); --dug: light-dark(#182d33, #0b171b); --star: #fbf3e2; }
 [data-region="machine-learning"] { --accent: var(--machine-learning); --sky: light-dark(#7a62ad, #211840); --sky-ink: #fffaf0; --hills: light-dark(#614c93, #2f2456); --a: light-dark(#f3e6cf, #a89db5); --b: light-dark(#cdbcae, #7b7090); --accent2: light-dark(#f7b64d, #f2a93b); --grass: light-dark(#a98fd6, #58458a); --soil: light-dark(#463a70, #281f47); --soil2: light-dark(#3c3162, #211939); --dug: light-dark(#271e47, #130d27); --star: #fffaf0; }
+[data-region="algorithms"] { --accent: var(--algorithms); --sky: light-dark(#f3e6a6, #1f2a24); --sky-ink: light-dark(#2b2140, #f7f0dc); --sun: light-dark(#fff8df, #f3dfb0); --hills: light-dark(#ccc878, #35422f); --a: light-dark(#d98aa5, #a85c78); --b: light-dark(#a8436b, #7c3352); --accent2: #f2a93b; --grass: light-dark(#98a63f, #5f6c2e); --soil: light-dark(#4d5a34, #29321f); --soil2: light-dark(#434f2d, #222a1a); --dug: light-dark(#28311b, #11160b); }
 /* Further down it is darker */
 .deep[data-region], .deep [data-region] { --soil: color-mix(in srgb, var(--dug), var(--accent2) 9%); --soil2: color-mix(in srgb, var(--dug), var(--accent2) 4%); }
 .buried { font: 700 36px var(--font-mono); fill: #fffdf7; opacity: .16; display: var(--buried, none); }
