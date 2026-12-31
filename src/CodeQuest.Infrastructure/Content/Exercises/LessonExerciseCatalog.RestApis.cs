@@ -74,25 +74,25 @@ public static partial class LessonExerciseCatalog
                 Pieces = new(
                     """
                     string[] requestLine = Console.ReadLine()!.Split(' ');
-                    string target = requestLine[1];
+                    string target = «requestLine[1]»;
                     int q = target.IndexOf(«'?'»);
                     string host = "";
                     string? line;
                     while (!string.IsNullOrEmpty(line = Console.ReadLine()))
                     {
                         int colon = line.IndexOf(«':'»);
-                        if (line[..colon].Trim().Equals("Host", StringComparison.«OrdinalIgnoreCase»))
+                        if (line[..colon].Trim().Equals(«"Host"», StringComparison.OrdinalIgnoreCase))
                         {
                             host = line[(colon + 1)..].Trim();
                         }
                     }
 
-                    Console.WriteLine($"Method: {requestLine[0]}");
-                    Console.WriteLine($"Path: {(q < 0 ? target : «target[..q]»)}");
-                    Console.WriteLine($"Query: {(q < 0 ? "(none)" : «target[(q + 1)..]»)}");
+                    Console.WriteLine($"Method: {«requestLine[0]»}");
+                    Console.WriteLine($"Path: {(q < 0 ? target : target[..q])}");
+                    Console.WriteLine($"Query: {(q < 0 ? "(none)" : target[(q + 1)..])}");
                     Console.WriteLine($"Host: {host}");
                     """,
-                    "Ordinal", "target[q..]"),
+                    "requestLine[2]", "'/'"),
             },
 
         Task("rest-apis", "methods-and-status-codes", "Pick the status code", Difficulty.Beginner,
@@ -245,21 +245,21 @@ public static partial class LessonExerciseCatalog
                         int id = s.Length == 2 && int.TryParse(s[1], out var parsed) ? parsed : 0;
                         switch (method, s.Length)
                         {
-                            case ("GET", 1):
-                                return "200 " + string.Join(", ", «heroes.Values»);
-                            case ("POST", 1):
-                                heroes[«nextId»] = body!;
-                                return $"201 /heroes/{«nextId++»}";
-                            case ("GET", 2):
-                                return «heroes.TryGetValue(id, out var name)» ? $"200 {name}" : "404";
-                            case ("DELETE", 2):
-                                return «heroes.Remove(id)» ? "204" : "404";
+                            case «("GET", 1)»:
+                                return "200 " + string.Join(", ", heroes.Values);
+                            case «("POST", 1)»:
+                                heroes[nextId] = body!;
+                                return $"201 /heroes/{nextId++}";
+                            case «("GET", 2)»:
+                                return heroes.TryGetValue(id, out var name) ? $"200 {name}" : "404";
+                            case «("DELETE", 2)»:
+                                return heroes.Remove(id) ? "204" : "404";
                             default:
                                 return "404";
                         }
                     }
                     """,
-                    "heroes.Keys", "++nextId"),
+                    "(\"DELETE\", 1)", "(\"PUT\", 2)"),
             },
 
         Task("rest-apis", "dtos-and-validation", "Never leak the hash", Difficulty.Intermediate,

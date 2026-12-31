@@ -152,7 +152,7 @@ public static partial class LessonExerciseCatalog
                     string? typed;
                     while ((typed = Console.ReadLine()) is not null)
                     {
-                        form.Name = typed;
+                        form.Name = «typed»;
                         Console.WriteLine(form.Greeting);
                     }
 
@@ -162,14 +162,14 @@ public static partial class LessonExerciseCatalog
 
                         public string Name
                         {
-                            get => «name»;
+                            get => name;
                             set => name = «value.Trim()»;
                         }
 
                         public string Greeting => «Name.Length == 0» ? «"Hello, stranger!"» : «$"Hello, {Name}!"»;
                     }
                     """,
-                    "value", "Name.Length > 0"),
+                    "form.Greeting", "Name.Length > 0"),
             },
 
         Task("blazor", "routing", "Match the route", Difficulty.Beginner,
@@ -243,11 +243,11 @@ public static partial class LessonExerciseCatalog
                         string[] s = path.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
                         return s switch
                         {
-                            «[]» => "Home",
-                            ["learn", «var track»] => $"Track track={track}",
+                            [] => «"Home"»,
+                            «["learn", var track]» => $"Track track={track}",
                             «["learn", var track, var lesson]» => $"Lesson track={track} lesson={lesson}",
                             ["hero", var id] when «int.TryParse(id, out _)» => $"Hero id={id}",
-                            «_» => "404 Not Found",
+                            _ => «"404 Not Found"»,
                         };
                     }
                     """,

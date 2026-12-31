@@ -2,7 +2,8 @@
 
 @* A program with gaps and a tray of pieces. A tapped piece goes into the marked gap;
    tapping it there takes it back to the tray. *@
-<div class="pieces" @ref="root">
+<div class="pieces" @ref="root" @onkeydown="KeyAsync">
+    <p class="visually-hidden" role="status">@said</p>
     <p class="pieces-help small muted">@(Active is null ? T("Tap a piece in the program to take it back.") : T("Tap a piece to put it in the marked gap. Some pieces are left over."))</p>
     <ol class="pieces-code" aria-label="@T("Your program")">
         @for (var l = 0; l < Pieces.Lines.Count; l++)
@@ -47,6 +48,9 @@
     /// <summary>Raised when a piece is placed or taken back.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
 
+    /// <summary>Raised on Ctrl+Enter, as in the editor.</summary>
+    [Parameter] public EventCallback OnRunRequested { get; set; }
+
     // For each gap, the place in the bank of the piece it holds. Two pieces may read the same.
     private int?[] placed = [];
     private int? chosen;
@@ -54,16 +58,27 @@
 
     private ElementReference root;
     private bool moved;
+    private string? said;
 
     /// <summary>In a long program the next gap may be off the screen.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!moved) { return; }
         moved = false;
+        await CallAsync("showMarkedGap");
+    }
+
+    public Task RevealAsync(int line) => CallAsync("showLine", line);
+
+    private Task KeyAsync(KeyboardEventArgs e) =>
+        e.Key == "Enter" && (e.CtrlKey || e.MetaKey) ? OnRunRequested.InvokeAsync() : Task.CompletedTask;
+
+    private async Task CallAsync(string function, params object[] args)
+    {
         try
         {
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pieces.js");
-            await module.InvokeVoidAsync("showMarkedGap", root);
+            await module.InvokeVoidAsync(function, [root, .. args]);
         }
         catch (JSDisconnectedException)
         {
@@ -84,6 +99,7 @@
     {
         Array.Clear(placed);
         chosen = null;
+        said = null;
         StateHasChanged();
     }
 
@@ -101,13 +117,15 @@
         placed[gap] = piece;
         chosen = null;
         moved = true;
+        said = T("{0} is in gap {1}.", Pieces.Bank[piece], gap + 1);
         return ChangedAsync();
     }
 
     private Task TapGap(int gap)
     {
         chosen = gap;
-        if (placed[gap] is null) { return Task.CompletedTask; }
+        if (placed[gap] is not { } piece) { return Task.CompletedTask; }
+        said = T("{0} is back in the tray.", Pieces.Bank[piece]);
         placed[gap] = null;
         return ChangedAsync();
     }

@@ -104,11 +104,14 @@
                 }
                 <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
             </header>
-            @if (tapping && view.Pieces is not null)
+            @if (view.Pieces is not null)
             {
-                <PieceBoard @ref="board" @key="Slug" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" />
+                @* Only hidden while typing, so the pieces are still in place afterwards *@
+                <div class="pieces-slot" hidden="@(!tapping)" @key="Slug">
+                    <PieceBoard @ref="board" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
+                </div>
             }
-            else
+            @if (!tapping)
             {
                 <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
                             Height="EditorHeight" OnRunRequested="SubmitAsync" />
@@ -144,7 +147,7 @@
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {
-                        <strong>@T("It doesn't compile yet.")</strong> <span>@result.Message @(result.Compilation.Count == 0 ? null : T("Fix the errors marked in the editor, then try again."))</span>
+                        <strong>@T("It doesn't compile yet.")</strong> <span>@result.Message @(result.Compilation.Count == 0 ? null : T("Fix the errors marked in the program, then try again."))</span>
                     }
                     else if (result.Status == RunStatus.Unavailable)
                     {
@@ -423,5 +426,5 @@
         tryOutcome = null;
     }
 
-    private Task RevealAsync(CodeDiagnostic d) => editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
+    private Task RevealAsync(CodeDiagnostic d) => tapping ? board?.RevealAsync(d.Line) ?? Task.CompletedTask : editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
 }

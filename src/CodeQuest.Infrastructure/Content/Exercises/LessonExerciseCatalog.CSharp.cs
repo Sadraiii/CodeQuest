@@ -129,12 +129,12 @@ public static partial class LessonExerciseCatalog
                     int n = int.Parse(Console.ReadLine()!);
                     int sum = 0;
                     int even = 0;
-                    for (int i = «1»; «i <= n»; «i++»)
+                    for (int i = 1; «i <= n»; i++)
                     {
                         «sum += i;»
                         if («i % 2 == 0»)
                         {
-                            even++;
+                            «even++;»
                         }
                     }
 

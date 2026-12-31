@@ -289,9 +289,9 @@ public static partial class LessonExerciseCatalog
                     """
                     scores = [«int(s)» for s in input().split()]
                     top = sorted(scores, «reverse=True»)«[:3]»
-                    print("Best:", «max»(scores))
-                    print("Worst:", «min»(scores))
-                    print("Top 3:", ", ".join(str(s) for s in top))
+                    print("Best:", max(scores))
+                    print("Worst:", min(scores))
+                    print("Top 3:", ", ".join(str(s) for s in «top»))
                     """,
                     "s", "[3]"),
             },

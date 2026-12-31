@@ -1066,13 +1066,14 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 /* A line that doesn't fit goes on a little further in than it started */
 .pieces-code code { flex: 1; min-width: 0; min-height: 1.7em; padding-left: calc((var(--indent) + 4) * var(--step)); text-indent: calc(-4 * var(--step)); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; background: none; color: inherit; }
 .gap, .piece { max-width: 100%; min-width: 44px; min-height: 44px; padding: 0 0.6rem; border: 2px solid transparent; border-radius: 3px 12px 12px 12px; font: 600 1rem/1.25 var(--font-mono); text-indent: 0; text-align: center; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
-.gap { margin: 3px 1px; background: #43345f; }
+.gap { margin: 3px 1px; background: #43345f; border: 1px solid #8b79b3; }
 .gap.whole { text-align: left; }
 .gap.whole:not(.filled) { min-width: 9rem; }
-.gap.active { border-color: var(--yellow); }
+.gap.active { border: 2px solid var(--yellow); }
 .gap.filled, .piece { color: var(--ink); background: #fffdf7; }
 /* In a long program the tray stays in reach while the gaps scroll past */
-.pieces-tray { position: sticky; bottom: var(--bar, 0px); z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); background-color: inherit; }
+.pieces-slot { background-color: inherit; }
+.pieces-tray { max-height: 34vh; overflow-y: auto; position: sticky; bottom: var(--bar, 0px); z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); background-color: inherit; }
 .piece:active { background: var(--yellow); }
 .piece[aria-disabled] { opacity: 0.55; cursor: default; }
 .gaps-left { margin: 0; padding: 0 1rem 0.75rem; font-weight: 700; }
