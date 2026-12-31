@@ -1,0 +1,138 @@
+@inject IJSRuntime JS
+
+@* A program with gaps and a tray of pieces. A tapped piece goes into the marked gap;
+   tapping it there takes it back to the tray. *@
+<div class="pieces" @ref="root" @onkeydown="KeyAsync">
+    <p class="visually-hidden" role="status">@said</p>
+    <p class="pieces-help small muted">@(Active is null ? T("Tap a piece in the program to take it back.") : T("Tap a piece to put it in the marked gap. Some pieces are left over."))</p>
+    <ol class="pieces-code" aria-label="@T("Your program")">
+        @for (var l = 0; l < Pieces.Lines.Count; l++)
+        {
+            var line = Pieces.Lines[l];
+            var indent = line.Count > 0 && line[0].Gap is null ? line[0].Text.Length - line[0].Text.TrimStart().Length : 0;
+            var wholeLine = line.All(p => p.Gap is not null || string.IsNullOrWhiteSpace(p.Text));
+            <li class="@(marked.Contains(l + 1) ? "has-error" : null)" style="--indent: @indent">
+                <code>
+                    @for (var p = 0; p < line.Count; p++)
+                    {
+                        var part = line[p];
+                        if (part.Gap is { } gap)
+                        {
+                            var held = placed[gap];
+                            <button type="button" class="gap @(held is null ? null : "filled") @(wholeLine ? "whole" : null) @(gap == Active ? "active" : null)" @onclick="() => TapGap(gap)"
+                                    aria-current="@(gap == Active ? "true" : null)"
+                                    aria-label="@(held is null ? T("Gap {0}, empty", gap + 1) : T("Gap {0}: {1}. Take it back", gap + 1, Pieces.Bank[held.Value]))">@(held is null ? "\u200b" : Pieces.Bank[held.Value])</button>
+                        }
+                        else
+                        {
+                            <span>@(p == 0 ? part.Text.TrimStart() : part.Text)</span>
+                        }
+                    }
+                </code>
+            </li>
+        }
+    </ol>
+    <div class="pieces-tray" role="group" aria-label="@T("Pieces")">
+        @for (var i = 0; i < Pieces.Bank.Count; i++)
+        {
+            var piece = i;
+            if (Array.IndexOf(placed, piece) >= 0) { continue; }
+            <button type="button" class="piece" @key="piece" aria-disabled="@(Active is null ? "true" : null)" @onclick="() => TapPiece(piece)">@Pieces.Bank[piece]</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CodePieces Pieces { get; set; } = default!;
+
+    /// <summary>Raised when a piece is placed or taken back.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>Raised on Ctrl+Enter, as in the editor.</summary>
+    [Parameter] public EventCallback OnRunRequested { get; set; }
+
+    // For each gap, the place in the bank of the piece it holds. Two pieces may read the same.
+    private int?[] placed = [];
+    private int? chosen;
+    private HashSet<int> marked = [];
+
+    private ElementReference root;
+    private bool moved;
+    private string? said;
+
+    /// <summary>In a long program the next gap may be off the screen.</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!moved) { return; }
+        moved = false;
+        await CallAsync("showMarkedGap");
+    }
+
+    public Task RevealAsync(int line) => CallAsync("showLine", line);
+
+    private Task KeyAsync(KeyboardEventArgs e) =>
+        e.Key == "Enter" && (e.CtrlKey || e.MetaKey) ? OnRunRequested.InvokeAsync() : Task.CompletedTask;
+
+    private async Task CallAsync(string function, params object[] args)
+    {
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pieces.js");
+            await module.InvokeVoidAsync(function, [root, .. args]);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page was closed.
+        }
+    }
+
+    protected override void OnInitialized() => placed = new int?[Pieces.Answers.Count];
+
+    /// <summary>The gap the next piece goes into: the one the learner tapped, or else the first empty one.</summary>
+    private int? Active => chosen ?? (Array.IndexOf(placed, null) is >= 0 and var first ? first : null);
+
+    public int EmptyGaps => placed.Count(p => p is null);
+
+    public string Code => Pieces.Compose([.. placed.Select(p => p is { } piece ? Pieces.Bank[piece] : "")]);
+
+    public void Clear()
+    {
+        Array.Clear(placed);
+        chosen = null;
+        said = null;
+        StateHasChanged();
+    }
+
+    /// <summary>Marks the lines an error points at, until the program changes.</summary>
+    public void MarkLines(IEnumerable<int> lines)
+    {
+        marked = [.. lines];
+        StateHasChanged();
+    }
+
+    private Task TapPiece(int piece)
+    {
+        // A second tap can arrive before the piece has left the tray.
+        if (Active is not { } gap || Array.IndexOf(placed, piece) >= 0) { return Task.CompletedTask; }
+        placed[gap] = piece;
+        chosen = null;
+        moved = true;
+        said = T("{0} is in gap {1}.", Pieces.Bank[piece], gap + 1);
+        return ChangedAsync();
+    }
+
+    private Task TapGap(int gap)
+    {
+        chosen = gap;
+        if (placed[gap] is not { } piece) { return Task.CompletedTask; }
+        said = T("{0} is back in the tray.", Pieces.Bank[piece]);
+        placed[gap] = null;
+        return ChangedAsync();
+    }
+
+    private Task ChangedAsync()
+    {
+        marked = [];
+        return OnChanged.InvokeAsync();
+    }
+}

@@ -59,7 +59,22 @@ public static partial class LessonExerciseCatalog
             [
                 Show("2 4 6\n10 12 14\n7 9\n", "Threshold: 8.00\ndwarf\ngiant"),
                 Hide("1 2 3 4\n20 30\n13 14 2\n", "Threshold: 13.75\ndwarf\ngiant\ndwarf"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    dwarfs = [float(x) for x in input().split()]
+                    giants = [float(x) for x in input().split()]
+                    new = [float(x) for x in input().split()]
+
+                    threshold = (sum(dwarfs) / «len(dwarfs)» + «sum(giants)» / len(giants)) / «2»
+
+                    print(f"Threshold: {threshold:.2f}")
+                    for reading in new:
+                        print("giant" if reading «>» threshold else "dwarf")
+                    """,
+                    "<", "len(giants)"),
+            },
 
         Task("machine-learning", "data-and-splits", "Split first, then scale", Difficulty.Beginner,
             """
@@ -113,7 +128,23 @@ public static partial class LessonExerciseCatalog
             [
                 Show("10 20 30 40 50 60 70 20\n", "Train: 6, test: 2\nLow: 10, high: 60\nScaled test: 1.20 0.20"),
                 Hide("5 8 9 13 21 25 40 1 17 30\n", "Train: 7, test: 3\nLow: 5, high: 40\nScaled test: -0.11 0.34 0.71"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    values = [int(x) for x in input().split()]
+                    cut = len(values) * 3 // 4
+                    train, test = values[«:cut»], values[«cut:»]
+
+                    low, high = «min(train)», «max(train)»
+
+                    print(f"Train: {len(train)}, test: {len(test)}")
+                    print(f"Low: {low}, high: {high}")
+                    scaled = [f"{(x - «low») / (high - low):.2f}" for x in test]
+                    print("Scaled test:", " ".join(scaled))
+                    """,
+                    "min(values)", "max(values)"),
+            },
 
         Task("machine-learning", "nearest-neighbours", "Ask k neighbours", Difficulty.Beginner,
             """
@@ -184,6 +215,28 @@ public static partial class LessonExerciseCatalog
                 Show("3\n5\n1 1 owl\n2 1 owl\n3 3 raven\n6 6 raven\n7 5 raven\n2.8 2.8\n", "Nearest: 0.28 1.97 2.55\nPrediction: owl"),
                 Hide("5\n7\n0 0 owl\n1 0 owl\n5 5 raven\n6 5 raven\n5 6 raven\n0 9 owl\n9 0 owl\n4.2 4\n", "Nearest: 1.28 2.06 2.15 5.12 5.80\nPrediction: raven"),
                 Hide("1\n3\n0 0 raven\n5 5 owl\n9 9 raven\n6 5.5\n", "Nearest: 1.12\nPrediction: owl"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    import math
+                    from collections import Counter
+
+                    k = int(input())
+                    known = []
+                    for _ in range(int(input())):
+                        x, y, label = input().split()
+                        known.append(((float(x), float(y)), label))
+                    point = tuple(float(v) for v in input().split())
+
+                    known.sort(key=«lambda item: math.dist(point, item[0])»)
+                    closest = known[«:k»]
+                    votes = «Counter»(label for _, label in closest)
+
+                    print("Nearest:", " ".join(f"{math.dist(point, p):.2f}" for p, _ in closest))
+                    print("Prediction:", votes.«most_common»(1)[0][0])
+                    """,
+                    ":1", "k:"),
+            },
     ];
 }

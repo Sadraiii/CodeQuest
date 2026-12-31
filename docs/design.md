@@ -63,3 +63,7 @@ python3 tools/art/build.py
 ```
 
 `shapes.py` has the tools, and there is one file each for Lint, the heroes, the bosses, the lands and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
+
+## Code built from pieces
+
+An early code task can have `Pieces`: the program with gaps, plus a few pieces that are common mistakes. Leave `for`, `if` and other structure in place, and make gaps of what the lesson teaches. Three to six gaps and one or two leftovers are enough. The program is run against the task's tests like any other, and "Type it" is always there.
