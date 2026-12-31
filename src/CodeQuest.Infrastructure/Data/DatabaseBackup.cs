@@ -57,8 +57,10 @@ public static class DatabaseBackup
                 T("CodeQuest couldn't back up your progress, so it did not upgrade the database. Nothing was changed. Reason: {0}", error.Message), error);
         }
 
-        // Migration names start with their date, so ordering by name is ordering by age.
-        foreach (var old in Directory.GetFiles(folder, $"{name}{Marker}*.db").OrderDescending(StringComparer.Ordinal).Skip(Kept))
+        // Migration names start with their date, so ordering by name is ordering by age. The copy just made
+        // is never pruned, even when it is of an older version than all the others (an old save put back).
+        var others = Directory.GetFiles(folder, $"{name}{Marker}*.db").Where(file => file != target);
+        foreach (var old in others.OrderDescending(StringComparer.Ordinal).Skip(Kept - 1))
         {
             File.Delete(old);
         }

@@ -93,4 +93,23 @@ public sealed class DatabaseBackupTests
         Assert.Contains($"codequest.before-upgrade-from-{Older}.db", left);
         Assert.DoesNotContain("codequest.before-upgrade-from-20150101000000_Old.db", left);
     }
+
+    [Fact]
+    public async Task The_copy_just_made_is_kept_even_when_it_is_the_oldest_version()
+    {
+        await using var old = new OldDatabase();
+        await old.CreateAtAsync(Older);
+        Directory.CreateDirectory(old.Backups);
+        for (var year = 2040; year < 2040 + DatabaseBackup.Kept; year++)
+        {
+            File.WriteAllText(Path.Combine(old.Backups, $"codequest.before-upgrade-from-{year}0101000000_Newer.db"), "");
+        }
+
+        await using var db = await old.AppContextAsync();
+        await db.MigrateWithBackupAsync(Ct);
+
+        var left = Directory.GetFiles(old.Backups).Select(Path.GetFileName).ToList();
+        Assert.Equal(DatabaseBackup.Kept, left.Count);
+        Assert.Contains($"codequest.before-upgrade-from-{Older}.db", left);
+    }
 }
