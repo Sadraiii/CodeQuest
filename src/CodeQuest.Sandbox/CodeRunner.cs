@@ -56,5 +56,9 @@ public sealed class CodeRunner : ICodeRunner, IDisposable
     public async Task<IReadOnlyList<RuntimeStatus>> GetRuntimesAsync(CancellationToken cancellationToken = default) =>
         [await python.GetStatusAsync(), csharp.GetStatus()];
 
-    public void Dispose() => slots.Dispose();
+    public void Dispose()
+    {
+        csharp.Dispose();
+        slots.Dispose();
+    }
 }
