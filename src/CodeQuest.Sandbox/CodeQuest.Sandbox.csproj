@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Mostly a library. It is also a program, so that the C# compiler can run in its own process. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>CodeQuest.Sandbox.CompileWorker</StartupObject>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\CodeQuest.Core\CodeQuest.Core.csproj" />
   </ItemGroup>

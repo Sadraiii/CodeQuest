@@ -216,4 +216,24 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.Equal(expected, run.Status);
         Assert.False(File.Exists(marker), "The child was still running after the run ended.");
     }
+
+    /// <summary>A few lines that take practically forever to compile: two overloads tried at every depth.</summary>
+    private static string SlowToCompile(int depth) =>
+        string.Concat(Enumerable.Range(1, depth).Select(i => $"C.M(a{i} => "))
+        + string.Join(" + ", Enumerable.Range(1, depth).Select(i => $"a{i}"))
+        + new string(')', depth) + ";\n"
+        + "class C { public static int M(Func<int, int> f) => 0; public static string M(Func<string, string> f) => \"\"; }";
+
+    [Fact]
+    public async Task CSharp_that_never_finishes_compiling_is_stopped_and_the_next_run_works()
+    {
+        using var impatient = new CodeRunner(Options.Create(new SandboxOptions { CompileTimeoutSeconds = 4, MaxConcurrentRuns = 1 }));
+
+        var stuck = await impatient.RunAsync(CodeLanguage.CSharp, SlowToCompile(40), [""], Ct).WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        var next = await impatient.RunAsync(CodeLanguage.CSharp, "Console.WriteLine(1);", [""], Ct);
+
+        Assert.Equal(RunStatus.CompileError, stuck.Status);
+        Assert.Contains("4 seconds", stuck.Message, StringComparison.Ordinal);
+        Assert.Equal(RunStatus.Success, next.Status);
+    }
 }
