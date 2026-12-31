@@ -1,3 +1,4 @@
+using CodeQuest.Core.Progression;
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
@@ -67,7 +68,10 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             trackViews,
             RecommendNext(currentTrack, tracks, completedIds),
             nextBoss,
-            reviewsDue);
+            reviewsDue,
+            LintMood.AtHome(
+                StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes),
+                learner.LastActiveOn, today));
     }
 
     /// <summary>

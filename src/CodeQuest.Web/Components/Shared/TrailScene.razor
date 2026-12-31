@@ -13,7 +13,7 @@
     @Node(stop, "done", Links)
 }
 <g class="stop stop-current" role="@Role" aria-label="@(Links && Road.Here is { } h ? TrailRoad.Describe(h) : null)">
-    @{ var lint = Sprite.Find(Road.Here is null ? "lint-cheer" : "lint"); }
+    @{ var lint = Sprite.Find(Road.Here is null ? "lint-cheer" : LintPose); }
     <use class="room-lint" href="#@lint.Symbol" x="@Formatting.Css(TrailRoad.RoomX - 90)" y="@Formatting.Css(TrailRoad.Floor - 186)" width="@Formatting.Css(186.0 * lint.Width / lint.Height)" height="186" />
     @if (Road.Here is { } here)
     {
@@ -50,6 +50,7 @@
     [Parameter, EditorRequired] public string Region { get; set; } = "";
     [Parameter, EditorRequired] public TrailRoad Road { get; set; } = default!;
     [Parameter] public BossView? Boss { get; set; }
+    [Parameter] public string LintPose { get; set; } = "lint";
 
     /// <summary>False for the decorative close-up on phones.</summary>
     [Parameter] public bool Links { get; set; }

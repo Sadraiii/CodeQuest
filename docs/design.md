@@ -10,6 +10,7 @@ The tokens and shared classes are in `src/CodeQuest.Web/wwwroot/app.css`. The re
 - After a wrong answer Lint points at the line to look at (`look: N` in the lesson notes). Lint asks a question or names the place, and never just gives the answer.
 - Lint stays out of error messages, settings and anything that deletes progress.
 - Poses, all through `Sprite`: `lint` (sits), `lint-point`, `lint-hint`, `lint-cheer`, `lint-think`, `lint-brave` (bosses), `lint-rest` (nothing to do), `lint-head`.
+- Moods (`LintMood`): on Home Lint cheers a streak of 3 days or more, holds up a hint when the streak needs today, and dozes after 3 days away. On a code task Lint remarks on a first-go pass, a hard-won pass, or 3 failed tries.
 - One Lint on a screen at a time.
 
 ## Shapes

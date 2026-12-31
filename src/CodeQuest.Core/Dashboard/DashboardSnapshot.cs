@@ -15,7 +15,8 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<TrackProgressView> Tracks,
     LessonView? RecommendedNext,
     BossView? NextBoss,
-    int ReviewsDue = 0);
+    int ReviewsDue,
+    LintFeeling Lint);
 
 /// <summary>The hero as shown across the app: top bar, sidebar, dashboard and character sheet.</summary>
 public sealed record HeroView(
