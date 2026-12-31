@@ -26,6 +26,6 @@ public static class SingleProcessMigration
             }
         }
 
-        await db.Database.MigrateAsync(cancellationToken);
+        await db.MigrateWithBackupAsync(cancellationToken);
     }
 }

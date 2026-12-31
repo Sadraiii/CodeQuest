@@ -104,6 +104,8 @@ dotnet run --project src/CodeQuest.Web
 
 Open **http://localhost:5275**. The SQLite database is created and seeded automatically on first run at `src/CodeQuest.Web/App_Data/codequest.db`.
 
+Before an update changes an existing database, CodeQuest copies it to a `backups` folder beside it (the five newest versions are kept). To go back to a copy, stop the app, replace `codequest.db` with it, and delete `codequest.db-wal` and `codequest.db-shm`. An older copy is upgraded again the next time a newer version starts.
+
 Want to see a populated dashboard straight away?
 
 ```bash
