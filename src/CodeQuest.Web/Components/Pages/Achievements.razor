@@ -41,7 +41,7 @@ else
                 @foreach (var a in locked)
                 {
                     <li class="to-earn rarity-@a.Rarity.ToString().ToLowerInvariant()" @key="a.Id">
-                        <span class="medal" aria-hidden="true">@a.Target</span>
+                        <span class="medal" aria-hidden="true">@(a.Hidden ? "?" : a.Target)</span>
                         <div>
                             <strong>@a.Name</strong> <RarityChip Rarity="a.Rarity" />
                             <span class="small muted">@a.Description @if (a.Target > 1) { <span class="quest-count">@a.Current/@a.Target</span> }</span>

@@ -10,6 +10,16 @@ public enum AchievementCriterion
     TracksCompleted = 5,
     ItemsOwned = 6,
     FirstTryAnswers = 7,
+
+    /// <summary>One region's lessons and boss; the achievement's slug says which.</summary>
+    RegionMastered = 8,
+    DeeperMapsCleared = 9,
+    CodeTasksPassed = 10,
+    CardsMastered = 11,
+    FlawlessBosses = 12,
+    HardWonPasses = 13,
+    FirstGoPasses = 14,
+    RegionsVisited = 15,
 }
 
 public class Achievement

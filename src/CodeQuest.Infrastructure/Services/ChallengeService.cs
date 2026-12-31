@@ -123,7 +123,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         }
         else if (!allPassed)
         {
-            progress.FailedSubmissions++;
+            // Tries are how hard the task was to pass; breaking it afterwards doesn't count.
+            if (progress.CompletedAtUtc is null) { progress.FailedSubmissions++; }
             await db.SaveChangesAsync(cancellationToken);
         }
         else if (progress.CompletedAtUtc is null)

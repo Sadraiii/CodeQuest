@@ -316,7 +316,7 @@ public static class DatabaseSeeder
 
         var hunt = await db.Quests.SingleAsync(q => q.Slug == "hydra-hunt", ct);
         db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = hunt.Id, ClaimedOn = today.AddDays(-1), ClaimedAtUtc = yesterday });
-        db.Rewards.Add(Entry(learner, hunt.XpReward, hunt.GoldReward, RewardSource.Quest, $"Quest: {hunt.Title}", yesterday, RewardKeys.Quest(hunt.Slug!, today.AddDays(-1), daily: false)));
+        db.Rewards.Add(Entry(learner, hunt.XpReward, hunt.GoldReward, RewardSource.Quest, $"Quest: {hunt.Title}", yesterday, RewardKeys.Quest(hunt.Slug!, round: null)));
 
         // ...and spent some of the gold on a frame.
         var frame = await db.Items.SingleAsync(i => i.Slug == "arcane-frame", ct);

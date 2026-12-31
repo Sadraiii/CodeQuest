@@ -276,7 +276,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var quest = await db.Quests.AsNoTracking().SingleAsync(q => q.Id == questId, cancellationToken);
         db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = questId, ClaimedOn = today, ClaimedAtUtc = now });
         RewardEngine.Grant(db, learner, status.XpReward, status.GoldReward, RewardSource.Quest, T("Quest: {0}", status.Title), now, outcome,
-            sourceKey: RewardKeys.Quest(quest.Slug!, today, quest.Kind == QuestKind.Daily));
+            // A quest that comes round again is named by its round, so the same week can't be counted twice.
+            sourceKey: RewardKeys.Quest(quest.Slug!, QuestPeriods.Start(quest.Kind, today)));
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
         return GameResult.Ok(outcome);
     }
