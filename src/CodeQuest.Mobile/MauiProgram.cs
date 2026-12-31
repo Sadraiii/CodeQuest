@@ -1,4 +1,5 @@
 using CodeQuest.Mobile.Services;
+using CodeQuest.Web.Game;
 using Microsoft.Extensions.Logging;
 
 namespace CodeQuest.Mobile;
@@ -17,6 +18,7 @@ public static class MauiProgram
         AppLanguages.Apply(AppLanguages.Choose(phone.SavedLanguage, DeviceLanguage()));
 
         builder.Services.AddSingleton<IAppShell>(phone);
+        builder.Services.AddSingleton<IFileSaver, ShareSheetFileSaver>();
 #if IOS
         builder.Services.AddSingleton<IPhoneSystem, PhoneSystem>();
 #endif

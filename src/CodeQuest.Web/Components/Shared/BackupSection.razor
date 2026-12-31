@@ -1,0 +1,186 @@
+@* Settings: save everything to a file, or open one here. *@
+@using System.Globalization
+@using CodeQuest.Core.Backup
+@inject IBackupService Backups
+@inject IFileSaver Files
+@inject PlayerState Player
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+@inject IJSRuntime JS
+
+<section class="setting" id="backup" aria-labelledby="setting-backup">
+    <h2 id="setting-backup">@T("Backup file")</h2>
+    <div class="setting-body">
+        <p>@T("Save your progress to a file, to keep it safe or to carry on with it on another device. It holds your hero, everything you have earned, your answers and code, your unfinished and saved code, language and theme.")</p>
+        <div class="backup-choice">
+            @if (Player.Hero is { IsCreated: true })
+            {
+                <button type="button" class="btn btn-ghost" @onclick="SaveAsync" disabled="@busy">@T("Save a backup")</button>
+            }
+            <label class="btn btn-ghost file-button">
+                @T("Open a backup")
+                <InputFile @key="picks" OnChange="PickAsync" accept=".json,application/json" disabled="@busy" />
+            </label>
+        </div>
+
+        @if (error is not null)
+        {
+            <p class="form-error" role="alert">@error</p>
+        }
+
+        @if (picked is not null && theirs is not null)
+        {
+            <div class="backup-check" role="group" aria-labelledby="backup-check">
+                <h3 id="backup-check" tabindex="-1" @ref="heading">@T("Use this progress here?")</h3>
+                @if (mine is null)
+                {
+                    <p>@T("{0}, level {1}, with {2} lessons cleared. Saved {3}.", theirs.HeroName, theirs.Level, theirs.Lessons, When(theirs.SavedAtUtc))</p>
+                }
+                else
+                {
+                    <table>
+                        <thead><tr><td></td><th scope="col">@T("In the file")</th><th scope="col">@T("On this device")</th></tr></thead>
+                        <tbody>
+                            @foreach (var (label, value) in Rows)
+                            {
+                                <tr><th scope="row">@label</th><td>@value(theirs)</td><td>@value(mine)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                    <p>@T("The progress on this device is replaced, not added to. You can go back to it afterwards.")</p>
+                }
+                @if (theirs.Unknown > 0)
+                {
+                    <p class="form-error">@T("{0} things in the file, such as lessons or loot, aren't in this version of CodeQuest and will be left out. Update CodeQuest here first to keep them.", theirs.Unknown)</p>
+                }
+                <div class="backup-choice">
+                    <button type="button" class="btn btn-ghost @(mine is null ? null : "btn-reset")" @onclick="UseAsync" disabled="@busy">@(mine is null ? T("Use this progress") : T("Replace my progress"))</button>
+                    <button type="button" class="btn btn-ghost" @onclick="Forget" disabled="@busy">@T("Cancel")</button>
+                </div>
+            </div>
+        }
+        else if (replaced is not null)
+        {
+            @if (Restored)
+            {
+                <p role="status"><span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Done. This device now has the progress you chose.")</span></p>
+            }
+            <p>@T("Before that, this device had {0}'s progress, until {1}.", replaced.Hero.Name, When(replaced.SavedAtUtc))</p>
+            <button type="button" class="btn btn-ghost" @onclick="() => LookAtAsync(replaced)" disabled="@busy">@T("Go back to it")</button>
+        }
+        else if (Restored)
+        {
+            <p role="status"><span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Done. This device now has the progress you chose.")</span></p>
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>Set by the reload that follows a restore.</summary>
+    [SupplyParameterFromQuery] private bool Restored { get; set; }
+
+    private bool busy;
+    private string? error;
+    private int picks; // a new input after each file, or picking the same file again would do nothing
+    private BackupFile? picked;
+    private BackupFile? replaced;
+    private BackupSummary? theirs;
+    private BackupSummary? mine;
+    private ElementReference heading;
+    private bool moved;
+
+    private static IEnumerable<(string Label, Func<BackupSummary, string> Value)> Rows =>
+    [
+        (T("Hero"), s => s.HeroName),
+        (T("Level"), s => T("{0} ({1} XP)", s.Level, Formatting.Number(s.Xp))),
+        (T("Lessons cleared"), s => Formatting.Number(s.Lessons)),
+        (T("Code tasks passed"), s => Formatting.Number(s.CodeTasks)),
+        (T("Certificates"), s => Formatting.Number(s.Certificates)),
+        (T("Longest streak"), s => Formatting.Number(s.LongestStreak)),
+    ];
+
+    protected override async Task OnInitializedAsync() => replaced = await Backups.GetReplacedAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (moved)
+        {
+            moved = false;
+            await heading.FocusAsync();
+        }
+    }
+
+    private string When(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Time.LocalTimeZone).ToString("g", CultureInfo.CurrentCulture);
+
+    private Task SaveAsync() => TryAsync(async () =>
+    {
+        var file = await Backups.CreateAsync(await BrowserAsync());
+        var day = Time.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        await Files.SaveAsync($"codequest-{day}.json", BackupFormat.Write(file));
+    });
+
+    private Task PickAsync(InputFileChangeEventArgs e) => TryAsync(async () =>
+    {
+        Forget();
+        if (e.File.Size > BackupFile.MaxBytes) { throw new BackupException(T("This file is too large to be a CodeQuest backup.")); }
+
+        using var contents = new MemoryStream();
+        await using (var stream = e.File.OpenReadStream(BackupFile.MaxBytes)) { await stream.CopyToAsync(contents); }
+        await LookAtAsync(BackupFormat.Read(contents.ToArray()));
+    }, () => picks++);
+
+    private async Task LookAtAsync(BackupFile file)
+    {
+        theirs = await Backups.SummariseAsync(file);
+        mine = Player.Hero is { IsCreated: true } ? await Backups.SummariseAsync(await Backups.CreateAsync(BrowserState.Empty)) : null;
+        picked = file;
+        moved = true;
+    }
+
+    private void Forget()
+    {
+        picked = null;
+        error = null;
+    }
+
+    private Task UseAsync() => TryAsync(async () =>
+    {
+        if (picked is not { } file) { return; }
+
+        await Backups.RestoreAsync(file, await BrowserAsync());
+        picked = null;
+        await using (var module = await ModuleAsync()) { await module.InvokeVoidAsync("apply", file.Browser); }
+        // A full reload in the file's language, so that nothing still shows the old progress.
+        var language = Lang.Supported.Any(l => l.Code == file.Language) ? file.Language : Lang.Current;
+        Navigation.NavigateTo(LanguageEndpoint.Url(language, "/settings?restored=true#backup"), forceLoad: true);
+    });
+
+    private async Task TryAsync(Func<Task> action, Action? after = null)
+    {
+        // A second click: two restores at once would wait for each other's hold on the database.
+        if (busy) { return; }
+
+        busy = true;
+        error = null;
+        try { await action(); }
+        catch (BackupException problem) { error = problem.Message; }
+        finally
+        {
+            busy = false;
+            after?.Invoke();
+        }
+    }
+
+    private async Task<BrowserState> BrowserAsync()
+    {
+        await using var module = await ModuleAsync();
+        await using var bytes = await module.InvokeAsync<IJSStreamReference>("collect");
+        await using var stream = await bytes.OpenReadStreamAsync(BackupFile.MaxBytes);
+        using var contents = new MemoryStream();
+        await stream.CopyToAsync(contents);
+        return BackupFormat.ReadBrowser(contents.ToArray());
+    }
+
+    private ValueTask<IJSObjectReference> ModuleAsync() => JS.InvokeAsync<IJSObjectReference>("import", "./js/backup.js");
+}

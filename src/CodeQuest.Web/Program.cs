@@ -25,6 +25,7 @@ builder.Services.AddCodeQuestSandbox(options => builder.Configuration.GetSection
 
 builder.Services.AddScoped<CodeQuest.Web.Game.ToastService>();
 builder.Services.AddScoped<CodeQuest.Web.Game.PlayerState>();
+builder.Services.AddScoped<CodeQuest.Web.Game.IFileSaver, CodeQuest.Web.Game.BrowserFileSaver>();
 
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

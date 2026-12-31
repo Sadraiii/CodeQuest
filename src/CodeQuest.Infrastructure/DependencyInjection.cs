@@ -1,4 +1,5 @@
 using CodeQuest.Core.Dashboard;
+using CodeQuest.Core.Backup;
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<ILearningService, LearningService>();
         services.AddScoped<IChallengeService, ChallengeService>();
         services.AddScoped<IRecordsService, RecordsService>();
+        services.AddScoped<IBackupService, BackupService>();
         services.AddScoped<IPhoneStateService, PhoneStateService>();
         services.AddScoped<ICodeLibraryService, CodeLibraryService>();
         services.TryAddSingleton<ILessonContentProvider, EmbeddedLessonContentProvider>();

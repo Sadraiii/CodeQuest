@@ -1,3 +1,4 @@
+using CodeQuest.Core.Backup;
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Tracks;
 
@@ -16,12 +17,18 @@ public sealed class SelfTest(string logPath)
 
     public void Start() => File.WriteAllText(logPath, "");
 
-    public async Task RunAsync(ICodeRunner runner, ITrackService tracks)
+    public async Task RunAsync(ICodeRunner runner, ITrackService tracks, IBackupService backups)
     {
         await CheckAsync("database", async () =>
         {
             var found = await tracks.GetTracksAsync();
             return (found.Count > 0, $"tracks={found.Count}");
+        });
+        await CheckAsync("backup", async () =>
+        {
+            var file = BackupFormat.Write(await backups.CreateAsync(BrowserState.Empty));
+            await backups.RestoreAsync(BackupFormat.Read(file), BrowserState.Empty);
+            return (true, $"bytes={file.Length}");
         });
         await CheckRunAsync("python-hello", runner, CodeLanguage.Python, "print(\"hello selftest\")", RunStatus.Success, "hello selftest");
         await CheckRunAsync("csharp-hello", runner, CodeLanguage.CSharp, "Console.WriteLine(\"hello selftest\");", RunStatus.Success, "hello selftest");

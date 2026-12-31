@@ -106,6 +106,8 @@ Open **http://localhost:5275**. The SQLite database is created and seeded automa
 
 Before an update changes an existing database, CodeQuest copies it to a `backups` folder beside it (the five newest versions are kept). To go back to a copy, stop the app, replace `codequest.db` with it, and delete `codequest.db-wal` and `codequest.db-shm`. An older copy is upgraded again the next time a newer version starts.
 
+To keep your own copy, or to carry on with your progress on another device, use **Backup file** in Settings. It saves everything to one JSON file: progress, answers and code, unfinished and saved code, language and theme. Opening a file shows what is in it first and then replaces the progress on that device; what was there is kept in the `backups` folder, and Settings can go back to it.
+
 Want to see a populated dashboard straight away?
 
 ```bash
