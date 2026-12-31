@@ -1472,9 +1472,9 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .step-count { display: block; flex: none; font-family: var(--font-display); font-weight: 700; }
 
     /* Each step is a stretch of the bar, still a button as tall as a finger */
-    .lesson-bar:has(+ .player) .steps { flex: 1; gap: 4px; margin: 0; }
+    .lesson-bar:has(+ .player) .steps { flex: 1; flex-wrap: nowrap; gap: 4px; margin: 0; }
     .lesson-bar:has(+ .player) .step-item, .lesson-bar:has(+ .player) .step-item.current { flex: 1 1 0; min-width: 0; }
-    .lesson-bar:has(+ .player) .step-item button { position: relative; min-width: 0; min-height: 44px; padding: 0; background: none; }
+    .lesson-bar:has(+ .player) .step-item button { position: relative; justify-content: center; width: 100%; min-width: 0; min-height: 44px; padding: 0; background: none; }
     .lesson-bar:has(+ .player) .step-item button::before { content: ""; width: 100%; height: 10px; border-radius: 2px 6px 6px 6px; box-shadow: inset 0 0 0 2px var(--ink); }
     .lesson-bar:has(+ .player) .step-item.done button::before { background: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: none; }
     .lesson-bar:has(+ .player) .step-item.current button::before { height: 16px; background: var(--ink); }
