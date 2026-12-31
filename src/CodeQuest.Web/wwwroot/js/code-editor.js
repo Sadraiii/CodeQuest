@@ -1,6 +1,6 @@
-// The code editor: Monaco when it's available (served from /lib/monaco), otherwise a plain textarea,
-// so the playground always works. Touch screens get the textarea too: Monaco doesn't support mobile browsers,
-// and there it swallows swipes, so the page can't be scrolled past it. Blazor talks to it through the functions exported below.
+// The code editor: Monaco on computers (served from /lib/monaco) and CodeMirror on touch screens, since Monaco
+// doesn't support mobile browsers and swallows swipes there. A plain textarea stands in when either can't load,
+// so the playground always works. Blazor talks to it through the functions exported below.
 
 const MONACO_BASE = '/lib/monaco/vs';
 let monacoPromise;
@@ -153,11 +153,48 @@ export async function create(host, options, dotnet) {
         };
     }
 
-    return createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, scheduleSave });
+    const saving = { initial, stopSaving, cancelSave, scheduleSave };
+    if (touch) {
+        try {
+            const { create: createMirror } = await import('../lib/codemirror/codemirror.js');
+            return createTouch(host, options, dotnet, createMirror, saving);
+        } catch (error) {
+            console.warn('CodeMirror didn\'t load; using a plain text box.', error);
+        }
+    }
+
+    return createPlain(host, options, dotnet, saving);
 }
 
 // iPhones turn typed quotes and dashes into typographic ones, which no compiler accepts.
 const plainText = (text) => text.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u2014/g, '--');
+
+/** CodeMirror, with coloured code and the row of characters a phone keyboard hides. */
+function createTouch(host, options, dotnet, createMirror, { initial, stopSaving, cancelSave, scheduleSave }) {
+    host.classList.add('editor-touch');
+    const leave = tabLeavesAfterEscape();
+    let mirror;
+    mirror = createMirror(host, {
+        doc: initial,
+        language: options.language,
+        label: options.label,
+        readOnly: options.readOnly,
+        plainText,
+        leaves: leave,
+        run: () => dotnet?.invokeMethodAsync('RunFromEditor'),
+        changed: () => scheduleSave(() => mirror.getValue()),
+    });
+    const keys = options.readOnly ? null : codeKeys(mirror, options, dotnet);
+    return {
+        kind: 'codemirror',
+        getValue: () => mirror.getValue(),
+        setValue: (value) => { mirror.setValue(value ?? ''); cancelSave(); },
+        setLanguage: (language) => { mirror.setLanguage(language); keys?.setLanguage(language); },
+        setMarkers: (markers) => mirror.setMarkers(markers.map((m) => m.line)),
+        reveal: (line) => mirror.reveal(line),
+        dispose: () => { stopSaving(); keys?.dispose(); mirror.dispose(); },
+    };
+}
 
 /** A textarea with line numbers and, on touch screens, a row of the characters a phone keyboard hides. */
 function createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, scheduleSave }) {
@@ -213,7 +250,14 @@ function createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, s
     host.append(gutter, area);
     drawGutter();
 
-    const keys = options.readOnly || !matchMedia('(pointer: coarse)').matches ? null : codeKeys(area, insert, options, dotnet);
+    const keys = options.readOnly || !matchMedia('(pointer: coarse)').matches ? null : codeKeys({
+        content: area,
+        insert,
+        selected: () => area.value.slice(area.selectionStart, area.selectionEnd),
+        moveBack: (by) => { area.selectionStart = area.selectionEnd = area.selectionEnd - by; },
+        focus: () => area.focus({ preventScroll: true }),
+        blur: () => area.blur(),
+    }, options, dotnet);
     return {
         kind: 'plain',
         getValue: () => area.value,
@@ -237,7 +281,7 @@ const keysFor = {
 };
 
 /** The row of keys. It sits right above the on-screen keyboard while the code has the focus. */
-function codeKeys(area, insert, options, dotnet) {
+function codeKeys(code, options, dotnet) {
     const row = document.createElement('div');
     row.className = 'code-keys';
     row.setAttribute('role', 'toolbar');
@@ -251,19 +295,19 @@ function codeKeys(area, insert, options, dotnet) {
         key.textContent = text;
         if (label) { key.setAttribute('aria-label', label); }
         key.addEventListener('mousedown', (e) => e.preventDefault()); // keeps the focus, and so the keyboard
-        key.addEventListener('click', () => { area.focus({ preventScroll: true }); press(); });
+        key.addEventListener('click', () => { code.focus(); press(); });
         row.append(key);
     };
     const setLanguage = (language) => {
         row.replaceChildren();
-        add('\u21e5', options.indentLabel, () => insert('    '));
+        add('\u21e5', options.indentLabel, () => code.insert('    '));
         for (const spec of keysFor[language] ?? keysFor.python) {
             const at = spec === '||' ? -1 : spec.indexOf('|');
             const text = at < 0 ? spec : spec.slice(0, at) + spec.slice(at + 1);
             add(text, null, () => {
-                const chosen = area.value.slice(area.selectionStart, area.selectionEnd);
-                insert(at < 0 ? spec : spec.slice(0, at) + chosen + spec.slice(at + 1));
-                if (at >= 0) { area.selectionStart = area.selectionEnd = area.selectionEnd - (spec.length - 1 - at); }
+                const chosen = code.selected();
+                code.insert(at < 0 ? spec : spec.slice(0, at) + chosen + spec.slice(at + 1));
+                if (at >= 0) { code.moveBack(spec.length - 1 - at); }
             });
         }
         if (options.runLabel) {
@@ -273,7 +317,7 @@ function codeKeys(area, insert, options, dotnet) {
             run.className = 'code-key-run';
             run.textContent = options.runLabel;
             run.addEventListener('mousedown', (e) => e.preventDefault());
-            run.addEventListener('click', () => { area.blur(); dotnet?.invokeMethodAsync('RunFromEditor'); });
+            run.addEventListener('click', () => { code.blur(); dotnet?.invokeMethodAsync('RunFromEditor'); });
             row.append(run);
         }
     };
@@ -284,8 +328,8 @@ function codeKeys(area, insert, options, dotnet) {
     const place = () => { row.style.top = `${view.offsetTop + view.height - row.offsetHeight}px`; };
     const show = () => { row.hidden = false; place(); };
     const hide = () => { row.hidden = true; };
-    area.addEventListener('focus', show);
-    area.addEventListener('blur', hide);
+    code.content.addEventListener('focus', show);
+    code.content.addEventListener('blur', hide);
     view.addEventListener('resize', place);
     view.addEventListener('scroll', place);
     document.body.append(row);
