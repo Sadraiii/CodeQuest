@@ -294,12 +294,24 @@ Settings live in `src/CodeQuest.Web/appsettings.json`. Any of them can be overri
 | `CodeQuest:LearnerName` | `Adventurer` | Suggested hero name on the creation screen |
 | `CodeQuest:DemoProgress` | `false` | Seeds a sample hero (Code Mage, 13 lessons, one boss beaten) into a **new** database |
 | `Sandbox:TimeoutSeconds` | `5` | Wall-clock limit for one run |
+| `Sandbox:CompileTimeoutSeconds` | `20` | Wall-clock limit for compiling C# |
 | `Sandbox:MemoryLimitMb` | `256` | Memory limit for one run |
 | `Sandbox:MaxOutputChars` | `20000` | Output beyond this stops the program |
 | `Sandbox:MaxCodeChars` | `20000` | Longest program the runner accepts |
 | `Sandbox:MaxConcurrentRuns` | `2` | Runs that can happen at once; the rest wait |
 | `Sandbox:PythonPath` | *(auto)* | Python interpreter to use; by default `python3`, `python` or `py` from `PATH` |
 | `Sandbox:DotnetPath` | *(auto)* | `dotnet` host to use; by default the one running the app |
+| `AllowedHosts` | `localhost;127.0.0.1;[::1]` | Names the app answers to. Other names get *400 Bad Request* |
+
+### Opening it from your phone
+
+The app only answers to the computer it runs on. To reach it over your home network, listen on the network and add your computer's address (here `192.168.1.20`) to the allowed names:
+
+```bash
+dotnet run --project src/CodeQuest.Web -- --urls "http://0.0.0.0:5275" --AllowedHosts "localhost;192.168.1.20"
+```
+
+Then open `http://192.168.1.20:5275` on the phone. There are no accounts, and anyone who can open the app can run programs on your computer, so only do this on a network you trust, and never make it reachable from the internet.
 
 To start over, use **Settings → Reset progress**, or stop the app and delete the `.db` file.
 
