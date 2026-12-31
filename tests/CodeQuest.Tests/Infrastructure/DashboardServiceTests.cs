@@ -143,4 +143,33 @@ public class DashboardServiceTests
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }
+
+    [Fact]
+    public async Task An_older_save_gets_the_algorithms_region_and_keeps_its_progress()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
+        var factory = db.Get<Microsoft.EntityFrameworkCore.IDbContextFactory<CodeQuest.Infrastructure.Data.CodeQuestDbContext>>();
+
+        (int Xp, int Gold, int Lessons, int Achievements, int Rewards) before;
+        await using (var context = await factory.CreateDbContextAsync(ct))
+        {
+            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == "brute-force-minotaur"));
+            context.Items.Remove(context.Items.Single(i => i.Slug == "shortcut-finder"));
+            context.Quests.RemoveRange(context.Quests.Where(q => q.Slug == "wind-the-clockwork" || q.Slug == "face-the-minotaur"));
+            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == "algorithms"));
+            await context.SaveChangesAsync(ct);
+            var learner = context.Learners.Single();
+            before = (learner.TotalXp, learner.Gold, context.LessonCompletions.Count(), context.LearnerAchievements.Count(), context.Rewards.Count());
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(context.Database, ct);
+        }
+
+        await using var check = await factory.CreateDbContextAsync(ct);
+        var track = check.Tracks.Single(t => t.Slug == "algorithms");
+        Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
+        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "brute-force-minotaur").TrackId);
+        Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
+        var after = check.Learners.Single();
+        Assert.Equal(before, (after.TotalXp, after.Gold, check.LessonCompletions.Count(), check.LearnerAchievements.Count(), check.Rewards.Count()));
+    }
 }
