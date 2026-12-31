@@ -15,6 +15,12 @@ window.player = {
         document.querySelector(".quick-check")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     },
 
+    // On a phone what just appeared may be behind the bar at the bottom. Scrolls no further than it takes.
+    reveal(element) {
+        if (!this.phone() || !element) { return; }
+        element.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    },
+
     // Elsewhere the page itself says that the lesson is cleared.
     openCard(card) {
         if (!this.phone() || !card?.showModal) { return; }

@@ -59,9 +59,16 @@ else
                             {
                                 <button class="btn btn-ghost btn-sm" @onclick="() => EquipAsync(item)" disabled="@busy" aria-label="@($"{T("Equip")}: {item.Name}")">@T("Equip")</button>
                             }
+                            else if (item.Price is { } cost && asking == item.Id)
+                            {
+                                <button class="btn btn-primary btn-sm" @ref="confirm" @onclick="e => BuyAsync(e, item)" disabled="@(busy || Gold < cost)" aria-label="@T("Buy {0} for {1} gold", item.Name, Formatting.Number(cost))">
+                                    @T("Pay {0} gold", Formatting.Number(cost))
+                                </button>
+                                <button class="btn btn-ghost btn-sm" @onclick="() => asking = null" disabled="@busy">@T("Cancel")</button>
+                            }
                             else if (item.Price is { } price)
                             {
-                                <button class="btn btn-ghost btn-sm" @onclick="() => BuyAsync(item)" disabled="@(busy || Gold < price)" aria-label="@T("Buy {0} for {1} gold", item.Name, Formatting.Number(price))">
+                                <button class="btn btn-ghost btn-sm" @onclick="() => Ask(item.Id)" disabled="@(busy || Gold < price)" aria-label="@T("Buy {0} for {1} gold", item.Name, Formatting.Number(price))">
                                     @T("Buy") <Sprite Name="coin" Height="20" /> @Formatting.Number(price)
                                 </button>
                                 @if (Gold < price) { <span class="small muted">@T("{0} gold to go", Formatting.Number(price - Gold))</span> }
@@ -90,10 +97,19 @@ else
             <h2 id="supplies-title">@T("Streak freeze")</h2>
             <p>@T("Covers one day you miss, so your streak survives. Used up automatically the next time you practise.")</p>
             <div class="good-action">
-                <button class="btn btn-ghost" @onclick="e => BuyFreezeAsync(e)" aria-label="@T("Buy {0} for {1} gems", T("Streak freeze"), GemRules.StreakFreezeCost)"
-                        disabled="@(busy || (Player.Hero?.Gems ?? 0) < GemRules.StreakFreezeCost || Freezes >= GemRules.MaxStreakFreezes)">
-                    @T("Buy") <Sprite Name="gem" Height="20" /> @GemRules.StreakFreezeCost
-                </button>
+                @if (asking == FreezeId)
+                {
+                    <button class="btn btn-primary" @ref="confirm" @onclick="e => BuyFreezeAsync(e)" disabled="@(busy || !CanBuyFreeze)" aria-label="@T("Buy {0} for {1} gems", T("Streak freeze"), GemRules.StreakFreezeCost)">
+                        @T("Pay {0} gems", GemRules.StreakFreezeCost)
+                    </button>
+                    <button class="btn btn-ghost" @onclick="() => asking = null" disabled="@busy">@T("Cancel")</button>
+                }
+                else
+                {
+                    <button class="btn btn-ghost" @onclick="() => Ask(FreezeId)" disabled="@(busy || !CanBuyFreeze)" aria-label="@T("Buy {0} for {1} gems", T("Streak freeze"), GemRules.StreakFreezeCost)">
+                        @T("Buy") <Sprite Name="gem" Height="20" /> @GemRules.StreakFreezeCost
+                    </button>
+                }
                 <span class="muted">@T("{0} / {1} held", Freezes, GemRules.MaxStreakFreezes)</span>
             </div>
         </div>
@@ -105,8 +121,15 @@ else
     private IReadOnlyList<BossView> bosses = [];
     private bool busy;
 
+    // The thing whose Buy was pressed and that now asks for a yes. Item ids start at 1.
+    private const int FreezeId = 0;
+    private int? asking;
+    private ElementReference confirm;
+    private bool focusConfirm;
+
     private int Gold => Player.Hero?.Gold ?? 0;
     private int Freezes => Player.Hero?.StreakFreezes ?? 0;
+    private bool CanBuyFreeze => (Player.Hero?.Gems ?? 0) >= GemRules.StreakFreezeCost && Freezes < GemRules.MaxStreakFreezes;
 
     protected override async Task OnInitializedAsync()
     {
@@ -118,12 +141,28 @@ else
     private string? BossSprite(ItemView item) =>
         bosses.FirstOrDefault(b => b.Name == item.DroppedBy) is { } boss ? Sprite.ForBoss(boss.TrackSlug) : null;
 
-    private Task BuyAsync(ItemView item) =>
-        items?.Any(i => i.Id == item.Id && i.Owned) == true ? Task.CompletedTask : RunAsync(() => Heroes.BuyItemAsync(item.Id));
+    private void Ask(int id)
+    {
+        asking = id;
+        focusConfirm = true;
+    }
+
+    // The button that was pressed is gone, so the focus moves to the one that replaced it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusConfirm)
+        {
+            focusConfirm = false;
+            await confirm.FocusAsync();
+        }
+    }
+
+    // Detail counts quick clicks in a row: the second half of a double-click on Buy is not a yes.
+    private Task BuyAsync(MouseEventArgs e, ItemView item) =>
+        e.Detail > 1 || items?.Any(i => i.Id == item.Id && i.Owned) == true ? Task.CompletedTask : RunAsync(() => Heroes.BuyItemAsync(item.Id));
     private Task EquipAsync(ItemView item) => RunAsync(() => Heroes.EquipItemAsync(item.Id));
     private Task UnequipAsync(ItemKind kind) => RunAsync(() => Heroes.UnequipAsync(kind));
 
-    // Detail counts quick clicks in a row, so a double-click buys one freeze, not two.
     private Task BuyFreezeAsync(MouseEventArgs e) => e.Detail > 1 ? Task.CompletedTask : RunAsync(() => Game.BuyStreakFreezeAsync());
 
     private async Task RunAsync(Func<Task<GameResult>> action)
@@ -131,6 +170,7 @@ else
         if (busy) { return; }
 
         busy = true;
+        asking = null;
         var result = await action();
         if (result.Success) { await Player.ApplyAsync(result.Outcome); } else { Toasts.Error(result.Error!); }
         items = await Heroes.GetArmoryAsync();
