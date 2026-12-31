@@ -161,7 +161,7 @@ public static class Lint
             "ZeroDivisionError" => T("Something was divided by zero. Which input makes that divisor zero, and what should happen then?"),
             "TabError" => T("Tabs and spaces are mixed in your indentation (TabError). Can you indent every line with spaces only?"),
             "IndentationError" => T("The indentation is off (IndentationError). Look at the line in the error: which block should it belong to?"),
-            "SyntaxError" when Says("was never closed") || Says("unmatched") || Says("does not match") => T("A bracket has lost its partner (SyntaxError). Count the `(`, `[` and `{{` around the line in the error."),
+            "SyntaxError" when Says("was never closed") || Says("unmatched") || Says("does not match") => T("A bracket has lost its partner (SyntaxError). Count the `(`, `[` and `{` around the line in the error."),
             "SyntaxError" when Says("unterminated") => T("A string never ends (SyntaxError). Does every opening quote have a matching one on the same line?"),
             "SyntaxError" when Says("expected ':'") => T("Python expected a colon (SyntaxError). Which lines open a block, and do they all end with one?"),
             "SyntaxError" when Says("'=='") || Says("cannot assign") => T("Python found `=` where it can't be (SyntaxError). Are you storing a value, or comparing two?"),

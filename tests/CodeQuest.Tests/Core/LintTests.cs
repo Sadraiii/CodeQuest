@@ -136,7 +136,10 @@ public class LintTests
     {
         var crash = Visible("3", "", RunStatus.RuntimeError, $"Traceback (most recent call last):\n  File \"main.py\", line 1\n{line}\n");
 
-        Assert.Contains(clue, Python(Result(RunStatus.RuntimeError, crash)), StringComparison.Ordinal);
+        var advice = Python(Result(RunStatus.RuntimeError, crash));
+        Assert.Contains(clue, advice, StringComparison.Ordinal);
+        // A text without values isn't run through string.Format, so doubled braces would show as two.
+        Assert.DoesNotContain("{{", advice, StringComparison.Ordinal);
     }
 
     [Theory]

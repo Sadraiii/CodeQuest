@@ -78,7 +78,7 @@ public static partial class Danish
         ["The number of names and the number of values don't match (ValueError). What does the line split into?"] = "Antallet af navne og værdier passer ikke (ValueError). Hvad bliver linjen delt op i?",
         ["Tabs and spaces are mixed in your indentation (TabError). Can you indent every line with spaces only?"] = "Tabulatorer og mellemrum er blandet i din indrykning (TabError). Kan du rykke alle linjer ind med kun mellemrum?",
         ["The indentation is off (IndentationError). Look at the line in the error: which block should it belong to?"] = "Indrykningen passer ikke (IndentationError). Se på linjen i fejlen: hvilken blok skal den høre til?",
-        ["A bracket has lost its partner (SyntaxError). Count the `(`, `[` and `{{` around the line in the error."] = "En parentes har mistet sin makker (SyntaxError). Tæl `(`, `[` og `{{` omkring linjen i fejlen.",
+        ["A bracket has lost its partner (SyntaxError). Count the `(`, `[` and `{` around the line in the error."] = "En parentes har mistet sin makker (SyntaxError). Tæl `(`, `[` og `{` omkring linjen i fejlen.",
         ["A string never ends (SyntaxError). Does every opening quote have a matching one on the same line?"] = "En streng slutter aldrig (SyntaxError). Har hvert åbnende anførselstegn et lukkende på samme linje?",
         ["Python expected a colon (SyntaxError). Which lines open a block, and do they all end with one?"] = "Python ventede et kolon (SyntaxError). Hvilke linjer åbner en blok, og slutter de alle med et?",
         ["Python found `=` where it can't be (SyntaxError). Are you storing a value, or comparing two?"] = "Python fandt `=`, hvor det ikke må stå (SyntaxError). Gemmer du en værdi, eller sammenligner du to?",
