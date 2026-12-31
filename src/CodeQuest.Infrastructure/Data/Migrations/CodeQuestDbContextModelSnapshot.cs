@@ -66,6 +66,41 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("Achievements");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.AnswerAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContentKey")
+                        .IsRequired()
+                        .HasMaxLength(192)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "AtUtc");
+
+                    b.HasIndex("LearnerId", "ContentKey");
+
+                    b.ToTable("Attempts");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Boss", b =>
                 {
                     b.Property<int>("Id")
@@ -777,6 +812,15 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Tracks");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.AnswerAttempt", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Boss", b =>

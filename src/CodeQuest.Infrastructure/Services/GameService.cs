@@ -79,6 +79,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var correct = choice == question.CorrectIndex;
         var misses = correct ? previousMisses : previousMisses + 1;
         var revealed = misses >= RewardRules.MissesBeforeReveal;
+        AttemptLog.Add(db, learner.Id, AttemptKind.Trial, AttemptLog.TrialKey($"{lesson.Track!.Slug}/{lesson.Slug}"), correct, time);
 
         if (!correct)
         {
@@ -86,6 +87,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             {
                 await SaveTrialMissesAsync(db, learner.Id, lessonId, misses, cancellationToken);
             }
+
+            await db.SaveChangesAsync(cancellationToken);
 
             return new AnswerResult(
                 false, misses, T(question.Hint),
@@ -120,6 +123,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             return new AnswerResult(true, misses, null, question.CorrectIndex, T(question.Explanation), LessonCleared: true, outcome);
         }
 
+        await db.SaveChangesAsync(cancellationToken);
         return new AnswerResult(true, misses, null, question.CorrectIndex, T(question.Explanation), LessonCleared: false, outcome);
     }
 
@@ -184,6 +188,10 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var question = await db.Questions.AsNoTracking().SingleOrDefaultAsync(q => q.Id == questionId, cancellationToken)
             ?? throw new KeyNotFoundException($"Question {questionId} does not exist.");
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var key = AttemptLog.TrialKey(await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken));
+        AttemptLog.Add(db, learner.Id, AttemptKind.Boss, key, choice == question.CorrectIndex, time);
+        await db.SaveChangesAsync(cancellationToken);
         return new AnswerCheck(choice == question.CorrectIndex, question.CorrectIndex, T(question.Explanation));
     }
 
