@@ -39,7 +39,7 @@ public sealed class OldDatabase : IAsyncDisposable
 
     /// <summary>
     /// Inserts a row into an old schema: columns that version doesn't have are skipped, and required ones
-    /// that aren't given get 0.
+    /// that aren't given get 0, or a new id where each row has its own.
     /// </summary>
     public static async Task InsertAsync(CodeQuestDbContext db, string table, Dictionary<string, object> values)
     {
@@ -49,7 +49,7 @@ public sealed class OldDatabase : IAsyncDisposable
         foreach (var column in columns.Select(c => c.Split(':')))
         {
             if (values.TryGetValue(column[0], out var value)) { row.Add((column[0], value)); }
-            else if (column[1] == "1" && column[2] == "0") { row.Add((column[0], 0)); }
+            else if (column[1] == "1" && column[2] == "0") { row.Add((column[0], column[0] == "GlobalId" ? Guid.NewGuid() : 0)); }
         }
 
         var names = string.Join(", ", row.Select(r => $"\"{r.Column}\""));

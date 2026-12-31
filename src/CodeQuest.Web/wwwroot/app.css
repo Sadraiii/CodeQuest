@@ -342,17 +342,36 @@ a.stop:focus-visible .bead, a.stop:focus-visible .den { stroke: #fffdf7; stroke-
 
 /* ---------- Learn ---------- */
 
-.learn-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 3rem; margin-bottom: 2.5rem; }
-.course-nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
-.course-nav .link { gap: 0.4rem; min-height: 32px; text-decoration-color: var(--accent); }
-.course, .region-map { scroll-margin-top: -1rem; } /* a link to a region puts it right under the bar */
-.course { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.25rem clamp(2rem, 4vw, 3.5rem); align-items: start; scroll-margin-top: calc(var(--topbar-height) + 1rem); }
-.course + .course { margin-top: 4.5rem; }
-.course-head { display: grid; gap: 0.35rem; min-width: 0; border-top: 2px solid var(--text); padding-top: 1rem; }
-.course-head h2 { font-size: 2.2rem; font-weight: 800; }
-@media (min-width: 1001px) and (min-height: 600px) { .course-head { position: sticky; top: calc(var(--topbar-height) + 1rem); } }
-.course-strip { order: 1; height: 120px; margin-top: 0.75rem; overflow: hidden; border-radius: var(--leaf); }
-.course-body { min-width: 0; border-top: 2px solid var(--text); }
+.learn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 3rem; margin-bottom: 1.75rem; }
+.lesson-search { position: relative; flex: 0 1 26rem; }
+.lesson-search > .icon { position: absolute; left: 0.9rem; top: 50%; translate: 0 -50%; color: var(--text-muted); pointer-events: none; }
+.lesson-search .input { padding-inline: 2.75rem 3rem; appearance: none; }
+.lesson-search .input::-webkit-search-cancel-button { display: none; }
+.lesson-search-clear { position: absolute; right: 2px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.lesson-search-clear:hover { color: var(--text); }
+
+/* Lessons from any region: what a search found, and the saved ones */
+.found-count { font-weight: 600; }
+.found .course-lessons { border-top: 2px solid var(--text); margin-top: 0.75rem; }
+.course-row.found-row { grid-template-columns: 32px minmax(0, 1fr); }
+.found-row .course-mark { color: var(--accent); }
+.found-row.locked .course-mark { color: var(--text-muted); }
+.found-about { font-size: 0.95rem; color: var(--text-muted); }
+.found-place { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+.saved-lessons { margin-bottom: 2.5rem; }
+.saved-lessons h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.4rem; }
+
+/* One region is open, the others are a row each */
+.course, .region-map { scroll-margin-top: calc(var(--topbar-height) + 0.5rem); }
+.courses { border-top: 2px solid var(--text); }
+.course { border-bottom: 1px solid var(--rule); }
+.course.open { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 clamp(2rem, 4vw, 3.5rem); align-items: start; padding-bottom: 2.5rem; }
+.course-fold { grid-column: 1 / -1; font: inherit; }
+.course-fold .postcard { width: 100%; grid-template-columns: 7.5rem minmax(0, 15rem) minmax(0, 1fr) 3.5rem 12px; text-align: left; font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.course-fold .postcard::after, .region-fold::after { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.course-fold [aria-expanded=true]::after, .region-fold[aria-expanded=true]::after { rotate: 225deg; }
+.course-about { padding-top: 1rem; }
+.course-body { min-width: 0; }
 .course-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem; min-height: 56px; font-weight: 600; border-bottom: 1px solid var(--rule); }
 summary.course-progress { grid-template-columns: auto minmax(0, 1fr) 12px; cursor: pointer; list-style: none; }
 summary.course-progress::-webkit-details-marker { display: none; }
@@ -380,20 +399,12 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 .course-facts { font-size: 0.95rem; font-weight: 600; }
 
 @media (max-width: 1000px) {
-    .course { grid-template-columns: minmax(0, 1fr); }
-    .course-strip { display: none; }
+    .course.open { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 820px) {
     /* One row of regions that swipes, so the next lesson stays on the first screen */
-    .learn-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; margin-bottom: 1rem; }
-    .course-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter) 3rem; mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
-    .course-nav .link { flex: none; min-height: 44px; }
-    .course + .course { margin-top: 3rem; }
-    .course-head { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
-    .course-head h2 { font-size: 1.8rem; }
-    .course-about { grid-column: 1 / -1; font-size: 0.95rem; }
-    .course { gap: 0.75rem; }
-    .course-body { border-top: 0; }
+    .learn-head { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 1.25rem; }
+    .course-about { padding-block: 0.25rem 0.5rem; font-size: 0.95rem; }
 }
 @media (max-width: 640px) {
     .course-about { display: none; }
@@ -420,6 +431,11 @@ a.course-row:hover strong { text-decoration: underline; text-decoration-thicknes
 .region-map-title { position: absolute; top: clamp(1.25rem, 3vw, 2.5rem); display: grid; justify-items: start; gap: 0.5rem; color: var(--sky-ink); font-weight: 600; font-size: 1.08rem; }
 .region-map-title h2 { font-size: clamp(1.9rem, min(10vw, 1.4rem + 3.8vw), 3.6rem); font-weight: 800; line-height: 1; }
 .region-map-title .btn { margin-top: 0.5rem; }
+.region-fold { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; }
+.region-fold::after { flex: none; width: 12px; height: 12px; border-width: 0 3px 3px 0; }
+/* The whole strip opens the region */
+.region-map.folded { --scene: clamp(170px, 16cqw, 230px); padding-bottom: 0; }
+.region-map.folded .region-fold::before { content: ""; position: absolute; z-index: 1; inset: -3rem -100cqw -100cqw; }
 
 /* MapLayout.cs places the stops, once for each width: w(ide), m(edium) and n(arrow) */
 .map-road { --thick: 30px; --out: 30px; --bead: 46px; display: grid; grid-auto-columns: minmax(0, 1fr); isolation: isolate; }
@@ -461,6 +477,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     /* The name on the sky, then the landscape */
     .region-map { display: flex; flex-direction: column; }
     .region-map { --scene: max(230px, 34.2vw); }
+    .region-map.folded { --scene: 84px; }
     .region-map.deep { padding-top: 0; }
     .region-map.deep .region-map-title { padding-bottom: 2rem; background: none; }
     .region-map-title { position: relative; top: 0; z-index: 1; order: -1; margin-inline: calc(-1 * var(--gutter)); padding: 1.5rem var(--gutter) 0; background: var(--sky); }
@@ -706,6 +723,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .lesson-bar .breadcrumb a, .lesson-bar .breadcrumb a:hover { color: inherit; }
 .lesson-bar h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0; }
 .lesson-bar :focus-visible { outline-color: var(--ink); }
+.save-lesson { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
 .steps { display: flex; flex-wrap: wrap; gap: 0.2rem; margin-left: auto; }
 .step-item button { display: flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.3rem 0.8rem; border: 0; border-radius: var(--leaf-say); background: none; color: inherit; font: inherit; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
 .step-item button:disabled { cursor: default; font-weight: 500; }
@@ -1394,6 +1412,8 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .postcard-art { grid-row: 1 / 3; }
     .postcard .beads { grid-area: 2 / 2 / 3 / 4; }
     .postcard .path-pct { grid-area: 1 / 3; }
+    .course-fold .postcard { grid-template-columns: 4.5rem minmax(0, 1fr) auto 12px; }
+    .course-fold .postcard::after { grid-area: 1 / 4; }
     /* The reward stacks and its button goes under it, so the words keep their width */
     .quest { column-gap: 0.7rem; }
     .quest-end { grid-template-columns: auto; }
@@ -1434,7 +1454,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 @media (pointer: coarse) {
     .link, .breadcrumb a, .stdin-box summary { min-height: 44px; }
     .stdin-box summary { padding-block: 0.6rem; }
-    .btn-sm, .language-option, .course-nav .link, .arena .breadcrumb a { min-height: 44px; }
+    .btn-sm, .language-option, .arena .breadcrumb a { min-height: 44px; }
     .language-option { min-width: 40px; }
     .language-option { display: grid; place-items: center; }
     .toast-close { width: 44px; height: 44px; }
@@ -1475,6 +1495,8 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
 
     /* Up to eight steps in one row: the current one's name gives way first, then they all share the width */
+    .save-lesson { flex: none; min-width: 44px; justify-content: center; }
+    .save-lesson span { display: none; }
     .steps { flex: 1 0 calc(100% + 1rem); flex-wrap: nowrap; gap: 0; min-width: 0; margin: 0 -0.5rem; }
     .step-item { flex: 0 1 48px; min-width: 0; }
     .step-item.current { flex: 0 1000 auto; min-width: min(44px, 12.5%); }
@@ -1523,6 +1545,9 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .lesson-bar:has(+ .player) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .bar-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .step-count { display: block; flex: none; font-family: var(--font-display); font-weight: 700; }
+
+    .lesson-bar:has(+ .player) .save-lesson { width: 44px; justify-content: center; margin-right: -0.6rem; }
+    .lesson-bar:has(+ .player) .save-lesson span { display: none; }
 
     /* Each step is a stretch of the bar, still a button as tall as a finger */
     .lesson-bar:has(+ .player) .steps { flex: 1; flex-wrap: nowrap; gap: 4px; margin: 0; }
