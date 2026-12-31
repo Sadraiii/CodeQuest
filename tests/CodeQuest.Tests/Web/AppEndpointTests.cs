@@ -1,6 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Bunit;
+using TestContext = Xunit.TestContext;
+using CodeQuest.Web.Components.Pages;
+using CodeQuest.Web.Game;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeQuest.Tests.Web;
 
@@ -93,6 +98,26 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
 
         Assert.Contains(expectedText, html, StringComparison.Ordinal);
         Assert.Contains("<nav class=\"tabs\"", html, StringComparison.Ordinal); // navigation is present
+    }
+
+    [Fact]
+    public async Task Armory_asks_before_it_takes_gold()
+    {
+        await using var context = new BunitContext();
+        using var scope = factory.Services.CreateScope();
+        context.Services.AddFallbackServiceProvider(scope.ServiceProvider);
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var player = scope.ServiceProvider.GetRequiredService<PlayerState>();
+        await player.RefreshAsync();
+        var gold = player.Hero!.Gold;
+        var page = context.Render<Armory>();
+        var buy = page.WaitForElement(".good-action button:not(:disabled)[aria-label^='Buy']");
+
+        await buy.ClickAsync(new());
+        Assert.Equal(gold, player.Hero!.Gold);
+
+        await page.Find(".good .btn-primary").ClickAsync(new());
+        Assert.True(player.Hero!.Gold < gold);
     }
 
     [Fact]

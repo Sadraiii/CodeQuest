@@ -2,11 +2,15 @@
 @inject ICodeRunner Runner
 @inject IChallengeService Challenges
 @inject PlayerState Player
+@inject IJSRuntime JS
 
 <PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
 <div class="lesson forge" data-region="@Region(language)">
-    <h1 tabindex="-1">@T("Forge")</h1>
+    <div class="forge-head">
+        <h1 tabindex="-1">@T("Forge")</h1>
+        <a class="link phone-only" href="/playground#challenges-title">@T("Forge challenges") <Icon Name="arrow-right" Size="18" /></a>
+    </div>
 
     <section class="bench playground-bench" aria-label="@T("Scratchpad")">
         <header class="bench-bar">
@@ -42,7 +46,7 @@
             </div>
         </div>
 
-        <div class="playground-side">
+        <div class="playground-side" @ref="output">
             <details class="stdin-box">
                 <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
                 <textarea class="input stdin-input" rows="3" @bind="stdin" aria-label="@T("Input")" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
@@ -53,7 +57,7 @@
 
     <section class="forge-challenges" aria-labelledby="challenges-title">
         <header class="section-head">
-            <h2 id="challenges-title">@T("Forge challenges")</h2>
+            <h2 id="challenges-title" tabindex="-1">@T("Forge challenges")</h2>
             @if (challenges is not null)
             {
                 <span class="muted">@T("{0} of {1} done", challenges.Count(c => c.IsCompleted), challenges.Count)</span>
@@ -107,6 +111,8 @@
     private RunOutcome? outcome;
     private string stdin = "";
     private bool busy;
+    private bool showOutput;
+    private ElementReference output;
 
     protected override async Task OnInitializedAsync()
     {
@@ -167,6 +173,16 @@
         finally
         {
             busy = false;
+            showOutput = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (showOutput)
+        {
+            showOutput = false;
+            await JS.InvokeVoidAsync("player.reveal", output);
         }
     }
 
