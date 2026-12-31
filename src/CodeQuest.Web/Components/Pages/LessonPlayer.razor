@@ -3,6 +3,8 @@
 @inject IGameService Game
 @inject PlayerState Player
 @inject ICodeRunner Runner
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>@(view?.Trial.Lesson.Title ?? T("Lesson")) · CodeQuest</PageTitle>
 
@@ -22,7 +24,7 @@ else if (view is not null)
     var lesson = trial.Lesson;
     <header class="lesson-bar full-bleed">
         <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
-            <a href="/learn#@lesson.TrackSlug"><Icon Name="arrow-left" Size="14" /> @trial.Region</a>
+            <a href="/learn#@lesson.TrackSlug" aria-label="@T("Leave the lesson: {0}", trial.Region)"><Icon Name="arrow-left" Size="14" Class="icon-arrow-left" /><Icon Name="close" Size="24" Class="icon-close" /> <span>@trial.Region</span></a>
         </nav>
         <h1 tabindex="-1">@lesson.Title</h1>
         @if (!trial.IsLocked)
@@ -43,10 +45,12 @@ else if (view is not null)
                     </li>
                 }
             </ol>
+            <span class="step-count" aria-hidden="true">@(current + 1)/@(view.TrialStep + 1)</span>
         }
     </header>
 
-    <div class="lesson" data-region="@lesson.TrackSlug">
+    @* On a phone a player fills the screen: see "Phones: the player" in app.css *@
+    <div class="lesson @(trial.IsLocked ? null : "player")" data-region="@lesson.TrackSlug">
     @if (trial.IsLocked)
     {
         <section class="lesson-sealed">
@@ -61,7 +65,8 @@ else if (view is not null)
     {
         @if (view.CodeTask is { } task && current == view.CodeStep)
         {
-            <CodeTask View="task" PassedLabel="@T("Passed")" ClearedText="@T("Code task cleared!")" OnCleared="CodeCleared">
+            <CodeTask View="task" PassedLabel="@T("Passed")" ClearedText="@T("Code task cleared!")" OnCleared="CodeCleared"
+                      ContinueLabel="@(CodeDone ? T("Start the trial") : codeRunnable ? null : T("Skip to the trial"))" OnContinue="NextAsync">
                 <Header>
                     <h2 class="lesson-step-title" tabindex="-1" @ref="stepHeading">@task.Summary.Title</h2>
                 </Header>
@@ -106,9 +111,19 @@ else if (view is not null)
                     <div class="lesson-nav">
                         <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>
                         <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
-                            <span>@(current + 1 == view.TrialStep ? T("Start the trial") : view.CodeTask is not null && current + 1 == view.CodeStep ? T("Write the code") : T("Continue"))</span> <Icon Name="arrow-right" Size="16" />
+                            <span>@NextLabel</span> <Icon Name="arrow-right" Size="16" />
                         </button>
                     </div>
+                </div>
+                <div class="dock">
+                    @if (step.Check is not null && !CheckDone(current))
+                    {
+                        <button class="btn btn-ghost" @onclick="() => ShowCheckAsync()">@T("Answer the question to continue")</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary" @onclick="NextAsync">@NextLabel <Icon Name="arrow-right" Size="16" /></button>
+                    }
                 </div>
             </section>
         }
@@ -193,17 +208,62 @@ else if (view is not null)
                         </div>
                     }
                 </div>
+                @if (solved && result is not null)
+                {
+                    <div class="dock">
+                        <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug">@T("Map")</a>
+                        @if (trial.NextLesson is { } following)
+                        {
+                            <a class="btn btn-primary" href="/learn/@following.TrackSlug/@following.Slug">@T("Next lesson") <Icon Name="arrow-right" Size="16" /></a>
+                        }
+                    </div>
+                }
             </section>
         }
     }
     </div>
+
+    @if (result is { LessonCleared: true } && current == view.TrialStep)
+    {
+        <dialog class="cleared" @ref="card" aria-labelledby="cleared-title">
+            <button class="cleared-close" onclick="this.closest('dialog').close()" aria-label="@T("Close")"><Icon Name="close" Size="22" /></button>
+            <Sprite Name="lint-cheer" Height="150" />
+            <h2 id="cleared-title" tabindex="-1" autofocus>@T("{0} cleared!", lesson.Title)</h2>
+            <p class="cleared-got">
+                <span>+@Reward.Xp XP</span>
+                <span>@T("+{0} gold", Reward.Gold)</span>
+            </p>
+            @* The card covers the messages that say this elsewhere *@
+            @foreach (var gained in result.Outcome.Events)
+            {
+                @if (gained is LeveledUp up) { <p class="cleared-extra"><Icon Name="star" Size="18" /> @T("Level {0}!", up.Level) @up.Title</p> }
+                @if (gained is AchievementUnlocked won) { <p class="cleared-extra"><Icon Name="trophy" Size="18" /> @won.Name</p> }
+            }
+            <p>@result.Explanation</p>
+            <p class="small muted">@T("Added to your review deck. It comes back tomorrow.")</p>
+            @if (trial.NextLesson is { } next)
+            {
+                <a class="btn btn-primary" href="/learn/@next.TrackSlug/@next.Slug">@T("Next: {0}", next.Title) <Icon Name="arrow-right" Size="16" /></a>
+            }
+            <a class="btn btn-ghost" href="/skill-trees#@lesson.TrackSlug">@T("Open the map")</a>
+        </dialog>
+    }
 }
 
 @code {
     [Parameter] public string TrackSlug { get; set; } = "";
     [Parameter] public string LessonSlug { get; set; } = "";
 
+    /// <summary>The step to show, counted from 1. Each step has its own address, so going back goes one step back.</summary>
+    [Parameter, SupplyParameterFromQuery(Name = "step")] public string? Step { get; set; }
+
+    private int? StepIndex => int.TryParse(Step, out var number) ? number - 1 : null;
+
     private LessonPlayerView? view;
+    private (string Track, string Lesson)? shown;
+    private int startStep;
+    private ElementReference card;
+    private bool celebrate;
     private ElementReference stepHeading;
     private bool moved;
     private int current;
@@ -226,7 +286,14 @@ else if (view is not null)
 
     protected override async Task OnParametersSetAsync()
     {
+        if (shown == (TrackSlug, LessonSlug))
+        {
+            Show(StepIndex ?? startStep);
+            return;
+        }
+
         // The same instance is reused when moving to the next lesson, so reset everything.
+        shown = (TrackSlug, LessonSlug);
         result = null;
         wrong.Clear();
         solvedChecks.Clear();
@@ -234,7 +301,8 @@ else if (view is not null)
 
         view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
         misses = view?.Trial.Misses ?? 0;
-        current = reached = view?.ResumeStep ?? 0;
+        current = reached = startStep = view?.ResumeStep ?? 0;
+        if (StepIndex is { } step) { Show(step); }
         if (view?.CodeTask is { } task)
         {
             codeRunnable = (await Runner.GetRuntimesAsync()).Any(r => r.Language == task.Summary.Language && r.Available);
@@ -249,8 +317,30 @@ else if (view is not null)
     {
         if (view is null || step < 0 || step > view.TrialStep) { return; }
         if (step > reached && !view.Trial.IsCompleted) { return; }
+        Navigation.NavigateTo($"/learn/{TrackSlug}/{LessonSlug}?step={step + 1}");
+    }
+
+    private void Show(int step)
+    {
+        if (view is null) { return; }
+        step = Math.Clamp(step, 0, view.Trial.IsCompleted ? view.TrialStep : reached);
+        if (step == current) { return; }
         current = step;
         moved = true;
+    }
+
+    private string NextLabel => current + 1 == view!.TrialStep ? T("Start the trial")
+        : view.CodeTask is not null && current + 1 == view.CodeStep ? T("Write the code") : T("Continue");
+
+    private Task ShowCheckAsync() => JS.InvokeVoidAsync("player.showCheck").AsTask();
+
+    private (int Xp, int Gold) Reward
+    {
+        get
+        {
+            var gained = result!.Outcome.Events.OfType<RewardGained>().ToList();
+            return (gained.Sum(g => g.Xp), gained.Sum(g => g.Gold));
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -260,6 +350,12 @@ else if (view is not null)
         {
             moved = false;
             await stepHeading.FocusAsync();
+        }
+
+        if (celebrate)
+        {
+            celebrate = false;
+            await JS.InvokeVoidAsync("player.openCard", card);
         }
     }
 
@@ -278,16 +374,17 @@ else if (view is not null)
         if (current < view.Steps.Count && view.Steps[current].Check is not null && !CheckDone(current)) { return; }
         if (view.CodeTask is not null && current == view.CodeStep && !CodeDone && codeRunnable) { return; }
 
-        current++;
-        moved = true;
-        if (current > reached)
+        var next = current + 1;
+        if (next > reached)
         {
-            reached = current;
+            reached = next;
             if (!view.Trial.IsCompleted)
             {
                 await Learning.SaveStepAsync(view.Trial.Lesson.Id, reached);
             }
         }
+
+        GoTo(next);
     }
 
     private async Task AnswerAsync(int choice)
@@ -303,6 +400,7 @@ else if (view is not null)
         {
             solved = true;
             await Player.ApplyAsync(result.Outcome);
+            celebrate = result.LessonCleared;
             if (result.LessonCleared) { view = view with { Trial = view.Trial with { IsCompleted = true } }; }
         }
         else

@@ -3,9 +3,16 @@
 @inject IChallengeService Challenges
 @inject ICodeRunner Runner
 @inject PlayerState Player
+@inject IJSRuntime JS
 
 @{ var summary = view.Summary; }
-<div class="challenge-layout full-bleed" style="--accent: @summary.AccentColor">
+<div class="challenge-layout full-bleed" data-part="@part.ToString().ToLowerInvariant()" style="--accent: @summary.AccentColor">
+    @* On a phone the parts take turns; elsewhere they are all there and this switch isn't *@
+    <div class="part-switch" role="group" aria-label="@T("Show")">
+        <button type="button" aria-pressed="@(part == Part.Task ? "true" : "false")" @onclick="() => Turn(Part.Task)">@T("Task")</button>
+        <button type="button" aria-pressed="@(part == Part.Code ? "true" : "false")" @onclick="() => Turn(Part.Code)">@T("Code")</button>
+        <button type="button" aria-pressed="@(part == Part.Lint ? "true" : "false")" @onclick="() => Turn(Part.Lint)">Lint</button>
+    </div>
     <div class="challenge-brief">
         @Header
         <div class="task-facts">
@@ -95,6 +102,7 @@
     </aside>
 
     <section class="challenge-work" aria-labelledby="work-title">
+        <div class="task-goal" aria-hidden="true">@((MarkupString)view.DescriptionHtml)</div>
         <div class="bench">
             <header class="bench-bar">
                 <h2 id="work-title">main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
@@ -108,13 +116,13 @@
             {
                 @* Only hidden while typing, so the pieces are still in place afterwards *@
                 <div class="pieces-slot" hidden="@(!tapping)" @key="Slug">
-                    <PieceBoard @ref="board" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
+                    <PieceBoard @ref="board" DraftKey="@Slug" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
                 </div>
             }
             @if (!tapping)
             {
                 <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
-                            Height="EditorHeight" OnRunRequested="SubmitAsync" />
+                            Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
             }
             <p class="gaps-left" role="status">@(gapsLeft == 0 ? null : T(gapsLeft == 1 ? "There is still {0} empty gap." : "There are still {0} empty gaps.", gapsLeft))</p>
             <div class="bench-actions">
@@ -137,7 +145,7 @@
 
         @if (result is not null)
         {
-            <div class="feedback @(result.Passed ? "feedback-success" : "feedback-hint")" role="status">
+            <div class="feedback @(result.Passed ? "feedback-success" : "feedback-hint")" role="status" tabindex="-1" @ref="verdict">
                 <Icon Name="@(result.Passed ? "check-circle" : "lightbulb")" Size="18" />
                 <div>
                     @if (result.Passed)
@@ -199,6 +207,30 @@
 
         @Footer
     </section>
+
+    <div class="dock">
+        @switch (part)
+        {
+            case Part.Task:
+                <button class="btn btn-primary" @onclick="() => Turn(Part.Code)">@T("Write the code") <Icon Name="arrow-right" Size="16" /></button>
+                break;
+            case Part.Lint:
+                <button class="btn btn-primary" @onclick="() => Turn(Part.Code)"><Icon Name="arrow-left" Size="16" /> @T("Back to the code")</button>
+                break;
+            default:
+                @if (ContinueLabel is null)
+                {
+                    <button class="btn btn-ghost" @onclick="() => Turn(Part.Lint)">@T("Ask Lint")</button>
+                }
+                <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy">@T("Run")</button>
+                <button class="btn @(ContinueLabel is null ? "btn-primary" : "btn-ghost")" @onclick="SubmitAsync" disabled="@busy">@T("Submit")</button>
+                @if (ContinueLabel is not null)
+                {
+                    <button class="btn btn-primary" @onclick="OnContinue">@ContinueLabel</button>
+                }
+                break;
+        }
+    </div>
 </div>
 
 @code {
@@ -210,6 +242,10 @@
 
     /// <summary>Extra content under the results, such as the lesson's "on to the trial" button.</summary>
     [Parameter] public RenderFragment? Footer { get; set; }
+
+    /// <summary>What the phone's main button says once the learner may go on; null while they may not.</summary>
+    [Parameter] public string? ContinueLabel { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnContinue { get; set; }
 
     [Parameter] public string? PassedLabel { get; set; }
     [Parameter] public string? ClearedText { get; set; }
@@ -235,8 +271,21 @@
     private RunOutcome? tryOutcome;
     private bool busy;
 
+    private enum Part { Task, Code, Lint }
+
+    /// <summary>The part a phone shows.</summary>
+    private Part part;
+    private bool turned;
+
+    private void Turn(Part to)
+    {
+        turned = part != to;
+        part = to;
+    }
+
     private ElementReference helper;
     private ElementReference output;
+    private ElementReference verdict;
     private bool came;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -245,7 +294,13 @@
         if (came && !busy)
         {
             came = false;
-            await output.FocusAsync();
+            await (result is null ? output : verdict).FocusAsync();
+        }
+
+        if (turned)
+        {
+            turned = false;
+            await JS.InvokeVoidAsync("player.toTop");
         }
     }
 
@@ -260,6 +315,7 @@
         talk.Clear();
         talk.AddRange(view.RevealedHints.Select(h => new HelpLine(h, Hint: true)));
         answeredFor = null;
+        part = Part.Task;
         tapping = view.Pieces is not null;
         gapsLeft = 0;
         solution = view.Solution;
