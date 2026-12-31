@@ -335,6 +335,7 @@ public static partial class Danish
         ["Next: {0}"] = "Næste: {0}",
         ["Back to the notes"] = "Tilbage til noterne",
         ["Show"] = "Vis",
+        ["Close"] = "Luk",
         ["Task"] = "Opgave",
         ["Code"] = "Kode",
         ["Leave the lesson: {0}"] = "Forlad lektionen: {0}",

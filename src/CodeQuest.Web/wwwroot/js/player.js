@@ -1,6 +1,6 @@
 // What a lesson or code task needs from the browser when it fills a phone's screen.
 window.player = {
-    phone: () => matchMedia("(max-width: 820px)").matches,
+    phone: () => matchMedia("(max-width: 820px), (max-height: 500px) and (pointer: coarse)").matches,
 
     // To the start of the part of a code task that was just opened. Its button is gone, so the focus moves along.
     toTop() {
@@ -16,5 +16,10 @@ window.player = {
     },
 
     // Elsewhere the page itself says that the lesson is cleared.
-    openCard(card) { if (this.phone() && card?.showModal) { card.showModal(); } },
+    openCard(card) {
+        if (!this.phone() || !card?.showModal) { return; }
+        card.addEventListener("close", () => document.querySelector(".lesson-step-title")?.focus());
+        card.addEventListener("click", (e) => { if (e.target === card && e.offsetY < 0) { card.close(); } });
+        card.showModal();
+    },
 };

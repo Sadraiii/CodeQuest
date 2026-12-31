@@ -701,6 +701,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 /* A lesson: a bar with its steps, then the notes on paper and the question beside them */
 .lesson-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 1.5rem; padding-block: 0.6rem; color: var(--ink); background: var(--yellow); }
+.lesson-bar.phone-only { display: none; }
 .lesson-bar .breadcrumb { margin: 0; }
 .lesson-bar .breadcrumb a, .lesson-bar .breadcrumb a:hover { color: inherit; }
 .lesson-bar h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0; }
@@ -786,6 +787,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 .feedback { display: flex; align-items: center; gap: 0.9rem; padding: 0.95rem 1.2rem; border-radius: var(--leaf); }
 .feedback, .battle-verdict { scroll-margin-bottom: 1rem; }
+.feedback:focus { outline: none; }
+.options.short .option code { overflow-wrap: break-word; }
 .feedback > .icon { flex: none; align-self: start; margin-top: 4px; }
 .feedback > .sprite { width: auto; }
 .feedback > div { min-width: 0; }
@@ -1455,7 +1458,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 
 /* A lesson or a code task has the whole screen: a slim bar with the steps at the top, and the main button in a dock
    at the bottom. The dock is sticky, not fixed, because the shell is a size container. */
-@media (max-width: 820px) {
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
     :root:has(.player) { --bar: calc(77px + env(safe-area-inset-bottom)); scroll-padding-top: calc(56px + env(safe-area-inset-top) + 1rem); }
     body:has(.player) .topbar, body:has(.player) .bottom-bar { display: none; }
     body:has(.player) .shell { padding-bottom: 0; }
@@ -1472,8 +1475,8 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .lesson-bar:has(+ .player) .steps { flex: 1; gap: 4px; margin: 0; }
     .lesson-bar:has(+ .player) .step-item, .lesson-bar:has(+ .player) .step-item.current { flex: 1 1 0; min-width: 0; }
     .lesson-bar:has(+ .player) .step-item button { position: relative; min-width: 0; min-height: 44px; padding: 0; background: none; }
-    .lesson-bar:has(+ .player) .step-item button::before { content: ""; width: 100%; height: 10px; border-radius: 2px 6px 6px 6px; background: color-mix(in srgb, var(--ink) 24%, transparent); }
-    .lesson-bar:has(+ .player) .step-item.done button::before { background: color-mix(in srgb, var(--ink) 62%, transparent); }
+    .lesson-bar:has(+ .player) .step-item button::before { content: ""; width: 100%; height: 10px; border-radius: 2px 6px 6px 6px; box-shadow: inset 0 0 0 2px var(--ink); }
+    .lesson-bar:has(+ .player) .step-item.done button::before { background: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: none; }
     .lesson-bar:has(+ .player) .step-item.current button::before { height: 16px; background: var(--ink); }
     .lesson-bar:has(+ .player) .step-item .step-dot { display: none; }
     .lesson-bar:has(+ .player) .step-item .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1487,7 +1490,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     body:has(.editor-textarea:focus) .dock { display: none; }
 
     /* A code task shows one part at a time */
-    .part-switch { display: grid; grid-template-columns: 1fr 1fr; margin: 0.9rem var(--gutter); padding: 4px; background: var(--field); border-radius: var(--leaf); }
+    .part-switch { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0.9rem var(--gutter); padding: 4px; background: var(--field); border-radius: var(--leaf); }
     .part-switch button { min-height: 44px; border: 0; border-radius: var(--leaf-sm); background: none; color: var(--text); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
     .part-switch [aria-pressed=true] { color: var(--bg); background: var(--text); }
     .challenge-layout:not([data-part=task]) .challenge-brief,
@@ -1501,18 +1504,23 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .task-goal > :not(:first-child) { display: none; }
     .task-goal > :first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; }
 }
-@media (max-width: 820px) and (max-height: 500px) {
+@media (max-width: 820px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
     :root:has(.player) { --bar: calc(61px + env(safe-area-inset-bottom)); }
     .dock { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
     .dock .btn { min-height: 48px; }
     .pieces-tray { position: static; max-height: none; }
+    .player .task-goal { display: none; }
+    .part-switch { margin-block: 0.4rem; }
+    .cleared .sprite { display: none; }
 }
 
 /* The card at the end of a lesson comes up from the bottom of a phone; player.js only opens it there */
 .cleared { width: 100%; max-width: 34rem; max-height: 92vh; margin: auto auto 0; padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border: 0; border-radius: 4px 28px 0 0; color: var(--text); background: var(--bg); text-align: center; }
 .cleared[open] { display: grid; justify-items: center; gap: 0.75rem; }
 .cleared::backdrop { background: rgb(27 20 48 / 0.6); }
-.cleared h2 { font-size: 1.8rem; }
+.cleared h2 { font-size: 1.8rem; outline: none; }
+.cleared-extra { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+.cleared-close { position: absolute; top: 0.6rem; right: 0.75rem; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
 .cleared-got { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
 .cleared .btn { width: 100%; min-height: 52px; }
 .code-keys .code-key-run { position: sticky; right: 0; margin-left: auto; padding-inline: 1rem; color: var(--ink); background: var(--yellow); font-family: var(--font-display); }

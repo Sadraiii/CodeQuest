@@ -223,15 +223,22 @@ else if (view is not null)
     }
     </div>
 
-    @if (result is { LessonCleared: true })
+    @if (result is { LessonCleared: true } && current == view.TrialStep)
     {
         <dialog class="cleared" @ref="card" aria-labelledby="cleared-title">
+            <button class="cleared-close" onclick="this.closest('dialog').close()" aria-label="@T("Close")"><Icon Name="close" Size="22" /></button>
             <Sprite Name="lint-cheer" Height="150" />
-            <h2 id="cleared-title">@T("{0} cleared!", lesson.Title)</h2>
+            <h2 id="cleared-title" tabindex="-1" autofocus>@T("{0} cleared!", lesson.Title)</h2>
             <p class="cleared-got">
                 <span>+@Reward.Xp XP</span>
                 <span>@T("+{0} gold", Reward.Gold)</span>
             </p>
+            @* The card covers the messages that say this elsewhere *@
+            @foreach (var gained in result.Outcome.Events)
+            {
+                @if (gained is LeveledUp up) { <p class="cleared-extra"><Icon Name="star" Size="18" /> @T("Level {0}!", up.Level) @up.Title</p> }
+                @if (gained is AchievementUnlocked won) { <p class="cleared-extra"><Icon Name="trophy" Size="18" /> @won.Name</p> }
+            }
             <p>@result.Explanation</p>
             <p class="small muted">@T("Added to your review deck. It comes back tomorrow.")</p>
             @if (trial.NextLesson is { } next)
@@ -248,7 +255,9 @@ else if (view is not null)
     [Parameter] public string LessonSlug { get; set; } = "";
 
     /// <summary>The step to show, counted from 1. Each step has its own address, so going back goes one step back.</summary>
-    [Parameter, SupplyParameterFromQuery(Name = "step")] public int? StepNumber { get; set; }
+    [Parameter, SupplyParameterFromQuery(Name = "step")] public string? Step { get; set; }
+
+    private int? StepIndex => int.TryParse(Step, out var number) ? number - 1 : null;
 
     private LessonPlayerView? view;
     private (string Track, string Lesson)? shown;
@@ -279,7 +288,7 @@ else if (view is not null)
     {
         if (shown == (TrackSlug, LessonSlug))
         {
-            Show(StepNumber - 1 ?? startStep);
+            Show(StepIndex ?? startStep);
             return;
         }
 
@@ -293,7 +302,7 @@ else if (view is not null)
         view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
         misses = view?.Trial.Misses ?? 0;
         current = reached = startStep = view?.ResumeStep ?? 0;
-        if (StepNumber is { } number) { Show(number - 1); }
+        if (StepIndex is { } step) { Show(step); }
         if (view?.CodeTask is { } task)
         {
             codeRunnable = (await Runner.GetRuntimesAsync()).Any(r => r.Language == task.Summary.Language && r.Available);

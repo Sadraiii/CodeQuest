@@ -48,6 +48,9 @@
     /// <summary>Raised when a piece is placed or taken back.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
 
+    /// <summary>The placed pieces are kept in this browser under this key, as the editor keeps its text.</summary>
+    [Parameter] public string? DraftKey { get; set; }
+
     /// <summary>Raised on Ctrl+Enter, as in the editor.</summary>
     [Parameter] public EventCallback OnRunRequested { get; set; }
 
@@ -58,31 +61,50 @@
 
     private ElementReference root;
     private bool moved;
+    private bool unsaved;
     private string? said;
 
     /// <summary>In a long program the next gap may be off the screen.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender && DraftKey is not null)
+        {
+            var draft = await CallAsync<int?[]>("load", DraftKey);
+            if (draft?.Length == placed.Length && EmptyGaps == placed.Length
+                && draft.All(p => p is null || (p >= 0 && p < Pieces.Bank.Count)) && draft.OfType<int>().Distinct().Count() == draft.OfType<int>().Count())
+            {
+                placed = draft;
+                StateHasChanged();
+            }
+        }
+
+        if (unsaved)
+        {
+            unsaved = false;
+            await CallAsync<object>("save", DraftKey, placed);
+        }
+
         if (!moved) { return; }
         moved = false;
-        await CallAsync("showMarkedGap");
+        await CallAsync<object>("showMarkedGap", root);
     }
 
-    public Task RevealAsync(int line) => CallAsync("showLine", line);
+    public Task RevealAsync(int line) => CallAsync<object>("showLine", root, line);
 
     private Task KeyAsync(KeyboardEventArgs e) =>
         e.Key == "Enter" && (e.CtrlKey || e.MetaKey) ? OnRunRequested.InvokeAsync() : Task.CompletedTask;
 
-    private async Task CallAsync(string function, params object[] args)
+    private async Task<TResult?> CallAsync<TResult>(string function, params object?[] args)
     {
         try
         {
             await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pieces.js");
-            await module.InvokeVoidAsync(function, [root, .. args]);
+            return await module.InvokeAsync<TResult>(function, args);
         }
         catch (JSDisconnectedException)
         {
             // The page was closed.
+            return default;
         }
     }
 
@@ -100,6 +122,7 @@
         Array.Clear(placed);
         chosen = null;
         said = null;
+        unsaved = DraftKey is not null;
         StateHasChanged();
     }
 
@@ -133,6 +156,7 @@
     private Task ChangedAsync()
     {
         marked = [];
+        unsaved = DraftKey is not null;
         return OnChanged.InvokeAsync();
     }
 }

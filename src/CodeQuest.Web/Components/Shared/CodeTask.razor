@@ -11,6 +11,7 @@
     <div class="part-switch" role="group" aria-label="@T("Show")">
         <button type="button" aria-pressed="@(part == Part.Task ? "true" : "false")" @onclick="() => Turn(Part.Task)">@T("Task")</button>
         <button type="button" aria-pressed="@(part == Part.Code ? "true" : "false")" @onclick="() => Turn(Part.Code)">@T("Code")</button>
+        <button type="button" aria-pressed="@(part == Part.Lint ? "true" : "false")" @onclick="() => Turn(Part.Lint)">Lint</button>
     </div>
     <div class="challenge-brief">
         @Header
@@ -115,7 +116,7 @@
             {
                 @* Only hidden while typing, so the pieces are still in place afterwards *@
                 <div class="pieces-slot" hidden="@(!tapping)" @key="Slug">
-                    <PieceBoard @ref="board" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
+                    <PieceBoard @ref="board" DraftKey="@Slug" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
                 </div>
             }
             @if (!tapping)
@@ -144,7 +145,7 @@
 
         @if (result is not null)
         {
-            <div class="feedback @(result.Passed ? "feedback-success" : "feedback-hint")" role="status">
+            <div class="feedback @(result.Passed ? "feedback-success" : "feedback-hint")" role="status" tabindex="-1" @ref="verdict">
                 <Icon Name="@(result.Passed ? "check-circle" : "lightbulb")" Size="18" />
                 <div>
                     @if (result.Passed)
@@ -220,8 +221,8 @@
                 @if (ContinueLabel is null)
                 {
                     <button class="btn btn-ghost" @onclick="() => Turn(Part.Lint)">@T("Ask Lint")</button>
-                    <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy">@T("Run")</button>
                 }
+                <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy">@T("Run")</button>
                 <button class="btn @(ContinueLabel is null ? "btn-primary" : "btn-ghost")" @onclick="SubmitAsync" disabled="@busy">@T("Submit")</button>
                 @if (ContinueLabel is not null)
                 {
@@ -284,6 +285,7 @@
 
     private ElementReference helper;
     private ElementReference output;
+    private ElementReference verdict;
     private bool came;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -292,7 +294,7 @@
         if (came && !busy)
         {
             came = false;
-            await output.FocusAsync();
+            await (result is null ? output : verdict).FocusAsync();
         }
 
         if (turned)
