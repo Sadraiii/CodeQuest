@@ -1,6 +1,4 @@
 using CodeQuest.Core.Game;
-using CodeQuest.Core.Learning;
-using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -64,40 +62,27 @@ public sealed class RecordsService(IDbContextFactory<CodeQuestDbContext> dbFacto
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
-        var tracks = await db.Tracks.AsNoTracking().Include(t => t.Lessons).OrderBy(t => t.SortOrder).ToListAsync(cancellationToken);
-        var completions = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learner.Id)
-            .Select(c => new { c.LessonId, c.CompletedAtUtc, c.XpEarned })
-            .ToListAsync(cancellationToken);
-        var bosses = await db.Bosses.AsNoTracking().ToListAsync(cancellationToken);
-        var victories = await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learner.Id)
-            .Select(v => new { v.BossId, v.DefeatedAtUtc })
-            .ToListAsync(cancellationToken);
-        var tasks = await db.ChallengeProgress.AsNoTracking()
-            .Where(p => p.LearnerId == learner.Id && p.CompletedAtUtc != null)
-            .Select(p => p.ChallengeSlug)
-            .ToListAsync(cancellationToken);
+        var issued = await db.Certificates.AsNoTracking().Where(c => c.LearnerId == learner.Id)
+            .ToDictionaryAsync(c => c.TrackSlug, cancellationToken);
+        var standings = await CertificateIssuer.GetStandingsAsync(db, learner.Id, cancellationToken);
+        var bossNames = await db.Bosses.AsNoTracking().ToDictionaryAsync(b => b.Slug, b => b.Name, cancellationToken);
 
-        return [.. tracks.Select(track =>
+        return [.. standings.Select(now =>
         {
-            // A certificate covers the region itself. Its deeper map is extra, so certificates already earned stay earned.
-            var region = MapAreas.Split(track.Slug, [.. track.Lessons.OrderBy(l => l.Order)], l => l.Slug).Region;
-            var ids = region.Select(l => l.Id).ToHashSet();
-            var mine = completions.Where(c => ids.Contains(c.LessonId)).ToList();
-            var boss = bosses.FirstOrDefault(b => b.TrackId == track.Id);
-            var won = boss is null ? null : victories.Where(v => v.BossId == boss.Id).OrderBy(v => v.DefeatedAtUtc).FirstOrDefault();
-            var allCleared = region.Count > 0 && mine.Count >= region.Count;
-
-            DateOnly? earnedOn = allCleared && won is not null
-                ? LocalDate(new[] { mine.Max(c => c.CompletedAtUtc), won.DefeatedAtUtc }.Max())
-                : null;
+            var track = now.Track;
+            // An issued certificate is shown as it was stored, whatever the region looks like today.
+            if (issued.TryGetValue(track.Slug, out var c))
+            {
+                return new CertificateView(
+                    track.Slug, T(track.Name), T(track.Region), track.AccentColor, c.LearnerName,
+                    c.LessonSlugs.Count, c.LessonSlugs.Count, c.CodeTasksPassed,
+                    true, bossNames.TryGetValue(c.BossSlug, out var name) ? T(name) : null, c.XpEarned, c.EarnedOn, c.CertificateId);
+            }
 
             return new CertificateView(
                 track.Slug, T(track.Name), T(track.Region), track.AccentColor, learner.DisplayName,
-                mine.Count, region.Count, region.Count(l => tasks.Contains(LessonExerciseCatalog.SlugFor(track.Slug, l.Slug))),
-                won is not null, boss is null ? null : T(boss.Name), mine.Sum(c => c.XpEarned), earnedOn);
+                now.LessonsCleared, now.LessonSlugs.Count, now.CodeTasksPassed,
+                now.BossDefeated, now.Boss is null ? null : T(now.Boss.Name), now.XpEarned, EarnedOn: null, CertificateId: null);
         })];
     }
-
-    private DateOnly LocalDate(DateTime utc) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), time.LocalTimeZone));
 }

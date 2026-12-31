@@ -34,6 +34,8 @@ else if (certificate is { } c)
             </dl>
             <p class="cert-date">@T("Earned on {0}", LongDate(c.EarnedOn!.Value))</p>
             <p class="cert-note">@T("Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons.")</p>
+            <p class="cert-note">@T("This is a CodeQuest completion certificate. It is not an accredited qualification.")</p>
+            <p class="cert-id">@T("Certificate ID: {0}", c.CertificateId!)</p>
         </div>
         <div class="certificate-art">
             <Landscape Region="@c.TrackSlug" />
