@@ -178,4 +178,42 @@ public sealed class CodeRunnerTests : IDisposable
 
         Assert.Contains("File \"main.py\", line 1", run.Stderr, StringComparison.Ordinal);
     }
+
+    /// <summary>A Python line that starts another Python, which shares the program's output pipes.</summary>
+    private static string StartChild(string childCode, string options = "") =>
+        $"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {PythonString(childCode)}]{options})\n";
+
+    private static string PythonString(string text) => System.Text.Json.JsonSerializer.Serialize(text);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(", start_new_session=True")] // leaves the process group on Linux
+    public async Task A_child_left_running_does_not_hold_up_the_run(string options)
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, StartChild("import time; time.sleep(20)", options) + "print('done')")
+            .WaitAsync(TimeSpan.FromSeconds(15), Ct);
+
+        Assert.Equal(RunStatus.Success, run.Status);
+        Assert.Equal("done", run.Stdout.Trim());
+        Assert.InRange(run.Duration, TimeSpan.Zero, TimeSpan.FromSeconds(8));
+    }
+
+    [Theory]
+    [InlineData("print('done')", RunStatus.Success)]
+    [InlineData("while True:\n    pass", RunStatus.TimedOut)]
+    public async Task Children_are_ended_with_the_run(string rest, RunStatus expected)
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has no setsid, so a child outlives a program that exits.");
+        await RequirePythonAsync();
+        var marker = Path.Combine(Path.GetTempPath(), "codequest-child-" + Guid.NewGuid().ToString("N"));
+        var child = $"import time; time.sleep(6); open({PythonString(marker)}, 'w').close()";
+
+        var run = await RunOnceAsync(CodeLanguage.Python, StartChild(child) + rest).WaitAsync(TimeSpan.FromSeconds(15), Ct);
+        await Task.Delay(TimeSpan.FromSeconds(8), Ct);
+
+        Assert.Equal(expected, run.Status);
+        Assert.False(File.Exists(marker), "The child was still running after the run ended.");
+    }
 }
