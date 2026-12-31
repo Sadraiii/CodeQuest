@@ -60,8 +60,14 @@ jobs:
           IOS_DIST_KEY: ${{ secrets.IOS_DIST_KEY }}
           SIGNING_DIR: ${{ runner.temp }}/signing
         run: python3 -I tools/mobile/asc_signing.py
+      - name: Build the widgets
+        env:
+          WIDGET_PROFILE: ${{ steps.signing.outputs.widget_profile }}
+          BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: bash tools/mobile/build-widgets.sh iphoneos
       - name: Build the signed .ipa
         env:
+          WIDGET_ENTITLEMENTS: ${{ steps.signing.outputs.widget_entitlements }}
           CODESIGN_KEY: ${{ steps.signing.outputs.codesign_key }}
           PROFILE_NAME: ${{ steps.signing.outputs.profile_name }}
           # Apple refuses a build number it has already seen; this one only goes up.
@@ -71,7 +77,22 @@ jobs:
             -p:ArchiveOnBuild=true \
             -p:ApplicationVersion="$BUILD_NUMBER" \
             -p:CodesignKey="$CODESIGN_KEY" \
-            -p:CodesignProvision="$PROFILE_NAME"
+            -p:CodesignProvision="$PROFILE_NAME" \
+            -p:WidgetEntitlements="$WIDGET_ENTITLEMENTS"
+      # A widget signed without these installs, but never gets any data.
+      - name: Check the signed widget
+        run: |
+          ipa=$(find "$PROJECT/bin/Release/net10.0-ios/ios-arm64/publish" -name '*.ipa' | head -n 1)
+          [ -n "$ipa" ] || { echo "::error::The build produced no .ipa"; exit 1; }
+          unzip -q "$ipa" -d "$RUNNER_TEMP/ipa"
+          appex=$(find "$RUNNER_TEMP/ipa/Payload" -type d -name CodeQuestWidgets.appex | head -n 1)
+          [ -n "$appex" ] || { echo "::error::The .ipa has no widget extension."; exit 1; }
+          [ -f "$appex/embedded.mobileprovision" ] || { echo "::error::The widget has no provisioning profile."; exit 1; }
+          codesign --verify --strict "$appex"
+          signed=$(codesign -d --entitlements - --xml "$appex" 2>/dev/null)
+          for wanted in "group.$BUNDLE_ID" ".$BUNDLE_ID.widgets"; do
+            grep -qF "$wanted" <<<"$signed" || { echo "::error::The widget is not signed for $wanted."; exit 1; }
+          done
       - name: Delete the signing keychain
         env:
           SIGNING_DIR: ${{ runner.temp }}/signing

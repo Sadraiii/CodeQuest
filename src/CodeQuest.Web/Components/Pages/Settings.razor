@@ -2,6 +2,7 @@
 @inject IHeroService Heroes
 @inject PlayerState Player
 @inject ToastService Toasts
+@inject IEnumerable<SettingsSection> Sections
 
 <PageTitle>@T("Settings") · CodeQuest</PageTitle>
 
@@ -43,6 +44,11 @@
             </div>
         </div>
     </section>
+
+    @foreach (var section in Sections)
+    {
+        <DynamicComponent Type="section.Component" />
+    }
 
     <section class="setting setting-danger" aria-labelledby="setting-reset">
         <h2 id="setting-reset">@T("Start over")</h2>

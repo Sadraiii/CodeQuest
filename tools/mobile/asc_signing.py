@@ -3,13 +3,19 @@
 
 Needs no Mac and no certificate request made by hand. It
   1. finds the distribution certificate that belongs to IOS_DIST_KEY, or creates it;
-  2. registers the bundle id if needed and checks that the app record exists;
-  3. creates (or reuses) an App Store provisioning profile;
-  4. puts certificate, key and profile where codesign looks for them.
+  2. registers the bundle ids of the app and its widgets if needed, turns App Groups on for both
+     and checks that the app record exists;
+  3. creates (or reuses) an App Store provisioning profile for each;
+  4. puts certificate, key and profiles where codesign looks for them, and writes the
+     entitlements the widgets are signed with.
+
+The API can't create an App Group or assign it to a bundle id, so that is done once by hand
+(docs/iphone.md); this script fails with a message until it is.
 
 The private key stays the same from run to run (it is a secret), so the certificate
 is created once and then reused. Nothing is ever revoked.
 
+Outputs (GITHUB_OUTPUT): codesign_key, profile_name, widget_profile, widget_entitlements.
 Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, IOS_DIST_KEY, BUNDLE_ID, SIGNING_DIR.
 Secrets and API payloads are never printed; the signing identity (a person's name and team id)
 is masked in the Actions log. The key files are deleted before this script ends.
@@ -19,6 +25,7 @@ import base64
 import json
 import os
 import pathlib
+import plistlib
 import re
 import secrets
 import subprocess
@@ -30,6 +37,8 @@ import urllib.request
 
 API = "https://api.appstoreconnect.apple.com"
 PROFILE_NAME = "CodeQuest CI App Store"
+WIDGET_PROFILE_NAME = "CodeQuest CI App Store Widgets"
+APP_GROUPS_KEY = "com.apple.security.application-groups"
 # macOS's own LibreSSL writes .p12 files that `security import` can always read.
 OPENSSL = "/usr/bin/openssl" if os.path.exists("/usr/bin/openssl") else "openssl"
 
@@ -154,7 +163,7 @@ def find_or_create_certificate(api, key_path, work):
     return created["id"], base64.b64decode(created["attributes"]["certificateContent"])
 
 
-def find_or_register_bundle_id(api, identifier):
+def find_or_register_bundle_id(api, identifier, name="CodeQuest"):
     listed = api.call("GET", "/v1/bundleIds", {"filter[identifier]": identifier, "limit": 200})["data"]
     for item in listed:
         # The filter also returns longer ids that start the same way.
@@ -163,18 +172,30 @@ def find_or_register_bundle_id(api, identifier):
     print(f"Registering the bundle id {identifier}.")
     return api.call("POST", "/v1/bundleIds", data={
         "type": "bundleIds",
-        "attributes": {"identifier": identifier, "name": "CodeQuest", "platform": "IOS"},
+        "attributes": {"identifier": identifier, "name": name, "platform": "IOS"},
     })["data"]["id"]
 
 
-def create_profile(api, bundle_resource_id, certificate_id):
-    listed = api.call("GET", "/v1/profiles", {"filter[name]": PROFILE_NAME, "limit": 200})["data"]
+def enable_app_groups(api, bundle_resource_id):
+    listed = api.call("GET", f"/v1/bundleIds/{bundle_resource_id}/bundleIdCapabilities")["data"]
+    if any(item["attributes"]["capabilityType"] == "APP_GROUPS" for item in listed):
+        return
+    print("Turning App Groups on for a bundle id.")
+    api.call("POST", "/v1/bundleIdCapabilities", data={
+        "type": "bundleIdCapabilities",
+        "attributes": {"capabilityType": "APP_GROUPS"},
+        "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle_resource_id}}},
+    })
+
+
+def create_profile(api, bundle_resource_id, certificate_id, name=PROFILE_NAME, replace=False):
+    listed = api.call("GET", "/v1/profiles", {"filter[name]": name, "limit": 200})["data"]
     for item in listed:
-        if item["attributes"]["name"] != PROFILE_NAME:
+        if item["attributes"]["name"] != name:
             continue
         certificates = api.call("GET", f"/v1/profiles/{item['id']}/certificates", {"limit": 200})["data"]
         bundle = api.call("GET", f"/v1/profiles/{item['id']}/bundleId")["data"]
-        if (item["attributes"]["profileState"] == "ACTIVE"
+        if (not replace and item["attributes"]["profileState"] == "ACTIVE"
                 and bundle["id"] == bundle_resource_id
                 and any(c["id"] == certificate_id for c in certificates)):
             print("Reusing the App Store provisioning profile.")
@@ -185,12 +206,50 @@ def create_profile(api, bundle_resource_id, certificate_id):
     print("Creating the App Store provisioning profile.")
     return api.call("POST", "/v1/profiles", data={
         "type": "profiles",
-        "attributes": {"name": PROFILE_NAME, "profileType": "IOS_APP_STORE"},
+        "attributes": {"name": name, "profileType": "IOS_APP_STORE"},
         "relationships": {
             "bundleId": {"data": {"type": "bundleIds", "id": bundle_resource_id}},
             "certificates": {"data": [{"type": "certificates", "id": certificate_id}]},
         },
     })["data"]["attributes"]
+
+
+def profile_entitlements(content):
+    """The entitlements a .mobileprovision grants: a plist inside a signed envelope."""
+    start, end = content.find(b"<?xml"), content.find(b"</plist>")
+    if start < 0 or end < 0:
+        fail("Apple sent a provisioning profile without a readable plist.")
+    return plistlib.loads(content[start : end + len(b"</plist>")])["Entitlements"]
+
+
+def profile_with_group(api, bundle_resource_id, certificate_id, name, group, identifier):
+    """A profile that grants the App Group, as (attributes, content). A reused one may predate it."""
+    for replace in (False, True):
+        profile = create_profile(api, bundle_resource_id, certificate_id, name, replace)
+        content = base64.b64decode(profile["profileContent"])
+        if group in profile_entitlements(content).get(APP_GROUPS_KEY, []):
+            return profile, content
+    fail(f"The App Group {group} is not assigned to {identifier}. Apple's API can't do that: register the "
+         "group and assign it to both bundle ids by hand (docs/iphone.md, step 2), then run this again.")
+
+
+def widget_signing_entitlements(granted, group):
+    """What the widget extension is signed with. .NET passes this file to codesign as it is."""
+    wanted = {key: granted[key] for key in ("application-identifier", "com.apple.developer.team-identifier")}
+    wanted["get-task-allow"] = False
+    if "beta-reports-active" in granted:
+        wanted["beta-reports-active"] = granted["beta-reports-active"]
+    wanted[APP_GROUPS_KEY] = [group]
+    return wanted
+
+
+def install_profile(profile, content):
+    home = pathlib.Path.home()
+    # Xcode 16 moved the folder; write both so every tool finds it.
+    for folder in (home / "Library/MobileDevice/Provisioning Profiles",
+                   home / "Library/Developer/Xcode/UserData/Provisioning Profiles"):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{profile['uuid']}.mobileprovision").write_bytes(content)
 
 
 def import_into_keychain(key_path, certificate_der, work):
@@ -258,22 +317,22 @@ def sign(work, p8_path, key_path, bundle_id, key_id):
 
     api = Api(key_id, env("ASC_ISSUER_ID"), str(p8_path))
 
+    group, widget_id = f"group.{bundle_id}", f"{bundle_id}.widgets"
     bundle_resource_id = find_or_register_bundle_id(api, bundle_id)
+    widget_resource_id = find_or_register_bundle_id(api, widget_id, "CodeQuest Widgets")
+    for resource_id in (bundle_resource_id, widget_resource_id):
+        enable_app_groups(api, resource_id)
     apps = api.call("GET", "/v1/apps", {"filter[bundleId]": bundle_id})["data"]
     if not any(a["attributes"]["bundleId"] == bundle_id for a in apps):
         fail(f"App Store Connect has no app with bundle id {bundle_id}. "
-             "Create the app record (docs/iphone.md, step 2) and run this again.")
+             "Create the app record (docs/iphone.md, step 3) and run this again.")
 
     certificate_id, certificate_der = find_or_create_certificate(api, str(key_path), work)
-    profile = create_profile(api, bundle_resource_id, certificate_id)
-
-    content = base64.b64decode(profile["profileContent"])
-    home = pathlib.Path.home()
-    # Xcode 16 moved the folder; write both so every tool finds it.
-    for folder in (home / "Library/MobileDevice/Provisioning Profiles",
-                   home / "Library/Developer/Xcode/UserData/Provisioning Profiles"):
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"{profile['uuid']}.mobileprovision").write_bytes(content)
+    install_profile(*profile_with_group(
+        api, bundle_resource_id, certificate_id, PROFILE_NAME, group, bundle_id))
+    widget_profile, widget_content = profile_with_group(
+        api, widget_resource_id, certificate_id, WIDGET_PROFILE_NAME, group, widget_id)
+    install_profile(widget_profile, widget_content)
 
     identity = import_into_keychain(str(key_path), certificate_der, work)
 
@@ -281,9 +340,16 @@ def sign(work, p8_path, key_path, bundle_id, key_id):
     for value in identity_masks(identity):
         print(f"::add-mask::{value}", flush=True)
 
+    profile_path, entitlements_path = work / "widgets.mobileprovision", work / "widgets.entitlements"
+    profile_path.write_bytes(widget_content)
+    entitlements = widget_signing_entitlements(profile_entitlements(widget_content), group)
+    entitlements_path.write_bytes(plistlib.dumps(entitlements))
+
     with open(env("GITHUB_OUTPUT"), "a", encoding="utf-8") as output:
         output.write(f"codesign_key={identity}\n")
         output.write(f"profile_name={PROFILE_NAME}\n")
+        output.write(f"widget_profile={profile_path}\n")
+        output.write(f"widget_entitlements={entitlements_path}\n")
     print("Signing is ready.")
 
 
