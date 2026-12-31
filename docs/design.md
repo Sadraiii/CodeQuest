@@ -67,7 +67,30 @@ All of them are drawn by the scripts in `tools/art` and written to `Components/S
 python3 tools/art/build.py
 ```
 
-`shapes.py` has the tools, and there is one file each for Lint, the heroes, the bosses, the lands and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
+`shapes.py` has the tools, and there is one file each for Lint, the heroes, their wardrobe, the bosses, the lands and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
+
+## Dressing a hero
+
+`wardrobe.py` has the four heroes in parts. A dressed hero is an `<svg viewBox="0 0 120 170">` with these `<use>` layers, in this order. `c` is `mage`, `knight`, `smith` (Web Weaver) or `ranger`:
+
+1. `c-base`
+2. `c-hair-{hair}-back`
+3. `c-clothes-{clothes}`
+4. `c-armour-{armour}`, if any
+5. `c-hair-{hair}`
+6. `c-clothes-{clothes}-front`
+
+| Class | Hair | Clothes | Cloth | Skin today |
+| --- | --- | --- | --- | --- |
+| mage | hat, curls, braid | robe, cloak, coat | violet, moss, brick, night | a |
+| knight | helmet, crop, knot | plate, surcoat, quilt | royal, moss, brick, violet | b |
+| smith | bun, moustache, wrap | apron, overalls, jacket | ember, moss, night, violet | c |
+| ranger | hood, cap, locs | cape, poncho, jacket | teal, brick, night, violet | b |
+
+- The first one in each column is the hero without any changes. Armour is `covers` or `scales` for every class. Everything goes with everything.
+- Colours come from `data-cloth` and `data-skin` (`a` to `d`) on the `<svg>` or around it. Skin is a choice, never a reward.
+- A few hair and clothes choices have no back or front layer, so that symbol is missing. A `<use>` without a target draws nothing.
+- Lint wears `lint-…-lamp` and `lint-…-scarf`, laid over the pose of the same name in the same box. `lint-head` has no scarf. The lamp sticks out of the box, so its `<svg>` needs `overflow: visible`.
 
 ## Code built from pieces
 
