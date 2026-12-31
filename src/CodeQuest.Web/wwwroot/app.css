@@ -169,7 +169,7 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 
 .content { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 2.25rem var(--gutter) 4.5rem; }
 /* Pages that open with a picture or a bar start right under the menu */
-.content:has(> .full-bleed:first-child, > .phone-only:first-child + .full-bleed) { padding-top: 0; }
+.content:has(> .full-bleed:first-child, > .battle, > .phone-only:first-child + .full-bleed) { padding-top: 0; }
 /* Lets a band reach both edges of the window from inside .content */
 .full-bleed { margin-inline: calc(50% - 50cqw); padding-inline: max(var(--gutter), calc(50cqw - var(--page) / 2)); }
 .shell { overflow-x: clip; }
@@ -494,6 +494,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 .quest-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; margin-bottom: 1.75rem; color: var(--text); }
 .quest-title p { color: var(--text-muted); }
+.quest-title .quest-news { flex-basis: 100%; display: flex; align-items: flex-end; gap: 0.75rem; }
+.quest-news .sprite { flex: none; }
 .quest-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 4.5vw, 4rem); align-items: start; }
 .quest-board { --accent: var(--green); display: grid; gap: 2.25rem; }
 .quest-board .quest, .quest-region .quest { align-items: start; }
@@ -1065,7 +1067,9 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 /* ---------- Coding playground and forge challenges ---------- */
 
 /* The bench is one ink surface, like the code in a quick check: tabs, editor, what you can do with it */
-.bench { overflow: clip; background: light-dark(#2b2140, #120d1b); border-radius: var(--leaf); min-width: 0; }
+/* Registered, so it is worked out here with the page's theme and not again on the dark contents */
+@property --bench-ink { syntax: "<color>"; inherits: true; initial-value: #2b2140; }
+.bench { --bench-ink: light-dark(#2b2140, #120d1b); overflow: clip; background: var(--bench-ink); border-radius: var(--leaf); min-width: 0; }
 /* The background follows the page's theme; everything on it uses the dark colours */
 .bench > * { color-scheme: dark; color: var(--text); }
 .bench-bar { display: flex; align-items: center; gap: 0.35rem 1.25rem; min-height: 52px; padding: 0 0.5rem 0 0; border-bottom: 1px solid var(--rule); }
@@ -1096,6 +1100,9 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .code-editor:focus-within { outline: 2px solid var(--focus); outline-offset: -2px; }
 .editor-textarea { width: 100%; height: 100%; resize: none; border: 0; outline: none; padding: 0.9rem 1rem; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; tab-size: 4; }
 .editor-plain { display: flex; }
+.editor-touch .cm-editor { flex: 1; min-width: 0; }
+/* Solid, because long lines scroll underneath the line numbers */
+.editor-touch .cm-gutters { background: var(--bench-ink) !important; }
 .editor-gutter { flex: none; min-width: 2.6rem; padding: 0.9rem 0 0.9rem 0.6rem; overflow: hidden; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6; text-align: right; color: var(--text-muted); user-select: none; }
 .editor-gutter span { display: block; padding-right: 0.5rem; }
 .editor-gutter .marked { color: #fffdf7; background: var(--red); border-radius: 3px 8px 8px 3px; }
@@ -1494,6 +1501,19 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .topbar .tabs { display: none; }
     .brand, .hud { height: 56px; }
     .phone-only { display: flex; }
+    .wide-only { display: none; }
+    /* The language is in Settings, except while there is no hero yet */
+    .hud:has(.hud-hero) .language-switch { display: none; }
+    .page-back { align-items: center; gap: 0.35rem; width: fit-content; min-height: 44px; font-weight: 600; }
+    .content > .page-back { margin-bottom: 0.25rem; }
+    .hero-pages { display: block; margin-bottom: 2rem; border-top: 2px solid var(--text); }
+    .hero-pages a { display: flex; align-items: center; gap: 0.75rem; min-height: 58px; border-bottom: 1px solid var(--rule); }
+    .hero-pages strong { font-size: 1.1rem; }
+    .hero-pages span { margin-left: auto; color: var(--text-muted); text-align: right; }
+    .hero-pages a::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--text-muted); border-width: 2px 2px 0 0; rotate: 45deg; }
+    .hero-pages strong:only-child { margin-right: auto; }
+    .content:has(> .wide-only:first-child) { padding-top: 0.25rem; }
+    .content:has(> .wide-only:first-child + .hero-head) { padding-top: 1.25rem; }
     .content:has(> .subtabs:first-child) { padding-top: 0.25rem; }
     .content > .subtabs { margin-bottom: 1.25rem; }
     .subtab { min-width: 44px; text-align: center; }
@@ -1559,7 +1579,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .lesson-bar:has(+ .player) .breadcrumb :is(.icon-arrow-left, span) { display: none; }
     .lesson-bar:has(+ .player) .icon-close { display: block; }
     .lesson-bar:has(+ .player) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .bar-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-title { flex: 1; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .step-count { display: block; flex: none; font-family: var(--font-display); font-weight: 700; }
 
     .lesson-bar:has(+ .player) .save-lesson { width: 44px; justify-content: center; margin-right: -0.6rem; }
@@ -1581,7 +1601,17 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .dock { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 0.6rem; margin-top: auto; padding: 12px max(1rem, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: var(--bg); border-top: 1px solid var(--rule); }
     .dock .btn { flex: 1 1 auto; min-height: 52px; min-width: 0; padding-inline: 0.8rem; }
     .dock .btn-primary { flex-grow: 3; }
-    body:has(.editor-textarea:focus) .dock { display: none; }
+    body:has(:is(.editor-textarea, .cm-content):focus) .dock { display: none; }
+
+    /* A boss battle: the round is in the bar, and the verdict with its button stays at the bottom */
+    .player.battle { display: flex; flex-direction: column; min-height: calc(100vh - 56px - env(safe-area-inset-top)); min-height: calc(100dvh - 56px - env(safe-area-inset-top)); }
+    .player .arena .breadcrumb { display: none; }
+    .player .arena { padding-top: 0.75rem; }
+    .player #round-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .player .battle-question { position: relative; flex: 1; grid-template-rows: auto auto 1fr; padding-bottom: 1rem; }
+    .player .battle-verdict { position: sticky; bottom: 0; z-index: 10; align-self: end; gap: 0.75rem; margin: 0 calc(-1 * var(--gutter)) -1rem; padding: 12px max(1rem, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: var(--bg); border-top: 1px solid var(--rule); }
+    .player .battle-verdict .trial-actions { display: block; margin: 0; }
+    .player .battle-verdict .btn { width: 100%; min-height: 52px; }
 
     /* A code task shows one part at a time */
     .part-switch { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0.9rem var(--gutter); padding: 4px; background: var(--field); border-radius: var(--leaf); }
@@ -1606,7 +1636,11 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .player .task-goal { display: none; }
     .part-switch { margin-block: 0.4rem; }
     .cleared .sprite { display: none; }
+    .player .battle-verdict { position: static; }
 }
+
+/* A question before something is lost: the same card, in the middle of a wide screen */
+@media (min-width: 821px) and (min-height: 501px) { .cleared.ask-leave { margin: auto; max-width: 28rem; border-radius: 4px 28px 28px 28px; } }
 
 /* The card at the end of a lesson comes up from the bottom of a phone; player.js only opens it there */
 .cleared { width: 100%; max-width: 34rem; max-height: 92vh; margin: auto auto 0; padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border: 0; border-radius: 4px 28px 0 0; color: var(--text); background: var(--bg); text-align: center; }

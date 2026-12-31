@@ -33,7 +33,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
-| 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
+| 📜 **Quests and achievements** | Daily, weekly, monthly, main, boss and side quests with story text, plus 26 achievements, four of them hidden |
 | 🔥 **Streaks** | Small daily goals that build a habit |
 | 💻 **Real code** | A Monaco editor in the browser, with Python and C# running in a separate, time- and memory-limited process |
 | 🔨 **Forge challenges** | Write a program that passes the tests: hidden tests, hints first, the solution only after a couple of tries |
@@ -329,4 +329,4 @@ To start over, use **Settings → Reset progress**, or stop the app and delete t
 
 ## Credits
 
-The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time. Fonts are [Gabarito](https://fonts.google.com/specimen/Gabarito), [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) and [IBM Plex Mono](https://github.com/IBM/plex), all under the SIL Open Font License and bundled in `wwwroot/fonts` with their licences. Icons are from [Phosphor](https://phosphoricons.com) (MIT). Heroes, bosses and landscapes are original drawings made for CodeQuest. Track badges use monograms, not official logos.
+The code editor is [Monaco](https://github.com/microsoft/monaco-editor) (MIT), downloaded at build time; touch screens use [CodeMirror](https://codemirror.net) (MIT), bundled in `wwwroot/lib/codemirror` and built from `tools/codemirror`. Fonts are [Gabarito](https://fonts.google.com/specimen/Gabarito), [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) and [IBM Plex Mono](https://github.com/IBM/plex), all under the SIL Open Font License and bundled in `wwwroot/fonts` with their licences. Icons are from [Phosphor](https://phosphoricons.com) (MIT). Heroes, bosses and landscapes are original drawings made for CodeQuest. Track badges use monograms, not official logos.

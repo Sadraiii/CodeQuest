@@ -28,4 +28,16 @@ window.player = {
         card.addEventListener("click", (e) => { if (e.target === card && e.offsetY < 0) { card.close(); } });
         card.showModal();
     },
+
+    // A question that has to be answered first, on any screen. A tap beside it closes it.
+    ask(dialog) {
+        if (!dialog?.showModal || dialog.open) { return; }
+        dialog.onclick = (e) => { if (e.target === dialog && e.offsetY < 0) { dialog.close(); } };
+        dialog.showModal();
+    },
 };
+
+// Holding Enter down presses a button once. Otherwise it goes on to press the button that took its place, such as Pay after Buy.
+document.addEventListener("keydown", (e) => {
+    if (e.repeat && e.key === "Enter" && e.target.closest?.("button")) { e.preventDefault(); }
+});

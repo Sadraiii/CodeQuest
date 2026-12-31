@@ -1,6 +1,8 @@
 @page "/bosses/{Slug}"
 @inject IGameService Game
 @inject PlayerState Player
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>@(battle?.Boss.Name ?? T("Battle")) · CodeQuest</PageTitle>
 
@@ -16,6 +18,18 @@
 else if (battle is not null)
 {
     var boss = battle.Boss;
+    @if (InFight)
+    {
+        <header class="lesson-bar full-bleed phone-only">
+            <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+                <a href="/bosses" aria-label="@T("Leave the fight")"><Icon Name="close" Size="24" Class="icon-close" /></a>
+            </nav>
+            <span class="bar-title" aria-hidden="true">@T("Boss battle")</span>
+            <span class="step-count" aria-hidden="true">@T("Round {0}", round + 1)</span>
+        </header>
+    }
+    @* While the fight is on it fills a phone's screen, like a lesson: see "Phones: the player" in app.css *@
+    <div class="battle @(InFight ? "player" : null)">
     <section class="arena full-bleed @SceneState" data-region="@boss.TrackSlug" aria-labelledby="boss-name">
         <svg class="soil-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
             <use href="#soil-@boss.TrackSlug" width="1200" height="400" />
@@ -127,6 +141,15 @@ else if (battle is not null)
             </div>
         </section>
     }
+    </div>
+
+    <dialog class="cleared ask-leave" aria-labelledby="leave-title" @ref="leaveDialog">
+        <h2 id="leave-title">@T("Leave the fight?")</h2>
+        <p>@T("The boss gets its health back, and you start again from round 1.")</p>
+        <button class="btn btn-primary" onclick="this.closest('dialog').close()">@T("Keep fighting")</button>
+        <button class="btn btn-ghost" @onclick="Leave">@T("Leave")</button>
+    </dialog>
+    <NavigationLock OnBeforeInternalNavigation="AskFirstAsync" />
 }
 
 @code {
@@ -150,6 +173,12 @@ else if (battle is not null)
     private ElementReference continueButton;
     private bool answered;
 
+    private ElementReference leaveDialog;
+    private string? leavingTo;
+    private bool leaving;
+
+    private bool InFight => result == BattleResult.InProgress && Current is not null;
+
     private QuestionView? Current => battle is null || round >= battle.Questions.Count ? null : battle.Questions[round];
 
     protected override Task OnParametersSetAsync() => StartAsync();
@@ -157,6 +186,7 @@ else if (battle is not null)
     private async Task StartAsync()
     {
         answers.Clear();
+        leaving = false;
         round = 0;
         checkedAnswer = null;
         chosen = null;
@@ -166,6 +196,22 @@ else if (battle is not null)
         rewards = [];
         battle = await Game.StartBattleAsync(Slug);
         loaded = true;
+    }
+
+    // Catches every way out: the cross, the menu and the back swipe. Before the first answer there is nothing to lose.
+    private async Task AskFirstAsync(LocationChangingContext context)
+    {
+        if (leaving || !InFight || answers.Count == 0) { return; }
+
+        context.PreventNavigation();
+        leavingTo = context.TargetLocation;
+        await JS.InvokeVoidAsync("player.ask", leaveDialog);
+    }
+
+    private void Leave()
+    {
+        leaving = true;
+        Navigation.NavigateTo(leavingTo ?? "/bosses", replace: true); // back must not lead into a fight that is over
     }
 
     private async Task AttackAsync(int choice)
@@ -189,6 +235,7 @@ else if (battle is not null)
         {
             moved = false;
             await roundHeading.FocusAsync();
+            await JS.InvokeVoidAsync("player.toTop");
         }
         else if (answered)
         {

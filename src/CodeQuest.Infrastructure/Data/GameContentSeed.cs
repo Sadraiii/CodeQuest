@@ -1,4 +1,5 @@
 using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
 
 namespace CodeQuest.Infrastructure.Data;
 
@@ -43,6 +44,13 @@ internal static class GameContentSeed
         new() { Slug = "week-warrior", Title = "Week warrior", Description = "Practise 7 days in a row.", Story = "Seven days straight. Your calendar has noticed.", Kind = QuestKind.Side, Metric = QuestMetric.DaysActive, Target = 7, XpReward = 150, GoldReward = 75, Icon = "flame" },
         new() { Slug = "apprentice-smith", Title = "Apprentice smith", Description = "Pass 3 coding challenges.", Story = "The forge master wants three passing programs before lending you a hammer.", Kind = QuestKind.Side, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 150, GoldReward = 75, Icon = "code" },
         new() { Slug = "scholars-path", Title = "Scholar's path", Description = "Clear 20 lessons in any region.", Story = "The librarian is keeping a tally.", Kind = QuestKind.Side, Metric = QuestMetric.LessonsCompleted, Target = 20, XpReward = 200, GoldReward = 100, Icon = "book-open" },
+        new() { Slug = "new-ground", Title = "New ground", Description = "Clear 5 new lessons this week.", Story = "Five rooms you haven't dug yet.", Kind = QuestKind.Weekly, Metric = QuestMetric.LessonsCompleted, Target = 5, XpReward = 80, GoldReward = 40, Icon = "map" },
+        new() { Slug = "hands-on", Title = "Hands on", Description = "Pass 3 new code tasks this week.", Story = "Reading about loops only gets you so far.", Kind = QuestKind.Weekly, Metric = QuestMetric.ChallengesCompleted, Target = 3, XpReward = 90, GoldReward = 45, Icon = "code" },
+        new() { Slug = "still-got-it", Title = "Still got it", Description = "Review 10 different cards this week.", Story = "Your memory has no unit tests. These are the next best thing.", Kind = QuestKind.Weekly, Metric = QuestMetric.CardsReviewed, Target = 10, XpReward = 60, GoldReward = 30, Icon = "refresh" },
+        new() { Slug = "four-days", Title = "Four days", Description = "Practise on 4 days this week.", Story = "Four commits to yourself.", Kind = QuestKind.Weekly, Metric = QuestMetric.PracticeDays, Target = 4, XpReward = 70, GoldReward = 35, Icon = "flame" },
+        new() { Slug = "month-of-lessons", Title = "A month of lessons", Description = "Clear 15 new lessons this month.", Story = "Fifteen, in any region. Order matters only inside one.", Kind = QuestKind.Monthly, Metric = QuestMetric.LessonsCompleted, Target = 15, XpReward = 250, GoldReward = 125, Icon = "book-open" },
+        new() { Slug = "month-of-code", Title = "A month of code", Description = "Pass 10 new code tasks this month.", Story = "Ten programs that did what they were asked to.", Kind = QuestKind.Monthly, Metric = QuestMetric.ChallengesCompleted, Target = 10, XpReward = 250, GoldReward = 125, Icon = "code" },
+        new() { Slug = "twelve-days", Title = "Twelve days", Description = "Practise on 12 days this month.", Story = "No need for them to be in a row.", Kind = QuestKind.Monthly, Metric = QuestMetric.PracticeDays, Target = 12, XpReward = 200, GoldReward = 100, Icon = "flame" },
     ];
 
     public static IReadOnlyList<Item> CreateItems() =>
@@ -118,6 +126,20 @@ internal static class GameContentSeed
         A("pathfinder", "Pathfinder", "Clear every lesson in a region.", "map", Rarity.Epic, AchievementCriterion.TracksCompleted, 1, 150, 75),
         A("collector", "Collector", "Own 5 items.", "gem", Rarity.Rare, AchievementCriterion.ItemsOwned, 5, 75, 0),
         A("sharpshooter", "Sharpshooter", "Answer 10 lesson trials right on the first try.", "target", Rarity.Rare, AchievementCriterion.FirstTryAnswers, 10, 100, 50),
+        A(AchievementRules.RegionSlug("python"), "No tabs were harmed", "Clear the Serpent Woods and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("csharp"), "Null and void", "Clear the Sharp Citadel and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("blazor"), "State of the art", "Clear the Ember Forge and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("rest-apis"), "200 OK", "Clear the Gateway Plains and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("cybersecurity"), "Trust nobody", "Clear Lantern Keep and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("machine-learning"), "It generalises", "Clear the Oracle Observatory and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A("deep-digger", "Deep digger", "Clear every lesson on one deeper map.", "layers", Rarity.Epic, AchievementCriterion.DeeperMapsCleared, 1, 150, 75),
+        A("fifty-green", "Fifty green", "Pass 50 code tasks without the solution.", "code", Rarity.Epic, AchievementCriterion.CodeTasksPassed, 50, 200, 100),
+        A("long-memory", "Long memory", "Get 20 review cards to Mastered.", "refresh", Rarity.Epic, AchievementCriterion.CardsMastered, 20, 150, 75),
+        A("whole-month", "A whole month", "Reach a 30-day streak.", "flame", Rarity.Legendary, AchievementCriterion.StreakDays, 30, 300, 150),
+        A("untouched", "Untouched", "Beat a boss without losing a heart.", "swords", Rarity.Rare, AchievementCriterion.FlawlessBosses, 1, 50, 25),
+        A("stubborn", "Stubborn", "Pass a code task after 3 failed tries, without the solution.", "bolt", Rarity.Rare, AchievementCriterion.HardWonPasses, 1, 50, 25),
+        A("first-go", "First go", "Pass 5 code tasks on the first submit.", "target", Rarity.Rare, AchievementCriterion.FirstGoPasses, 5, 75, 40),
+        A("tourist", "Tourist", "Clear a lesson in all six regions.", "star", Rarity.Rare, AchievementCriterion.RegionsVisited, 6, 75, 40),
     ];
 
     private static Item Title(string slug, string name, string description, Rarity rarity, int? price) => new()

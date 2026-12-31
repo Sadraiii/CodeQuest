@@ -1,16 +1,21 @@
 @* The pages that belong together, as a second row of tabs. The hero's pages always have it. The others only show it
-   on phones, where the bar at the bottom has room for five places. *@
+   on phones, where the bar at the bottom has room for five places. The hero has too many pages for a row of tabs on a
+   phone: there the character page lists them, and each of them leads back to it. *@
 @{
     var group = Groups.FirstOrDefault(g => g.Items.Any(i => Path == i.Href || (g.Always && Path.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase))));
 }
 @if (group is { Items.Length: > 1 })
 {
-    <nav class="subtabs @(group.Always ? null : "phone-only")" aria-label="@T(group.Label)">
+    <nav class="subtabs @(group.Always ? "wide-only" : "phone-only")" aria-label="@T(group.Label)">
         @foreach (var (label, href) in group.Items)
         {
             <NavLink class="subtab" href="@href" Match="NavLinkMatch.Prefix">@T(label)</NavLink>
         }
     </nav>
+    @if (group.Always && Path != group.Items[0].Href && group.Items.Any(i => Path == i.Href))
+    {
+        <a class="page-back phone-only" href="/@group.Items[0].Href"><Icon Name="arrow-left" Size="18" /> @T(group.Label)</a>
+    }
 }
 
 @code {

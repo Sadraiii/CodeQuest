@@ -26,6 +26,14 @@ else
         </div>
     </header>
 
+    @* On a phone this is the way to the hero's other pages; wide screens have tabs *@
+    <nav class="hero-pages phone-only" aria-label="@T("Hero")">
+        <a href="/armory"><strong>@T("Armory")</strong> <span>@T("{0} gold", Formatting.Number(hero.Gold))</span></a>
+        <a href="/achievements"><strong>@T("Achievements")</strong> <span>@T("{0} of {1}", sheet.AchievementsUnlocked, sheet.AchievementCount)</span></a>
+        <a href="/certificates"><strong>@T("Certificates")</strong></a>
+        <a href="/settings"><strong>@T("Settings")</strong> <span>@T("Language, look, name")</span></a>
+    </nav>
+
     <div class="sheet">
         <section aria-labelledby="attributes-title">
             <header class="section-head"><h2 id="attributes-title">@T("Attributes")</h2><span class="muted">@T("grow by learning")</span></header>

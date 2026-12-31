@@ -196,11 +196,20 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             .ToDictionaryAsync(a => a.AchievementId, a => a.UnlockedAtUtc, cancellationToken);
         var all = await db.Achievements.AsNoTracking().OrderBy(a => a.Id).ToListAsync(cancellationToken);
 
-        return all.Select(a => new AchievementView(
-            a.Id, T(a.Name), T(a.Description), a.Icon, a.Rarity, a.XpReward, a.GoldReward,
-            unlocked.TryGetValue(a.Id, out var at) ? at : null,
-            unlocked.ContainsKey(a.Id) ? 1 : AchievementEvaluator.Progress(a, stats),
-            Math.Min(stats.Get(a.Criterion), a.Threshold), a.Threshold))
-            .ToList();
+        return all.Select(a =>
+        {
+            var done = unlocked.TryGetValue(a.Id, out var at);
+            if (!done && AchievementRules.IsHidden(a.Criterion))
+            {
+                return new AchievementView(a.Id, T("Hidden achievement"), T("Keep playing. You'll know it when you get it."), "lock",
+                    a.Rarity, a.XpReward, a.GoldReward, null, 0, 0, 1, Hidden: true);
+            }
+
+            return new AchievementView(
+                a.Id, T(a.Name), T(a.Description), a.Icon, a.Rarity, a.XpReward, a.GoldReward,
+                done ? at : null,
+                done ? 1 : AchievementEvaluator.Progress(a, stats),
+                Math.Min(stats.Get(a), a.Threshold), a.Threshold);
+        }).ToList();
     }
 }
