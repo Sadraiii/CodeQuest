@@ -196,7 +196,7 @@ public static partial class ChallengeCatalog
             [
                 new("5 8\n", "3 7"),
                 new("1000 400\n", "134 66209", Hidden: true),
-                new("300000 100000\n", "33334 4999338009", Hidden: true),
+                new("300000 1000000\n", "333334 49999188009", Hidden: true),
             ]),
 
         new(
