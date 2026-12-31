@@ -71,35 +71,81 @@ function tabLeavesAfterEscape() {
     };
 }
 
-const draftKey = (key) => `codequest:draft:${key}`;
+// Drafts live in the database. This browser keeps a copy with the time it was written, for what is typed
+// while the server can't be reached: whichever of the two is newer is the one that opens.
+const draftPrefix = 'codequest:draft:';
+const draftKey = (key) => `${draftPrefix}${key}`;
+const draftTime = (key) => `codequest:draft-at:${key}`;
 
 function readDraft(key) {
-    try { return key ? localStorage.getItem(draftKey(key)) : null; } catch { return null; }
+    try {
+        const content = key ? localStorage.getItem(draftKey(key)) : null;
+        return content === null ? null : { content, at: Number(localStorage.getItem(draftTime(key))) || 0 };
+    } catch { return null; }
 }
 
 function writeDraft(key, value) {
-    try { if (key) { localStorage.setItem(draftKey(key), value); } } catch { /* storage may be blocked */ }
+    try {
+        if (key) {
+            localStorage.setItem(draftKey(key), value);
+            localStorage.setItem(draftTime(key), Date.now());
+        }
+    } catch { /* storage may be blocked */ }
 }
 
 function clearDraft(key) {
-    try { if (key) { localStorage.removeItem(draftKey(key)); } } catch { /* ignore */ }
+    try { if (key) { localStorage.removeItem(draftKey(key)); localStorage.removeItem(draftTime(key)); } } catch { /* ignore */ }
+}
+
+/** Sends a draft to .NET. A very long one stays in the browser only: it would break the connection, and can't run. */
+function sendDraft(dotnet, method, key, value) {
+    if (!key || new Blob([value]).size > 30000) { return Promise.resolve(false); }
+    return Promise.resolve(dotnet?.invokeMethodAsync(method, key, value)).then(() => true, () => false);
+}
+
+/** Moves drafts written before there was a database into it. The browser's copy stays. */
+async function importOldDrafts(dotnet) {
+    let keys = [];
+    try {
+        keys = Object.keys(localStorage).filter((k) => k.startsWith(draftPrefix)).map((k) => k.slice(draftPrefix.length))
+            .filter((key) => localStorage.getItem(draftTime(key)) === null);
+    } catch { return; }
+    for (const key of keys) {
+        const draft = readDraft(key);
+        // Marked as old (time 1) once it is in the database, so it is sent once and never wins over a newer one.
+        if (draft && await sendDraft(dotnet, 'ImportDraft', key, draft.content)) {
+            try { localStorage.setItem(draftTime(key), 1); } catch { /* sent again next time */ }
+        }
+    }
 }
 
 /**
  * Creates an editor inside `host`.
- * options: { language: 'python' | 'csharp', value, draftKey, readOnly }
+ * options: { language: 'python' | 'csharp', value, draftKey, stored: { content, at } | null, readOnly }
  * dotnet: a DotNetObjectReference with a JSInvokable "RunFromEditor" method (Ctrl/Cmd+Enter).
  */
 export async function create(host, options, dotnet) {
-    const initial = readDraft(options.draftKey) ?? options.value ?? '';
+    const local = readDraft(options.draftKey);
+    const { stored } = options;
+    const newer = local && (!stored || local.at > stored.at);
+    const initial = (newer ? local.content : stored?.content) ?? options.value ?? '';
+    if (newer && local.content !== stored?.content) { sendDraft(dotnet, 'SaveDraft', options.draftKey, local.content); }
+    importOldDrafts(dotnet);
     const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
     const monaco = touch ? null : await loadMonaco();
     // Saves shortly after typing stops, and straight away when the page or the editor goes away.
     let saveTimer;
     let pending;
-    const flush = () => {
+    const takePending = () => {
         clearTimeout(saveTimer);
-        if (pending) { writeDraft(options.draftKey, pending()); pending = null; }
+        const value = pending?.() ?? null;
+        pending = null;
+        if (value !== null) { writeDraft(options.draftKey, value); }
+        return value;
+    };
+    const flush = () => {
+        const value = takePending();
+        if (value !== null) { sendDraft(dotnet, 'SaveDraft', options.draftKey, value); }
     };
     const scheduleSave = (getValue) => {
         clearTimeout(saveTimer);
@@ -137,6 +183,7 @@ export async function create(host, options, dotnet) {
         editor.onDidChangeModelContent(() => scheduleSave(() => editor.getValue()));
         return {
             kind: 'monaco',
+            takePending,
             getValue: () => editor.getValue(),
             setValue: (value) => { editor.setValue(value ?? ''); cancelSave(); },
             setLanguage: (language) => monaco.editor.setModelLanguage(editor.getModel(), language),
@@ -154,16 +201,17 @@ export async function create(host, options, dotnet) {
     }
 
     const saving = { initial, stopSaving, cancelSave, scheduleSave };
+    const withPending = (editor) => ({ ...editor, takePending });
     if (touch) {
         try {
             const { create: createMirror } = await import('../lib/codemirror/codemirror.js');
-            return createTouch(host, options, dotnet, createMirror, saving);
+            return withPending(createTouch(host, options, dotnet, createMirror, saving));
         } catch (error) {
             console.warn('CodeMirror didn\'t load; using a plain text box.', error);
         }
     }
 
-    return createPlain(host, options, dotnet, saving);
+    return withPending(createPlain(host, options, dotnet, saving));
 }
 
 // iPhones turn typed quotes and dashes into typographic ones, which no compiler accepts.
@@ -339,6 +387,7 @@ function codeKeys(code, options, dotnet) {
     };
 }
 
+export function takePending(editor) { return editor.takePending(); }
 export function getValue(editor) { return editor.getValue(); }
 export function setValue(editor, value, key) { editor.setValue(value); clearDraft(key); }
 export function setLanguage(editor, language) { editor.setLanguage(language); }

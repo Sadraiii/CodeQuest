@@ -1,0 +1,134 @@
+@inject ICodeLibraryService Library
+
+@* The Forge's saved programs, for the language that is open *@
+<details class="stdin-box snippets">
+    <summary>@T("Saved snippets") <span class="muted small">(@snippets.Count)</span></summary>
+
+    <form class="snippet-save" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        <input class="input" @bind="name" @bind:event="oninput" maxlength="@ICodeLibraryService.MaxNameLength" aria-label="@T("Snippet name")" placeholder="@T("Name this code")" autocomplete="off" />
+        <button type="submit" class="btn btn-ghost btn-sm" disabled="@(string.IsNullOrWhiteSpace(name) || Disabled)">@T("Save")</button>
+    </form>
+
+    @if (ask is { } question)
+    {
+        <div class="bench-ask" role="alertdialog" aria-label="@question.Text">
+            <p>@question.Text</p>
+            <button type="button" class="btn btn-ghost btn-sm" @onclick="ConfirmAsync" disabled="@Disabled">@question.Yes</button>
+            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => ask = null">@T("Cancel")</button>
+        </div>
+    }
+
+    <p class="small muted" role="status">@said</p>
+
+    @if (snippets.Count > 0)
+    {
+        <ul class="snippet-list">
+            @foreach (var snippet in snippets)
+            {
+                <li @key="snippet.Id">
+                    <button type="button" class="snippet-open" @onclick="() => OpenAsync(snippet)" disabled="@Disabled" title="@T("Open {0}", snippet.Name)">@snippet.Name</button>
+                    <button type="button" class="bench-tool" @onclick="() => AskDelete(snippet)" aria-label="@T("Delete {0}", snippet.Name)"><Icon Name="close" Size="16" /></button>
+                </li>
+            }
+        </ul>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public CodeLanguage Language { get; set; }
+
+    /// <summary>The code in the editor now.</summary>
+    [Parameter, EditorRequired] public Func<Task<string>> GetCode { get; set; } = default!;
+
+    /// <summary>Puts a snippet in the editor.</summary>
+    [Parameter, EditorRequired] public EventCallback<string> OnOpen { get; set; }
+
+    /// <summary>The program the editor starts with, which nobody minds losing.</summary>
+    [Parameter] public string Starter { get; set; } = "";
+
+    [Parameter] public bool Disabled { get; set; }
+
+    private sealed record Question(string Text, string Yes, Func<Task> Do);
+
+    private IReadOnlyList<SnippetView> snippets = [];
+    private CodeLanguage? shown;
+    private string name = "";
+    private string? said;
+    private Question? ask;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (shown == Language) { return; }
+        shown = Language;
+        name = "";
+        said = null;
+        ask = null;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync() => snippets = await Library.GetSnippetsAsync(Language);
+
+    private async Task SaveAsync()
+    {
+        var title = name.Trim();
+        if (title.Length == 0 || Disabled) { return; }
+        said = null;
+        var code = await GetCode();
+        if (snippets.FirstOrDefault(s => s.Name == title) is { } old && !Same(old.Code, code))
+        {
+            ask = new(T("Replace the code saved as {0}?", title), T("Replace"), () => StoreAsync(title, code));
+            return;
+        }
+
+        await StoreAsync(title, code);
+    }
+
+    private async Task StoreAsync(string title, string code)
+    {
+        said = await Library.SaveSnippetAsync(title, Language, code)
+            ? T("Saved as {0}.", title)
+            : T("Couldn't save: {0} snippets is the most, and each can hold {1:N0} characters.", ICodeLibraryService.MaxSnippets, ICodeLibraryService.MaxCodeLength);
+        name = "";
+        await LoadAsync();
+    }
+
+    private async Task OpenAsync(SnippetView snippet)
+    {
+        said = null;
+        var code = await GetCode();
+        // Code that is neither the start nor saved anywhere would be gone.
+        if (!Same(code, Starter) && !snippets.Any(s => Same(s.Code, code)))
+        {
+            ask = new(T("Opening {0} replaces your code, which isn't saved.", snippet.Name), T("Open it"), () => LoadCodeAsync(snippet));
+            return;
+        }
+
+        await LoadCodeAsync(snippet);
+    }
+
+    private async Task LoadCodeAsync(SnippetView snippet)
+    {
+        await OnOpen.InvokeAsync(snippet.Code);
+        // Saving again under the same name is the usual next step
+        name = snippet.Name;
+    }
+
+    private void AskDelete(SnippetView snippet)
+    {
+        said = null;
+        ask = new(T("Delete {0}? This can't be undone.", snippet.Name), T("Delete"), async () =>
+        {
+            await Library.DeleteSnippetAsync(snippet.Id);
+            await LoadAsync();
+        });
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (ask is not { } question) { return; }
+        ask = null;
+        await question.Do();
+    }
+
+    private static bool Same(string a, string b) => a.ReplaceLineEndings("\n") == b.ReplaceLineEndings("\n");
+}

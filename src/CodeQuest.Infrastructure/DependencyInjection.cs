@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IChallengeService, ChallengeService>();
         services.AddScoped<IRecordsService, RecordsService>();
         services.AddScoped<IPhoneStateService, PhoneStateService>();
+        services.AddScoped<ICodeLibraryService, CodeLibraryService>();
         services.TryAddSingleton<ILessonContentProvider, EmbeddedLessonContentProvider>();
         return services;
     }

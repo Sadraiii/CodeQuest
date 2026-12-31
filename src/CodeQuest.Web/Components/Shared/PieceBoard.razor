@@ -1,4 +1,6 @@
 @inject IJSRuntime JS
+@inject ICodeLibraryService Library
+@using System.Text.Json
 
 @* A program with gaps and a tray of pieces. A tapped piece goes into the marked gap;
    tapping it there takes it back to the tray. *@
@@ -48,7 +50,7 @@
     /// <summary>Raised when a piece is placed or taken back.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
 
-    /// <summary>The placed pieces are kept in this browser under this key, as the editor keeps its text.</summary>
+    /// <summary>The placed pieces are kept under this key, as the editor keeps its text.</summary>
     [Parameter] public string? DraftKey { get; set; }
 
     /// <summary>Raised on Ctrl+Enter, as in the editor.</summary>
@@ -69,12 +71,16 @@
     {
         if (firstRender && DraftKey is not null)
         {
-            var draft = await CallAsync<int?[]>("load", DraftKey);
+            var stored = await Library.GetDraftAsync(LibraryKey);
+            var draft = stored is null ? await CallAsync<int?[]>("load", DraftKey) : Read(stored.Content);
+            var found = draft;
             if (draft?.Length == placed.Length && EmptyGaps == placed.Length
                 && draft.All(p => p is null || (p >= 0 && p < Pieces.Bank.Count)) && draft.OfType<int>().Distinct().Count() == draft.OfType<int>().Count())
             {
                 placed = draft;
                 StateHasChanged();
+                // Kept by the browser from before there was a database for it
+                if (stored is null && found!.Any(p => p is not null)) { await Library.SaveDraftAsync(LibraryKey, JsonSerializer.Serialize(found)); }
             }
         }
 
@@ -82,11 +88,21 @@
         {
             unsaved = false;
             await CallAsync<object>("save", DraftKey, placed);
+            if (placed.All(p => p is null)) { await Library.DeleteDraftAsync(LibraryKey); }
+            else { await Library.SaveDraftAsync(LibraryKey, JsonSerializer.Serialize(placed)); }
         }
 
         if (!moved) { return; }
         moved = false;
         await CallAsync<object>("showMarkedGap", root);
+    }
+
+    private string LibraryKey => $"pieces-{DraftKey}";
+
+    private static int?[]? Read(string content)
+    {
+        try { return JsonSerializer.Deserialize<int?[]>(content); }
+        catch (JsonException) { return null; }
     }
 
     public Task RevealAsync(int line) => CallAsync<object>("showLine", root, line);

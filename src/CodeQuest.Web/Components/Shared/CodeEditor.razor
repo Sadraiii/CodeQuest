@@ -1,5 +1,6 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject ICodeLibraryService Library
 
 @* Monaco when available, a plain textarea otherwise. The host div is left alone by Blazor:
    the editor owns everything inside it. *@
@@ -9,7 +10,7 @@
     [Parameter, EditorRequired] public CodeLanguage Language { get; set; }
     [Parameter] public string InitialCode { get; set; } = "";
 
-    /// <summary>Unsaved work is kept in this browser under this key, so a reload doesn't lose it.</summary>
+    /// <summary>Unsaved work is kept in the database under this key, so it is there next time.</summary>
     [Parameter] public string? DraftKey { get; set; }
 
     [Parameter] public int Height { get; set; } = 380;
@@ -24,6 +25,7 @@
     private IJSObjectReference? editor;
     private DotNetObjectReference<CodeEditor>? self;
     private CodeLanguage renderedLanguage;
+    private string? draftKey;
     private bool disposed;
 
     public static string MonacoLanguage(CodeLanguage language) => language == CodeLanguage.CSharp ? "csharp" : "python";
@@ -61,8 +63,10 @@
         }
 
         module = loaded;
+        draftKey = DraftKey;
+        var stored = draftKey is null ? null : await Library.GetDraftAsync(draftKey);
         var created = await loaded.InvokeAsync<IJSObjectReference>("create", host,
-            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent"), runLabel = RunLabel }, self);
+            new { language = MonacoLanguage(Language), value = InitialCode, draftKey, stored = stored is null ? null : new { content = stored.Content, at = new DateTimeOffset(stored.SavedAtUtc).ToUnixTimeMilliseconds() }, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent"), runLabel = RunLabel }, self);
         if (disposed)
         {
             await loaded.InvokeVoidAsync("dispose", created);
@@ -77,13 +81,14 @@
     public async Task<string> GetCodeAsync() =>
         editor is null || module is null ? InitialCode : await module.InvokeAsync<string>("getValue", editor);
 
-    /// <summary>Replaces the code and forgets the saved draft.</summary>
-    public async Task SetCodeAsync(string code)
+    /// <summary>Replaces the code. The saved draft is forgotten, or becomes this code.</summary>
+    public async Task SetCodeAsync(string code, bool keep = false)
     {
-        if (editor is not null && module is not null)
-        {
-            await module.InvokeVoidAsync("setValue", editor, code, DraftKey);
-        }
+        if (editor is null || module is null) { return; }
+        await module.InvokeVoidAsync("setValue", editor, code, draftKey);
+        if (draftKey is null) { return; }
+        if (keep) { await Library.SaveDraftAsync(draftKey, code); }
+        else { await Library.DeleteDraftAsync(draftKey); }
     }
 
     public async Task ShowDiagnosticsAsync(IEnumerable<CodeDiagnostic> diagnostics)
@@ -104,12 +109,27 @@
     [JSInvokable]
     public Task RunFromEditor() => OnRunRequested.InvokeAsync();
 
+    [JSInvokable]
+    public Task SaveDraft(string key, string content) => Library.SaveDraftAsync(key, content);
+
+    [JSInvokable]
+    public Task ImportDraft(string key, string content) => Library.ImportDraftAsync(key, content);
+
     public async ValueTask DisposeAsync()
     {
         disposed = true;
         try
         {
-            if (editor is not null && module is not null) { await module.InvokeVoidAsync("dispose", editor); }
+            if (editor is not null && module is not null)
+            {
+                // What was typed in the last moment is saved from here: the script can't call back once this is gone.
+                if (draftKey is not null && await module.InvokeAsync<string?>("takePending", editor) is { } pending)
+                {
+                    await Library.SaveDraftAsync(draftKey, pending);
+                }
+
+                await module.InvokeVoidAsync("dispose", editor);
+            }
             if (editor is not null) { await editor.DisposeAsync(); }
             // While the editor is still being made, StartAsync needs the module to clean up after itself.
             if (editor is not null && module is not null) { await module.DisposeAsync(); }

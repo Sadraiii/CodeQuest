@@ -26,6 +26,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<IssuedCertificate> Certificates => Set<IssuedCertificate>();
     public DbSet<AnswerAttempt> Attempts => Set<AnswerAttempt>();
     public DbSet<SavedLesson> SavedLessons => Set<SavedLesson>();
+    public DbSet<CodeDraft> CodeDrafts => Set<CodeDraft>();
+    public DbSet<CodeSnippet> CodeSnippets => Set<CodeSnippet>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -184,6 +186,20 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             saved.Property(s => s.TrackSlug).HasMaxLength(64);
             saved.Property(s => s.LessonSlug).HasMaxLength(64);
             saved.HasOne<Learner>().WithMany().HasForeignKey(s => s.LearnerId);
+        });
+
+        modelBuilder.Entity<CodeDraft>(draft =>
+        {
+            draft.HasIndex(d => new { d.LearnerId, d.Key }).IsUnique();
+            draft.Property(d => d.Key).HasMaxLength(96);
+            draft.HasOne<Learner>().WithMany().HasForeignKey(d => d.LearnerId);
+        });
+
+        modelBuilder.Entity<CodeSnippet>(snippet =>
+        {
+            snippet.HasIndex(s => new { s.LearnerId, s.Language, s.Name }).IsUnique();
+            snippet.Property(s => s.Name).HasMaxLength(60);
+            snippet.HasOne<Learner>().WithMany().HasForeignKey(s => s.LearnerId);
         });
 
         modelBuilder.Entity<ChestClaim>(chest =>
