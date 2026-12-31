@@ -23,6 +23,7 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
     public DbSet<ChallengeProgress> ChallengeProgress => Set<ChallengeProgress>();
     public DbSet<ChestClaim> ChestClaims => Set<ChestClaim>();
+    public DbSet<SavedLesson> SavedLessons => Set<SavedLesson>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -169,6 +170,14 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             progress.HasIndex(p => new { p.LearnerId, p.ChallengeSlug }).IsUnique();
             progress.Property(p => p.ChallengeSlug).HasMaxLength(80);
             progress.HasOne<Learner>().WithMany().HasForeignKey(p => p.LearnerId);
+        });
+
+        modelBuilder.Entity<SavedLesson>(saved =>
+        {
+            saved.HasIndex(s => new { s.LearnerId, s.TrackSlug, s.LessonSlug }).IsUnique();
+            saved.Property(s => s.TrackSlug).HasMaxLength(64);
+            saved.Property(s => s.LessonSlug).HasMaxLength(64);
+            saved.HasOne<Learner>().WithMany().HasForeignKey(s => s.LearnerId);
         });
 
         modelBuilder.Entity<ChestClaim>(chest =>

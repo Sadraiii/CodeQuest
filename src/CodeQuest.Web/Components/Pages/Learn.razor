@@ -1,5 +1,7 @@
 @page "/learn"
+@inherits OpenRegionPage
 @inject ITrackService Tracks
+@inject ILessonContentProvider Notes
 @inject IDashboardService Snapshots
 @inject PlayerState Player
 
@@ -7,35 +9,75 @@
 
 <header class="learn-head">
     <h1 tabindex="-1">@T("Learn")</h1>
-    @if (tracks is not null)
-    {
-        <nav class="course-nav" aria-label="@T("All paths")">
-            @foreach (var track in tracks)
-            {
-                <a class="link" href="/learn#@track.Progress.Slug" data-region="@track.Progress.Slug">@track.Progress.Name <span class="path-pct">@T("{0}%", track.Progress.Percent)</span></a>
-            }
-        </nav>
-    }
+    <div class="lesson-search" role="search">
+        <Icon Name="search" Size="20" />
+        <input type="search" class="input" value="@query" @oninput="SearchAsync" aria-label="@T("Find a lesson")" placeholder="@T("Find a lesson")"
+               autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+        @if (query.Length > 0)
+        {
+            <button type="button" class="lesson-search-clear" aria-label="@T("Clear the search")" @onclick="ClearSearch"><Icon Name="close" Size="18" /></button>
+        }
+    </div>
 </header>
 
 @if (tracks is null)
 {
     <div class="loading">@T("Loading tracks…")</div>
 }
+else if (!string.IsNullOrWhiteSpace(query))
+{
+    <section class="found" aria-label="@T("Find a lesson")">
+        <p class="found-count" role="status">
+            @(matches.Count switch { 0 => T("No lesson matches “{0}”.", query.Trim()), 1 => T("1 lesson"), _ => T("{0} lessons found", matches.Count) })
+        </p>
+        @if (matches.Count == 0)
+        {
+            <p class="muted">@T("Check the spelling, or try one word, such as “loops”.")</p>
+        }
+        else
+        {
+            <ol class="course-lessons">
+                @foreach (var match in matches)
+                {
+                    @Listed(match.Item, match.FoundIn is null ? match.Item.Lesson.Summary : T("In the notes: {0}", match.FoundIn))
+                }
+            </ol>
+        }
+    </section>
+}
 else
 {
+    var saved = tracks.SelectMany(t => t.Lessons).Where(l => l.IsSaved).ToList();
+    @if (saved.Count > 0)
+    {
+        <section class="found saved-lessons" aria-labelledby="saved-title">
+            <h2 id="saved-title"><Icon Name="bookmark-on" Size="20" /> @T("Saved lessons")</h2>
+            <ol class="course-lessons">
+                @foreach (var item in saved) { @Listed(item, item.Lesson.Summary) }
+            </ol>
+        </section>
+    }
+    <div class="courses">
     @foreach (var track in tracks)
     {
         var p = track.Progress;
+        var open = OpenRegion == p.Slug;
         @* Cleared lessons are folded away, so the next one is near the top. *@
         var cleared = track.Lessons.TakeWhile(l => l.IsCompleted).ToList();
-        <section class="course" id="@p.Slug" data-region="@p.Slug" aria-labelledby="track-@p.Slug">
-            <header class="course-head">
-                <div class="course-strip"><Landscape Region="@p.Slug" /></div>
-                <h2 id="track-@p.Slug">@p.Name</h2>
-                <p class="eyebrow">@p.Region</p>
-                <p class="course-about muted">@track.Description</p>
-            </header>
+        <section class="course @(open ? "open" : null)" id="@p.Slug" data-region="@p.Slug" aria-labelledby="track-@p.Slug">
+            <h2 class="course-fold" id="track-@p.Slug">
+                <button type="button" class="postcard" aria-expanded="@(open ? "true" : "false")" @onclick="() => ToggleRegion(p.Slug)">
+                    <span class="postcard-art"><Landscape Region="@p.Slug" /></span>
+                    <span class="postcard-title"><strong>@p.Name</strong> <span class="muted">@p.Region</span></span>
+                    <span class="beads" aria-hidden="true">
+                        @for (var i = 0; i < p.LessonCount; i++) { <i class="@(i < p.LessonsCompleted ? "on" : null)"></i> }
+                    </span>
+                    <span class="path-pct">@T("{0}%", p.Percent)</span>
+                </button>
+            </h2>
+            @if (open)
+            {
+            <p class="course-about muted">@track.Description</p>
             <div class="course-body">
                 @if (cleared.Count > 0)
                 {
@@ -60,8 +102,10 @@ else
                     @foreach (var item in track.Lessons.Skip(cleared.Count)) { @Entry(p, item) }
                 </ol>
             </div>
+            }
         </section>
     }
+    </div>
 }
 
 @code {
@@ -72,6 +116,48 @@ else
     {
         recommendedId = (await Snapshots.GetSnapshotAsync()).RecommendedNext?.Id;
         tracks = await Tracks.GetTracksAsync();
+        StartRegions(tracks, tracks.FirstOrDefault(t => t.Lessons.Any(l => l.Lesson.Id == recommendedId))?.Progress.Slug ?? tracks[0].Progress.Slug);
+        search = new LessonSearch(tracks, Notes);
+        query = Q ?? "";
+        matches = search.Find(query);
+    }
+
+    /// <summary>The search, kept in the address so that going back from a lesson finds the same list.</summary>
+    [SupplyParameterFromQuery] private string? Q { get; set; }
+
+    private LessonSearch? search;
+    private string query = "";
+    private IReadOnlyList<LessonMatch> matches = [];
+    private CancellationTokenSource? typing;
+
+    private async Task SearchAsync(ChangeEventArgs e)
+    {
+        query = e.Value?.ToString() ?? "";
+        matches = search?.Find(query) ?? [];
+
+        // Browsers limit how often a page may change its address, so wait until the typing stops.
+        typing?.Cancel();
+        typing = new CancellationTokenSource();
+        try { await Task.Delay(300, typing.Token); }
+        catch (TaskCanceledException) { return; }
+        KeepInAddress();
+    }
+
+    private void ClearSearch()
+    {
+        typing?.Cancel();
+        query = "";
+        matches = [];
+        KeepInAddress();
+    }
+
+    private void KeepInAddress() =>
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("q", string.IsNullOrWhiteSpace(query) ? null : query.Trim()), replace: true);
+
+    public override void Dispose()
+    {
+        typing?.Cancel();
+        base.Dispose();
     }
 
     private string Facts(LessonView lesson) => $"{T(lesson.Difficulty)} · {T("+{0} XP · about {1} min", Player.XpFor(lesson.XpReward, lesson.TrackSlug), lesson.EstimatedMinutes)}";
@@ -120,6 +206,27 @@ else
                 </div>
             }
         </li>
+    </text>;
+
+    /// <summary>A lesson outside its region's own list, so it says which region it is from.</summary>
+    private RenderFragment Listed(LessonStatusView item, string about) => @<li data-region="@item.Lesson.TrackSlug">
+        @if (item.IsCompleted || item.IsNext)
+        {
+            <a class="course-row found-row" href="/learn/@item.Lesson.TrackSlug/@item.Lesson.Slug">@ListedText(item, about)</a>
+        }
+        else
+        {
+            <div class="course-row found-row locked">@ListedText(item, about)</div>
+        }
+    </li>;
+
+    private RenderFragment ListedText(LessonStatusView item, string about) => @<text>
+        <span class="course-mark" aria-hidden="true"><Icon Name="@(item.IsCompleted ? "check" : item.IsNext ? "arrow-right" : "lock")" Size="18" /></span>
+        <span class="course-title">
+            <strong>@item.Lesson.Title</strong>
+            <span class="found-about">@about</span>
+            <span class="found-place">@item.Lesson.TrackName · @(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
+        </span>
     </text>;
 
     private RenderFragment Row(LessonView lesson, string state) => @<text>

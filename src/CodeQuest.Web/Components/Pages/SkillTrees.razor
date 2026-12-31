@@ -1,4 +1,5 @@
 @page "/skill-trees"
+@inherits OpenRegionPage
 @inject ITrackService Tracks
 @inject IGameService Game
 @inject IDashboardService Snapshots
@@ -17,7 +18,8 @@ else
     <div class="world-map">
         @foreach (var track in tracks)
         {
-            <RegionMap Track="track" Boss="@(bosses?.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug))"
+            <RegionMap Track="track" Open="@(OpenRegion == track.Progress.Slug)" OnToggle="() => ToggleRegion(track.Progress.Slug)"
+                       Boss="@(bosses?.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug))"
                        HeroIsHere="@(snapshot.RecommendedNext?.TrackSlug == track.Progress.Slug)" />
         }
     </div>
@@ -33,5 +35,6 @@ else
         tracks = await Tracks.GetTracksAsync();
         bosses = await Game.GetBossesAsync();
         snapshot = await Snapshots.GetSnapshotAsync();
+        StartRegions(tracks, snapshot.RecommendedNext?.TrackSlug ?? tracks[0].Progress.Slug);
     }
 }

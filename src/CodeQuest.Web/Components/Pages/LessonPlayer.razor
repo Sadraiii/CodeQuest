@@ -27,6 +27,7 @@ else if (view is not null)
         <h1 tabindex="-1">@lesson.Title</h1>
         @if (!trial.IsLocked)
         {
+            <SaveLessonButton TrackSlug="@lesson.TrackSlug" LessonSlug="@lesson.Slug" />
             <ol class="steps" aria-label="@T("Lesson steps")">
                 @for (var i = 0; i <= view.TrialStep; i++)
                 {

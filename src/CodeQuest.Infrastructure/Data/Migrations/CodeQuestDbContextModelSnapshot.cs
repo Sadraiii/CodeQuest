@@ -667,6 +667,36 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("Rewards");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.SavedLesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LessonSlug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SavedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TrackSlug")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "TrackSlug", "LessonSlug")
+                        .IsUnique();
+
+                    b.ToTable("SavedLessons");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.Track", b =>
                 {
                     b.Property<int>("Id")
@@ -936,6 +966,15 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.RewardEntry", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.SavedLesson", b =>
                 {
                     b.HasOne("CodeQuest.Core.Entities.Learner", null)
                         .WithMany()
