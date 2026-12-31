@@ -45,6 +45,16 @@ public class FindingLessonsTests
         Assert.Equal("Dictionaries", match.FoundIn);
     }
 
+    [Fact]
+    public async Task Step_names_are_shown_without_code_marks()
+    {
+        await using var db = await NewHeroAsync();
+        var search = await SearchAsync(db);
+
+        Assert.All(search.Find("filter").Concat(search.Find("when")), m => Assert.DoesNotContain("`", m.FoundIn ?? "", StringComparison.Ordinal));
+        Assert.Contains(search.Find("filter when"), m => m.FoundIn == "Catch narrowly, filter with when");
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

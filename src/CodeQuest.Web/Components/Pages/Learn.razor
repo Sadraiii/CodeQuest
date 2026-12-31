@@ -11,7 +11,7 @@
     <h1 tabindex="-1">@T("Learn")</h1>
     <div class="lesson-search" role="search">
         <Icon Name="search" Size="20" />
-        <input type="search" class="input" value="@query" @oninput="SearchAsync" aria-label="@T("Find a lesson")" placeholder="@T("Find a lesson")"
+        <input type="search" class="input" @bind="query" @bind:event="oninput" @bind:after="SearchAsync" aria-label="@T("Find a lesson")" placeholder="@T("Find a lesson")"
                autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
         @if (query.Length > 0)
         {
@@ -118,6 +118,7 @@ else
         tracks = await Tracks.GetTracksAsync();
         StartRegions(tracks, tracks.FirstOrDefault(t => t.Lessons.Any(l => l.Lesson.Id == recommendedId))?.Progress.Slug ?? tracks[0].Progress.Slug);
         search = new LessonSearch(tracks, Notes);
+        known = Q;
         query = Q ?? "";
         matches = search.Find(query);
     }
@@ -130,9 +131,20 @@ else
     private IReadOnlyList<LessonMatch> matches = [];
     private CancellationTokenSource? typing;
 
-    private async Task SearchAsync(ChangeEventArgs e)
+    /// <summary>The search this page last read from the address or put there. Another value comes from a link or Back.</summary>
+    private string? known;
+
+    protected override void OnParametersSet()
     {
-        query = e.Value?.ToString() ?? "";
+        if (Q == known) { return; }
+        known = Q;
+        typing?.Cancel();
+        query = Q ?? "";
+        matches = search?.Find(query) ?? [];
+    }
+
+    private async Task SearchAsync()
+    {
         matches = search?.Find(query) ?? [];
 
         // Browsers limit how often a page may change its address, so wait until the typing stops.
@@ -151,8 +163,11 @@ else
         KeepInAddress();
     }
 
-    private void KeepInAddress() =>
-        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("q", string.IsNullOrWhiteSpace(query) ? null : query.Trim()), replace: true);
+    private void KeepInAddress()
+    {
+        known = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("q", known), replace: true);
+    }
 
     public override void Dispose()
     {

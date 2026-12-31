@@ -62,7 +62,7 @@ public sealed partial class LessonSearch(IEnumerable<TrackDetail> tracks, ILesso
         var inNotes = words.Where(w => !entry.Title.Contains(w, StringComparison.OrdinalIgnoreCase)
             && !StartsAWord(entry.Summary, w) && !StartsAWord(entry.Place, w)).ToList();
         return inNotes.Count == 0 ? null
-            : entry.Sections.MaxBy(s => inNotes.Sum(w => StartsAWord(s.Title, w) ? 3 : StartsAWord(s.Text, w) ? 1 : 0))?.Title;
+            : entry.Sections.MaxBy(s => inNotes.Sum(w => StartsAWord(s.Title, w) ? 3 : StartsAWord(s.Text, w) ? 1 : 0))?.Title.Replace("`", "");
     }
 
     /// <summary>"list" is in "a list" but not in "enlisted".</summary>
