@@ -18,8 +18,12 @@
 else
 {
     <div class="review-layout">
-        <section class="review-card" data-region="@card?.TrackSlug" aria-labelledby="review-title">
-            @if (card is not null)
+        <section class="review-card" data-region="@(round is null ? card?.TrackSlug : null)" aria-labelledby="review-title">
+            @if (round is not null)
+            {
+                <PracticeRound @key="round" Items="round" OnEnd="EndPracticeAsync" OnRepeat="Practise" />
+            }
+            else if (card is not null)
             {
                 <header class="review-scene">
                     <div class="review-scene-text">
@@ -78,6 +82,13 @@ else
                             </p>
                         </div>
                     </div>
+                }
+                @if (result is not null)
+                {
+                    <LessonNotesPeek @key="card" TrackSlug="@card.TrackSlug" LessonSlug="@card.LessonSlug" />
+                }
+                @if (solved)
+                {
                     <div class="trial-actions" @ref="answered">
                         <button class="btn btn-primary" @onclick="Next">
                             @(position + 1 < session.Due.Count ? T("Next card") : T("Finish")) <Icon Name="arrow-right" Size="16" />
@@ -108,13 +119,42 @@ else
                         {
                             <p>@T("Next card due {0}.", DueLabel(nextDue))</p>
                         }
-                        <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
+                        <div class="practice-end">
+                            @if (repeat.Count > 0)
+                            {
+                                <button class="btn btn-primary" @onclick="() => Practise(repeat)">@T("Repeat missed ({0})", repeat.Count)</button>
+                            }
+                            <a class="btn @(pool.Count > 0 ? "btn-ghost" : "btn-primary")" href="/learn">@T("Back to learning")</a>
+                        </div>
                     </div>
                     <Sprite Name="@(reviewed > 0 ? "lint-cheer" : "lint-rest")" Height="140" />
                 </div>
             }
         </section>
 
+        <div class="review-side">
+        @if (round is null && pool.Count > 0)
+        {
+            <section class="practice-start" aria-labelledby="practice-title">
+                <h2 id="practice-title">@T("Extra practice")</h2>
+                <p>@T("Up to {0} questions from lessons you have cleared. No XP, and your cards stay where they are.", PracticeRules.RoundLength)</p>
+                <label class="field">
+                    <span>@T("Questions from")</span>
+                    <select class="input" @bind="practiceTrack">
+                        <option value="">@T("All paths")</option>
+                        @foreach (var track in pool.DistinctBy(i => i.TrackSlug))
+                        {
+                            <option value="@track.TrackSlug">@track.TrackName</option>
+                        }
+                    </select>
+                </label>
+                <button class="btn @(card is null && repeat.Count == 0 ? "btn-primary" : "btn-ghost")" @onclick="StartPractice">@T("Start practising")</button>
+                @if (MissedInTrack.Count > 0)
+                {
+                    <button class="btn btn-ghost" @onclick="() => Practise([.. MissedInTrack.Take(PracticeRules.RoundLength)])">@T("Repeat missed ({0})", MissedInTrack.Count)</button>
+                }
+            </section>
+        }
         <aside class="review-boxes" aria-labelledby="boxes-title">
             <header class="section-head">
                 <h2 id="boxes-title">@T("Your deck")</h2>
@@ -135,6 +175,7 @@ else
             </ol>
             <p class="small muted">@T("Right answers move a card up one box: back in 1, 3, 7, 14 or 30 days. Each due card you get right first time earns +{0} XP.", ReviewRules.XpPerCorrectReview)</p>
         </aside>
+        </div>
     </div>
 }
 
@@ -154,6 +195,36 @@ else
     {
         session = await Learning.GetReviewAsync();
         card = session.Due.FirstOrDefault();
+        pool = await Learning.GetPracticeAsync();
+    }
+
+    // ---------- Extra practice ----------
+
+    private IReadOnlyList<PracticeItem> pool = [];
+    private IReadOnlyList<PracticeItem>? round;
+    private string practiceTrack = "";
+
+    /// <summary>Lessons whose card was missed in this visit, offered again once the due cards are done.</summary>
+    private readonly HashSet<(string Track, string Lesson)> missedCards = [];
+    private IReadOnlyList<PracticeItem> repeat = [];
+
+    private List<PracticeItem> MissedInTrack => [.. pool.Where(i => i.Missed && (practiceTrack.Length == 0 || i.TrackSlug == practiceTrack))];
+
+    private void StartPractice() => Practise(PracticeRules.Pick(pool, practiceTrack.Length == 0 ? null : practiceTrack, Random.Shared));
+
+    private void Practise(IReadOnlyList<PracticeItem> items) => round = items;
+
+    private async Task EndPracticeAsync()
+    {
+        round = null;
+        moved = true;
+        await LoadPracticeAsync();
+    }
+
+    private async Task LoadPracticeAsync()
+    {
+        pool = await Learning.GetPracticeAsync();
+        repeat = [.. pool.Where(i => i.Step is null && i.Missed && missedCards.Contains((i.TrackSlug, i.LessonSlug)))];
     }
 
     private async Task AnswerAsync(int choice)
@@ -171,7 +242,7 @@ else
             session = session! with { BoxCounts = fresh.BoxCounts, NextDueOn = fresh.NextDueOn };
             reviewed++;
             firstTry = result.Correct;
-            if (result.Correct) { correct++; }
+            if (result.Correct) { correct++; } else { missedCards.Add((card.TrackSlug, card.LessonSlug)); }
         }
 
         showAnswer = true;
@@ -227,6 +298,7 @@ else
         {
             card = null;
             session = await Learning.GetReviewAsync();
+            await LoadPracticeAsync();
         }
     }
 

@@ -1,0 +1,96 @@
+@* A round of extra practice: questions one at a time, then the score and the ones to repeat. *@
+@inject ILearningService Learning
+@inject IJSRuntime JS
+
+@if (position < Items.Count)
+{
+    var item = Items[position];
+    <header class="practice-head" data-region="@item.TrackSlug">
+        <p class="eyebrow">@T("Practice") · @item.TrackName</p>
+        <h2 id="review-title" tabindex="-1" @ref="heading">@item.LessonTitle</h2>
+        <p>@T("Question {0} of {1}", position + 1, Items.Count)</p>
+    </header>
+    <ProgressBar Value="@((double)position / Items.Count)" Label="@T("Practice progress")" Class="thin" />
+
+    <QuickCheckPanel @key="item" Check="item.Check" OnAnswered="AnsweredAsync" OnSolved="Solved" />
+
+    @if (tries > 0)
+    {
+        <LessonNotesPeek @key="@($"notes {position}")" TrackSlug="@item.TrackSlug" LessonSlug="@item.LessonSlug" Step="item.Step" />
+    }
+    <div class="trial-actions" @ref="actions">
+        @if (solved)
+        {
+            <button class="btn btn-primary" @onclick="Next">@(position + 1 < Items.Count ? T("Next question") : T("See the result")) <Icon Name="arrow-right" Size="16" /></button>
+        }
+        <button class="btn btn-ghost" @onclick="() => OnEnd.InvokeAsync()">@T("Stop practising")</button>
+    </div>
+}
+else
+{
+    <div class="review-done">
+        <div class="review-done-text">
+            <h2 id="review-title" tabindex="-1" @ref="heading">@T("{0} of {1} right first time", Items.Count - missed.Count, Items.Count)</h2>
+            <p>@(missed.Count == 0 ? T("Nothing left to repeat from this round.") : T("The ones you missed stay on your list until you get them right first time."))</p>
+            <div class="practice-end">
+                @if (missed.Count > 0)
+                {
+                    <button class="btn btn-primary" @onclick="() => OnRepeat.InvokeAsync(missed)">@T("Repeat missed ({0})", missed.Count)</button>
+                }
+                <button class="btn @(missed.Count > 0 ? "btn-ghost" : "btn-primary")" @onclick="() => OnEnd.InvokeAsync()">@T("Back to Review")</button>
+            </div>
+        </div>
+        <Sprite Name="@(missed.Count == 0 ? "lint-cheer" : "lint")" Height="140" />
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PracticeItem> Items { get; set; } = [];
+    [Parameter] public EventCallback OnEnd { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<PracticeItem>> OnRepeat { get; set; }
+
+    private readonly List<PracticeItem> missed = [];
+    private int position;
+    private int tries;
+    private bool solved;
+
+    private ElementReference heading;
+    private ElementReference actions;
+    private bool moved = true;
+    private bool reveal;
+
+    private async Task AnsweredAsync(bool correct)
+    {
+        tries++;
+        if (!correct && tries == 1) { missed.Add(Items[position]); }
+        await Learning.RecordPracticeAsync(Items[position].ContentKey, correct);
+    }
+
+    private void Solved() => solved = reveal = true;
+
+    private void Next()
+    {
+        // Also stops the second half of a double click: by then the next question is up, unsolved.
+        if (!solved) { return; }
+
+        position++;
+        tries = 0;
+        solved = false;
+        moved = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (moved)
+        {
+            moved = false;
+            await heading.FocusAsync();
+        }
+
+        if (reveal)
+        {
+            reveal = false;
+            await JS.InvokeVoidAsync("player.reveal", actions);
+        }
+    }
+}
