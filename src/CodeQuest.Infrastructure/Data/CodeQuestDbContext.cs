@@ -24,6 +24,7 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<ChallengeProgress> ChallengeProgress => Set<ChallengeProgress>();
     public DbSet<ChestClaim> ChestClaims => Set<ChestClaim>();
     public DbSet<IssuedCertificate> Certificates => Set<IssuedCertificate>();
+    public DbSet<AnswerAttempt> Attempts => Set<AnswerAttempt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -176,6 +177,14 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
         {
             chest.HasIndex(c => new { c.LearnerId, c.TrackId, c.Chapter }).IsUnique();
             chest.HasOne<Learner>().WithMany().HasForeignKey(c => c.LearnerId);
+        });
+
+        modelBuilder.Entity<AnswerAttempt>(attempt =>
+        {
+            attempt.HasIndex(a => new { a.LearnerId, a.AtUtc });
+            attempt.HasIndex(a => new { a.LearnerId, a.ContentKey });
+            attempt.Property(a => a.ContentKey).HasMaxLength(192);
+            attempt.HasOne<Learner>().WithMany().HasForeignKey(a => a.LearnerId);
         });
 
         modelBuilder.Entity<IssuedCertificate>(certificate =>

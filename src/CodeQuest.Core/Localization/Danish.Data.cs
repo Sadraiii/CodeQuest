@@ -12,5 +12,7 @@ public static partial class Danish
         ["Certificate ID: {0}"] = "Certifikat-id: {0}",
         ["Certificates you have already earned are kept, with the name they were earned under."] =
             "Certifikater, du allerede har optjent, beholdes med det navn, de blev optjent under.",
+        ["Your answer history, including the code you handed in, is deleted too."] =
+            "Din svarhistorik slettes også, inklusive den kode, du har afleveret.",
     };
 }

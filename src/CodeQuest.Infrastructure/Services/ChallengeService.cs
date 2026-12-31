@@ -109,6 +109,12 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var game = new GameOutcome();
         var firstClear = false;
 
+        if (outcome.Status != RunStatus.Unavailable)
+        {
+            AttemptLog.Add(db, learner.Id, AttemptKind.CodeTask, slug, allPassed, time, code);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         if (outcome.Status == RunStatus.Unavailable)
         {
             // Not the learner's fault: don't count it as a try.

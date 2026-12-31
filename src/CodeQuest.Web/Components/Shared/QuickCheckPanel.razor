@@ -57,6 +57,9 @@
 
     [Parameter] public EventCallback OnSolved { get; set; }
 
+    /// <summary>Every answer tried, true when it was the right one.</summary>
+    [Parameter] public EventCallback<bool> OnAnswered { get; set; }
+
     private readonly string headingId = $"check-{Guid.NewGuid():N}";
     private readonly HashSet<int> wrong = [];
     private bool solved;
@@ -92,6 +95,7 @@
     {
         if (IsSolved || wrong.Contains(choice)) { return; }
 
+        await OnAnswered.InvokeAsync(choice == Check.CorrectIndex);
         if (choice == Check.CorrectIndex)
         {
             solved = true;
