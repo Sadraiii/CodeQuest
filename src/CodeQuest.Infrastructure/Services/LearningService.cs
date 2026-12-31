@@ -116,8 +116,8 @@ public sealed class LearningService(
         var correct = choice == question.CorrectIndex;
         var misses = correct ? previousMisses : previousMisses + 1;
         var outcome = new GameOutcome();
-        AttemptLog.Add(db, learner.Id, AttemptKind.Review,
-            AttemptLog.TrialKey(await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken)), correct, time);
+        var lessonKey = await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Review, AttemptLog.TrialKey(lessonKey), correct, time);
         await db.SaveChangesAsync(cancellationToken);
 
         // The first answer to a due card decides where it goes next; anything after that is practice.
@@ -130,7 +130,8 @@ public sealed class LearningService(
             if (correct)
             {
                 card.TimesCorrect++;
-                RewardEngine.Grant(db, learner, ReviewRules.XpPerCorrectReview, 0, RewardSource.Review, T("Reviewed {0}", T(question.Lesson!.Title)), now, outcome);
+                RewardEngine.Grant(db, learner, ReviewRules.XpPerCorrectReview, 0, RewardSource.Review, T("Reviewed {0}", T(question.Lesson!.Title)), now, outcome,
+                    sourceKey: RewardKeys.Review(lessonKey, today));
             }
 
             RewardEngine.RecordActivity(learner, today, outcome);

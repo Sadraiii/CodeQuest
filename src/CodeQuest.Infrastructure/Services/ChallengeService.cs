@@ -73,7 +73,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
                 return GameResult.Fail(T("Peeking early costs {0} gem.", GemRules.SolutionPeekCost));
             }
 
-            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, T("Peeked at: {0}", TaskTranslations.Localize(challenge).Title), time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost);
+            RewardEngine.Grant(db, learner, 0, 0, RewardSource.Shop, T("Peeked at: {0}", TaskTranslations.Localize(challenge).Title), time.GetUtcNow().UtcDateTime, outcome, -GemRules.SolutionPeekCost, RewardKeys.Peek(slug));
         }
 
         progress.SolutionRevealed = true;
@@ -134,7 +134,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
             RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
-                gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems);
+                gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems, sourceKey: RewardKeys.Challenge(slug));
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
         }

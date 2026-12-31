@@ -73,6 +73,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         learner.CurrentStreak = 0;
         learner.LongestStreak = 0;
         learner.LastActiveOn = null;
+        learner.ResetAtUtc = time.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(cancellationToken);
 
         await db.LessonCompletions.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
@@ -155,7 +156,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var now = time.GetUtcNow().UtcDateTime;
         var outcome = new GameOutcome();
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = item.Id, AcquiredAtUtc = now });
-        RewardEngine.Grant(db, learner, 0, -price, RewardSource.Shop, T("Bought {0}", T(item.Name)), now, outcome);
+        RewardEngine.Grant(db, learner, 0, -price, RewardSource.Shop, T("Bought {0}", T(item.Name)), now, outcome, sourceKey: RewardKeys.Item(item.Slug));
         outcome.Add(new LootDropped(T(item.Name), item.Kind, item.Rarity));
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, LearnerClock.Today(time), now, outcome, cancellationToken);
         return GameResult.Ok(outcome);

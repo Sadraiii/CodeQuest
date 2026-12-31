@@ -19,6 +19,16 @@ public enum RewardSource
 public class RewardEntry
 {
     public int Id { get; set; }
+
+    /// <summary>Unique across databases, so ledgers can be combined without counting a line twice.</summary>
+    public Guid GlobalId { get; set; } = Guid.NewGuid();
+
+    /// <summary>
+    /// What earned or cost it, by slug (see <c>RewardKeys</c>). Null for purchases that can repeat and for
+    /// older lines whose cause can't be told.
+    /// </summary>
+    public string? SourceKey { get; set; }
+
     public int LearnerId { get; set; }
     public int Xp { get; set; }
 
