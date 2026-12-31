@@ -1,3 +1,4 @@
+using System.Net;
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
@@ -147,10 +148,80 @@ public sealed class LearningService(
             scheduled, card.Box, card.DueOn, outcome);
     }
 
+    // ---------- Extra practice ----------
+
+    public async Task<IReadOnlyList<PracticeItem>> GetPracticeAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var today = LearnerClock.Today(time);
+
+        var cleared = db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId);
+        var lessons = await db.Lessons.AsNoTracking()
+            .Where(l => cleared.Contains(l.Id))
+            .Include(l => l.Track).Include(l => l.Question)
+            .OrderBy(l => l.Track!.SortOrder).ThenBy(l => l.Order)
+            .ToListAsync(cancellationToken);
+        var due = (await db.ReviewCards.AsNoTracking()
+            .Where(c => c.LearnerId == learner.Id && c.DueOn <= today && c.LastReviewedOn != today)
+            .Select(c => c.QuestionId)
+            .ToListAsync(cancellationToken)).ToHashSet();
+        var history = (await db.Attempts.AsNoTracking()
+            .Where(a => a.LearnerId == learner.Id && a.Kind != AttemptKind.CodeTask)
+            .OrderBy(a => a.Id)
+            .Select(a => new { a.ContentKey, a.Correct, a.AtUtc })
+            .ToListAsync(cancellationToken)).ToLookup(a => a.ContentKey);
+
+        var items = new List<PracticeItem>();
+        foreach (var lesson in lessons)
+        {
+            var track = lesson.Track!;
+            var key = $"{track.Slug}/{lesson.Slug}";
+            var steps = content.Find(track.Slug, lesson.Slug)?.Steps ?? [];
+            for (var i = 0; i < steps.Count; i++)
+            {
+                if (steps[i].Check is { } check) { items.Add(Item($"{key}/{i}", check, i)); }
+            }
+
+            if (lesson.Question is { } question && !due.Contains(question.Id))
+            {
+                items.Add(Item(AttemptLog.TrialKey(key), ToCheck(question), null));
+            }
+
+            PracticeItem Item(string contentKey, QuickCheck check, int? step)
+            {
+                var answers = history[contentKey].ToList();
+                return new PracticeItem(contentKey, check, T(lesson.Title), T(track.Name), track.Slug, lesson.Slug,
+                    step, PracticeRules.IsMissed(answers.Select(a => a.Correct)), answers.LastOrDefault()?.AtUtc);
+            }
+        }
+
+        return items;
+    }
+
+    public async Task RecordPracticeAsync(string contentKey, bool correct, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Practice, contentKey, correct, time);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>A trial question in the shape of a quick check, whose texts are HTML.</summary>
+    private static QuickCheck ToCheck(Question question)
+    {
+        var view = GameService.ToQuestionView(question);
+        return new QuickCheck(
+            Html(view.Prompt), [.. view.Options.Select(Html)], question.CorrectIndex, Html(T(question.Hint)), Html(T(question.Explanation)),
+            view.Code is null ? null : $"<pre><code>{Html(view.Code)}</code></pre>");
+
+        static string Html(string text) => WebUtility.HtmlEncode(text);
+    }
+
     private static ReviewCardView ToView(ReviewCard card)
     {
         var lesson = card.Question!.Lesson!;
         var track = lesson.Track!;
-        return new ReviewCardView(card.Id, GameService.ToQuestionView(card.Question), T(lesson.Title), T(track.Name), track.Slug, track.AccentColor, card.Box);
+        return new ReviewCardView(card.Id, GameService.ToQuestionView(card.Question), T(lesson.Title), T(track.Name), track.Slug, track.AccentColor, card.Box, lesson.Slug);
     }
 }

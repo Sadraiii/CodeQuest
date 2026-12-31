@@ -16,7 +16,16 @@ public sealed record LessonPlayerView(LessonTrialView Trial, IReadOnlyList<Lesso
 }
 
 public sealed record ReviewCardView(
-    int CardId, QuestionView Question, string LessonTitle, string TrackName, string TrackSlug, string AccentColor, int Box);
+    int CardId, QuestionView Question, string LessonTitle, string TrackName, string TrackSlug, string AccentColor, int Box, string LessonSlug);
+
+/// <summary>A question to practise: a cleared lesson's trial question, or a quick check from its notes.</summary>
+/// <param name="ContentKey">Names the question in the answer history, see <see cref="Entities.AnswerAttempt.ContentKey"/>.</param>
+/// <param name="Step">The step of the notes (0-based) the question belongs to. Null for the trial, which is about the whole lesson.</param>
+/// <param name="Missed">Answered wrong, and not right on the first try since.</param>
+/// <param name="LastAnsweredUtc">Null when it isn't in the answer history.</param>
+public sealed record PracticeItem(
+    string ContentKey, QuickCheck Check, string LessonTitle, string TrackName, string TrackSlug, string LessonSlug,
+    int? Step, bool Missed, DateTime? LastAnsweredUtc);
 
 /// <param name="Due">Cards due today, oldest due date first.</param>
 /// <param name="BoxCounts">How many cards sit in each box, index 0 = box 1.</param>
@@ -46,4 +55,13 @@ public interface ILearningService
     /// the answer after <see cref="RewardRules.MissesBeforeReveal"/> misses.
     /// </summary>
     Task<ReviewAnswerResult> AnswerReviewAsync(int cardId, int choice, int previousMisses, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Every question from the cleared lessons that can be practised now. Questions that are due for review
+    /// are left out, so practice doesn't give their answer away.
+    /// </summary>
+    Task<IReadOnlyList<PracticeItem>> GetPracticeAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Adds an answer given in practice to the history. It earns nothing and moves no review card.</summary>
+    Task RecordPracticeAsync(string contentKey, bool correct, CancellationToken cancellationToken = default);
 }

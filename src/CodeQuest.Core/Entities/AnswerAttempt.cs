@@ -7,6 +7,9 @@ public enum AttemptKind
     Boss = 3,
     Review = 4,
     CodeTask = 5,
+
+    /// <summary>Extra practice: earns nothing and moves no review card.</summary>
+    Practice = 6,
 }
 
 /// <summary>

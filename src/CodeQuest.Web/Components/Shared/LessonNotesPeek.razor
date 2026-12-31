@@ -1,0 +1,33 @@
+@* A lesson's notes, folded, for reading up on a question without leaving it. *@
+@inject ILessonContentProvider Notes
+
+@if (steps.Count > 0)
+{
+    <details class="notes-peek">
+        <summary><Icon Name="book-open" Size="20" /> @T("Read the notes")</summary>
+        @foreach (var step in steps)
+        {
+            <h3>@step.Title</h3>
+            <LessonPassages Html="@step.Html" />
+        }
+        <a class="link" href="@Lesson">@T("Open the lesson") <Icon Name="arrow-right" Size="18" /></a>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public string TrackSlug { get; set; } = "";
+    [Parameter, EditorRequired] public string LessonSlug { get; set; } = "";
+
+    /// <summary>Only this step (0-based), or the whole lesson when null.</summary>
+    [Parameter] public int? Step { get; set; }
+
+    private IReadOnlyList<LessonStep> steps = [];
+
+    private string Lesson => $"/learn/{TrackSlug}/{LessonSlug}" + (Step is { } at ? $"?step={at + 1}" : "");
+
+    protected override void OnParametersSet()
+    {
+        var all = Notes.Find(TrackSlug, LessonSlug)?.Steps ?? [];
+        steps = Step is { } at ? [.. all.Skip(at).Take(1)] : all;
+    }
+}
