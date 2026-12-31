@@ -31,6 +31,10 @@ public enum QuestMetric
 public class Quest
 {
     public int Id { get; set; }
+
+    /// <summary>The quest's stable name. Null only until the seeder names a quest from an older database.</summary>
+    public string? Slug { get; set; }
+
     public required string Title { get; set; }
     public required string Description { get; set; }
     public QuestKind Kind { get; set; }

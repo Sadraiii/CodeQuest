@@ -25,8 +25,9 @@ public static class DependencyInjection
 
         // Blazor Server components are long-lived, so they ask a factory for short-lived contexts
         // instead of holding one scoped DbContext for the whole circuit.
-        services.AddDbContextFactory<CodeQuestDbContext>(options => options
+        services.AddDbContextFactory<CodeQuestDbContext>((provider, options) => options
             .UseSqlite(connectionString)
+            .AddInterceptors(new ChangeStamp(provider.GetRequiredService<TimeProvider>()))
             .UseSeeding((context, _) => DatabaseSeeder.Seed(context, seedOptions))
             .UseAsyncSeeding((context, _, ct) => DatabaseSeeder.SeedAsync(context, seedOptions, ct)));
 

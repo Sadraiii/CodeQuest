@@ -112,7 +112,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             {
                 LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = now, XpEarned = reward.Xp, FirstTry = misses == 0,
             });
-            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Lesson, T("Cleared {0}", T(lesson.Title)), now, outcome);
+            RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Lesson, T("Cleared {0}", T(lesson.Title)), now, outcome,
+                sourceKey: RewardKeys.Lesson(lesson.Track.Slug, lesson.Slug));
             if (!await db.ReviewCards.AnyAsync(c => c.LearnerId == learner.Id && c.QuestionId == question.Id, cancellationToken))
             {
                 db.ReviewCards.Add(new ReviewCard { LearnerId = learner.Id, QuestionId = question.Id, Box = 1, DueOn = ReviewRules.FirstDue(today) });
@@ -227,7 +228,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
 
             db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = boss.Id, DefeatedAtUtc = now, HeartsLeft = hearts });
             RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Boss, T("Defeated {0}", T(boss.Name)), now, outcome,
-                gems: firstVictory ? GemRules.BossFirstWinGems : 0);
+                gems: firstVictory ? GemRules.BossFirstWinGems : 0, sourceKey: RewardKeys.Boss(boss.Slug, firstVictory ? null : today));
 
             if (boss.LootItem is { } loot && !await db.Inventory.AnyAsync(i => i.LearnerId == learner.Id && i.ItemId == loot.Id, cancellationToken))
             {
@@ -265,8 +266,10 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var now = time.GetUtcNow().UtcDateTime;
         var today = LearnerClock.Today(time);
         var outcome = new GameOutcome();
+        var quest = await db.Quests.AsNoTracking().SingleAsync(q => q.Id == questId, cancellationToken);
         db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = questId, ClaimedOn = today, ClaimedAtUtc = now });
-        RewardEngine.Grant(db, learner, status.XpReward, status.GoldReward, RewardSource.Quest, T("Quest: {0}", status.Title), now, outcome);
+        RewardEngine.Grant(db, learner, status.XpReward, status.GoldReward, RewardSource.Quest, T("Quest: {0}", status.Title), now, outcome,
+            sourceKey: RewardKeys.Quest(quest.Slug!, today, quest.Kind == QuestKind.Daily));
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
         return GameResult.Ok(outcome);
     }
@@ -294,7 +297,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var trackId = await db.Tracks.Where(t => t.Slug == trackSlug).Select(t => t.Id).SingleAsync(cancellationToken);
         var outcome = new GameOutcome();
         db.ChestClaims.Add(new ChestClaim { LearnerId = learner.Id, TrackId = trackId, Chapter = chapter, OpenedAtUtc = now });
-        RewardEngine.Grant(db, learner, 0, GemRules.ChestGold, RewardSource.Chest, T("Chest: {0}, chapter {1}", chest.TrackName, chapter), now, outcome, GemRules.ChestGems);
+        RewardEngine.Grant(db, learner, 0, GemRules.ChestGold, RewardSource.Chest, T("Chest: {0}, chapter {1}", chest.TrackName, chapter), now, outcome, GemRules.ChestGems, RewardKeys.Chest(trackSlug, chapter));
         await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, LearnerClock.Today(time), now, outcome, cancellationToken);
         return GameResult.Ok(outcome);
     }
