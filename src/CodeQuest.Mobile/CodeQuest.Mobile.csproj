@@ -40,6 +40,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
     <!-- Pinned: the version the web view brings in (10.0.0) has a known vulnerability, GHSA-rqwp-67g9-2w53. -->
     <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+    <!-- Redraws the widgets: WidgetCenter is Swift only. https://github.com/JeroenBer/WidgetCenterProxy (MIT) -->
+    <PackageReference Include="WidgetKit.WidgetCenterProxy" Version="10.0.0" />
   </ItemGroup>
 
   <!-- Found by reflection, so the trimmer must leave them whole. -->
@@ -71,6 +73,34 @@
            Text="The Python runtime is missing. Run tools/mobile/fetch-pyodide.sh, then build again." />
     <Error Condition="!Exists('wwwroot/runner/csharp/codequest-csharp.js') Or !Exists('wwwroot/runner/csharp/_framework/dotnet.js')"
            Text="The C# runner is missing. Run tools/runner-tests/csharp/publish.sh src/CodeQuest.Mobile/wwwroot/runner/csharp, then build again." />
+  </Target>
+
+  <!-- The widgets (src/CodeQuest.Widgets) are Swift, built by tools/mobile/build-widgets.sh before this project.
+       The app shares an App Group with them and carries them as an app extension.
+       https://learn.microsoft.com/dotnet/ios/building-apps/build-items#additionalappextensions -->
+  <PropertyGroup>
+    <CodesignEntitlements>Platforms\iOS\Entitlements.plist</CodesignEntitlements>
+    <WidgetSdk>iphoneos</WidgetSdk>
+    <WidgetSdk Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">iphonesimulator</WidgetSdk>
+    <!-- The simulator needs no profile, but .NET would ask for one once there are entitlements. -->
+    <CodesignRequireProvisioningProfile Condition="'$(WidgetSdk)' == 'iphonesimulator'">false</CodesignRequireProvisioningProfile>
+    <WidgetBuild>$(MSBuildProjectDirectory)/../CodeQuest.Widgets/build</WidgetBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WidgetEntitlements is set for TestFlight only (asc_signing.py writes the file). In the simulator
+         the group is already inside the extension's binary. -->
+    <AdditionalAppExtensions Include="$(WidgetBuild)">
+      <Name>CodeQuestWidgets</Name>
+      <BuildOutput>Release-$(WidgetSdk)</BuildOutput>
+      <CodesignEntitlements>$(WidgetEntitlements)</CodesignEntitlements>
+      <CodesignWarnIfNoEntitlements>false</CodesignWarnIfNoEntitlements>
+    </AdditionalAppExtensions>
+  </ItemGroup>
+
+  <Target Name="CheckWidgets" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(WidgetBuild)/Release-$(WidgetSdk)/CodeQuestWidgets.appex/Info.plist')"
+           Text="The widgets are not built. Run tools/mobile/build-widgets.sh $(WidgetSdk), then build again." />
   </Target>
 
 </Project>

@@ -65,6 +65,17 @@ public sealed class LearningService(
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stepIndex);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var key = $"{await AttemptLog.LessonKeyAsync(db, lessonId, cancellationToken)}/{stepIndex}";
+        AttemptLog.Add(db, learner.Id, AttemptKind.QuickCheck, key, correct, time);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
     // ---------- Spaced review ----------
 
     public async Task<ReviewSessionView> GetReviewAsync(CancellationToken cancellationToken = default)
@@ -105,6 +116,9 @@ public sealed class LearningService(
         var correct = choice == question.CorrectIndex;
         var misses = correct ? previousMisses : previousMisses + 1;
         var outcome = new GameOutcome();
+        AttemptLog.Add(db, learner.Id, AttemptKind.Review,
+            AttemptLog.TrialKey(await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken)), correct, time);
+        await db.SaveChangesAsync(cancellationToken);
 
         // The first answer to a due card decides where it goes next; anything after that is practice.
         var scheduled = card.DueOn <= today && card.LastReviewedOn != today;

@@ -3,11 +3,15 @@
 @inject IChallengeService Challenges
 @inject PlayerState Player
 @implements IDisposable
+@inject IJSRuntime JS
 
 <PageTitle>@T("Forge") · CodeQuest</PageTitle>
 
 <div class="lesson forge" data-region="@Region(language)">
-    <h1 tabindex="-1">@T("Forge")</h1>
+    <div class="forge-head">
+        <h1 tabindex="-1">@T("Forge")</h1>
+        <a class="link phone-only" href="/playground#challenges-title">@T("Forge challenges") <Icon Name="arrow-right" Size="18" /></a>
+    </div>
 
     <section class="bench playground-bench" aria-label="@T("Scratchpad")">
         <header class="bench-bar">
@@ -48,7 +52,7 @@
             </div>
         </div>
 
-        <div class="playground-side">
+        <div class="playground-side" @ref="output">
             <div class="resize resize-width" data-resize="width" role="separator" aria-orientation="vertical" tabindex="0" aria-label="@T("Editor width")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             <details class="stdin-box">
                 <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
@@ -60,7 +64,7 @@
 
     <section class="forge-challenges" aria-labelledby="challenges-title">
         <header class="section-head">
-            <h2 id="challenges-title">@T("Forge challenges")</h2>
+            <h2 id="challenges-title" tabindex="-1">@T("Forge challenges")</h2>
             @if (challenges is not null)
             {
                 <span class="muted">@T("{0} of {1} done", challenges.Count(c => c.IsCompleted), challenges.Count)</span>
@@ -116,6 +120,8 @@
     private bool busy;
     private bool stopped;
     private CancellationTokenSource? running;
+    private bool showOutput;
+    private ElementReference output;
 
     protected override async Task OnInitializedAsync()
     {
@@ -184,6 +190,16 @@
         {
             running = null;
             busy = false;
+            showOutput = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (showOutput)
+        {
+            showOutput = false;
+            await JS.InvokeVoidAsync("player.reveal", output);
         }
     }
 

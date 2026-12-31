@@ -106,7 +106,8 @@ else if (view is not null)
                 <div class="lesson-side">
                     @if (step.Check is { } check)
                     {
-                        <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)" />
+                        <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)"
+                            OnAnswered="correct => Learning.RecordQuickCheckAsync(view.Trial.Lesson.Id, current, correct)" />
                     }
                     <div class="lesson-nav">
                         <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>

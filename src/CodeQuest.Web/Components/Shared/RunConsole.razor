@@ -24,7 +24,9 @@
         }
         else if (Outcome is null && !Busy)
         {
-            <p class="run-placeholder">@((MarkupString)(CtrlEnterRuns ? T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.") : T("Press <kbd>Run</kbd> to see what your program prints.")))</p>
+            @* A touch screen has no Ctrl key, so it gets the line without one *@
+            <p class="run-placeholder key-hint">@((MarkupString)(CtrlEnterRuns ? T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.") : T("Press <kbd>Run</kbd> to see what your program prints.")))</p>
+            <p class="run-placeholder touch-hint">@((MarkupString)T("Press <kbd>Run</kbd> to see what your program prints."))</p>
         }
         else if (Outcome is not null)
         {

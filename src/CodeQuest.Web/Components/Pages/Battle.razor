@@ -222,7 +222,7 @@ else if (battle is not null)
         LootDropped d => T("Loot: {0} ({1})", d.Name, T(d.Rarity)),
         LeveledUp l => T("Level up! You reached level {0}", l.Level),
         AchievementUnlocked a => T("Achievement unlocked: {0}", a.Name),
-        StreakExtended s => T("Streak extended to {0} days", s.Days),
+        StreakExtended s => T(s.Days == 1 ? "Streak extended to 1 day" : "Streak extended to {0} days", s.Days),
         _ => null,
     };
 

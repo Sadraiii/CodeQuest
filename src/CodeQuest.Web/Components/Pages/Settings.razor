@@ -2,6 +2,7 @@
 @inject IHeroService Heroes
 @inject PlayerState Player
 @inject ToastService Toasts
+@inject IEnumerable<SettingsSection> Sections
 
 <PageTitle>@T("Settings") · CodeQuest</PageTitle>
 
@@ -44,11 +45,17 @@
         </div>
     </section>
 
+    @foreach (var section in Sections)
+    {
+        <DynamicComponent Type="section.Component" />
+    }
+
     <section class="setting setting-danger" aria-labelledby="setting-reset">
         <h2 id="setting-reset">@T("Start over")</h2>
         <div class="setting-body">
             <p>@T("Reset XP, gold, gems, streak and freezes, lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone.")</p>
             <p>@T("Certificates you have already earned are kept, with the name they were earned under.")</p>
+            <p>@T("Your answer history, including the code you handed in, is deleted too.")</p>
             <label class="field">
                 <span>@((MarkupString)T("Type <strong>RESET</strong> to confirm"))</span>
                 <input class="input" @bind="confirm" @bind:event="oninput" autocomplete="off" />

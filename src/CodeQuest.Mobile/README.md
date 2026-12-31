@@ -13,6 +13,9 @@ dotnet workload install maui-ios
 tools/mobile/fetch-pyodide.sh
 tools/runner-tests/csharp/publish.sh src/CodeQuest.Mobile/wwwroot/runner/csharp
 
+# The widgets (Swift), before building the app: iphonesimulator, or iphoneos for a device
+tools/mobile/build-widgets.sh iphonesimulator
+
 # Simulator
 dotnet build src/CodeQuest.Mobile -t:Run -r iossimulator-arm64
 
@@ -43,3 +46,6 @@ SIMCTL_CHILD_CODEQUEST_SELFTEST=1 xcrun simctl launch --console booted com.sadra
 | Running code | `Services/JsCodeRunner.cs` instead of `CodeQuest.Sandbox`, with the same limits. |
 | Language | Saved in Preferences; `/language/{code}` is a page instead of an endpoint. |
 | Printing a certificate | The system print sheet. |
+| Reminders | Local notifications, off until turned on in Settings, planned a week ahead by `CodeQuest.Core/Phone/ReminderPlanner.cs`. |
+| Widgets | The app writes a snapshot (`WidgetSnapshot.cs`) to the App Group `group.<bundle id>` whenever progress or language changes. |
+| Links | `codequest://open?route=/review` opens that page. |
