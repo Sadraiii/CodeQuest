@@ -363,7 +363,10 @@ print(len(found) > 0, sorted(ran))
         const learning = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/machine-learning'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'machine-learning.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('machine-learning.')).map((t) => t.slug).sort(), learning.sort());
-        assert.equal(tasks.length, lessons.length + security.length + learning.length + challenges);
+        const algorithms = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/algorithms'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'algorithms.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('algorithms.')).map((t) => t.slug).sort(), algorithms.sort());
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + challenges);
     });
     // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
     const BUDGET_MS = 5000 / 3;
