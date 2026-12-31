@@ -12,6 +12,8 @@
     let host = null; // { worker, ready: Promise<description>, listener }
     let assetBase = scriptBase;
     let queue = Promise.resolve();
+    let stops = 0; // how often the learner has pressed Stop
+    let abort = null; // ends the job that is running now
 
     function start(maxMemoryMb) {
         const worker = new Worker(new URL('codequest-csharp-worker.js', assetBase), { type: 'module' });
@@ -59,6 +61,7 @@
             const finish = (kill, more) => {
                 clearTimeout(timer);
                 current.listener = null;
+                abort = null;
                 if (kill) stop(current);
                 resolve(more);
             };
@@ -88,6 +91,8 @@
                     finish(true, false);
                 }
             };
+
+            abort = () => finish(true, false);
 
             current.listener = (data) => {
                 switch (data.type) {
@@ -151,6 +156,7 @@
                 outcome.message = error.message;
                 return outcome;
             }
+            if (job.since !== stops) break; // stopped while the runtime was starting, or between two workers
             more = await attempt(current, job, outcome) && outcome.runs.length < job.inputs.length;
         }
 
@@ -163,9 +169,16 @@
         return outcome;
     }
 
+    // Stop: ends the running program or compile, and everything still waiting its turn. .NET throws the result away.
+    function cancel() {
+        stops++;
+        abort?.();
+    }
+
     function run(code, inputs, options = {}) {
         setBase(options.assetBase);
         const job = {
+            since: stops,
             code: String(code),
             inputs: inputs?.length ? inputs.map(String) : [''],
             timeoutMs: options.timeoutMs ?? 5000,
@@ -189,5 +202,5 @@
     }
 
     globalThis.codeQuestRunners ??= {};
-    globalThis.codeQuestRunners.csharp = { run, status };
+    globalThis.codeQuestRunners.csharp = { run, status, stop: cancel };
 })();

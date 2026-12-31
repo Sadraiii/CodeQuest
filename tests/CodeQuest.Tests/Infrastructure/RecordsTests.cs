@@ -1,3 +1,4 @@
+using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Data;
@@ -121,6 +122,11 @@ public class RecordsTests
     private static async Task EarnPythonAsync(TestDatabase db)
     {
         await ClearAsync(db, "python", 12);
+        await DefeatHydraAsync(db);
+    }
+
+    private static async Task<int> DefeatHydraAsync(TestDatabase db)
+    {
         var game = db.Get<IGameService>();
         var battle = (await game.StartBattleAsync("indentation-hydra", Ct))!;
         var answers = new List<BattleAnswer>();
@@ -129,7 +135,9 @@ public class RecordsTests
             answers.Add(new BattleAnswer(question.Id, (await game.CheckAnswerAsync(question.Id, 0, Ct)).CorrectIndex));
         }
 
-        Assert.Equal(BattleResult.Victory, (await game.FinishBattleAsync("indentation-hydra", answers, Ct)).Result);
+        var outcome = await game.FinishBattleAsync("indentation-hydra", answers, Ct);
+        Assert.Equal(BattleResult.Victory, outcome.Result);
+        return outcome.Outcome.Events.OfType<RewardGained>().Where(r => r.Reason.StartsWith("Defeated", StringComparison.Ordinal)).Sum(r => r.Xp);
     }
 
     private static async Task<CertificateView> PythonAsync(TestDatabase db) =>
@@ -169,6 +177,29 @@ public class RecordsTests
         await EarnPythonAsync(db);
         Assert.Equal(earned, await PythonAsync(db));
     }
+
+    [Fact]
+    public async Task A_boss_rematch_pays_once_a_day()
+    {
+        var clock = new FixedTimeProvider(Wednesday);
+        await using var db = await NewHeroAsync(clock);
+        await ClearAsync(db, "python", 4);
+
+        Assert.True(await DefeatHydraAsync(db) > 0); // the first win
+        Assert.True(await DefeatHydraAsync(db) > 0); // today's rematch
+        var spent = await HydraAsync(db);
+        Assert.True(spent.RematchPaidToday);
+        Assert.Equal((0, 0), (spent.NextXpReward, spent.NextGoldReward));
+        Assert.Equal(0, await DefeatHydraAsync(db));
+        Assert.Equal(3, (await HydraAsync(db)).Victories);
+
+        clock.Now = Wednesday.AddDays(1);
+        Assert.False((await HydraAsync(db)).RematchPaidToday);
+        Assert.True(await DefeatHydraAsync(db) > 0);
+    }
+
+    private static async Task<BossView> HydraAsync(TestDatabase db) =>
+        (await db.Get<IGameService>().GetBossesAsync(Ct)).Single(b => b.Slug == "indentation-hydra");
 
     [Fact]
     public async Task Pathfinder_needs_the_regions_own_lessons_but_not_its_deeper_map()

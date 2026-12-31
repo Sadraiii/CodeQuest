@@ -1,0 +1,61 @@
+@* Reset wipes the learner's draft, so it asks first whenever there is something to lose. *@
+
+<button type="button" class="bench-tool" @onclick="PressAsync" disabled="@Disabled"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
+@if (asking)
+{
+    <div class="bench-ask" role="alertdialog" aria-label="@Question" @onkeydown="KeyAsync">
+        <p>@Question</p>
+        <button type="button" class="btn btn-ghost btn-sm" @onclick="ConfirmAsync" disabled="@Disabled">@T("Reset my code")</button>
+        <button type="button" class="btn btn-ghost btn-sm" @ref="keep" @onclick="Close">@T("Keep my code")</button>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter, EditorRequired] public string Question { get; set; } = "";
+
+    /// <summary>True when Reset would throw something away.</summary>
+    [Parameter, EditorRequired] public Func<Task<bool>> HasWork { get; set; } = default!;
+
+    [Parameter, EditorRequired] public EventCallback OnReset { get; set; }
+
+    private bool asking;
+    private bool focus;
+    private ElementReference keep;
+
+    private async Task PressAsync()
+    {
+        if (await HasWork())
+        {
+            asking = true;
+            focus = true;
+        }
+        else
+        {
+            await OnReset.InvokeAsync();
+        }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        asking = false;
+        await OnReset.InvokeAsync();
+    }
+
+    private void Close() => asking = false;
+
+    private void KeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") { Close(); }
+    }
+
+    // The safe answer gets the keyboard, so Enter keeps the code.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focus && asking)
+        {
+            focus = false;
+            await keep.FocusAsync();
+        }
+    }
+}

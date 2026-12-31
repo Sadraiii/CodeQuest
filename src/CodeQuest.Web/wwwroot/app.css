@@ -1090,6 +1090,38 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .code-keys button { flex: none; min-width: 46px; height: 44px; padding: 0 0.6rem; border: 0; border-radius: 3px 10px 10px 10px; font: 600 1.1rem/1 var(--font-mono); color: #fffdf7; background: #43345f; touch-action: manipulation; }
 .code-keys button:active { color: var(--ink); background: var(--yellow); }
 .editor-slot[hidden] { display: none; }
+/* The question before Reset takes its own line under the bar's buttons */
+.bench-bar:has(.bench-ask) { flex-wrap: wrap; }
+.bench-ask { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--rule); }
+.bench-ask p { margin: 0; margin-right: auto; }
+.bench-ask .btn { min-height: 44px; }
+.touch-hint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .touch-hint { display: block; }
+    .key-hint { display: none; }
+}
+/* Resizing is for computers: a finger scrolls the page instead. resize.js sets the sizes. */
+.resize { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 821px) {
+    .resize { display: block; touch-action: none; user-select: none; }
+    .resize::before { content: ""; position: absolute; border-radius: 3px; background: var(--text-muted); opacity: 0.45; }
+    .resize:hover::before, .resize:focus-visible::before { background: var(--yellow); opacity: 1; }
+    .resize:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .resize-height { position: relative; height: 14px; cursor: row-resize; border-top: 1px solid var(--rule); }
+    .resize-height::before { top: 5px; left: calc(50% - 24px); width: 48px; height: 4px; }
+    .resize-height + .bench-actions { border-top: 0; }
+    :root[data-editor-height] .bench .code-editor { height: var(--editor-height) !important; }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1001px) {
+    .playground-side { position: relative; }
+    .resize-width { position: absolute; z-index: 2; top: 0; bottom: 0; left: -1px; width: 14px; cursor: col-resize; }
+    .resize-width::before { left: 4px; top: calc(50% - 24px); width: 4px; height: 48px; }
+    :root[data-editor-width] .playground-bench { grid-template-columns: var(--editor-width) minmax(0, 1fr); }
+    :root[data-editor-height] .playground-side .run-console-body { max-height: max(26rem, var(--editor-height)); }
+}
+@media not all and (hover: hover) and (pointer: fine) and (min-width: 1001px) {
+    .resize-width { display: none; }
+}
 
 /* A program with gaps and the pieces that fill them. A piece is a paper card, in the tray and in the program alike. */
 .pieces { padding: 0.75rem 1rem 0.5rem; background-color: inherit; }

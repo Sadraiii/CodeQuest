@@ -93,6 +93,17 @@ async function main() {
     console.log(r.runs[0].stderr.trimEnd().replace(/^/gm, '     | '));
     check('exception after await', r.runs[0].diagnostics[0]?.line === 2 && r.runs[0].exitCode === 134, r);
 
+    r = await page.evaluate(async () => {
+        const { csharp } = window.codeQuestRunners;
+        const running = csharp.run('while (true) { }', ['', ''], { timeoutMs: 30000 });
+        await new Promise((done) => setTimeout(done, 3000));
+        const pressed = performance.now();
+        csharp.stop();
+        const stopped = await running;
+        return { stopped, took: performance.now() - pressed };
+    });
+    check('stop ends the program', r.took < 1000 && r.stopped.runs.length === 0, r);
+
     r = await run('Console.WriteLine("start");\nwhile (true) { }', ['', ''], { timeoutMs: 1500 });
     check('infinite loop times out, later inputs skipped', r.status === 'TimedOut' && r.runs.length === 1 && r.runs[0].stdout === 'start\n' && r.runs[0].exitCode === null, r);
     started = Date.now();

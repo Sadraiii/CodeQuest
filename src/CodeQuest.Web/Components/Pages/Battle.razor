@@ -96,6 +96,10 @@ else if (battle is not null)
             <div class="battle-end-text">
                 <h2 id="end-title" tabindex="-1" @ref="roundHeading">@T("Victory!")</h2>
                 <p>@T("{0} falls.", boss.Name) @(hearts == BattleRules.HeroHearts ? T("Flawless!") : T(hearts == 1 ? "You won with {0} heart to spare." : "You won with {0} hearts to spare.", hearts))</p>
+                @if (boss.RematchPaidToday)
+                {
+                    <p class="muted">@T("You've had today's rematch reward for this boss. It pays again tomorrow.")</p>
+                }
                 <div class="trial-actions">
                     <a class="btn btn-primary" href="/armory">@T("Visit the Armory")</a>
                     <a class="btn btn-ghost" href="/bosses">@T("Back to bosses")</a>

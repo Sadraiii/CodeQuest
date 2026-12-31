@@ -59,6 +59,21 @@ async function main() {
         console.log('     ' + s.description);
     });
 
+    await test('stop ends the program and the runner is ready again', async () => {
+        const r = await page.evaluate(async () => {
+            const { python } = window.codeQuestRunners;
+            const running = python.run('while True:\n    pass', ['', ''], { timeoutMs: 30000 });
+            await new Promise((done) => setTimeout(done, 500));
+            const started = performance.now();
+            python.stop();
+            const stopped = await running;
+            return { stopped, took: performance.now() - started, next: await python.run('print(1)', ['']) };
+        });
+        assert.ok(r.took < 1000, `took ${r.took} ms`);
+        assert.equal(r.stopped.runs.length, 1);
+        assert.equal(r.next.runs[0].stdout, '1\n');
+    });
+
     await test('output, shape of the result, one run per input', async () => {
         const r = await run('print("hi", input())', ['a\n', 'b']);
         assert.equal(r.status, 'Success');

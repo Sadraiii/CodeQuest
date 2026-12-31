@@ -14,5 +14,8 @@ public static partial class Danish
             "Certifikater, du allerede har optjent, beholdes med det navn, de blev optjent under.",
         ["Your answer history, including the code you handed in, is deleted too."] =
             "Din svarhistorik slettes også, inklusive den kode, du har afleveret.",
+        ["Today's rematch reward is collected"] = "Dagens omkampsbelønning er hentet",
+        ["You've had today's rematch reward for this boss. It pays again tomorrow."] =
+            "Du har fået dagens omkampsbelønning for denne boss. Den giver igen i morgen.",
     };
 }
