@@ -1,17 +1,36 @@
 using Bunit;
 using CodeQuest.Core.Coding;
+using CodeQuest.Tests.TestSupport;
+using Microsoft.Extensions.DependencyInjection;
 using CodeQuest.Web.Components.Shared;
 
 namespace CodeQuest.Tests.Web;
 
 public class PieceBoardTests : BunitContext
 {
-    public PieceBoardTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+    private readonly FakeCodeLibrary library = new();
+
+    public PieceBoardTests()
+    {
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddSingleton<ICodeLibraryService>(library);
+    }
 
     private static readonly CodePieces Loop = new("for i in range(«n», «0»):\n    «print(i)»", "1");
 
     private static void Tap(IRenderedComponent<PieceBoard> cut, string piece) =>
         cut.FindAll(".piece").Single(p => p.TextContent == piece).Click();
+
+    [Fact]
+    public void Placed_pieces_are_saved_and_come_back()
+    {
+        var first = Render<PieceBoard>(p => p.Add(c => c.Pieces, Loop).Add(c => c.DraftKey, "loop"));
+        Tap(first, "n");
+        first.WaitForAssertion(() => Assert.True(library.Drafts.ContainsKey("pieces-loop")));
+
+        var again = Render<PieceBoard>(p => p.Add(c => c.Pieces, Loop).Add(c => c.DraftKey, "loop"));
+        again.WaitForAssertion(() => Assert.Equal(2, again.Instance.EmptyGaps));
+    }
 
     [Fact]
     public void Tapped_pieces_fill_the_gaps_in_order_and_keep_the_indentation()

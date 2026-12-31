@@ -252,6 +252,67 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("ChestClaims");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.CodeDraft", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(96)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("CodeDrafts");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.CodeSnippet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LearnerId", "Language", "Name")
+                        .IsUnique();
+
+                    b.ToTable("CodeSnippets");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -940,6 +1001,24 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Track");
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.CodeDraft", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CodeQuest.Core.Entities.CodeSnippet", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany()
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>

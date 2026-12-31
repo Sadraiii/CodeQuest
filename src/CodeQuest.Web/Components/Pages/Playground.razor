@@ -58,6 +58,7 @@
                 <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
                 <textarea class="input stdin-input" rows="3" @bind="stdin" aria-label="@T("Input")" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
             </details>
+            <SnippetShelf Language="language" Starter="@Starter(language)" Disabled="busy" GetCode="GetCodeAsync" OnOpen="OpenSnippetAsync" />
             <RunConsole Outcome="outcome" Busy="busy" Stopped="stopped" Language="language" OnDiagnosticClick="RevealAsync" />
         </div>
     </section>
@@ -214,6 +215,16 @@
     private async Task ResetAsync()
     {
         await Editors[language].SetCodeAsync(Starter(language));
+        await Editors[language].ShowDiagnosticsAsync([]);
+        outcome = null;
+        stopped = false;
+    }
+
+    private Task<string> GetCodeAsync() => Editors[language].GetCodeAsync();
+
+    private async Task OpenSnippetAsync(string code)
+    {
+        await Editors[language].SetCodeAsync(code, keep: true);
         await Editors[language].ShowDiagnosticsAsync([]);
         outcome = null;
         stopped = false;

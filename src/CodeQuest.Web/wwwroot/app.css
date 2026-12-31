@@ -1113,6 +1113,14 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .code-keys button { flex: none; min-width: 46px; height: 44px; padding: 0 0.6rem; border: 0; border-radius: 3px 10px 10px 10px; font: 600 1.1rem/1 var(--font-mono); color: #fffdf7; background: #43345f; touch-action: manipulation; }
 .code-keys button:active { color: var(--ink); background: var(--yellow); }
 .editor-slot[hidden] { display: none; }
+.snippet-save { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.snippet-save .input { flex: 1; min-width: 0; }
+.snippet-save .btn, .snippets .bench-ask .btn { min-height: 44px; }
+.snippets .bench-ask { padding-inline: 0; border-top: 0; }
+.snippet-list { max-height: 16rem; margin: 0.5rem 0 0; padding: 0; overflow: auto; list-style: none; }
+.snippet-list li { display: flex; align-items: center; border-top: 1px solid var(--rule); }
+.snippet-open { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.snippet-open:hover:not(:disabled) { text-decoration: underline; }
 /* The question before Reset takes its own line under the bar's buttons */
 .bench-bar:has(.bench-ask) { flex-wrap: wrap; }
 .bench-ask { display: flex; flex-basis: 100%; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1rem; border-top: 1px solid var(--rule); }
