@@ -40,12 +40,15 @@ public sealed class CodeRunner : ICodeRunner, IDisposable
         await slots.WaitAsync(cancellationToken);
         try
         {
-            return language switch
+            var outcome = language switch
             {
                 CodeLanguage.Python => await python.RunAsync(code, inputs, cancellationToken),
                 CodeLanguage.CSharp => await csharp.RunAsync(code, inputs, cancellationToken),
                 _ => throw new ArgumentOutOfRangeException(nameof(language)),
             };
+            // A program the caller stopped looks like a crash, which a submission would count as a failed try.
+            cancellationToken.ThrowIfCancellationRequested();
+            return outcome;
         }
         finally
         {

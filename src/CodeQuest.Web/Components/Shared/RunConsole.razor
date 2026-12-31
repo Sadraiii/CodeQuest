@@ -7,6 +7,10 @@
         {
             <span class="chip run-chip running"><span class="spinner" aria-hidden="true"></span> @T("Running…")</span>
         }
+        else if (Stopped)
+        {
+            <span class="chip run-chip status-warn">@T("Stopped by you")</span>
+        }
         else if (Outcome is not null)
         {
             <span class="chip run-chip status-@StatusKey">@StatusLabel</span>
@@ -14,9 +18,15 @@
     </header>
 
     <div class="run-console-body">
-        @if (Outcome is null && !Busy)
+        @if (Stopped && !Busy)
         {
-            <p class="run-placeholder">@((MarkupString)(CtrlEnterRuns ? T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.") : T("Press <kbd>Run</kbd> to see what your program prints.")))</p>
+            <p class="run-placeholder">@T("You stopped the program before it finished.")</p>
+        }
+        else if (Outcome is null && !Busy)
+        {
+            @* A touch screen has no Ctrl key, so it gets the line without one *@
+            <p class="run-placeholder key-hint">@((MarkupString)(CtrlEnterRuns ? T("Press <kbd>Run</kbd> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to see what your program prints.") : T("Press <kbd>Run</kbd> to see what your program prints.")))</p>
+            <p class="run-placeholder touch-hint">@((MarkupString)T("Press <kbd>Run</kbd> to see what your program prints."))</p>
         }
         else if (Outcome is not null)
         {
@@ -56,6 +66,7 @@
 @code {
     [Parameter] public RunOutcome? Outcome { get; set; }
     [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool Stopped { get; set; }
     [Parameter] public CodeLanguage Language { get; set; }
     [Parameter] public EventCallback<CodeDiagnostic> OnDiagnosticClick { get; set; }
 
