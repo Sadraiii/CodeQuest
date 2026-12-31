@@ -88,8 +88,15 @@ else
     private RenderFragment Facts(BossView boss) =>
         @<div class="meta-row boss-facts">
             <span>@T("{0} hits to win", boss.Hp)</span>
-            <span>+@Player.XpFor(boss.NextXpReward, boss.TrackSlug) XP</span>
-            <span class="gold-text"><Sprite Name="coin" Height="18" /> +@boss.NextGoldReward <span class="visually-hidden">@T("gold")</span></span>
+            @if (!boss.RematchPaidToday)
+            {
+                <span>+@Player.XpFor(boss.NextXpReward, boss.TrackSlug) XP</span>
+                <span class="gold-text"><Sprite Name="coin" Height="18" /> +@boss.NextGoldReward <span class="visually-hidden">@T("gold")</span></span>
+            }
+            @if (boss.RematchPaidToday)
+            {
+                <span>@T("Today's rematch reward is collected")</span>
+            }
             @if (boss.LootName is not null)
             {
                 <span>@T("Drops") <strong>@boss.LootName</strong> (@T(boss.LootRarity!.Value))</span>

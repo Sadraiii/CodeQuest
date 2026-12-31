@@ -138,26 +138,31 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
-        return await LoadBossViewsAsync(db, learner.Id, cancellationToken);
+        return await LoadBossViewsAsync(db, learner.Id, time, cancellationToken);
     }
 
-    internal static async Task<IReadOnlyList<BossView>> LoadBossViewsAsync(CodeQuestDbContext db, int learnerId, CancellationToken ct)
+    internal static async Task<IReadOnlyList<BossView>> LoadBossViewsAsync(
+        CodeQuestDbContext db, int learnerId, TimeProvider time, CancellationToken ct)
     {
         var bosses = await db.Bosses.AsNoTracking().Include(b => b.Track).Include(b => b.LootItem)
             .OrderBy(b => b.Track!.SortOrder).ToListAsync(ct);
         var cleared = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learnerId)
             .GroupBy(c => c.Lesson!.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
-        var victories = await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learnerId)
-            .GroupBy(v => v.BossId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+        var victories = (await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learnerId)
+                .Select(v => new { v.BossId, v.DefeatedAtUtc }).ToListAsync(ct))
+            .ToLookup(v => v.BossId, v => v.DefeatedAtUtc);
+        var today = LearnerClock.Today(time);
 
         return bosses.Select(b =>
         {
             var lessons = cleared.GetValueOrDefault(b.TrackId);
-            var wins = victories.GetValueOrDefault(b.Id);
+            var wins = victories[b.Id].Count();
+            // Every defeat after the first is a rematch, and only one of those pays each day.
+            var paidToday = victories[b.Id].Order().Skip(1).Any(at => LearnerClock.DateOf(at, time) == today);
             var status = wins > 0 ? BossStatus.Defeated : lessons >= b.UnlockAfterLessons ? BossStatus.Ready : BossStatus.Locked;
             return new BossView(
                 b.Id, b.Slug, T(b.Name), T(b.Epithet), T(b.Lore), T(b.Track!.Name), b.Track.Slug, T(b.Track.Region), b.Track.AccentColor,
-                b.Hp, b.UnlockAfterLessons, lessons, b.XpReward, b.GoldReward, b.LootItem is null ? null : T(b.LootItem.Name), b.LootItem?.Rarity, status, wins);
+                b.Hp, b.UnlockAfterLessons, lessons, b.XpReward, b.GoldReward, b.LootItem is null ? null : T(b.LootItem.Name), b.LootItem?.Rarity, status, wins, paidToday);
         }).ToList();
     }
 
@@ -165,7 +170,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
-        var boss = (await LoadBossViewsAsync(db, learner.Id, cancellationToken)).FirstOrDefault(b => b.Slug == bossSlug);
+        var boss = (await LoadBossViewsAsync(db, learner.Id, time, cancellationToken)).FirstOrDefault(b => b.Slug == bossSlug);
         if (boss is null || boss.Status == BossStatus.Locked)
         {
             return null;
@@ -204,7 +209,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken);
         var boss = await db.Bosses.Include(b => b.Track).Include(b => b.LootItem).SingleOrDefaultAsync(b => b.Slug == bossSlug, cancellationToken)
             ?? throw new KeyNotFoundException($"Boss '{bossSlug}' does not exist.");
-        var view = (await LoadBossViewsAsync(db, learner.Id, cancellationToken)).Single(b => b.Id == boss.Id);
+        var view = (await LoadBossViewsAsync(db, learner.Id, time, cancellationToken)).Single(b => b.Id == boss.Id);
         if (view.Status == BossStatus.Locked)
         {
             return new BattleOutcome(BattleResult.Defeat, 0, 0, GameOutcome.Empty);
@@ -224,7 +229,9 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             var now = time.GetUtcNow().UtcDateTime;
             var today = LearnerClock.Today(time);
             var firstVictory = view.Victories == 0;
-            var reward = RewardRules.ForBoss(boss, HeroClasses.IsHomeTrack(learner.Class, boss.Track!.Slug), firstVictory);
+            var reward = view.RematchPaidToday
+                ? default
+                : RewardRules.ForBoss(boss, HeroClasses.IsHomeTrack(learner.Class, boss.Track!.Slug), firstVictory);
 
             db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = boss.Id, DefeatedAtUtc = now, HeartsLeft = hearts });
             RewardEngine.Grant(db, learner, reward.Xp, reward.Gold, RewardSource.Boss, T("Defeated {0}", T(boss.Name)), now, outcome,
