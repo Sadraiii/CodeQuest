@@ -37,7 +37,7 @@ public static partial class TaskTranslations
             "Tårnets træk nummer k (C#)",
             """
             Hanois tårne: flyt `n` skiver fra pind `A` til pind `C`, én ad gangen og aldrig en større skive oven på en mindre.
-            Den korteste løsning tager `2 ** n - 1` træk.
+            Den korteste løsning tager `(1L << n) - 1` træk.
 
             Input: et tal `q` og derefter `q` linjer `n k`. Udskriv for hver linje træk nummer `k` (talt fra 1) som `from to`.
 

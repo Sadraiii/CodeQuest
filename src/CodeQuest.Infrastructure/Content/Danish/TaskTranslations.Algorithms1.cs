@@ -40,8 +40,8 @@ public static partial class TaskTranslations
 
             Input: et tal `q` og derefter `q` linjer med ét `n` hver (`n` kan være en milliard).
 
-            For hvert `n` skal du udskrive tre tal: `n` (trinnene for én gennemgang af listen), `n * (n - 1) // 2`
-            (sammenligningerne, der skal til for at sammenligne alle par), og hvor mange gange `n` kan halveres med `//`,
+            For hvert `n` skal du udskrive tre tal: `n` (trinnene for én gennemgang af listen), `n * (n - 1) / 2`
+            (sammenligningerne, der skal til for at sammenligne alle par), og hvor mange gange `n` kan halveres med `/`,
             indtil det er 1 (trinnene i en binær søgning).
 
             ```text
@@ -92,7 +92,7 @@ public static partial class TaskTranslations
             Skatmesteren fører `n` daglige indtægter og bliver igen og igen spurgt om summen mellem to dage.
 
             Input: én linje `n q`. Koden, du får udleveret, bygger indtægterne og spørgsmålene. Hvert spørgsmål
-            `(left, right)` beder om `sum(values[left:right])`. Udskriv summen af alle svarene.
+            `(left, right)` beder om summen af `values[left..right]`. Udskriv summen af alle svarene.
 
             At lægge et udsnit sammen for hvert spørgsmål er for langsomt i de store tests. Læg sammen én gang, og
             besvar så hvert spørgsmål med ét minusstykke.
@@ -198,8 +198,8 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Skriv en funktion, der returnerer både den sorterede liste og antallet af forkerte par i den.",
-                "Når du fletter og tager fra højre halvdel, så læg `len(left) - i` til tælleren.",
+                "Skriv en metode, der sorterer en del af arrayet og returnerer antallet af forkerte par i den.",
+                "Når du fletter og tager fra højre halvdel, så læg antallet af elementer, der stadig venter i venstre halvdel, til.",
             ]),
     };
 }

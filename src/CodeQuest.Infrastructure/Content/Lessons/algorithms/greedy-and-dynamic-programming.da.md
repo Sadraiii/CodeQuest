@@ -15,7 +15,7 @@ print(greedy([1, 5, 10], 27))   # [10, 10, 5, 1, 1]
 print(greedy([1, 3, 4], 6))   # [4, 1, 1]
 ```
 
-Det første svar er det bedst mulige. Det andet er ikke: 3 + 3 bruger to mønter. Grådighed er hurtig, men du skal vise, at den er rigtig til dit problem.
+Det første svar er det bedst mulige. Det er det andet ikke: 3 + 3 bruger to mønter. Grådighed er hurtig, men du skal vise, at den er rigtig til dit problem.
 
 ?> Hvad gør den grådige med mønterne 1, 7, 10 og beløbet 14?
 - `[7, 7]`
@@ -67,7 +67,7 @@ print(ways(4))   # 5
 print(ways(80))   # 37889062373143906
 ```
 
-Uden `@cache` ville `ways(80)` tage så lang tid, at det ikke var værd at vente. Med den regnes hvert tal ud én gang. I C# må du selv holde en `Dictionary` med svar.
+Uden `@cache` ville `ways(80)` tage længere end et helt liv. Med den regnes hvert tal ud én gang. I C# må du selv holde en `Dictionary` med svar.
 
 ?> Hvornår hjælper dynamisk programmering?
 + Når de samme mindre problemer dukker op mange gange

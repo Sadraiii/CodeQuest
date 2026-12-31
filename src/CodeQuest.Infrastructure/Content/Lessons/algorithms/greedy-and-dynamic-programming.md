@@ -67,7 +67,7 @@ print(ways(4))   # 5
 print(ways(80))   # 37889062373143906
 ```
 
-Without `@cache`, `ways(80)` would take longer than your lifetime is worth waiting. With it, each number is worked out once. In C#, keep a `Dictionary` of answers yourself.
+Without `@cache`, `ways(80)` would take longer than a lifetime. With it, each number is worked out once. In C#, keep a `Dictionary` of answers yourself.
 
 ?> When does dynamic programming help?
 + When the same smaller problems come up many times

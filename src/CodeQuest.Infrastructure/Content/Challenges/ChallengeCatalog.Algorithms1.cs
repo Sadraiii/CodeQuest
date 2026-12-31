@@ -14,8 +14,8 @@ public static partial class ChallengeCatalog
 
             Input: a number `q`, then `q` lines with one `n` each (`n` can be a billion).
 
-            For each `n`, print three numbers: `n` (the steps of one pass over the list), `n * (n - 1) // 2` (the
-            comparisons needed to compare every pair), and how many times `n` can be halved with `//` until it is 1
+            For each `n`, print three numbers: `n` (the steps of one pass over the list), `n * (n - 1) / 2` (the
+            comparisons needed to compare every pair), and how many times `n` can be halved with `/` until it is 1
             (the steps of a binary search).
 
             ```text
@@ -79,7 +79,7 @@ public static partial class ChallengeCatalog
             The treasurer keeps `n` daily takings and gets asked for the total between two days, again and again.
 
             Input: one line `n q`. The takings and the questions are built by the code you are given. Each question
-            `(left, right)` asks for `sum(values[left:right])`. Print the sum of all the answers.
+            `(left, right)` asks for the sum of `values[left..right]`. Print the sum of all the answers.
 
             Adding up a slice for every question is too slow for the large tests. Add up once, then answer each
             question with one subtraction.
@@ -268,8 +268,8 @@ public static partial class ChallengeCatalog
             }
             """,
             [
-                "Write a function that returns both the sorted list and the number of out-of-order pairs inside it.",
-                "While merging, when you take from the right half, add `len(left) - i` to the count.",
+                "Write a method that sorts one part of the array and returns the number of out-of-order pairs inside it.",
+                "While merging, when you take from the right half, add the number of items still waiting in the left half.",
             ],
             [
                 new("6\n", "6"),

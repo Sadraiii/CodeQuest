@@ -66,7 +66,7 @@ why: 6 er mindre end 8, så det går til venstre.
 
 ## Højden betyder noget
 
-En søgning går fra roden og ned, så den koster lige så mange trin, som træet er højt. Et buskede træ med en million knuder er cirka 20 til 50 højt. Men planter du sorterede tal, går hvert tal til samme side: træet bliver en kæde, og søgning er O(n). Balancerede træer, som det bag C#'s `SortedSet<T>`, omarrangerer sig selv for at undgå det.
+En søgning går fra roden og ned, så den koster lige så mange trin, som træet er højt. Et busket træ med en million knuder er cirka 20 til 50 højt. Men planter du sorterede tal, går hvert tal til samme side: træet bliver en kæde, og søgning er O(n). Balancerede træer, som det bag C#'s `SortedSet<T>`, omarrangerer sig selv for at undgå det.
 
 ```csharp
 var seen = new SortedSet<int> { 8, 3, 10, 1 };

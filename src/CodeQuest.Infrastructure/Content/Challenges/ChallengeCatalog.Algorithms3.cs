@@ -11,7 +11,7 @@ public static partial class ChallengeCatalog
             "algorithms-recursion-csharp", "The tower's k-th move (C#)", CodeLanguage.CSharp, "algorithms", Difficulty.Intermediate, 35,
             """
             The Towers of Hanoi: move `n` discs from peg `A` to peg `C`, one at a time, never a bigger disc on a smaller
-            one. The shortest way takes `2 ** n - 1` moves.
+            one. The shortest way takes `(1L << n) - 1` moves.
 
             Input: a number `q`, then `q` lines `n k`. For each, print move number `k` (counting from 1) as `from to`.
 
