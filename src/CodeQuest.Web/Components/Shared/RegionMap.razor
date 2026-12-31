@@ -1,11 +1,12 @@
 @* A region of the map: its landscape, then a tunnel that winds from lesson to lesson with the boss at the end.
-   A region with a deeper map goes on further down, in darker soil. *@
+   A region with a deeper map goes on further down, in darker soil.
+   Folded, a region is only its name and a strip of the landscape. *@
 @{
     var p = Track.Progress;
     var (region, deeper) = MapAreas.Split(p.Slug, Track.Lessons, l => l.Lesson.Slug);
 }
 @Map(p.Slug, p.Region, T("{0} of {1} lessons cleared", region.Count(l => l.IsCompleted), region.Count), region, Boss, false)
-@if (deeper.Count > 0 && MapAreas.For(p.Slug) is { } area)
+@if (Open && deeper.Count > 0 && MapAreas.For(p.Slug) is { } area)
 {
     @Map($"{p.Slug}-deep", T(area.Name), T("{0} of {1} lessons cleared", deeper.Count(l => l.IsCompleted), deeper.Count), deeper, null, true)
 }
@@ -13,6 +14,9 @@
 @code {
     [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
     [Parameter] public BossView? Boss { get; set; }
+
+    [Parameter] public bool Open { get; set; } = true;
+    [Parameter] public EventCallback OnToggle { get; set; }
 
     /// <summary>Lint waits in one region only: the one with the recommended lesson.</summary>
     [Parameter] public bool HeroIsHere { get; set; }
@@ -22,22 +26,30 @@
         var p = Track.Progress;
         var styles = MapLayout.Styles(lessons.Count, boss is not null);
         var next = lessons.FirstOrDefault(l => l.IsNext);
-        return @<section class="region-map full-bleed @(deep ? "deep" : null)" id="@id" data-region="@p.Slug" aria-labelledby="map-@id">
+        return @<section class="region-map full-bleed @(deep ? "deep" : Open ? null : "folded")" id="@id" data-region="@p.Slug" aria-labelledby="map-@id">
     @if (!deep)
     {
         <svg class="landscape region-map-scene" viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
             <use href="#land-@p.Slug" width="1200" height="520" />
         </svg>
     }
+    @if (Open)
+    {
     <svg class="region-map-soil" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><use href="#soil-@p.Slug" width="1200" height="400" /></svg>
+    }
     <header class="region-map-title">
-        <h2 id="map-@id">@name</h2>
+        <h2 id="map-@id">
+            @if (deep) { @name }
+            else { <button type="button" class="region-fold" aria-expanded="@(Open ? "true" : "false")" @onclick="OnToggle">@name</button> }
+        </h2>
         <p>@p.Name · @cleared</p>
         @if (HeroIsHere && next is not null)
         {
             <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>
         }
     </header>
+    @if (Open)
+    {
     <ol class="map-road">
         @for (var i = 0; i < lessons.Count; i++)
         {
@@ -67,6 +79,7 @@
             </li>
         }
     </ol>
+    }
 </section>;
     }
 
