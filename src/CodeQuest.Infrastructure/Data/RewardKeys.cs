@@ -1,5 +1,6 @@
 using System.Globalization;
 using CodeQuest.Core.Entities;
+using CodeQuest.Core.Game;
 using Microsoft.EntityFrameworkCore;
 
 namespace CodeQuest.Infrastructure.Data;
@@ -21,8 +22,9 @@ internal static class RewardKeys
     public static string Boss(string slug, DateOnly? rematchOn = null) =>
         rematchOn is { } day ? $"boss:{slug}:{Day(day)}" : $"boss:{slug}";
 
-    public static string Quest(string slug, DateOnly claimedOn, bool daily) =>
-        daily ? $"quest:{slug}:{Day(claimedOn)}" : $"quest:{slug}";
+    /// <summary>A quest that comes round again carries the first day of its round.</summary>
+    public static string Quest(string slug, DateOnly? round) =>
+        round is { } day ? $"quest:{slug}:{Day(day)}" : $"quest:{slug}";
 
     private static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -51,7 +53,7 @@ internal static class RewardKeys
                 .Select(c => new { c.LearnerId, At = c.ClaimedAtUtc, c.ClaimedOn, c.Quest!.Slug, c.Quest.Kind })
                 .ToListAsync(ct))
             .Where(c => c.Slug is not null)
-            .ToLookup(c => (c.LearnerId, c.At), c => Quest(c.Slug!, c.ClaimedOn, c.Kind == QuestKind.Daily));
+            .ToLookup(c => (c.LearnerId, c.At), c => Quest(c.Slug!, QuestPeriods.Start(c.Kind, c.ClaimedOn)));
         var chests = (await db.ChestClaims.Select(c => new { c.LearnerId, At = c.OpenedAtUtc, c.Track!.Slug, c.Chapter }).ToListAsync(ct))
             .ToLookup(c => (c.LearnerId, c.At), c => Chest(c.Slug, c.Chapter));
         var challenges = (await db.ChallengeProgress.Where(p => p.CompletedAtUtc != null)

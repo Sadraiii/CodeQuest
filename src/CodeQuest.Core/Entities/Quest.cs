@@ -7,6 +7,12 @@ public enum QuestKind
     Side = 3,
     Boss = 4,
     Project = 5,
+
+    /// <summary>Starts again every Monday.</summary>
+    Weekly = 6,
+
+    /// <summary>Starts again on the 1st.</summary>
+    Monthly = 7,
 }
 
 /// <summary>What a quest counts, so progress can be worked out from the learner's activity.</summary>
@@ -25,6 +31,9 @@ public enum QuestMetric
 
     /// <summary>Coding challenges passed.</summary>
     ChallengesCompleted = 6,
+
+    /// <summary>Days in the week or month with a lesson, code task, review or boss win.</summary>
+    PracticeDays = 7,
 }
 
 /// <summary>A goal that rewards XP, e.g. "Complete 2 lessons today".</summary>

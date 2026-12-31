@@ -13,8 +13,24 @@ public sealed record QuestContext(
     int ChallengesCompleted = 0,
     int LongestStreakDays = 0)
 {
+    public PeriodActivity Week { get; init; } = new();
+    public PeriodActivity Month { get; init; } = new();
+
     public int TotalLessons => LessonsByTrack.Values.Sum();
     public int TotalBosses => BossesByTrack.Values.Sum();
+}
+
+/// <summary>First-time work and due reviews since a week or month started.</summary>
+public sealed record PeriodActivity(int NewLessons = 0, int NewCodeTasks = 0, int CardsReviewed = 0, int PracticeDays = 0)
+{
+    public int Get(QuestMetric metric) => metric switch
+    {
+        QuestMetric.LessonsCompleted => NewLessons,
+        QuestMetric.ChallengesCompleted => NewCodeTasks,
+        QuestMetric.CardsReviewed => CardsReviewed,
+        QuestMetric.PracticeDays => PracticeDays,
+        _ => 0,
+    };
 }
 
 public static class QuestEvaluator
@@ -26,6 +42,8 @@ public static class QuestEvaluator
 
         var raw = (quest.Kind, quest.Metric) switch
         {
+            (QuestKind.Weekly, _) => context.Week.Get(quest.Metric),
+            (QuestKind.Monthly, _) => context.Month.Get(quest.Metric),
             (QuestKind.Daily, QuestMetric.LessonsCompleted) => context.LessonsToday,
             (QuestKind.Daily, QuestMetric.XpEarned) => context.XpToday,
             (QuestKind.Daily, QuestMetric.CardsReviewed) => context.CardsReviewedToday,

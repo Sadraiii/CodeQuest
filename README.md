@@ -33,7 +33,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
 | 💰 **XP, gold and loot** | Level up from *Novice* to *Grandmaster*, spend gold on titles and frames, win boss-only loot |
-| 📜 **Quests and achievements** | Daily, main, boss and side quests with story text, plus 12 achievements |
+| 📜 **Quests and achievements** | Daily, weekly, monthly, main, boss and side quests with story text, plus 26 achievements, four of them hidden |
 | 🔥 **Streaks** | Small daily goals that build a habit |
 | 💻 **Real code** | A Monaco editor in the browser, with Python and C# running in a separate, time- and memory-limited process |
 | 🔨 **Forge challenges** | Write a program that passes the tests: hidden tests, hints first, the solution only after a couple of tries |

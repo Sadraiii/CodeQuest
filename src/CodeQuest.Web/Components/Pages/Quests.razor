@@ -16,7 +16,8 @@ else
 
     <header class="quest-title">
         <h1 tabindex="-1">@T("Quests")</h1>
-        @if (ready.Count == 0) { <p>@T("Finish a quest and come back here for its reward.")</p> }
+        @if (NewQuests() is { } news) { <p class="quest-news"><Sprite Name="lint-point" Height="72" /> <span class="lint-says">@news</span></p> }
+        else if (ready.Count == 0) { <p>@T("Finish a quest and come back here for its reward.")</p> }
     </header>
 
     <div class="quest-layout">
@@ -32,12 +33,14 @@ else
                     </ul>
                 </section>
             }
-            @foreach (var group in quests.Where(q => !q.CanClaim && !regions.Any(r => InRegion(r).Contains(q))).GroupBy(q => q.Kind))
+            @foreach (var group in quests.Where(q => !q.CanClaim && !regions.Any(r => InRegion(r).Contains(q))).GroupBy(q => q.Kind).OrderBy(g => Order(g.Key)))
             {
                 <section aria-labelledby="kind-@group.Key">
                     <header class="section-head">
                         <h2 id="kind-@group.Key">@KindLabel(group.Key)</h2>
                         @if (group.Key == QuestKind.Daily) { <span class="muted">@T("New every day")</span> }
+                        @if (group.Key == QuestKind.Weekly) { <span class="muted">@T("New every Monday")</span> }
+                        @if (group.Key == QuestKind.Monthly) { <span class="muted">@T("New on the 1st")</span> }
                     </header>
                     <ul class="quest-list">
                         @foreach (var quest in group.OrderBy(q => q.IsClaimed)) { @Row(quest) }
@@ -132,9 +135,29 @@ else
         busy = false;
     }
 
+    private static int Order(QuestKind kind) => kind switch
+    {
+        QuestKind.Daily => 0,
+        QuestKind.Weekly => 1,
+        QuestKind.Monthly => 2,
+        _ => 2 + (int)kind,
+    };
+
+    /// <summary>Lint points out a round of quests nobody has started on.</summary>
+    private string? NewQuests()
+    {
+        bool Untouched(QuestKind kind) => quests!.Where(q => q.Kind == kind).ToList() is { Count: > 0 } round && round.All(q => q.Progress == 0 && !q.IsClaimed);
+
+        return Untouched(QuestKind.Monthly) ? T("A new month. Lint pinned up new monthly quests.")
+            : Untouched(QuestKind.Weekly) ? T("A fresh week. Lint pinned up new weekly quests.")
+            : null;
+    }
+
     private static string KindLabel(QuestKind kind) => kind switch
     {
         QuestKind.Daily => T("Daily quests"),
+        QuestKind.Weekly => T("Weekly quests"),
+        QuestKind.Monthly => T("Monthly quests"),
         QuestKind.Main => T("Main quests"),
         QuestKind.Side => T("Side quests"),
         QuestKind.Boss => T("Boss hunts"),

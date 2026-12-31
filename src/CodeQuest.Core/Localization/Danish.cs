@@ -4,7 +4,7 @@ namespace CodeQuest.Core.Localization;
 /// The Danish texts, keyed by the English ones. Split over partial files by subject:
 /// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
 /// <c>Questions</c> (lesson trials), <c>Lint</c>, <c>Mobile</c> (the iPhone app),
-/// <c>Data</c> (saving, upgrades, certificates), <c>Editor</c> (the code editor) and <c>Security*</c> (the cybersecurity track).
+/// <c>Data</c> (saving, upgrades, certificates), <c>Quests</c> (weekly and monthly quests, newer achievements), <c>Editor</c> (the code editor) and <c>Security*</c> (the cybersecurity track).
 /// </summary>
 public static partial class Danish
 {
@@ -38,7 +38,7 @@ public static partial class Danish
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Lint).Concat(Mobile).Concat(Sandbox).Concat(Editor)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
-            .Concat(MachineLearningGame).Concat(Data))
+            .Concat(MachineLearningGame).Concat(Data).Concat(Quests))
         {
             result.Add(english, danish);
         }

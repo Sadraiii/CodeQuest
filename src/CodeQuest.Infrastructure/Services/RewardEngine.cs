@@ -1,3 +1,4 @@
+using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
@@ -104,13 +105,36 @@ internal static class RewardEngine
             var region = MapAreas.Split(t.Key, [.. t], l => l.Slug).Region;
             return region.Count > 0 && region.All(l => cleared.Contains(l.Id));
         });
-        var bosses = await db.BossVictories.Where(v => v.LearnerId == learner.Id).Select(v => v.BossId).Distinct().CountAsync(ct);
+        var victories = await db.BossVictories.Where(v => v.LearnerId == learner.Id)
+            .Select(v => new { v.BossId, v.HeartsLeft, TrackSlug = v.Boss!.Track!.Slug })
+            .ToListAsync(ct);
+        var bosses = victories.Select(v => v.BossId).Distinct().Count();
+        var beaten = victories.Select(v => v.TrackSlug).ToHashSet();
+        var maps = lessons.GroupBy(l => l.TrackSlug)
+            .Select(t => (Track: t.Key, Split: MapAreas.Split(t.Key, [.. t], l => l.Slug)))
+            .ToList();
+        // A pass after the solution was shown earns no XP, and counts for nothing here.
+        var passes = await db.ChallengeProgress.Where(p => p.LearnerId == learner.Id && p.CompletedAtUtc != null && p.XpEarned > 0)
+            .Select(p => p.FailedSubmissions)
+            .ToListAsync(ct);
+        var mastered = await db.ReviewCards.CountAsync(c => c.LearnerId == learner.Id && c.Box >= ReviewRules.MaxBox, ct);
         var items = await db.Inventory.CountAsync(i => i.LearnerId == learner.Id, ct);
         var streak = StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes);
 
         return new PlayerStats(
             completions.Count, streak.Days, LevelCalculator.FromTotalXp(learner.TotalXp).Level,
-            bosses, tracksCompleted, items, completions.Count(c => c.FirstTry));
+            bosses, tracksCompleted, items, completions.Count(c => c.FirstTry))
+        {
+            MasteredRegions = maps.Where(m => beaten.Contains(m.Track) && m.Split.Region.Count > 0 && m.Split.Region.All(l => cleared.Contains(l.Id)))
+                .Select(m => m.Track).ToHashSet(),
+            DeeperMapsCleared = maps.Count(m => m.Split.Deeper.Count > 0 && m.Split.Deeper.All(l => cleared.Contains(l.Id))),
+            CodeTasksPassed = passes.Count,
+            CardsMastered = mastered,
+            FlawlessBosses = victories.Count(v => v.HeartsLeft >= BattleRules.HeroHearts),
+            HardWonPasses = passes.Count(failed => failed >= LintMood.StuckAfter),
+            FirstGoPasses = passes.Count(failed => failed == 0),
+            RegionsVisited = lessons.Where(l => cleared.Contains(l.Id)).Select(l => l.TrackSlug).Distinct().Count(),
+        };
     }
 
     public static HeroView ToHeroView(Learner learner, DateOnly today) => new(
@@ -157,7 +181,27 @@ internal static class RewardEngine
             bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             reviewedToday,
             challenges,
-            learner.LongestStreak);
+            learner.LongestStreak)
+        {
+            Week = await GetActivityAsync(db, learner.Id, QuestPeriods.WeekStart(today), time, ct),
+            Month = await GetActivityAsync(db, learner.Id, QuestPeriods.MonthStart(today), time, ct),
+        };
+    }
+
+    private static async Task<PeriodActivity> GetActivityAsync(
+        CodeQuestDbContext db, int learnerId, DateOnly start, TimeProvider time, CancellationToken ct)
+    {
+        var from = LearnerClock.StartOfUtc(start, time);
+        var lessons = await db.LessonCompletions.CountAsync(c => c.LearnerId == learnerId && c.CompletedAtUtc >= from, ct);
+        var tasks = await db.ChallengeProgress.CountAsync(c => c.LearnerId == learnerId && c.CompletedAtUtc >= from && c.XpEarned > 0, ct);
+        // Only a due review moves a card's date, so this counts different cards that were due.
+        var cards = await db.ReviewCards.CountAsync(c => c.LearnerId == learnerId && c.LastReviewedOn >= start, ct);
+        var practised = await db.Rewards
+            .Where(r => r.LearnerId == learnerId && r.AtUtc >= from && (r.Source == RewardSource.Lesson
+                || r.Source == RewardSource.Review || r.Source == RewardSource.Boss || r.Source == RewardSource.Challenge))
+            .Select(r => r.AtUtc)
+            .ToListAsync(ct);
+        return new PeriodActivity(lessons, tasks, cards, practised.Select(at => LearnerClock.DateOf(at, time)).Distinct().Count());
     }
 
     public static async Task<IReadOnlyList<QuestStatusView>> GetQuestStatusesAsync(
@@ -171,13 +215,20 @@ internal static class RewardEngine
             .ToListAsync(ct);
         var claims = await db.QuestClaims.AsNoTracking().Where(c => c.LearnerId == learner.Id).ToListAsync(ct);
 
-        return quests.Select(q => new QuestStatusView(
+        // Weekly and monthly quests that too little new content is left to finish stay off the board.
+        var lessonsLeft = await db.Lessons.CountAsync(ct) - context.TotalLessons;
+        var tasksLeft = ChallengeCatalog.All.Count - context.ChallengesCompleted;
+        bool CanFinish(Quest q) => q.Kind is not (QuestKind.Weekly or QuestKind.Monthly) || q.Metric switch
+        {
+            QuestMetric.LessonsCompleted => QuestEvaluator.Progress(q, context) + lessonsLeft >= q.Target,
+            QuestMetric.ChallengesCompleted => QuestEvaluator.Progress(q, context) + tasksLeft >= q.Target,
+            _ => true,
+        };
+
+        return quests.Where(q => CanFinish(q) || QuestPeriods.IsClaimed(q, claims, today)).Select(q => new QuestStatusView(
             q.Id, T(q.Title), T(q.Description), q.Story is null ? null : T(q.Story), q.Kind, q.Icon, q.XpReward, q.GoldReward,
             QuestEvaluator.Progress(q, context), q.Target, q.Track is null ? null : T(q.Track.Name),
-            IsClaimed(q, claims, today)))
+            QuestPeriods.IsClaimed(q, claims, today)))
             .ToList();
     }
-
-    public static bool IsClaimed(Quest quest, IEnumerable<QuestClaim> claims, DateOnly today) =>
-        claims.Any(c => c.QuestId == quest.Id && (quest.Kind != QuestKind.Daily || c.ClaimedOn == today));
 }

@@ -29,13 +29,19 @@ public static class LintMood
         }
 
         var away = today.DayNumber - last.DayNumber;
-        return streak.State switch
+        var feeling = streak.State switch
         {
-            StreakState.Safe when streak.Days >= CheerStreak => new("lint-cheer", T("{0} days in a row. Lint is counting.", streak.Days)),
+            StreakState.Safe when streak.Days >= CheerStreak => new LintFeeling("lint-cheer", T("{0} days in a row. Lint is counting.", streak.Days)),
             StreakState.AtRisk when streak.Days >= 2 => new("lint-hint", T("Your {0}-day streak needs one lesson, task or review today.", streak.Days)),
             StreakState.None when away >= AwayDays => new("lint-rest", T("{0} days away. Lint had a nap and kept your tunnel dug.", away)),
             _ => new("lint"),
         };
+
+        // On the day a round of quests starts, Lint says so, unless there is already something to say.
+        return feeling.Line is not null ? feeling
+            : today.Day == 1 ? feeling with { Line = T("A new month. Lint pinned up new monthly quests.") }
+            : today.DayOfWeek == DayOfWeek.Monday ? feeling with { Line = T("A fresh week. Lint pinned up new weekly quests.") }
+            : feeling;
     }
 
     /// <summary>After a code task is submitted. <paramref name="failed"/> counts failed submissions so far.</summary>

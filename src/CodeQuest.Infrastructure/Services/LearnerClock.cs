@@ -10,10 +10,13 @@ internal static class LearnerClock
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), time.LocalTimeZone));
 
     /// <summary>The UTC instant at which the learner's current local day started.</summary>
-    public static DateTime StartOfTodayUtc(TimeProvider time)
+    public static DateTime StartOfTodayUtc(TimeProvider time) => StartOfUtc(Today(time), time);
+
+    /// <summary>The UTC instant at which a local day started.</summary>
+    public static DateTime StartOfUtc(DateOnly day, TimeProvider time)
     {
-        // The offset at midnight, not now: they differ on the days the clocks change.
-        var midnight = time.GetLocalNow().Date;
+        // The offset at that midnight, not now: they differ across the days the clocks change.
+        var midnight = day.ToDateTime(TimeOnly.MinValue);
         return new DateTimeOffset(midnight, time.LocalTimeZone.GetUtcOffset(midnight)).UtcDateTime;
     }
 }
