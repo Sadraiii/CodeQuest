@@ -1,6 +1,7 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Infrastructure;
 using CodeQuest.Infrastructure.Data;
+using CodeQuest.Mobile.Shell;
 using CodeQuest.Web.Game;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,8 @@ public static class MobileServices
         services.AddScoped<ICodeRunner, JsCodeRunner>();
         services.AddScoped<ToastService>();
         services.AddScoped<PlayerState>();
+        services.AddSingleton<PhoneSync>();
+        services.AddSingleton(new SettingsSection(typeof(RemindersSection)));
         return services;
     }
 }

@@ -12,29 +12,7 @@ timeout_s=${SELFTEST_TIMEOUT:-600}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
-# Newest installed iOS runtime that the selected Xcode can run, then a regular iPhone on it.
-sdk=$(xcrun --sdk iphonesimulator --show-sdk-version)
-udid=$(xcrun simctl list devices available -j | python3 -I -c '
-import json, re, sys
-sdk = tuple(map(int, sys.argv[1].split(".")[:2]))
-found = []
-for runtime, devices in json.load(sys.stdin)["devices"].items():
-    m = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", runtime)
-    if not m:
-        continue
-    version = (int(m[1]), int(m[2]))
-    if version > sdk:
-        continue
-    for d in devices:
-        name = d["name"]
-        if name.startswith("iPhone") and "Duo" not in name:
-            found.append((version, "Pro" in name and "Max" not in name, name, d["udid"]))
-if not found:
-    sys.exit("No iPhone simulator found")
-best = max(found)
-print(best[3])
-print("Using %s, iOS %d.%d" % (best[2], *best[0]), file=sys.stderr)
-' "$sdk")
+udid=$(bash "$(dirname "$0")/pick-simulator.sh")
 
 xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b
@@ -56,6 +34,7 @@ xcrun simctl spawn "$udid" log stream --level debug --style compact \
 log_pid=$!
 
 xcrun simctl install "$udid" "$app"
+bash "$(dirname "$0")/check-widgets.sh" "$app" "$bundle" "$udid" "$out"
 SIMCTL_CHILD_CODEQUEST_SELFTEST=1 xcrun simctl launch \
   --stdout="$out/stdout.log" --stderr="$out/stderr.log" "$udid" "$bundle"
 
