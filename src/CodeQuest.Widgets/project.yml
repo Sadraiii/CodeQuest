@@ -22,7 +22,9 @@ targets:
     sources:
       - path: Shared
       - path: Extension
-        excludes: [Info.plist, Widgets.entitlements]
+        excludes: [Info.plist, Widgets.entitlements, PrivacyInfo.xcprivacy]
+      - path: Extension/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Resources
     settings:
       base:

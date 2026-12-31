@@ -16,6 +16,7 @@ public static partial class Danish
         ["Both reminders use this time. The daily one skips days you've already practised. They stop after a week away."] = "Begge påmindelser bruger dette tidspunkt. Den daglige springer dage over, hvor du allerede har øvet. De stopper efter en uge væk.",
         ["Notifications are turned off for CodeQuest. Open iPhone Settings, choose Notifications, then CodeQuest, and allow them."] = "Notifikationer er slået fra for CodeQuest. Åbn Indstillinger på din iPhone, vælg Notifikationer, derefter CodeQuest, og tillad dem.",
         ["Your {0}-day streak is waiting"] = "Din streak på {0} dage venter",
+        ["Your 1-day streak is waiting"] = "Din streak på 1 dag venter",
         ["Time to dig"] = "Tid til at grave",
         ["One lesson keeps it going. Next up: {0}."] = "Én lektion holder den i gang. Næste: {0}.",
         ["One lesson starts a new streak. Next up: {0}."] = "Én lektion starter en ny streak. Næste: {0}.",

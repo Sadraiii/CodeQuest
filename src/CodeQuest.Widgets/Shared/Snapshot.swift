@@ -26,7 +26,9 @@ struct Snapshot: Decodable {
     /// The last local day on which practising still keeps the streak.
     let streakEnds: String?
     var practisedToday: Bool
-    let cardsDue: Int
+    var cardsDue: Int
+    /// Cards due on `day` and on each of the days after it, if nothing more is reviewed.
+    let cardsDueByDay: [Int]
     let nextLesson: Lesson?
     var quests: [Quest]
 
@@ -57,10 +59,33 @@ struct Snapshot: Decodable {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
+    /// Unfinished quests first, otherwise in the app's order: not all of them fit in the widget.
+    var questsByUrgency: [Quest] {
+        quests.filter { $0.progress < $0.target } + quests.filter { $0.progress >= $0.target }
+    }
+
+    /// Whole days between two yyyy-MM-dd strings.
+    private static func days(from start: String, to end: String) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        func date(_ text: String) -> Date? {
+            let parts = text.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 3 else { return nil }
+            return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        }
+        guard let first = date(start), let last = date(end) else { return 0 }
+        return calendar.dateComponents([.day], from: first, to: last).day ?? 0
+    }
+
     /// The numbers as they stand on a given day, without the app having run since.
     func on(day other: String) -> Snapshot {
         var result = self
         if other > day {
+            // Past the last day counted, the last count stands: cards stay due until reviewed.
+            if !cardsDueByDay.isEmpty {
+                let ahead = Snapshot.days(from: day, to: other)
+                result.cardsDue = cardsDueByDay[max(0, min(ahead, cardsDueByDay.count - 1))]
+            }
             result.practisedToday = false
             result.quests = quests.map { quest in
                 var reset = quest

@@ -13,7 +13,6 @@ enum Language {
         self == .danish ? danish : english
     }
 
-    var dayStreak: String { pick("day streak", "dages streak") }
     var doneToday: String { pick("Done today", "Klaret i dag") }
     var notDoneToday: String { pick("Not done today", "Ikke klaret i dag") }
     var review: String { pick("Review", "Repetition") }
@@ -31,6 +30,11 @@ enum Language {
     var lessonAbout: String { pick("The lesson you are on.", "Den lektion, du er nået til.") }
     var questsName: String { pick("Today's quests", "Dagens missioner") }
     var questsAbout: String { pick("How far you are with today's quests.", "Hvor langt du er med dagens missioner.") }
+
+    /// Follows the number: "1 dags streak", "7 dages streak".
+    func dayStreak(_ count: Int) -> String {
+        pick("day streak", count == 1 ? "dags streak" : "dages streak")
+    }
 
     func cardsAreDue(_ count: Int) -> String {
         count == 1 ? pick("card is due", "kort skal repeteres") : pick("cards are due", "kort skal repeteres")

@@ -22,6 +22,8 @@ public static class WidgetSnapshot
                 StreakEnds = state.StreakEnds is { } ends ? Iso(ends) : null,
                 state.PractisedToday,
                 CardsDue = state.CardsDue(day),
+                // The widgets move on at midnight without the app: today and the seven days after.
+                CardsDueByDay = Enumerable.Range(0, ReminderPlanner.Days + 1).Select(i => state.CardsDue(day.AddDays(i))),
                 state.NextLesson,
                 state.Quests,
             },

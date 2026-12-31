@@ -42,7 +42,7 @@ struct StreakView: View {
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
                     }
-                    Text(model.language.dayStreak).font(Theme.display(14))
+                    Text(model.language.dayStreak(data.streak)).font(Theme.display(14))
                     Text(data.practisedToday ? model.language.doneToday : model.language.notDoneToday)
                         .font(Theme.sans(12, bold: data.practisedToday))
                         .foregroundStyle(data.practisedToday ? Theme.green : Theme.redText)
@@ -152,7 +152,7 @@ struct QuestsView: View {
                 if data.quests.isEmpty {
                     Text(model.language.noQuests).font(Theme.sans(13)).foregroundStyle(Theme.textMuted)
                 }
-                ForEach(Array(data.quests.prefix(3).enumerated()), id: \.offset) { index, quest in
+                ForEach(Array(data.questsByUrgency.prefix(3).enumerated()), id: \.offset) { index, quest in
                     if index > 0 {
                         Rectangle().fill(Theme.rule).frame(height: 1)
                     }
@@ -179,14 +179,17 @@ struct QuestsView: View {
             Spacer(minLength: 0)
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.track)
-                Capsule().fill(Theme.green).frame(width: 120 * share).widgetAccentable()
+                Capsule().fill(Theme.green).frame(width: 100 * share).widgetAccentable()
             }
-            .frame(width: 120, height: 8)
+            .frame(width: 100, height: 8)
             .accessibilityHidden(true)
             Text("\(quest.progress)/\(quest.target)")
                 .font(Theme.sans(13))
                 .monospacedDigit()
-                .frame(width: 30, alignment: .trailing)
+                // Room for "100/100", which must not wrap.
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: 54, alignment: .trailing)
         }
     }
 }
@@ -207,7 +210,7 @@ struct CircularStreakView: View {
         }
         .padding(4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.data.map { "\($0.streak) \(model.language.dayStreak)" } ?? model.language.openApp)
+        .accessibilityLabel(model.data.map { "\($0.streak) \(model.language.dayStreak($0.streak))" } ?? model.language.openApp)
     }
 }
 

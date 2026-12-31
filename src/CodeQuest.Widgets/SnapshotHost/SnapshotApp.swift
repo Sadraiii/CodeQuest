@@ -45,6 +45,10 @@ enum Snapshots {
         let next = snapshot.on(day: "2026-12-31")
         check(!next.practisedToday && next.streak == 7 && next.quests[1].progress == 0, "next day")
         check(snapshot.on(day: "2027-01-01").streak == 0, "streak did not run out")
+        check(same.cardsDue == 5 && next.cardsDue == 6, "cards due the next day")
+        check(snapshot.on(day: "2027-01-02").cardsDue == 8, "cards due across the new year")
+        check(snapshot.on(day: "2027-02-01").cardsDue == 11, "cards due past the last day counted")
+        check(same.questsByUrgency.map(\.target) == [2, 100, 3, 1], "finished quests are not last")
         let utc = TimeZone(identifier: "UTC")!
         check(Snapshot.dayString(Date(timeIntervalSince1970: 0), timeZone: utc) == "1970-01-01", "day format")
         check(DeepLink.open("/lesson/8").absoluteString == "codequest://open?route=/lesson/8", "link")

@@ -19,6 +19,7 @@ key() {
 
 [ -d "$appex" ] || fail "The app has no PlugIns/CodeQuestWidgets.appex."
 [ "$(key "$appex" CFBundleIdentifier)" = "$bundle.widgets" ] || fail "The widget's bundle id is not $bundle.widgets."
+[ -f "$appex/PrivacyInfo.xcprivacy" ] || fail "The widget has no privacy manifest."
 for name in CFBundleShortVersionString CFBundleVersion; do
   [ "$(key "$appex" "$name")" = "$(key "$app" "$name")" ] || fail "The widget's $name differs from the app's."
 done

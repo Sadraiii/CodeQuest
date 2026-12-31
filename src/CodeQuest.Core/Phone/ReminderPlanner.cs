@@ -27,6 +27,9 @@ public static class ReminderPlanner
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(choices);
 
+        // Nothing to come back to yet.
+        if (!state.HasHero) { return []; }
+
         var today = DateOnly.FromDateTime(now);
         var plan = new List<Reminder>();
         for (var i = 0; i < Days; i++)
@@ -58,7 +61,9 @@ public static class ReminderPlanner
     {
         var alive = state.Streak > 0 && state.StreakEnds is { } ends && day <= ends;
         var next = state.NextLesson;
-        var title = alive ? T("Your {0}-day streak is waiting", state.Streak) : T("Time to dig");
+        var title = alive
+            ? T(state.Streak == 1 ? "Your 1-day streak is waiting" : "Your {0}-day streak is waiting", state.Streak)
+            : T("Time to dig");
         var body = (alive, next) switch
         {
             (true, not null) => T("One lesson keeps it going. Next up: {0}.", next.Title),

@@ -75,6 +75,31 @@ public class ReminderPlannerTests
     }
 
     [Fact]
+    public void Nothing_is_planned_before_there_is_a_hero() =>
+        Assert.Empty(ReminderPlanner.Plan(State(cards: new CardDates(Today, null)) with { HasHero = false }, Both, Noon));
+
+    [Theory]
+    [InlineData("en", "Your 1-day streak is waiting")]
+    [InlineData("da", "Din streak på 1 dag venter")]
+    public void One_day_is_singular(string language, string title)
+    {
+        using var culture = new UseLanguage(language);
+
+        Assert.Equal(title, ReminderPlanner.Plan(State(streak: 1), Both, Noon)[0].Title);
+    }
+
+    [Fact]
+    public void Widget_json_counts_the_cards_of_the_coming_days()
+    {
+        var state = State(cards: [new(Today, Today), new(Today.AddDays(2), null), new(Today.AddDays(7), null), new(Today.AddDays(8), null)]);
+
+        using var json = JsonDocument.Parse(WidgetSnapshot.ToJson(state, Today, "en"));
+
+        Assert.Equal(0, json.RootElement.GetProperty("cardsDue").GetInt32());
+        Assert.Equal([0, 1, 2, 2, 2, 2, 2, 3], json.RootElement.GetProperty("cardsDueByDay").EnumerateArray().Select(n => n.GetInt32()));
+    }
+
+    [Fact]
     public void Widget_json_has_the_agreed_names()
     {
         var state = State(cards: new CardDates(Today, null)) with { Quests = [new("Warm-up", 1, 1)] };
@@ -83,7 +108,7 @@ public class ReminderPlannerTests
         var root = json.RootElement;
 
         Assert.Equal(
-            ["version", "language", "day", "hasHero", "streak", "streakEnds", "practisedToday", "cardsDue", "nextLesson", "quests"],
+            ["version", "language", "day", "hasHero", "streak", "streakEnds", "practisedToday", "cardsDue", "cardsDueByDay", "nextLesson", "quests"],
             root.EnumerateObject().Select(p => p.Name));
         Assert.Equal("2026-12-31", root.GetProperty("streakEnds").GetString());
         Assert.Equal(1, root.GetProperty("cardsDue").GetInt32());

@@ -2,7 +2,6 @@
 # macOS only: builds the widget extension into src/CodeQuest.Widgets/build/Release-<sdk>, where CodeQuest.Mobile.csproj picks them up.
 # Usage: build-widgets.sh <iphonesimulator|iphoneos> [extra target, e.g. WidgetSnapshots]
 # Environment: BUNDLE_ID, APP_VERSION and BUILD_NUMBER must match the app's (defaults match the project).
-# To sign for TestFlight (both from asc_signing.py): WIDGET_PROFILE, the extension's provisioning profile.
 set -euo pipefail
 
 sdk=$1
@@ -47,8 +46,3 @@ xcodebuild -project CodeQuestWidgets.xcodeproj "${targets[@]}" -configuration Re
   MARKETING_VERSION="${APP_VERSION:-1.0}" \
   CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
   "${signing[@]}" build
-
-# The .NET build signs the extension but embeds no profile in it, so it goes in now.
-if [ -n "${WIDGET_PROFILE:-}" ]; then
-  cp "$WIDGET_PROFILE" "build/Release-$sdk/CodeQuestWidgets.appex/embedded.mobileprovision"
-fi

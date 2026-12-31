@@ -23,8 +23,10 @@ public class SceneDelegate : MauiUISceneDelegate
         return base.OpenUrl(scene, urlContexts);
     }
 
-    private static void Open(NSSet<UIOpenUrlContext> contexts)
+    // UIKit hands over nil, not an empty set, on a normal launch.
+    private static void Open(NSSet<UIOpenUrlContext>? contexts)
     {
+        if (contexts is null) { return; }
         foreach (var context in contexts.ToArray<UIOpenUrlContext>())
         {
             AppLinks.Open(AppLink.Route(context.Url.AbsoluteString));

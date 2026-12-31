@@ -166,7 +166,8 @@ After installing, open CodeQuest once. Then:
 ## For developers
 
 - **iOS simulator** runs on pull requests: it builds the widgets and the app, checks that the widget
-  extension is in the app and registered, runs the self-test in a simulator (screenshots and logs are
+  extension is in the app and registered (if the simulator can't be asked what is registered, that part only
+  warns), runs the self-test in a simulator (screenshots and logs are
   in the `ios-simulator` artifact), draws every widget to PNGs (the `ios-widgets` artifact) and compiles
   an unsigned Release build.
 - The widgets are Swift, in `src/CodeQuest.Widgets`. `tools/mobile/build-widgets.sh` makes their Xcode
