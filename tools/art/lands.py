@@ -1,9 +1,9 @@
-"""The six regions. The ground line runs near y = 330, the sky is above it and the soil below.
+"""The seven regions. The ground line runs near y = 330, the sky is above it and the soil below.
 
 Colours are the region's tokens in app.css, so each land has a day and a night. Buildings keep to the right half:
 words stand on the sky to the left.
 """
-from math import sin
+from math import cos, pi, sin
 
 from shapes import *
 
@@ -119,12 +119,39 @@ def machine_learning():
     return out + earth(g)
 
 
-LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest_apis, "cybersecurity": cybersecurity, "machine-learning": machine_learning}
+def gear(x, y, r, teeth, angle=0):
+    tooth = poly(f"{-r * .16},{-r * 1.2} {r * .16},{-r * 1.2} {r * .24},{-r * .9} {-r * .24},{-r * .9}")
+    return move(join(dot(0, 0, r), *[turn(tooth, i * 360 / teeth, origin=(0, 0)) for i in range(teeth)]), x, y, 1, angle)
+
+
+def algorithms():
+    """Clockwork Labyrinth: a clock half sunk in the ground, and its face is the maze. One path gets to the middle in time."""
+    g = lambda x: 334 + 6 * sin(x / 110)
+    cx, cy = 930, 330
+    out = P("var(--sun)", dot(566, 92, 34)) + hill("-20,340! 180,300 380,322 600,284 800,300 1220,262!")
+    out += P("var(--b)", gear(652, 322, 74, 11, 6)) + P("var(--dug)", dot(652, 322, 24)) + P("var(--accent2)", gear(548, 336, 40, 8, 12)) + P("var(--dug)", dot(548, 336, 13))
+    out += P("var(--b)", dot(cx, cy, 262)) + P("var(--dug)", dot(cx, cy, 236)) + P("var(--accent2)", *[move(box(-5, -256, 5, -240), cx, cy, 1, a) for a in range(-90, 91, 15)])
+    # The maze: rings with a gap in each, and walls between them. Angles are clock-wise from twelve.
+    at = lambda r, a: (cx + r * sin(a * pi / 180), cy - r * cos(a * pi / 180))
+    ring = lambda r, a, b: LineString([at(r, a + (b - a) * i / 40) for i in range(41)]).buffer(6, cap_style="flat")
+    wall = lambda r1, r2, a: LineString([at(r1, a), at(r2, a)]).buffer(6, cap_style="flat")
+    rings = [ring(r, *span) for r, spans in ((200, ((-100, -58), (-44, 100))), (154, ((-100, 22), (40, 100))), (108, ((-100, -30), (-4, 100))), (62, ((-100, 34), (76, 100)))) for span in spans]
+    out += P("var(--a)", *rings, *[wall(*w) for w in ((154, 236, -20), (154, 200, -72), (108, 154, 62), (154, 200, 58), (62, 108, -58), (62, 108, 8), (200, 236, 34), (108, 154, -52))])
+    # the way that works, as far as the hand has come
+    arc = lambda r, a, b: [at(r, a + (b - a) * i / 12) for i in range(13)]
+    out += P("var(--dug)", wall(230, 256, -51).buffer(7, cap_style="flat"))
+    way = [at(292, -51), *arc(177, -51, 31), *arc(131, 31, -17), *arc(85, -17, -44)]
+    out += P("var(--accent2)", LineString(way).buffer(4.5))
+    out += P("var(--lit)", dot(cx, cy, 38)) + P("var(--b)", turn(poly(f"{cx - 6},{cy} {cx - 9},{cy - 70} {cx},{cy - 96} {cx + 9},{cy - 70} {cx + 6},{cy}"), 52, origin=(cx, cy))) + P("var(--b)", dot(cx, cy, 13))
+    return out + earth(g)
+
+
+LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest_apis, "cybersecurity": cybersecurity, "machine-learning": machine_learning, "algorithms": algorithms}
 
 # What is buried in each region's soil
 GLYPHS = {
     "python": ("[ ]", "def", "#"), "csharp": ("{ }", "=>", "??"), "blazor": ("</>", "@", "{ }"),
-    "rest-apis": ("{ }", "404", "?"), "cybersecurity": ("0x", "key", "!="), "machine-learning": ("0.7", "x", "sum"),
+    "rest-apis": ("{ }", "404", "?"), "cybersecurity": ("0x", "key", "!="), "machine-learning": ("0.7", "x", "sum"), "algorithms": ("O(n)", "i++", "mid"),
 }
 
 
