@@ -38,6 +38,6 @@ internal static class DatabasePath
         await using var scope = app.Services.CreateAsyncScope();
         var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<CodeQuestDbContext>>();
         await using var db = await factory.CreateDbContextAsync();
-        await db.Database.MigrateAsync();
+        await db.MigrateWithBackupAsync();
     }
 }
