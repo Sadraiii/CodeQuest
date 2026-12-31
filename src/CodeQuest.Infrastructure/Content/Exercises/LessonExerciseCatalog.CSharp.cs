@@ -29,7 +29,16 @@ public static partial class LessonExerciseCatalog
                 "Put a `$` before a string to use `{name}` inside it (string interpolation).",
                 "Each `Console.WriteLine` prints one line.",
             ],
-            [Show("Ada\n", "Hello, Ada!\nWelcome to the Sharp Citadel."), Hide("Linus\n", "Hello, Linus!\nWelcome to the Sharp Citadel.")]),
+            [Show("Ada\n", "Hello, Ada!\nWelcome to the Sharp Citadel."), Hide("Linus\n", "Hello, Linus!\nWelcome to the Sharp Citadel.")]) with
+            {
+                Pieces = new(
+                    """
+                    string? name = «Console.ReadLine()»;
+                    Console.WriteLine(«$"Hello, {name}!"»);
+                    «Console.WriteLine("Welcome to the Sharp Citadel.");»
+                    """,
+                    "\"Hello, {name}!\"", "$\"Hello, name!\""),
+            },
 
         Task("csharp", "types-and-variables", "Shopping with gold", Difficulty.Beginner,
             """
@@ -61,7 +70,17 @@ public static partial class LessonExerciseCatalog
                 "Dividing two `int`s gives a whole number: `50 / 15` is `3`.",
                 "The `%` operator gives the remainder: `50 % 15` is `5`.",
             ],
-            [Show("50\n15\n", "Potions: 3\nGold left: 5"), Hide("9\n10\n", "Potions: 0\nGold left: 9"), Hide("40\n8\n", "Potions: 5\nGold left: 0")]),
+            [Show("50\n15\n", "Potions: 3\nGold left: 5"), Hide("9\n10\n", "Potions: 0\nGold left: 9"), Hide("40\n8\n", "Potions: 5\nGold left: 0")]) with
+            {
+                Pieces = new(
+                    """
+                    int gold = int.Parse(Console.ReadLine()!);
+                    int price = «int.Parse(Console.ReadLine()!)»;
+                    Console.WriteLine($"Potions: {«gold / price»}");
+                    Console.WriteLine($"Gold left: {«gold % price»}");
+                    """,
+                    "Console.ReadLine()!", "gold - price"),
+            },
 
         Task("csharp", "control-flow", "Training tally", Difficulty.Beginner,
             """
@@ -103,7 +122,27 @@ public static partial class LessonExerciseCatalog
                 "`for (int i = 1; i <= n; i++)` visits 1, 2, ... up to `n`.",
                 "Inside the loop, add `i` to the sum, and use `if (i % 2 == 0)` to count the even ones.",
             ],
-            [Show("5\n", "Sum: 15\nEven: 2"), Hide("1\n", "Sum: 1\nEven: 0"), Hide("10\n", "Sum: 55\nEven: 5")]),
+            [Show("5\n", "Sum: 15\nEven: 2"), Hide("1\n", "Sum: 1\nEven: 0"), Hide("10\n", "Sum: 55\nEven: 5")]) with
+            {
+                Pieces = new(
+                    """
+                    int n = int.Parse(Console.ReadLine()!);
+                    int sum = 0;
+                    int even = 0;
+                    for (int i = 1; «i <= n»; i++)
+                    {
+                        «sum += i;»
+                        if («i % 2 == 0»)
+                        {
+                            «even++;»
+                        }
+                    }
+
+                    Console.WriteLine($"Sum: {sum}");
+                    Console.WriteLine($"Even: {even}");
+                    """,
+                    "i < n", "i % 2 == 1"),
+            },
 
         Task("csharp", "methods", "Titles by default", Difficulty.Beginner,
             """
@@ -141,7 +180,21 @@ public static partial class LessonExerciseCatalog
                 "An optional parameter has a default value: `string title = \"Hero\"`.",
                 "Call `Hail(parts[0], parts[1])` when there are two parts, and `Hail(parts[0])` when there's one.",
             ],
-            [Show("Ada\nAda|Captain\n", "Hail, Hero Ada!\nHail, Captain Ada!"), Hide("Linus|Sir\nGrace\n", "Hail, Sir Linus!\nHail, Hero Grace!")]),
+            [Show("Ada\nAda|Captain\n", "Hail, Hero Ada!\nHail, Captain Ada!"), Hide("Linus|Sir\nGrace\n", "Hail, Sir Linus!\nHail, Hero Grace!")]) with
+            {
+                Pieces = new(
+                    """
+                    string? line;
+                    while ((line = Console.ReadLine()) is not null)
+                    {
+                        string[] parts = line.Split('|');
+                        Console.WriteLine(parts.Length == 2 ? «Hail(parts[0], parts[1])» : «Hail(parts[0])»);
+                    }
+
+                    static string Hail(string name, string title = «"Hero"») => $"Hail, {«title»} {«name»}!";
+                    """,
+                    "Hail(parts[1], parts[0])", "\"title\""),
+            },
 
         Task("csharp", "classes-and-records", "Loot records", Difficulty.Beginner,
             """
@@ -189,7 +242,34 @@ public static partial class LessonExerciseCatalog
                 "Create a record with `new Item(name, power)`; its properties are `item.Name` and `item.Power`.",
                 "Only replace the strongest item when the new one is strictly stronger, so ties keep the first.",
             ],
-            [Show("Sword 12\nShield 7\n", "Strongest: Sword (12)\nTotal power: 19"), Hide("Wand 5\nStaff 9\nOrb 9\n", "Strongest: Staff (9)\nTotal power: 23")]),
+            [Show("Sword 12\nShield 7\n", "Strongest: Sword (12)\nTotal power: 19"), Hide("Wand 5\nStaff 9\nOrb 9\n", "Strongest: Staff (9)\nTotal power: 23")]) with
+            {
+                Pieces = new(
+                    """
+                    var items = new List<Item>();
+                    string? line;
+                    while ((line = Console.ReadLine()) is not null)
+                    {
+                        string[] parts = line.Split(' ');
+                        items.Add(«new Item(parts[0], int.Parse(parts[1]))»);
+                    }
+
+                    Item strongest = items[0];
+                    foreach (Item item in items)
+                    {
+                        if («item.Power > strongest.Power»)
+                        {
+                            «strongest = item;»
+                        }
+                    }
+
+                    Console.WriteLine($"Strongest: {strongest.Name} ({strongest.Power})");
+                    Console.WriteLine($"Total power: {items.Sum(«i => i.Power»)}");
+
+                    record Item(string Name, int Power);
+                    """,
+                    "item.Power >= strongest.Power", "item = strongest;"),
+            },
 
         Task("csharp", "collections", "Inventory", Difficulty.Intermediate,
             """

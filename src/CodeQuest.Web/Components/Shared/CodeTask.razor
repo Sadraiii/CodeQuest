@@ -98,16 +98,34 @@
         <div class="bench">
             <header class="bench-bar">
                 <h2 id="work-title">main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
+                @if (view.Pieces is not null)
+                {
+                    <button class="bench-tool" @onclick="SwitchMode" disabled="@busy">@(tapping ? T("Type it") : T("Use the pieces"))</button>
+                }
                 <button class="bench-tool" @onclick="ResetAsync" disabled="@busy"><Icon Name="refresh" Size="16" /> @T("Reset")</button>
             </header>
-            <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
-                        Height="EditorHeight" OnRunRequested="SubmitAsync" />
+            @if (view.Pieces is not null)
+            {
+                @* Only hidden while typing, so the pieces are still in place afterwards *@
+                <div class="pieces-slot" hidden="@(!tapping)" @key="Slug">
+                    <PieceBoard @ref="board" Pieces="view.Pieces" OnChanged="() => gapsLeft = 0" OnRunRequested="SubmitAsync" />
+                </div>
+            }
+            @if (!tapping)
+            {
+                <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
+                            Height="EditorHeight" OnRunRequested="SubmitAsync" />
+            }
+            <p class="gaps-left" role="status">@(gapsLeft == 0 ? null : T(gapsLeft == 1 ? "There is still {0} empty gap." : "There are still {0} empty gaps.", gapsLeft))</p>
             <div class="bench-actions">
                 <button class="btn @(summary.IsCompleted ? "btn-ghost" : "btn-primary")" @onclick="SubmitAsync" disabled="@busy" title="@T("Checks your code against every test (Ctrl+Enter)")">@T("Submit")</button>
                 <button class="btn btn-ghost" @onclick="TryAsync" disabled="@busy" title="@T("Runs your code on the first example and shows the console")"><Icon Name="play" Size="16" /> @T("Run")</button>
                 <button class="btn btn-ghost to-lint" @onclick="() => helper.FocusAsync()">@T("Ask Lint")</button>
                 <p class="small muted">@T("Run tries the first example. Submit checks every test.")</p>
-                <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
+                @if (!tapping)
+                {
+                    <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
+                }
             </div>
             <div @ref="output" tabindex="-1" class="bench-output">
             @if (result is null)
@@ -129,7 +147,7 @@
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {
-                        <strong>@T("It doesn't compile yet.")</strong> <span>@result.Message @(result.Compilation.Count == 0 ? null : T("Fix the errors marked in the editor, then try again."))</span>
+                        <strong>@T("It doesn't compile yet.")</strong> <span>@result.Message @(result.Compilation.Count == 0 ? null : T("Fix the errors marked in the program, then try again."))</span>
                     }
                     else if (result.Status == RunStatus.Unavailable)
                     {
@@ -204,6 +222,11 @@
     private ChallengeView view = default!;
     private string? shownSlug;
     private CodeEditor? editor;
+    private PieceBoard? board;
+
+    /// <summary>True while the learner builds the program from pieces instead of typing it.</summary>
+    private bool tapping;
+    private int gapsLeft;
     private readonly List<string> hints = [];
     private string? solution;
     private bool canRevealSolution;
@@ -237,6 +260,8 @@
         talk.Clear();
         talk.AddRange(view.RevealedHints.Select(h => new HelpLine(h, Hint: true)));
         answeredFor = null;
+        tapping = view.Pieces is not null;
+        gapsLeft = 0;
         solution = view.Solution;
         canRevealSolution = view.CanRevealSolution;
         failed = view.FailedSubmissions;
@@ -261,17 +286,17 @@
 
     private async Task SubmitAsync()
     {
-        if (busy || editor is null) { return; }
+        if (busy || !Ready()) { return; }
         busy = true;
         StateHasChanged();
         try
         {
-            var code = await editor.GetCodeAsync();
+            var code = await GetCodeAsync();
             tryOutcome = null;
             result = await Challenges.SubmitAsync(Slug, code);
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
-            await editor.ShowDiagnosticsAsync(result.Compilation);
+            await ShowDiagnosticsAsync(result.Compilation);
             if (result.FirstClear)
             {
                 view = view with { Summary = view.Summary with { IsCompleted = true } };
@@ -289,17 +314,17 @@
 
     private async Task TryAsync()
     {
-        if (busy || editor is null) { return; }
+        if (busy || !Ready()) { return; }
         busy = true;
         result = null;
         tryOutcome = null;
         StateHasChanged();
         try
         {
-            var code = await editor.GetCodeAsync();
+            var code = await GetCodeAsync();
             var input = view.VisibleTests.FirstOrDefault()?.Input ?? "";
             tryOutcome = await Runner.RunAsync(view.Summary.Language, code, [input]);
-            await editor.ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
+            await ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
         }
         finally
         {
@@ -369,12 +394,37 @@
 
     private async Task ResetAsync()
     {
-        if (editor is null) { return; }
-        await editor.SetCodeAsync(view.StarterCode);
-        await editor.ShowDiagnosticsAsync([]);
+        if (tapping) { board?.Clear(); }
+        else if (editor is not null) { await editor.SetCodeAsync(view.StarterCode); }
+        await ShowDiagnosticsAsync([]);
+        gapsLeft = 0;
         result = null;
         tryOutcome = null;
     }
 
-    private Task RevealAsync(CodeDiagnostic d) => editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
+    /// <summary>A program with empty gaps isn't an attempt, so it is neither run nor counted.</summary>
+    private bool Ready()
+    {
+        gapsLeft = tapping ? board?.EmptyGaps ?? 0 : 0;
+        return gapsLeft == 0 && (tapping ? board is not null : editor is not null);
+    }
+
+    private Task<string> GetCodeAsync() => tapping ? Task.FromResult(board!.Code) : editor!.GetCodeAsync();
+
+    private Task ShowDiagnosticsAsync(IEnumerable<CodeDiagnostic> diagnostics)
+    {
+        if (!tapping) { return editor?.ShowDiagnosticsAsync(diagnostics) ?? Task.CompletedTask; }
+        board?.MarkLines(diagnostics.Select(d => d.Line));
+        return Task.CompletedTask;
+    }
+
+    private void SwitchMode()
+    {
+        tapping = !tapping;
+        gapsLeft = 0;
+        result = null;
+        tryOutcome = null;
+    }
+
+    private Task RevealAsync(CodeDiagnostic d) => tapping ? board?.RevealAsync(d.Line) ?? Task.CompletedTask : editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
 }

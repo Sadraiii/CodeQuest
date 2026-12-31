@@ -50,6 +50,18 @@ public class LessonExerciseTests
         });
     }
 
+    [Fact]
+    public void Every_beginner_task_can_be_built_from_pieces_with_some_left_over()
+    {
+        var tasks = LessonExerciseCatalog.All.Where(c => c.Difficulty == Difficulty.Beginner).ToList();
+        Assert.All(tasks, c =>
+        {
+            Assert.Equal(c.Solution, c.Pieces!.Compose(c.Pieces.Answers));
+            Assert.Equal(c.Pieces.Bank.Count, c.Pieces.Bank.Distinct().Count());
+            Assert.True(c.Pieces.Bank.Count > c.Pieces.Answers.Count);
+        });
+    }
+
     [Theory]
     [MemberData(nameof(AllTasks))]
     public async Task Every_solution_passes_and_every_starter_fails(string slug)

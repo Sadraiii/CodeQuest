@@ -63,7 +63,30 @@ public static partial class LessonExerciseCatalog
             [
                 Show("laptop,2,1200\nlaptop,1,1\nmouse,-3,25", "laptop x2 = 2400\nlaptop x1 = 1200\nrejected: bad quantity"),
                 Hide("car,1,5\nmonitor,6,300\nmonitor,5,0\nmouse,two,25\nmouse,0,25\nlaptop,1.5,1200", "rejected: unknown item\nrejected: bad quantity\nmonitor x5 = 1500\nrejected: bad quantity\nrejected: bad quantity\nrejected: bad quantity"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    import sys
+
+                    PRICES = {"laptop": 1200, "monitor": 300, "mouse": 25}
+
+                    for line in sys.stdin.read().split():
+                        item, quantity, _ = line.split(",")
+                        if «item not in PRICES»:
+                            print("rejected: unknown item")
+                            continue
+                        try:
+                            count = «int(quantity)»
+                        except ValueError:
+                            count = 0
+                        if not «1 <= count <= 5»:
+                            print("rejected: bad quantity")
+                            continue
+                        print(f"{item} x{count} = {«PRICES[item]» * count}")
+                    """,
+                    "price", "count <= 5"),
+            },
 
         Task("cybersecurity", "how-machines-talk", "Evaluate firewall rules", Difficulty.Beginner,
             """
@@ -120,7 +143,29 @@ public static partial class LessonExerciseCatalog
             [
                 Show("allow 192.168.56.0/24 22\nallow 0.0.0.0/0 443\n\n192.168.56.10 22\n203.0.113.7 22\n203.0.113.7 443", "allow\ndeny\nallow"),
                 Hide("deny 10.0.0.66/32 any\nallow 10.0.0.0/8 80\n\n10.0.0.66 80\n10.1.2.3 80\n10.1.2.3 8080\n11.0.0.1 80", "deny\nallow\ndeny\ndeny"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    import sys
+                    from ipaddress import ip_address, ip_network
+
+                    rules_text, connections_text = sys.stdin.read().split("\n\n", 1)
+                    rules = [line.split() for line in rules_text.splitlines()]
+
+                    for line in connections_text.split("\n"):
+                        if not line.strip():
+                            continue
+                        source, port = line.split()
+                        verdict = «"deny"»
+                        for action, network, rule_port in rules:
+                            if «ip_address(source)» in «ip_network(network)» and rule_port in («port», "any"):
+                                verdict = «action»
+                                «break»
+                        print(verdict)
+                    """,
+                    "\"allow\"", "continue"),
+            },
 
         Task("cybersecurity", "linux-and-windows", "Audit file permissions", Difficulty.Beginner,
             """
@@ -168,7 +213,24 @@ public static partial class LessonExerciseCatalog
             [
                 Show("644 notes.txt\n666 upload.log\n640 config.env\n644 server.key", "notes.txt: ok\nupload.log: world-writable\nconfig.env: ok\nserver.key: secret is readable"),
                 Hide("777 run.sh\n646 app.env\n660 data.db\n604 db.env\n600 id.key\n755 tool\n642 a.txt", "run.sh: world-writable\napp.env: world-writable\ndata.db: ok\ndb.env: secret is readable\nid.key: ok\ntool: ok\na.txt: world-writable"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    import sys
+
+                    for line in sys.stdin.read().splitlines():
+                        mode, name = line.split()
+                        others = int(«mode[2]»)
+                        if «others & 2»:
+                            print(f"{name}: world-writable")
+                        elif «name.endswith((".env", ".key"))» and «others & 4»:
+                            print(f"{name}: secret is readable")
+                        else:
+                            print(f"{name}: ok")
+                    """,
+                    "others == 2", "mode[0]"),
+            },
 
         Task("cybersecurity", "threat-modelling", "Check the lab before you attack", Difficulty.Beginner,
             """
@@ -220,6 +282,23 @@ public static partial class LessonExerciseCatalog
             [
                 Show("kali attacker nat,hostonly\nmsf target hostonly\nweb target nat", "kali: ok\nmsf: ok\nweb: unsafe (nat)"),
                 Hide("dvwa target internal\nold target bridged,hostonly,nat\nbox attacker bridged\nlab attacker internal,nat", "dvwa: ok\nold: unsafe (bridged, nat)\nbox: unsafe (bridged)\nlab: ok"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    import sys
+
+                    ALLOWED = {
+                        "target": «{"hostonly", "internal"}»,
+                        "attacker": «{"hostonly", "internal", "nat"}»,
+                    }
+
+                    for line in sys.stdin.read().splitlines():
+                        name, role, modes = line.split()
+                        bad = [mode for mode in modes«.split(",")» if mode «not in» ALLOWED[role]]
+                        print(f"{name}: unsafe ({', '.join(bad)})" if bad else f"{name}: ok")
+                    """,
+                    "in", "{\"hostonly\", \"nat\"}"),
+            },
     ];
 }
