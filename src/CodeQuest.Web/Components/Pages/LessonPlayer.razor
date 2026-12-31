@@ -46,6 +46,7 @@ else if (view is not null)
                 }
             </ol>
             <span class="step-count" aria-hidden="true">@(current + 1)/@(view.TrialStep + 1)</span>
+            <SaveLessonButton TrackSlug="@lesson.TrackSlug" LessonSlug="@lesson.Slug" />
         }
     </header>
 
