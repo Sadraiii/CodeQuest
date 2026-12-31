@@ -51,10 +51,13 @@ public sealed record LeagueView(
     public int Rank => Table.ToList().FindIndex(e => e.IsYou) + 1;
 }
 
-/// <summary>A region's certificate: earned by clearing every lesson and defeating its boss.</summary>
+/// <summary>
+/// A region's certificate: earned by clearing every lesson and defeating its boss. Once earned it has an ID
+/// and its numbers no longer change.
+/// </summary>
 public sealed record CertificateView(
     string TrackSlug, string TrackName, string Region, string AccentColor, string LearnerName,
-    int LessonsCleared, int LessonCount, int CodeTasksPassed, bool BossDefeated, string? BossName, int XpEarned, DateOnly? EarnedOn)
+    int LessonsCleared, int LessonCount, int CodeTasksPassed, bool BossDefeated, string? BossName, int XpEarned, DateOnly? EarnedOn, string? CertificateId)
 {
     public bool Earned => EarnedOn is not null;
 }

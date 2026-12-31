@@ -116,6 +116,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             }
             RewardEngine.RecordActivity(learner, today, outcome);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
+            await CertificateIssuer.IssueMissingAsync(db, time, cancellationToken);
             return new AnswerResult(true, misses, null, question.CorrectIndex, T(question.Explanation), LessonCleared: true, outcome);
         }
 
@@ -228,6 +229,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
 
             RewardEngine.RecordActivity(learner, today, outcome);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
+            await CertificateIssuer.IssueMissingAsync(db, time, cancellationToken);
         }
 
         return new BattleOutcome(result, hits, hearts, outcome);

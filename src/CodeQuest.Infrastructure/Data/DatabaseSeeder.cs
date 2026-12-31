@@ -32,6 +32,10 @@ public static class DatabaseSeeder
         var db = (CodeQuestDbContext)context;
         var isNew = !await db.Learners.AnyAsync(cancellationToken);
 
+        // Certificates earned before they were stored are written down first, while the database still holds
+        // the lessons the learner earned them with.
+        if (!isNew) { await CertificateIssuer.IssueMissingAsync(db, options.TimeProvider, cancellationToken); }
+
         await SeedCurriculumAsync(db, cancellationToken);
         await SeedGameContentAsync(db, cancellationToken);
 
@@ -53,6 +57,7 @@ public static class DatabaseSeeder
             {
                 await AddDemoProgressAsync(db, options, cancellationToken);
                 await AddMissingReviewCardsAsync(db, options.TimeProvider, cancellationToken);
+                await CertificateIssuer.IssueMissingAsync(db, options.TimeProvider, cancellationToken);
             }
         }
     }

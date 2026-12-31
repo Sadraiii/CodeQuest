@@ -1256,6 +1256,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 .cert-stats dd { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
 .cert-date { font-weight: 700; }
 .cert-note { max-width: 36rem; font-size: 0.95rem; color: #5d5470; }
+.cert-id { margin-top: 0.5rem; font-size: 0.85rem; color: #5d5470; overflow-wrap: anywhere; }
 .certificate-art { height: 170px; }
 .cert-actions { display: flex; justify-content: center; margin-top: 1.5rem; }
 
