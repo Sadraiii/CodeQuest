@@ -27,7 +27,15 @@ public static partial class LessonExerciseCatalog
                 "Each `print()` call prints one line.",
                 "Copy the text exactly: capital letters, commas and the full stop all count.",
             ],
-            [Show("", "Hello, world!\nI am ready to code.")]),
+            [Show("", "Hello, world!\nI am ready to code.")]) with
+            {
+                Pieces = new(
+                    """
+                    «print("Hello, world!")»
+                    «print("I am ready to code.")»
+                    """,
+                    "Print(\"Hello, world!\")", "print(\"Hello world\")"),
+            },
 
         Task("python", "variables-and-types", "Next year's age", Difficulty.Beginner,
             """
@@ -54,7 +62,17 @@ public static partial class LessonExerciseCatalog
                 "`input()` always gives you a string, even when the user types digits.",
                 "Turn the age into a number with `int(...)` before you add 1 to it.",
             ],
-            [Show("Ada\n36\n", "Ada is 36 years old.\nNext year: 37"), Hide("Linus\n9\n", "Linus is 9 years old.\nNext year: 10")]),
+            [Show("Ada\n36\n", "Ada is 36 years old.\nNext year: 37"), Hide("Linus\n9\n", "Linus is 9 years old.\nNext year: 10")]) with
+            {
+                Pieces = new(
+                    """
+                    name = «input()»
+                    age = «int(input())»
+                    print(name, "is", age, "years old.")
+                    print("Next year:", «age + 1»)
+                    """,
+                    "age", "\"age + 1\""),
+            },
 
         Task("python", "strings-and-f-strings", "Tidy name tag", Difficulty.Beginner,
             """
@@ -86,7 +104,16 @@ public static partial class LessonExerciseCatalog
                 "You can chain them: `input().strip().title()`.",
                 "`len(text)` counts the characters in a string.",
             ],
-            [Show("  ada lovelace\n", "Welcome, Ada Lovelace!\nYour tag has 12 characters."), Hide("GRACE\n", "Welcome, Grace!\nYour tag has 5 characters.")]),
+            [Show("  ada lovelace\n", "Welcome, Ada Lovelace!\nYour tag has 12 characters."), Hide("GRACE\n", "Welcome, Grace!\nYour tag has 5 characters.")]) with
+            {
+                Pieces = new(
+                    """
+                    name = input()«.strip()»«.title()»
+                    print(«f"Welcome, {name}!"»)
+                    print(f"Your tag has {«len(name)»} characters.")
+                    """,
+                    ".upper()", "\"Welcome, {name}!\""),
+            },
 
         Task("python", "making-decisions", "Health check", Difficulty.Beginner,
             """
@@ -121,7 +148,22 @@ public static partial class LessonExerciseCatalog
                 "Use `if`, then `elif` for each extra case, then `else`.",
                 "Python checks the conditions from top to bottom and runs the first one that's true, so order matters.",
             ],
-            [Show("85\n", "Healthy"), Show("12\n", "Critical"), Hide("30\n", "Hurt"), Hide("0\n", "Defeated"), Hide("-5\n", "Defeated")]),
+            [Show("85\n", "Healthy"), Show("12\n", "Critical"), Hide("30\n", "Hurt"), Hide("69\n", "Hurt"), Hide("0\n", "Defeated"), Hide("-5\n", "Defeated")]) with
+            {
+                Pieces = new(
+                    """
+                    hp = int(input())
+                    if «hp <= 0»:
+                        print("Defeated")
+                    elif «hp >= 70»:
+                        print("Healthy")
+                    elif «hp >= 30»:
+                        print("Hurt")
+                    else:
+                        print("Critical")
+                    """,
+                    "hp > 30", "hp < 0"),
+            },
 
         Task("python", "loops", "Countdown", Difficulty.Beginner,
             """
@@ -195,7 +237,19 @@ public static partial class LessonExerciseCatalog
                 "`return` sends a value back to whoever called the function.",
                 "`max(a, b)` gives you the bigger of two values.",
             ],
-            [Show("12 5\n", "7"), Show("3 10\n", "1"), Hide("6 5\n", "1"), Hide("40 0\n", "40")]),
+            [Show("12 5\n", "7"), Show("3 10\n", "1"), Hide("6 5\n", "1"), Hide("40 0\n", "40")]) with
+            {
+                Pieces = new(
+                    """
+                    def damage(attack, defense):
+                        «return» «max»(1, «attack - defense»)
+
+
+                    attack, defense = input().split()
+                    print(damage(int(attack), int(defense)))
+                    """,
+                    "print", "min"),
+            },
 
         Task("python", "lists-and-tuples", "Scoreboard", Difficulty.Beginner,
             """
@@ -229,7 +283,18 @@ public static partial class LessonExerciseCatalog
                 "`sorted(scores, reverse=True)` gives a new list, highest first; a slice `[:3]` keeps the first three.",
                 "`\", \".join(...)` needs strings, so convert the numbers with `str()`.",
             ],
-            [Show("7 2 9 5 4\n", "Best: 9\nWorst: 2\nTop 3: 9, 7, 5"), Hide("10 9\n", "Best: 10\nWorst: 9\nTop 3: 10, 9")]),
+            [Show("7 2 9 5 4\n", "Best: 9\nWorst: 2\nTop 3: 9, 7, 5"), Hide("10 9\n", "Best: 10\nWorst: 9\nTop 3: 10, 9")]) with
+            {
+                Pieces = new(
+                    """
+                    scores = [«int(s)» for s in input().split()]
+                    top = sorted(scores, «reverse=True»)«[:3]»
+                    print("Best:", «max»(scores))
+                    print("Worst:", «min»(scores))
+                    print("Top 3:", ", ".join(str(s) for s in top))
+                    """,
+                    "s", "[3]"),
+            },
 
         Task("python", "dictionaries-and-sets", "Guild roll call", Difficulty.Intermediate,
             """

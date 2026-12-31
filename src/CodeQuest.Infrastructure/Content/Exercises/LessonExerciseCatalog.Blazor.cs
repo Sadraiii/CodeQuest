@@ -67,7 +67,31 @@ public static partial class LessonExerciseCatalog
                 "In a `.razor` file, `@currentCount` in the markup reads the field. Here, string interpolation does the same job.",
                 "Use `\\n` for the line break, and `\\\"` for the quotes around `status`.",
             ],
-            [Show("3\n", "<h1>Counter</h1>\n<p role=\"status\">Current count: 3</p>"), Hide("0\n", "<h1>Counter</h1>\n<p role=\"status\">Current count: 0</p>")]),
+            [Show("3\n", "<h1>Counter</h1>\n<p role=\"status\">Current count: 3</p>"), Hide("0\n", "<h1>Counter</h1>\n<p role=\"status\">Current count: 0</p>")]) with
+            {
+                Pieces = new(
+                    """
+                    var counter = new Counter();
+                    int clicks = int.Parse(Console.ReadLine()!);
+                    for (int i = 0; i < clicks; i++)
+                    {
+                        «counter.IncrementCount();»
+                    }
+
+                    Console.WriteLine(«counter.Render()»);
+
+                    class Counter
+                    {
+                        private int currentCount;
+
+                        public void IncrementCount() => «currentCount++»;
+
+                        public string Render() =>
+                            $"<h1>Counter</h1>\n<p role=\"status\">Current count: {«currentCount»}</p>";
+                    }
+                    """,
+                    "counter.currentCount", "currentCount + 1"),
+            },
 
         Task("blazor", "data-binding", "Bound greeting", Difficulty.Beginner,
             """
@@ -120,7 +144,33 @@ public static partial class LessonExerciseCatalog
                 "A property with a backing field lets you change the value as it's set: `set => name = value.Trim();`.",
                 "`Greeting` is computed from `Name` every time you read it, just like markup re-rendering.",
             ],
-            [Show("A\nAda \n\n", "Hello, A!\nHello, Ada!\nHello, stranger!"), Hide("  Grace\n   \n", "Hello, Grace!\nHello, stranger!")]),
+            [Show("A\nAda \n\n", "Hello, A!\nHello, Ada!\nHello, stranger!"), Hide("  Grace\n   \n", "Hello, Grace!\nHello, stranger!")]) with
+            {
+                Pieces = new(
+                    """
+                    var form = new HeroForm();
+                    string? typed;
+                    while ((typed = Console.ReadLine()) is not null)
+                    {
+                        form.Name = typed;
+                        Console.WriteLine(form.Greeting);
+                    }
+
+                    class HeroForm
+                    {
+                        private string name = "";
+
+                        public string Name
+                        {
+                            get => «name»;
+                            set => name = «value.Trim()»;
+                        }
+
+                        public string Greeting => «Name.Length == 0» ? «"Hello, stranger!"» : «$"Hello, {Name}!"»;
+                    }
+                    """,
+                    "value", "Name.Length > 0"),
+            },
 
         Task("blazor", "routing", "Match the route", Difficulty.Beginner,
             """
@@ -178,7 +228,31 @@ public static partial class LessonExerciseCatalog
             [
                 Show("/\n/learn/python/loops\n/hero/7\n/hero/ada\n", "Home\nLesson track=python lesson=loops\nHero id=7\n404 Not Found"),
                 Hide("/learn/csharp\n/learn\n/shop\n", "Track track=csharp\n404 Not Found\n404 Not Found"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    string? path;
+                    while ((path = Console.ReadLine()) is not null)
+                    {
+                        Console.WriteLine(Match(path));
+                    }
+
+                    static string Match(string path)
+                    {
+                        string[] s = path.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+                        return s switch
+                        {
+                            «[]» => "Home",
+                            ["learn", «var track»] => $"Track track={track}",
+                            «["learn", var track, var lesson]» => $"Lesson track={track} lesson={lesson}",
+                            ["hero", var id] when «int.TryParse(id, out _)» => $"Hero id={id}",
+                            «_» => "404 Not Found",
+                        };
+                    }
+                    """,
+                    "[\"learn\", lesson]", "int.Parse(id)"),
+            },
 
         Task("blazor", "forms-and-validation", "Validate the sign-up", Difficulty.Intermediate,
             """

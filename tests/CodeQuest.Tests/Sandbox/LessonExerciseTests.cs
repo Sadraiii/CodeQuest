@@ -51,10 +51,9 @@ public class LessonExerciseTests
     }
 
     [Fact]
-    public void Pieces_build_the_solution_and_the_leftovers_are_not_answers()
+    public void Every_beginner_task_can_be_built_from_pieces_with_some_left_over()
     {
-        var tasks = LessonExerciseCatalog.All.Where(c => c.Pieces is not null).ToList();
-        Assert.NotEmpty(tasks);
+        var tasks = LessonExerciseCatalog.All.Where(c => c.Difficulty == Difficulty.Beginner).ToList();
         Assert.All(tasks, c =>
         {
             Assert.Equal(c.Solution, c.Pieces!.Compose(c.Pieces.Answers));

@@ -69,7 +69,31 @@ public static partial class LessonExerciseCatalog
             [
                 Show("GET /heroes?page=2 HTTP/1.1\nHost: api.codequest.dev\nAccept: application/json\n\n", "Method: GET\nPath: /heroes\nQuery: page=2\nHost: api.codequest.dev"),
                 Hide("DELETE /heroes/7 HTTP/1.1\naccept: */*\nhost: localhost:5275\n\n", "Method: DELETE\nPath: /heroes/7\nQuery: (none)\nHost: localhost:5275"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    string[] requestLine = Console.ReadLine()!.Split(' ');
+                    string target = requestLine[1];
+                    int q = target.IndexOf(«'?'»);
+                    string host = "";
+                    string? line;
+                    while (!string.IsNullOrEmpty(line = Console.ReadLine()))
+                    {
+                        int colon = line.IndexOf(«':'»);
+                        if (line[..colon].Trim().Equals("Host", StringComparison.«OrdinalIgnoreCase»))
+                        {
+                            host = line[(colon + 1)..].Trim();
+                        }
+                    }
+
+                    Console.WriteLine($"Method: {requestLine[0]}");
+                    Console.WriteLine($"Path: {(q < 0 ? target : «target[..q]»)}");
+                    Console.WriteLine($"Query: {(q < 0 ? "(none)" : «target[(q + 1)..]»)}");
+                    Console.WriteLine($"Host: {host}");
+                    """,
+                    "Ordinal", "target[q..]"),
+            },
 
         Task("rest-apis", "methods-and-status-codes", "Pick the status code", Difficulty.Beginner,
             """
@@ -115,7 +139,28 @@ public static partial class LessonExerciseCatalog
             [
                 Show("GET ok\nPOST ok\nGET missing\n", "200 OK\n201 Created\n404 Not Found"),
                 Hide("DELETE ok\nPUT ok\nPOST invalid\nPUT conflict\nDELETE missing\n", "204 No Content\n200 OK\n400 Bad Request\n409 Conflict\n404 Not Found"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    string? line;
+                    while ((line = Console.ReadLine()) is not null)
+                    {
+                        string[] parts = line.Split(' ');
+                        Console.WriteLine((parts[0], parts[1]) switch
+                        {
+                            «("POST", "ok")» => "201 Created",
+                            «("DELETE", "ok")» => "204 No Content",
+                            «(_, "ok")» => "200 OK",
+                            (_, "invalid") => "400 Bad Request",
+                            (_, "missing") => «"404 Not Found"»,
+                            (_, "conflict") => «"409 Conflict"»,
+                            _ => "500 Internal Server Error",
+                        });
+                    }
+                    """,
+                    "(\"POST\", _)", "\"403 Forbidden\""),
+            },
 
         Task("rest-apis", "first-minimal-api", "Hero endpoints", Difficulty.Beginner,
             """
@@ -181,7 +226,41 @@ public static partial class LessonExerciseCatalog
             [
                 Show("GET /heroes\nPOST /heroes Grace\nGET /heroes/3\nGET /heroes/9\n", "200 Ada, Linus\n201 /heroes/3\n200 Grace\n404"),
                 Hide("DELETE /heroes/1\nDELETE /heroes/1\nGET /heroes\nPOST /heroes Bob\n", "204\n404\n200 Linus\n201 /heroes/3"),
-            ]),
+            ]) with
+            {
+                Pieces = new(
+                    """
+                    var heroes = new SortedDictionary<int, string> { [1] = "Ada", [2] = "Linus" };
+                    int nextId = 3;
+                    string? line;
+                    while ((line = Console.ReadLine()) is not null)
+                    {
+                        string[] parts = line.Split(' ');
+                        Console.WriteLine(Handle(parts[0], parts[1], parts.Length > 2 ? parts[2] : null));
+                    }
+
+                    string Handle(string method, string path, string? body)
+                    {
+                        string[] s = path.Trim('/').Split('/');
+                        int id = s.Length == 2 && int.TryParse(s[1], out var parsed) ? parsed : 0;
+                        switch (method, s.Length)
+                        {
+                            case ("GET", 1):
+                                return "200 " + string.Join(", ", «heroes.Values»);
+                            case ("POST", 1):
+                                heroes[«nextId»] = body!;
+                                return $"201 /heroes/{«nextId++»}";
+                            case ("GET", 2):
+                                return «heroes.TryGetValue(id, out var name)» ? $"200 {name}" : "404";
+                            case ("DELETE", 2):
+                                return «heroes.Remove(id)» ? "204" : "404";
+                            default:
+                                return "404";
+                        }
+                    }
+                    """,
+                    "heroes.Keys", "++nextId"),
+            },
 
         Task("rest-apis", "dtos-and-validation", "Never leak the hash", Difficulty.Intermediate,
             """

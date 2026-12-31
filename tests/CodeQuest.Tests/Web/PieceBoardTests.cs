@@ -6,6 +6,8 @@ namespace CodeQuest.Tests.Web;
 
 public class PieceBoardTests : BunitContext
 {
+    public PieceBoardTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+
     private static readonly CodePieces Loop = new("for i in range(«n», «0»):\n    «print(i)»", "1");
 
     private static void Tap(IRenderedComponent<PieceBoard> cut, string piece) =>
@@ -41,8 +43,7 @@ public class PieceBoardTests : BunitContext
         Tap(cut, "0");
         Assert.Equal("for i in range(n, 0):\n    print(i)", cut.Instance.Code);
 
-        Tap(cut, "n"); // from the tray works too
-        Assert.Equal(1, cut.Instance.EmptyGaps);
+        Assert.Equal(["1"], cut.FindAll(".piece").Select(p => p.TextContent)); // only the leftover is still in the tray
     }
 
     [Fact]
