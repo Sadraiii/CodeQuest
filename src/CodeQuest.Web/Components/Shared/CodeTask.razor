@@ -60,6 +60,7 @@
             </ol>
             <Sprite Name="@Pose" Height="110" Class="helper-figure" />
             <div class="helper-foot">
+                @if (mood is not null && result?.Passed != true) { <p class="lint-says small muted" role="status">@mood</p> }
                 <ol class="helper-ladder" aria-label="@T("How much help so far")">
                     <li class="@(Rung >= 1 ? "on" : null)">@T("Look closer")</li>
                     <li class="@(Rung >= 2 ? "on" : null)">@T("Hints {0}/{1}", hints.Count, view.HintCount)</li>
@@ -158,6 +159,7 @@
                     {
                         <strong>@(result.FirstClear ? ClearedText ?? T("Task cleared!") : T("All tests pass."))</strong>
                         <span> @T("Every test produced the right output.")</span>
+                        @if (mood is not null) { <span class="lint-says"> @mood</span> }
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {
@@ -284,6 +286,9 @@
     private bool stopped;
     private CancellationTokenSource? running;
 
+    /// <summary>What Lint makes of the last Submit, if anything.</summary>
+    private string? mood;
+
     private enum Part { Task, Code, Lint }
 
     /// <summary>The part a phone shows.</summary>
@@ -335,6 +340,7 @@
         canRevealSolution = view.CanRevealSolution;
         failed = view.FailedSubmissions;
         result = null;
+        mood = null;
         tryOutcome = null;
         stopped = false;
         Stop();
@@ -375,6 +381,8 @@
             result = await Challenges.SubmitAsync(Slug, code, stop.Token);
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
+            // A machine that couldn't run the code says nothing about the learner.
+            mood = result.Status == RunStatus.Unavailable ? null : LintMood.AfterSubmit(result.Passed, result.FirstClear && solution is null, failed);
             await ShowDiagnosticsAsync(result.Compilation);
             if (result.FirstClear)
             {
@@ -401,6 +409,7 @@
         if (busy || !Ready()) { return; }
         busy = true;
         result = null;
+        mood = null;
         tryOutcome = null;
         stopped = false;
         using var stop = running = new CancellationTokenSource();
@@ -497,6 +506,7 @@
         await ShowDiagnosticsAsync([]);
         gapsLeft = 0;
         result = null;
+        mood = null;
         tryOutcome = null;
     }
 
@@ -522,6 +532,7 @@
         gapsLeft = 0;
         stopped = false;
         result = null;
+        mood = null;
         tryOutcome = null;
     }
 

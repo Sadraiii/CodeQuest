@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CodeQuest.Core.Game;
 using static CodeQuest.Core.Localization.Lang;
 
@@ -26,12 +27,6 @@ public enum LintRung
 /// </summary>
 public static class Lint
 {
-    private static readonly string[] PythonErrors =
-        ["NameError", "TypeError", "ValueError", "IndexError", "KeyError", "ZeroDivisionError", "IndentationError", "SyntaxError", "EOFError", "AttributeError"];
-
-    private static readonly string[] CSharpErrors =
-        ["FormatException", "NullReferenceException", "IndexOutOfRangeException", "ArgumentOutOfRangeException", "KeyNotFoundException", "InvalidOperationException", "DivideByZeroException", "OverflowException"];
-
     /// <summary>Reads a Run on the task's first example, by treating it as a submission with that one test.</summary>
     public static string Diagnose(RunOutcome run, ChallengeTest? example, CodeLanguage language)
     {
@@ -119,36 +114,96 @@ public static class Lint
         "CS0161" => T("Not every path through your method returns a value. Which case falls through to the end without a `return`?"),
         "CS0165" => T("The compiler says: {0}. Is there a path where the variable is used before anything is put in it?", error.Message),
         "CS1061" => T("The compiler says: {0}. Is that the right type, and is the member name spelled right?", error.Message),
+        "CS0246" => T("The compiler says: {0}. Is the type name spelled right, capitals included? Is a `using` line missing at the top?", error.Message),
+        "CS0019" => T("The compiler says: {0}. What type is on each side of the operator? Is one of them still a string?", error.Message),
+        "CS1503" => T("The compiler says: {0}. What type does the method ask for, and what are you handing it?", error.Message),
+        "CS7036" or "CS1501" => T("The compiler says: {0}. How many values does the method ask for, and how many do you pass?", error.Message),
+        "CS0128" or "CS0136" => T("The compiler says: {0}. The name is already taken. Did you mean to change the old variable, or do you need a new name?", error.Message),
+        "CS0841" => T("The compiler says: {0}. Which line declares it, and does that come before the line that uses it?", error.Message),
+        "CS0120" => T("The compiler says: {0}. Does the member belong to the class itself or to an object? What would have to be `static`, or be created with `new`?", error.Message),
+        "CS0117" => T("The compiler says: {0}. Is the member spelled right, capitals included, and does it belong to that type?", error.Message),
+        "CS0200" => T("The compiler says: {0}. That property can only be read. Where could its value be set instead?", error.Message),
+        "CS0131" => T("The compiler says: {0}. What is on the left of your `=`? Did you mean to compare with `==`?", error.Message),
+        "CS0664" => T("The compiler says: {0}. A number with a decimal point is a `double`. Which suffix makes it the type you declared?", error.Message),
+        "CS0127" or "CS0126" => T("The compiler says: {0}. What does the method's signature promise to return: a value, or nothing (`void`)?", error.Message),
+        "CS0139" => T("The compiler says: {0}. Is that `break` or `continue` really inside the loop? Count your braces.", error.Message),
+        "CS1010" or "CS1012" or "CS1039" => T("The compiler says: {0}. Check your quotes: `\"text\"` is a string, `'a'` is one character, and each needs a closing mark.", error.Message),
         _ => T("The compiler says: {0}. What does it expect at that spot?", error.Message),
     };
 
-    private static string RuntimeQuestion(string stderr, CodeLanguage language)
+    private static string RuntimeQuestion(string stderr, CodeLanguage language) =>
+        language == CodeLanguage.Python ? PythonQuestion(stderr) : CSharpQuestion(stderr);
+
+    /// <summary>The last "SomethingError: message" line of a traceback is the error that ended the program.</summary>
+    private static readonly Regex PythonError = new(@"^(?<kind>\w+(Error|Exception))(: (?<message>.*?))?\r?$", RegexOptions.Multiline | RegexOptions.ExplicitCapture);
+
+    private static readonly Regex CSharpError = new(@"Unhandled exception\. (\w+\.)*(?<kind>\w+Exception)(: (?<message>.*?))?\r?$", RegexOptions.Multiline | RegexOptions.ExplicitCapture);
+
+    private static string PythonQuestion(string stderr)
     {
-        string Has(string name) => stderr.Contains(name, StringComparison.Ordinal) ? name : "";
+        var error = PythonError.Matches(stderr).LastOrDefault();
+        var message = error?.Groups["message"].Value ?? "";
+        bool Says(string part) => message.Contains(part, StringComparison.Ordinal);
 
-        var kind = (language == CodeLanguage.Python ? PythonErrors : CSharpErrors).Select(Has).FirstOrDefault(k => k.Length > 0);
-
-        return kind switch
+        return error?.Groups["kind"].Value switch
         {
+            "UnboundLocalError" => T("A function uses a name before giving it a value (UnboundLocalError). Assigning to a name anywhere in a function makes it local. Should it be a parameter, or returned?"),
             "NameError" => T("Python doesn't know one of your names (NameError). Is it spelled the same everywhere, and is it defined before it's used?"),
+            "TypeError" when Says("NoneType") => T("Something is `None` where you expected a value (TypeError). Which function did it come from, and does every path in it end with `return`?"),
+            "TypeError" when Says("positional argument") || Says("keyword argument") => T("A function got the wrong number of values (TypeError). Compare its `def` line with the line that calls it."),
+            "TypeError" when Says("not callable") => T("You put `()` after something that isn't a function (TypeError). Did a variable take a function's name, like `list` or `sum`?"),
+            "TypeError" when Says("not subscriptable") || Says("not iterable") => T("You treated a single value like a list (TypeError). What type is it at that point?"),
             "TypeError" => T("Two values of different types met (TypeError). `input()` always gives you text: did you convert it before doing maths with it?"),
+            "ValueError" when Says("unpack") => T("The number of names and the number of values don't match (ValueError). What does the line split into?"),
             "ValueError" => T("A conversion failed (ValueError). What exactly is in the text you're turning into a number? Spaces? Several numbers on one line?"),
             "IndexError" => T("You asked for a position that doesn't exist (IndexError). If a list has n items, what's the last valid index?"),
             "KeyError" => T("You looked up a key that isn't in the dictionary (KeyError). How could you check first, or give a default?"),
             "ZeroDivisionError" => T("Something was divided by zero. Which input makes that divisor zero, and what should happen then?"),
-            "IndentationError" or "SyntaxError" => T("Python can't read part of your code. Look at the line in the error: is the indentation consistent, and does each `if`, `for` and `def` end with a colon?"),
+            "TabError" => T("Tabs and spaces are mixed in your indentation (TabError). Can you indent every line with spaces only?"),
+            "IndentationError" => T("The indentation is off (IndentationError). Look at the line in the error: which block should it belong to?"),
+            "SyntaxError" when Says("was never closed") || Says("unmatched") || Says("does not match") => T("A bracket has lost its partner (SyntaxError). Count the `(`, `[` and `{` around the line in the error."),
+            "SyntaxError" when Says("unterminated") => T("A string never ends (SyntaxError). Does every opening quote have a matching one on the same line?"),
+            "SyntaxError" when Says("expected ':'") => T("Python expected a colon (SyntaxError). Which lines open a block, and do they all end with one?"),
+            "SyntaxError" when Says("'=='") || Says("cannot assign") => T("Python found `=` where it can't be (SyntaxError). Are you storing a value, or comparing two?"),
+            "SyntaxError" => T("Python can't read part of your code. Look at the line in the error: is the indentation consistent, and does each `if`, `for` and `def` end with a colon?"),
             "EOFError" => T("Your program tried to read more input than there is (EOFError). How many lines does the example give, and how many times do you call `input()`?"),
+            "AttributeError" when Says("'NoneType'") => T("You called a method on `None` (AttributeError). Methods like `sort()` and `append()` change the list and return nothing: did you assign their result?"),
             "AttributeError" => T("You used a method that this value doesn't have (AttributeError). What type is the value at that point?"),
+            "RecursionError" => T("A function kept calling itself (RecursionError). Which case should stop it, and does every call get closer to that case?"),
+            "ModuleNotFoundError" or "ImportError" => T("An `import` failed. Is the name spelled right? The tasks only need Python's own modules."),
+            _ => Unknown(),
+        };
+    }
+
+    private static string CSharpQuestion(string stderr)
+    {
+        // The runtime ends the process itself here, without the usual "Unhandled exception" line.
+        if (stderr.Contains("Stack overflow", StringComparison.Ordinal))
+        {
+            return T("A method kept calling itself until the stack ran out. Which case should stop it, and does every call get closer to that case?");
+        }
+
+        var error = CSharpError.Match(stderr);
+        var message = error.Groups["message"].Value;
+
+        return error.Groups["kind"].Value switch
+        {
             "FormatException" => T("A conversion failed (FormatException). What exactly is in the string you're parsing? Does it hold several numbers, or spaces?"),
-            "NullReferenceException" => T("Something was null when you used it. `Console.ReadLine()` can return null: which value hasn't been set yet?"),
+            "NullReferenceException" or "ArgumentNullException" => T("Something was null when you used it. `Console.ReadLine()` can return null: which value hasn't been set yet?"),
             "IndexOutOfRangeException" or "ArgumentOutOfRangeException" => T("You asked for a position that doesn't exist. If there are n items, what's the last valid index?"),
             "KeyNotFoundException" => T("You looked up a key that isn't in the dictionary. How could you check with `TryGetValue` or `ContainsKey` first?"),
+            "InvalidOperationException" when message.Contains("Collection was modified", StringComparison.Ordinal) => T("You changed a list while a `foreach` was walking it. Could you loop over a copy, or collect the changes first?"),
             "InvalidOperationException" => T("An operation wasn't valid for the data. `First()`, `Single()` and `Max()` throw on an empty sequence: could yours be empty?"),
             "DivideByZeroException" => T("Something was divided by zero. Which input makes that divisor zero?"),
             "OverflowException" => T("A number got too big for its type. Would `long` or `checked` arithmetic help, or is a value wrong earlier?"),
-            _ => T("Your program crashed on the first example. Read the last line of the error under the test: what does it say went wrong, and on which line?"),
+            "InvalidCastException" => T("A value couldn't be turned into the type you cast it to. What is it really at that point?"),
+            "ArgumentException" when message.Contains("same key", StringComparison.Ordinal) => T("A dictionary already has that key. Did you mean to update it, or to check before adding?"),
+            _ => Unknown(),
         };
     }
+
+    private static string Unknown() =>
+        T("Your program crashed on the first example. Read the last line of the error under the test: what does it say went wrong, and on which line?");
 
     private static string OutputQuestion(string expected, string actual, int number, CodeLanguage language)
     {

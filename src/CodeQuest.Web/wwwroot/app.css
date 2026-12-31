@@ -1424,7 +1424,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 @media (max-height: 500px) {
     html { scroll-padding-top: 1rem; }
     .topbar { position: relative; }
-    .poster-text > p:not(.eyebrow), .poster-actions > span { display: none; }
+    .poster-text > p:not(.eyebrow):not(.lint-says), .poster-actions > span { display: none; }
     .arena-room { height: 130px; }
     .arena-hero .arena-figure { height: 110px; }
     .arena-boss .arena-figure { height: 120px; }

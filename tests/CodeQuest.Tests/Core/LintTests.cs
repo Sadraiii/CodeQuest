@@ -104,4 +104,91 @@ public class LintTests
 
         Assert.Contains("a lot of code", Python(refused), StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("UnboundLocalError: cannot access local variable 'x' where it is not associated with a value", "UnboundLocalError")]
+    [InlineData("TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'", "end with `return`")]
+    [InlineData("TypeError: f() missing 1 required positional argument: 'a'", "wrong number of values")]
+    [InlineData("TypeError: 'int' object is not callable", "isn't a function")]
+    [InlineData("TypeError: 'int' object is not subscriptable", "like a list")]
+    [InlineData("TypeError: 'int' object is not iterable", "like a list")]
+    [InlineData("TypeError: can only concatenate str (not \"int\") to str", "`input()` always gives you text")]
+    [InlineData("ValueError: not enough values to unpack (expected 2, got 1)", "names and the number of values")]
+    [InlineData("ValueError: invalid literal for int() with base 10: 'a'", "A conversion failed")]
+    [InlineData("IndexError: list index out of range", "IndexError")]
+    [InlineData("KeyError: 'ada'", "KeyError")]
+    [InlineData("ZeroDivisionError: division by zero", "divided by zero")]
+    [InlineData("TabError: inconsistent use of tabs and spaces in indentation", "TabError")]
+    [InlineData("IndentationError: expected an indented block after 'if' statement on line 1", "IndentationError")]
+    [InlineData("SyntaxError: '(' was never closed", "lost its partner")]
+    [InlineData("SyntaxError: unmatched ')'", "lost its partner")]
+    [InlineData("SyntaxError: unterminated string literal (detected at line 1)", "string never ends")]
+    [InlineData("SyntaxError: expected ':'", "expected a colon")]
+    [InlineData("SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?", "`=` where it can't be")]
+    [InlineData("SyntaxError: invalid syntax", "can't read part")]
+    [InlineData("EOFError: EOF when reading a line", "EOFError")]
+    [InlineData("AttributeError: 'NoneType' object has no attribute 'pop'", "method on `None`")]
+    [InlineData("AttributeError: 'str' object has no attribute 'push'", "value doesn't have")]
+    [InlineData("RecursionError: maximum recursion depth exceeded", "kept calling itself")]
+    [InlineData("ModuleNotFoundError: No module named 'nothing'", "`import` failed")]
+    [InlineData("SomethingOdd: ?", "Read the last line")]
+    public void It_asks_about_common_Python_errors(string line, string clue)
+    {
+        var crash = Visible("3", "", RunStatus.RuntimeError, $"Traceback (most recent call last):\n  File \"main.py\", line 1\n{line}\n");
+
+        var advice = Python(Result(RunStatus.RuntimeError, crash));
+        Assert.Contains(clue, advice, StringComparison.Ordinal);
+        // A text without values isn't run through string.Format, so doubled braces would show as two.
+        Assert.DoesNotContain("{{", advice, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Unhandled exception. System.FormatException: bad", "FormatException")]
+    [InlineData("Unhandled exception. System.NullReferenceException: Object reference not set", "was null")]
+    [InlineData("Unhandled exception. System.ArgumentNullException: Value cannot be null.", "was null")]
+    [InlineData("Unhandled exception. System.IndexOutOfRangeException: Index was outside the bounds", "position that doesn't exist")]
+    [InlineData("Unhandled exception. System.ArgumentOutOfRangeException: Index was out of range.", "position that doesn't exist")]
+    [InlineData("Unhandled exception. System.Collections.Generic.KeyNotFoundException: The given key was not present", "TryGetValue")]
+    [InlineData("Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.", "while a `foreach`")]
+    [InlineData("Unhandled exception. System.InvalidOperationException: Sequence contains no elements", "empty sequence")]
+    [InlineData("Unhandled exception. System.DivideByZeroException: Attempted to divide by zero.", "divided by zero")]
+    [InlineData("Unhandled exception. System.OverflowException: Value was either too large", "too big")]
+    [InlineData("Unhandled exception. System.InvalidCastException: Unable to cast", "cast it to")]
+    [InlineData("Unhandled exception. System.ArgumentException: An item with the same key has already been added.", "already has that key")]
+    [InlineData("Stack overflow.\nRepeat 100 times:", "until the stack ran out")]
+    [InlineData("Unhandled exception. System.Exception: boom", "Read the last line")]
+    public void It_asks_about_common_CSharp_errors(string stderr, string clue)
+    {
+        var crash = Visible("3", "", RunStatus.RuntimeError, stderr + "\n   at Program.Main()");
+
+        Assert.Contains(clue, Lint.Diagnose(Result(RunStatus.RuntimeError, crash), CodeLanguage.CSharp), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("CS0246", "type name")]
+    [InlineData("CS0019", "each side")]
+    [InlineData("CS1503", "handing it")]
+    [InlineData("CS7036", "how many do you pass")]
+    [InlineData("CS1501", "how many do you pass")]
+    [InlineData("CS0128", "already taken")]
+    [InlineData("CS0136", "already taken")]
+    [InlineData("CS0841", "declares it")]
+    [InlineData("CS0120", "the class itself")]
+    [InlineData("CS0117", "spelled right")]
+    [InlineData("CS0200", "only be read")]
+    [InlineData("CS0131", "left of your")]
+    [InlineData("CS0664", "decimal point")]
+    [InlineData("CS0127", "signature")]
+    [InlineData("CS0126", "signature")]
+    [InlineData("CS0139", "inside the loop")]
+    [InlineData("CS1010", "quotes")]
+    [InlineData("CS1012", "quotes")]
+    [InlineData("CS1039", "quotes")]
+    public void It_asks_about_common_compile_errors(string code, string clue)
+    {
+        var compile = new SubmissionResult(false, RunStatus.CompileError, null,
+            [new CodeDiagnostic(DiagnosticSeverity.Error, "message", 1, 1, code)], [], false, 1, false, GameOutcome.Empty);
+
+        Assert.Contains(clue, Lint.Diagnose(compile, CodeLanguage.CSharp), StringComparison.Ordinal);
+    }
 }
