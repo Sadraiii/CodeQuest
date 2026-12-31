@@ -8,6 +8,9 @@ public sealed class SandboxOptions
     /// <summary>Wall-clock limit for one run of the program.</summary>
     public int TimeoutSeconds { get; set; } = 5;
 
+    /// <summary>Wall-clock limit for compiling C#, including starting the compiler the first time.</summary>
+    public int CompileTimeoutSeconds { get; set; } = 20;
+
     /// <summary>Memory limit for the program's process, in megabytes.</summary>
     public int MemoryLimitMb { get; set; } = 256;
 

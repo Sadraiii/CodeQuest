@@ -115,7 +115,59 @@ public class RecordsTests
         Assert.Equal(new DateOnly(2026, 12, 2), python.EarnedOn);
         Assert.Equal("Ada", python.LearnerName);
         Assert.True(python.XpEarned > 0);
-        Assert.DoesNotContain(certificates, c => c.TrackSlug != "python" && c.Earned);
+        Assert.DoesNotContain(certificates, c => c.TrackSlug != "python" && (c.Earned || c.CertificateId is not null));
+    }
+
+    private static async Task EarnPythonAsync(TestDatabase db)
+    {
+        await ClearAsync(db, "python", 12);
+        var game = db.Get<IGameService>();
+        var battle = (await game.StartBattleAsync("indentation-hydra", Ct))!;
+        var answers = new List<BattleAnswer>();
+        foreach (var question in battle.Questions.Take(battle.Boss.Hp))
+        {
+            answers.Add(new BattleAnswer(question.Id, (await game.CheckAnswerAsync(question.Id, 0, Ct)).CorrectIndex));
+        }
+
+        Assert.Equal(BattleResult.Victory, (await game.FinishBattleAsync("indentation-hydra", answers, Ct)).Result);
+    }
+
+    private static async Task<CertificateView> PythonAsync(TestDatabase db) =>
+        (await db.Get<IRecordsService>().GetCertificatesAsync(Ct)).Single(c => c.TrackSlug == "python");
+
+    [Fact]
+    public async Task An_earned_certificate_is_stored_and_does_not_change_when_its_region_grows()
+    {
+        await using var db = await NewHeroAsync(new FixedTimeProvider(Wednesday));
+        await EarnPythonAsync(db);
+        var earned = await PythonAsync(db);
+        Assert.Matches("^CQ-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$", earned.CertificateId);
+
+        await using (var context = await db.Get<IDbContextFactory<CodeQuestDbContext>>().CreateDbContextAsync(Ct))
+        {
+            var track = await context.Tracks.Include(t => t.Lessons).SingleAsync(t => t.Slug == "python", Ct);
+            context.Lessons.Add(new Lesson { TrackId = track.Id, Slug = "added-later", Title = "Added later", Summary = "New.", Order = track.Lessons.Max(l => l.Order) + 1 });
+            var learner = await context.Learners.SingleAsync(Ct);
+            learner.DisplayName = "Grace";
+            await context.SaveChangesAsync(Ct);
+        }
+
+        Assert.Equal(earned, await PythonAsync(db));
+    }
+
+    [Fact]
+    public async Task A_reset_keeps_certificates_already_earned()
+    {
+        await using var db = await NewHeroAsync(new FixedTimeProvider(Wednesday));
+        await EarnPythonAsync(db);
+        var earned = await PythonAsync(db);
+
+        Assert.True((await db.Get<IHeroService>().ResetProgressAsync(Ct)).Success);
+        Assert.Equal(earned, await PythonAsync(db));
+
+        // Earning the region again keeps the first certificate.
+        await EarnPythonAsync(db);
+        Assert.Equal(earned, await PythonAsync(db));
     }
 
     [Fact]

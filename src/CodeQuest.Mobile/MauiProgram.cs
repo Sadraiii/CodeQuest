@@ -17,6 +17,9 @@ public static class MauiProgram
         AppLanguages.Apply(AppLanguages.Choose(phone.SavedLanguage, DeviceLanguage()));
 
         builder.Services.AddSingleton<IAppShell>(phone);
+#if IOS
+        builder.Services.AddSingleton<IPhoneSystem, PhoneSystem>();
+#endif
         builder.Services.AddSingleton(new SelfTest(Path.Combine(FileSystem.AppDataDirectory, "selftest.log")));
         builder.Services.AddCodeQuestMobile(Path.Combine(FileSystem.AppDataDirectory, "codequest.db"));
         return builder.Build();

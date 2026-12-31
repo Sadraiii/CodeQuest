@@ -213,7 +213,7 @@ function createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, s
     host.append(gutter, area);
     drawGutter();
 
-    const keys = options.readOnly || !matchMedia('(pointer: coarse)').matches ? null : codeKeys(area, insert, options);
+    const keys = options.readOnly || !matchMedia('(pointer: coarse)').matches ? null : codeKeys(area, insert, options, dotnet);
     return {
         kind: 'plain',
         getValue: () => area.value,
@@ -237,7 +237,7 @@ const keysFor = {
 };
 
 /** The row of keys. It sits right above the on-screen keyboard while the code has the focus. */
-function codeKeys(area, insert, options) {
+function codeKeys(area, insert, options, dotnet) {
     const row = document.createElement('div');
     row.className = 'code-keys';
     row.setAttribute('role', 'toolbar');
@@ -265,6 +265,16 @@ function codeKeys(area, insert, options) {
                 insert(at < 0 ? spec : spec.slice(0, at) + chosen + spec.slice(at + 1));
                 if (at >= 0) { area.selectionStart = area.selectionEnd = area.selectionEnd - (spec.length - 1 - at); }
             });
+        }
+        if (options.runLabel) {
+            const run = document.createElement('button');
+            run.type = 'button';
+            run.tabIndex = -1;
+            run.className = 'code-key-run';
+            run.textContent = options.runLabel;
+            run.addEventListener('mousedown', (e) => e.preventDefault());
+            run.addEventListener('click', () => { area.blur(); dotnet?.invokeMethodAsync('RunFromEditor'); });
+            row.append(run);
         }
     };
     setLanguage(options.language);

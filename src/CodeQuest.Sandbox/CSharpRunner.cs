@@ -1,48 +1,23 @@
-using System.Collections.Immutable;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using CodeQuest.Core.Coding;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Sandbox;
 
 /// <summary>
-/// Compiles C# with Roslyn (compiling only reads the code: nothing the learner wrote runs here), then
+/// Compiles C# with Roslyn in a separate compiler process (see <see cref="CompileWorker"/>), then
 /// runs the resulting program in its own <c>dotnet</c> process inside the sandbox.
 /// </summary>
-internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbox)
+internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbox) : IDisposable
 {
     private const string AssemblyName = "main";
 
-    /// <summary>The same global usings as <c>dotnet new console</c>.</summary>
-    private static readonly SyntaxTree GlobalUsings = CSharpSyntaxTree.ParseText(
-        """
-        global using System;
-        global using System.Collections.Generic;
-        global using System.IO;
-        global using System.Linq;
-        global using System.Net.Http;
-        global using System.Threading;
-        global using System.Threading.Tasks;
-        """,
-        ParseOptions,
-        path: "GlobalUsings.g.cs",
-        encoding: System.Text.Encoding.UTF8);
+    private readonly CompilerProcesses compiler = new(options);
 
-    private static CSharpParseOptions ParseOptions => new(LanguageVersion.Latest);
-
-    /// <summary>Reference the base class library this app runs on (not ASP.NET Core or the app's own assemblies).</summary>
-    private static readonly Lazy<ImmutableArray<MetadataReference>> References = new(() =>
-    {
-        var frameworkDir = RuntimeEnvironment.GetRuntimeDirectory();
-        var trusted = ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "").Split(Path.PathSeparator);
-        return [.. trusted
-            .Where(p => p.StartsWith(frameworkDir, StringComparison.OrdinalIgnoreCase) && p.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-            .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))];
-    });
+    public void Dispose() => compiler.Dispose();
 
     public RuntimeStatus GetStatus()
     {
@@ -61,8 +36,14 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
         }
 
         using var workspace = new ProcessSandbox.Workspace();
-        var (diagnostics, compiled) = Compile(code, workspace.File(AssemblyName + ".dll"), cancellationToken);
-        if (!compiled)
+        var compiled = await compiler.CompileAsync(dotnet, new CompileRequest(code, workspace.File(AssemblyName + ".dll")), cancellationToken);
+        if (compiled is null)
+        {
+            return new RunOutcome(RunStatus.CompileError, [], [], T("Compiling took more than {0} seconds or too much memory, so it was stopped. Try breaking long expressions into smaller steps.", options.CompileTimeoutSeconds));
+        }
+
+        var diagnostics = compiled.Diagnostics;
+        if (!compiled.Success)
         {
             return new RunOutcome(RunStatus.CompileError, diagnostics, []);
         }
@@ -90,44 +71,6 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
         }
 
         return new RunOutcome(PythonRunner.Worst(runs), diagnostics, runs);
-    }
-
-    internal static (IReadOnlyList<CodeDiagnostic> Diagnostics, bool Success) Compile(string code, string outputPath, CancellationToken cancellationToken)
-    {
-        var tree = CSharpSyntaxTree.ParseText(code, ParseOptions, path: "Program.cs", encoding: System.Text.Encoding.UTF8, cancellationToken: cancellationToken);
-        var compilation = CSharpCompilation.Create(
-            AssemblyName,
-            [GlobalUsings, tree],
-            References.Value,
-            new CSharpCompilationOptions(
-                OutputKind.ConsoleApplication,
-                nullableContextOptions: NullableContextOptions.Enable,
-                optimizationLevel: OptimizationLevel.Debug,
-                allowUnsafe: false));
-
-        using var stream = File.Create(outputPath);
-        var emit = compilation.Emit(stream, options: new Microsoft.CodeAnalysis.Emit.EmitOptions(debugInformationFormat: Microsoft.CodeAnalysis.Emit.DebugInformationFormat.Embedded), cancellationToken: cancellationToken);
-
-        var diagnostics = emit.Diagnostics
-            .Where(d => d.Severity is Microsoft.CodeAnalysis.DiagnosticSeverity.Error or Microsoft.CodeAnalysis.DiagnosticSeverity.Warning)
-            .Where(d => d.Location.SourceTree == tree || d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
-            .Where(d => d.Id != "CS8019") // unnecessary using: noise for learners
-            .OrderBy(d => d.Location.SourceSpan.Start)
-            .Select(d =>
-            {
-                var span = d.Location.GetLineSpan();
-                var inUserCode = d.Location.SourceTree == tree;
-                return new CodeDiagnostic(
-                    d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error ? Core.Coding.DiagnosticSeverity.Error : Core.Coding.DiagnosticSeverity.Warning,
-                    d.GetMessage(CultureInfo.InvariantCulture),
-                    inUserCode ? span.StartLinePosition.Line + 1 : 1,
-                    inUserCode ? span.StartLinePosition.Character + 1 : 1,
-                    d.Id);
-            })
-            .Take(20)
-            .ToList();
-
-        return (diagnostics, emit.Success);
     }
 
     /// <summary>Run on the same .NET runtime as this app, with a hard cap on the GC heap.</summary>

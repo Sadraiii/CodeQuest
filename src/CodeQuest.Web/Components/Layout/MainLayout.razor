@@ -23,7 +23,7 @@
             {
                 <span class="hud-stat streak @(hero.Streak.State == StreakState.AtRisk ? "at-risk" : null)" title="@StreakTitle(hero.Streak, hero.StreakFreezes)">
                     <Sprite Name="flame" Height="20" /> @hero.Streak.Days
-                    <span class="visually-hidden">@T("day streak")</span>
+                    <span class="visually-hidden">@T(hero.Streak.Days == 1 ? "day in your streak" : "day streak")</span>
                 </span>
                 <span class="hud-stat gold" title="@T("Gold")">
                     <Sprite Name="coin" Height="20" /> @Formatting.Number(hero.Gold)
@@ -107,8 +107,8 @@
 
     private static string StreakTitle(StreakInfo streak, int freezes) => streak.State switch
     {
-        StreakState.Safe => T("{0}-day streak. You've practised today!", streak.Days),
-        StreakState.AtRisk => T("{0}-day streak. Practise today to keep it going.", streak.Days),
+        StreakState.Safe => T(streak.Days == 1 ? "1-day streak. You've practised today!" : "{0}-day streak. You've practised today!", streak.Days),
+        StreakState.AtRisk => T(streak.Days == 1 ? "1-day streak. Practise today to keep it going." : "{0}-day streak. Practise today to keep it going.", streak.Days),
         _ => T("No streak yet. Clear a lesson to start one."),
     } + (freezes > 0 ? " " + T("Streak freezes: {0}.", freezes) : "");
 

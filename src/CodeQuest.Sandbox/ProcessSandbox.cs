@@ -23,6 +23,8 @@ internal sealed record SandboxProcess(string FileName, IReadOnlyList<string> Arg
 /// Runs a program in its own OS process, never in the web process, and stops it when it breaks a limit:
 /// <list type="bullet">
 /// <item>Time: the whole process tree is killed after the timeout.</item>
+/// <item>Leftovers: whatever the program started is ended when it exits, and waiting for its output
+/// has a limit, so a run always finishes. See <see cref="ProcessTree"/>.</item>
 /// <item>Memory: on Linux the address space is capped with <c>prlimit</c> when available; on every OS
 /// the working set is also watched and the process killed if it goes over.</item>
 /// <item>Output: stdout and stderr are capped, and the process is killed once the cap is reached.</item>
@@ -37,6 +39,9 @@ internal sealed record SandboxProcess(string FileName, IReadOnlyList<string> Arg
 internal sealed class ProcessSandbox(SandboxOptions options)
 {
     private static readonly string[] OutOfMemoryMarkers = ["MemoryError", "OutOfMemoryException", "Out of memory."];
+
+    /// <summary>How long to wait for the last output once the program and its children are gone.</summary>
+    private static readonly TimeSpan OutputGrace = TimeSpan.FromSeconds(2);
 
     private static readonly Lazy<string?> Prlimit = new(() => OperatingSystem.IsLinux() ? FindOnPath("prlimit") : null);
 
@@ -59,6 +64,7 @@ internal sealed class ProcessSandbox(SandboxOptions options)
             return Unavailable(T("Couldn't start {0}: {1}", Path.GetFileName(process.FileName), ex.Message));
         }
 
+        using var tree = new ProcessTree(child);
         var output = new OutputCollector(options.MaxOutputChars);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(options.TimeoutSeconds));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, cancellationToken);
@@ -67,24 +73,14 @@ internal sealed class ProcessSandbox(SandboxOptions options)
         void Kill(RunStatus reason)
         {
             if (stop == RunStatus.Success) { stop = reason; }
-            try { child.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (Win32Exception) { }
+            tree.Kill();
         }
 
         var stdoutTask = PumpAsync(child.StandardOutput, output, isError: false, () => Kill(RunStatus.OutputLimit));
         var stderrTask = PumpAsync(child.StandardError, output, isError: true, () => Kill(RunStatus.OutputLimit));
 
-        try
-        {
-            await child.StandardInput.WriteAsync(process.Stdin.AsMemory(), linked.Token);
-            child.StandardInput.Close();
-        }
-        catch (IOException)
-        {
-            // The program exited without reading its input. That's allowed.
-        }
-        catch (OperationCanceledException)
-        {
-        }
+        // Not awaited here: writing can block for as long as something holds the pipe without reading.
+        var stdinTask = WriteInputAsync(child.StandardInput, process.Stdin, linked.Token);
 
         var watcher = WatchMemoryAsync(child, limitBytes, () => Kill(RunStatus.MemoryLimit), linked.Token);
 
@@ -99,8 +95,20 @@ internal sealed class ProcessSandbox(SandboxOptions options)
         }
 
         await linked.CancelAsync();
-        await Task.WhenAll(stdoutTask, stderrTask);
         await watcher;
+
+        // End whatever the program started and left behind; it would otherwise keep the pipes open.
+        tree.Kill();
+        try
+        {
+            await Task.WhenAll(stdinTask, stdoutTask, stderrTask).WaitAsync(OutputGrace, CancellationToken.None);
+        }
+        catch (TimeoutException)
+        {
+            // Something got out of the process tree and still holds a pipe. Stop waiting for it;
+            // disposing the process closes our end.
+        }
+
         stopwatch.Stop();
 
         var exitCode = child.ExitCode;
@@ -156,6 +164,8 @@ internal sealed class ProcessSandbox(SandboxOptions options)
             start.ArgumentList.Add(argument);
         }
 
+        ProcessTree.Wrap(start);
+
         // Start from an almost empty environment so the program can't see the app's settings or secrets.
         var inherited = new Dictionary<string, string?>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         foreach (var (name, value) in start.Environment)
@@ -183,6 +193,22 @@ internal sealed class ProcessSandbox(SandboxOptions options)
         }
 
         return start;
+    }
+
+    private static async Task WriteInputAsync(StreamWriter writer, string input, CancellationToken token)
+    {
+        try
+        {
+            await writer.WriteAsync(input.AsMemory(), token);
+            writer.Close();
+        }
+        catch (IOException)
+        {
+            // The program exited without reading its input. That's allowed.
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     private static async Task PumpAsync(StreamReader reader, OutputCollector output, bool isError, Action overflow)

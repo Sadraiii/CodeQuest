@@ -14,6 +14,9 @@
 
     [Parameter] public int Height { get; set; } = 380;
     [Parameter] public string? Class { get; set; }
+    /// <summary>What Ctrl+Enter does here, for the key that does the same on a phone.</summary>
+    [Parameter] public string? RunLabel { get; set; }
+
     [Parameter] public EventCallback OnRunRequested { get; set; }
 
     private ElementReference host;
@@ -59,7 +62,7 @@
 
         module = loaded;
         var created = await loaded.InvokeAsync<IJSObjectReference>("create", host,
-            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent") }, self);
+            new { language = MonacoLanguage(Language), value = InitialCode, draftKey = DraftKey, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent"), runLabel = RunLabel }, self);
         if (disposed)
         {
             await loaded.InvokeVoidAsync("dispose", created);

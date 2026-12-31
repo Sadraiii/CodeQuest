@@ -1,0 +1,67 @@
+@namespace CodeQuest.Mobile.Shell
+@using System.Globalization
+@using CodeQuest.Core.Localization
+@using static CodeQuest.Core.Localization.Lang
+@using CodeQuest.Core.Phone
+@using CodeQuest.Mobile.Services
+@using Microsoft.AspNetCore.Components.Web
+@inject PhoneSync Sync
+
+@* The phone's extra section on the Settings page. *@
+<section class="setting" aria-labelledby="setting-reminders">
+    <h2 id="setting-reminders">@T("Reminders")</h2>
+    <div class="setting-body">
+        <fieldset class="choice-row">
+            <legend>@T("Daily reminder")</legend>
+            <label class="choice"><input type="radio" name="remind-daily" checked="@(!choices.Daily)" @onchange="() => ChooseAsync(choices with { Daily = false })" /><span>@T("Off")</span></label>
+            <label class="choice"><input type="radio" name="remind-daily" checked="@choices.Daily" @onchange="() => ChooseAsync(choices with { Daily = true })" /><span>@T("On")</span></label>
+        </fieldset>
+        <fieldset class="choice-row">
+            <legend>@T("Cards due")</legend>
+            <label class="choice"><input type="radio" name="remind-cards" checked="@(!choices.Cards)" @onchange="() => ChooseAsync(choices with { Cards = false })" /><span>@T("Off")</span></label>
+            <label class="choice"><input type="radio" name="remind-cards" checked="@choices.Cards" @onchange="() => ChooseAsync(choices with { Cards = true })" /><span>@T("On")</span></label>
+        </fieldset>
+        <label class="field">
+            <span>@T("Remind me at")</span>
+            <input type="time" class="input" value="@choices.Time.ToString("HH:mm", CultureInfo.InvariantCulture)" @onchange="TimeChangedAsync" />
+            <span class="small muted">@T("Both reminders use this time. The daily one skips days you've already practised. They stop after a week away.")</span>
+        </label>
+        @if (denied)
+        {
+            <p class="form-error" role="alert">@T("Notifications are turned off for CodeQuest. Open iPhone Settings, choose Notifications, then CodeQuest, and allow them.")</p>
+        }
+    </div>
+</section>
+
+@code {
+    private ReminderChoices choices = ReminderChoices.Off;
+    private bool denied;
+
+    protected override async Task OnInitializedAsync()
+    {
+        choices = Sync.Choices;
+        denied = (choices.Daily || choices.Cards) && await Sync.IsDeniedAsync();
+    }
+
+    private Task TimeChangedAsync(ChangeEventArgs e) =>
+        TimeOnly.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var time)
+            ? ChooseAsync(choices with { Time = time })
+            : Task.CompletedTask;
+
+    private async Task ChooseAsync(ReminderChoices wanted)
+    {
+        var before = choices;
+        choices = wanted;
+        // Draw the choice first, so that a refusal is a change the page can draw back.
+        StateHasChanged();
+        if (!await Sync.ChooseAsync(wanted))
+        {
+            choices = before;
+            denied = true;
+        }
+        else
+        {
+            denied = (wanted.Daily || wanted.Cards) && await Sync.IsDeniedAsync();
+        }
+    }
+}

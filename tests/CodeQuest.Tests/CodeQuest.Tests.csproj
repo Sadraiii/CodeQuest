@@ -17,7 +17,12 @@
 
   <!-- The iPhone app only builds on a Mac; this part of it needs nothing from the phone. -->
   <ItemGroup>
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\AppDatabase.cs" Link="Mobile\AppDatabase.cs" />
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\AppLinks.cs" Link="Mobile\AppLinks.cs" />
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\IAppShell.cs" Link="Mobile\IAppShell.cs" />
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\IPhoneSystem.cs" Link="Mobile\IPhoneSystem.cs" />
     <Compile Include="..\..\src\CodeQuest.Mobile\Services\JsCodeRunner.cs" Link="Mobile\JsCodeRunner.cs" />
+    <Compile Include="..\..\src\CodeQuest.Mobile\Services\PhoneSync.cs" Link="Mobile\PhoneSync.cs" />
   </ItemGroup>
 
   <ItemGroup>

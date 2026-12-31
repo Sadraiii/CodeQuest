@@ -4,12 +4,16 @@
 @using static CodeQuest.Core.Localization.Lang
 @using CodeQuest.Core.Tracks
 @using CodeQuest.Mobile.Services
+@using CodeQuest.Web.Game
 @using CodeQuest.Web.Components.Shared
 @using Microsoft.JSInterop
 @implements IDisposable
 @inject AppDatabase Database
 @inject IAppShell Phone
 @inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject PlayerState Player
+@inject PhoneSync Sync
 @inject ICodeRunner Runner
 @inject ITrackService Tracks
 @inject SelfTest Test
@@ -38,6 +42,10 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Every change of progress reloads the hero, and a change of language reloads the page.
+        Player.Changed += OnProgress;
+        AppLinks.Arrived += OnLink;
+
         try
         {
             await Database.Ready;
@@ -59,6 +67,8 @@ else
             self = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("codeQuestMobile.init", self, Lang.Current);
         }
+
+        FollowLink();
 
         if (started || (!ready && failure is null)) { return; }
         started = true;
@@ -90,5 +100,19 @@ else
     [JSInvokable]
     public void PrintPage() => Phone.PrintPage();
 
-    public void Dispose() => self?.Dispose();
+    private void OnProgress() => _ = Sync.SyncAsync();
+
+    private void OnLink() => _ = InvokeAsync(FollowLink);
+
+    private void FollowLink()
+    {
+        if (ready && AppLinks.Take() is { } route) { Navigation.NavigateTo(route); }
+    }
+
+    public void Dispose()
+    {
+        Player.Changed -= OnProgress;
+        AppLinks.Arrived -= OnLink;
+        self?.Dispose();
+    }
 }

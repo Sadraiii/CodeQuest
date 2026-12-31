@@ -35,6 +35,9 @@ public interface ILearningService
     /// <summary>Remembers the step the learner reached, so the lesson reopens there.</summary>
     Task SaveStepAsync(int lessonId, int stepIndex, CancellationToken cancellationToken = default);
 
+    /// <summary>Adds a quick check answer to the history. <paramref name="stepIndex"/> counts the lesson's notes from 0.</summary>
+    Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, CancellationToken cancellationToken = default);
+
     Task<ReviewSessionView> GetReviewAsync(CancellationToken cancellationToken = default);
 
     /// <summary>

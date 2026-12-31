@@ -35,7 +35,7 @@ public static partial class Danish
     private static Dictionary<string, string> Merge()
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Lint).Concat(Mobile).Concat(FindingLessons)
+        foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Lint).Concat(Mobile).Concat(Sandbox).Concat(FindingLessons)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
             .Concat(MachineLearningGame).Concat(Data))

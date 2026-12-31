@@ -164,7 +164,7 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 .subtab:hover { color: var(--text); }
 .subtab.active { color: var(--text); border-bottom-color: var(--text); }
 
-.phone-only { display: none; }
+.phone-only, .dock, .part-switch, .task-goal, .step-count, .lesson-bar .icon-close { display: none; }
 .bottom-bar { display: none; }
 
 .content { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 2.25rem var(--gutter) 4.5rem; }
@@ -193,11 +193,11 @@ p .icon, li > .icon, span > .icon { display: inline-block; vertical-align: -0.18
 .section-title { margin: 2.5rem 0 1rem; font-size: 1.5rem; line-height: 1.1; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 46px; padding: 0.55rem 1.3rem; font-size: 1.05rem; line-height: 1.15; text-align: center; color: var(--text); background: transparent; border: 2px solid currentColor; border-radius: var(--leaf-say); cursor: pointer; transition: background-color 120ms, transform 80ms; }
-.btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); } }
 .btn:active:not(:disabled) { transform: translateY(2px); }
 .btn:disabled { cursor: not-allowed; color: var(--text-faint); background: transparent; border-style: dashed; }
 .btn-primary { color: var(--bg); background: var(--text); border-color: var(--text); }
-.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--text), var(--yellow) 26%); border-color: transparent; }
+@media (hover: hover) { .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--text), var(--yellow) 26%); border-color: transparent; } }
 .btn-claim { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
 /* On a picture the region's sky is the ground, in both themes */
 :is(.poster, .banner, .region-map-title, .boss-banner, .course-row.next) .btn-primary { color: var(--sky); background: var(--sky-ink); border-color: var(--sky-ink); }
@@ -718,6 +718,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 /* A lesson: a bar with its steps, then the notes on paper and the question beside them */
 .lesson-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 1.5rem; padding-block: 0.6rem; color: var(--ink); background: var(--yellow); }
+.lesson-bar.phone-only { display: none; }
 .lesson-bar .breadcrumb { margin: 0; }
 .lesson-bar .breadcrumb a, .lesson-bar .breadcrumb a:hover { color: inherit; }
 .lesson-bar h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0; }
@@ -804,6 +805,8 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 
 .feedback { display: flex; align-items: center; gap: 0.9rem; padding: 0.95rem 1.2rem; border-radius: var(--leaf); }
 .feedback, .battle-verdict { scroll-margin-bottom: 1rem; }
+.feedback:focus { outline: none; }
+.options.short .option code { overflow-wrap: break-word; }
 .feedback > .icon { flex: none; align-self: start; margin-top: 4px; }
 .feedback > .sprite { width: auto; }
 .feedback > div { min-width: 0; }
@@ -1274,6 +1277,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 .cert-stats dd { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
 .cert-date { font-weight: 700; }
 .cert-note { max-width: 36rem; font-size: 0.95rem; color: #5d5470; }
+.cert-id { margin-top: 0.5rem; font-size: 0.85rem; color: #5d5470; overflow-wrap: anywhere; }
 .certificate-art { height: 170px; }
 .cert-actions { display: flex; justify-content: center; margin-top: 1.5rem; }
 
@@ -1441,8 +1445,7 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
     .toast-stack { top: calc(var(--topbar-height) + env(safe-area-inset-top) + 0.5rem); }
 
     /* Up to eight steps in one row: the current one's name gives way first, then they all share the width */
-    .lesson-bar h1 { flex: 1 1 calc(100% - 44px - 1.5rem); }
-    .save-lesson { min-width: 44px; justify-content: flex-end; margin-left: auto; }
+    .save-lesson { flex: none; min-width: 44px; justify-content: center; }
     .save-lesson span { display: none; }
     .steps { flex: 1 0 calc(100% + 1rem); flex-wrap: nowrap; gap: 0; min-width: 0; margin: 0 -0.5rem; }
     .step-item { flex: 0 1 48px; min-width: 0; }
@@ -1473,3 +1476,77 @@ article.certificate { color-scheme: light; max-width: 700px; margin: 0 auto; ove
 /* The way from the editor to Lint is only long where the page is one column */
 @media (min-width: 1001px) { .to-lint { display: none; } }
 .bench-output { outline: none; scroll-margin-top: 5rem; }
+
+/* ---------- Phones: the player ---------- */
+
+/* A lesson or a code task has the whole screen: a slim bar with the steps at the top, and the main button in a dock
+   at the bottom. The dock is sticky, not fixed, because the shell is a size container. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+    :root:has(.player) { --bar: calc(77px + env(safe-area-inset-bottom)); scroll-padding-top: calc(56px + env(safe-area-inset-top) + 1rem); }
+    body:has(.player) .topbar, body:has(.player) .bottom-bar { display: none; }
+    body:has(.player) .shell { padding-bottom: 0; }
+    .content:has(> .player) { padding-block: 0; }
+    .content > .lesson-bar:has(+ .player) { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: nowrap; gap: 0.5rem; margin-bottom: 0; padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) 0 max(0.5rem, env(safe-area-inset-left)); min-height: calc(56px + env(safe-area-inset-top)); }
+    .lesson-bar:has(+ .player) .breadcrumb a { display: grid; place-items: center; width: 44px; height: 44px; }
+    .lesson-bar:has(+ .player) .breadcrumb :is(.icon-arrow-left, span) { display: none; }
+    .lesson-bar:has(+ .player) .icon-close { display: block; }
+    .lesson-bar:has(+ .player) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .bar-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .step-count { display: block; flex: none; font-family: var(--font-display); font-weight: 700; }
+
+    .lesson-bar:has(+ .player) .save-lesson { width: 44px; justify-content: center; margin-right: -0.6rem; }
+    .lesson-bar:has(+ .player) .save-lesson span { display: none; }
+
+    /* Each step is a stretch of the bar, still a button as tall as a finger */
+    .lesson-bar:has(+ .player) .steps { flex: 1; flex-wrap: nowrap; gap: 4px; margin: 0; }
+    .lesson-bar:has(+ .player) .step-item, .lesson-bar:has(+ .player) .step-item.current { flex: 1 1 0; min-width: 0; }
+    .lesson-bar:has(+ .player) .step-item button { position: relative; justify-content: center; width: 100%; min-width: 0; min-height: 44px; padding: 0; background: none; }
+    .lesson-bar:has(+ .player) .step-item button::before { content: ""; width: 100%; height: 10px; border-radius: 2px 6px 6px 6px; box-shadow: inset 0 0 0 2px var(--ink); }
+    .lesson-bar:has(+ .player) .step-item.done button::before { background: color-mix(in srgb, var(--ink) 60%, transparent); box-shadow: none; }
+    .lesson-bar:has(+ .player) .step-item.current button::before { height: 16px; background: var(--ink); }
+    .lesson-bar:has(+ .player) .step-item .step-dot { display: none; }
+    .lesson-bar:has(+ .player) .step-item .step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    .player .lesson-step.lesson-split, .player .challenge-layout { display: flex; flex-direction: column; margin-bottom: 0; min-height: calc(100vh - 56px - env(safe-area-inset-top)); min-height: calc(100dvh - 56px - env(safe-area-inset-top)); }
+    .player .lesson-side { flex: 1; }
+    .player .lesson-nav, .player .trial-actions, .player .bench-actions, .player .challenge-brief .breadcrumb { display: none; }
+    .dock { position: sticky; bottom: 0; z-index: 10; display: flex; gap: 0.6rem; margin-top: auto; padding: 12px max(1rem, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: var(--bg); border-top: 1px solid var(--rule); }
+    .dock .btn { flex: 1 1 auto; min-height: 52px; min-width: 0; padding-inline: 0.8rem; }
+    .dock .btn-primary { flex-grow: 3; }
+    body:has(.editor-textarea:focus) .dock { display: none; }
+
+    /* A code task shows one part at a time */
+    .part-switch { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0.9rem var(--gutter); padding: 4px; background: var(--field); border-radius: var(--leaf); }
+    .part-switch button { min-height: 44px; border: 0; border-radius: var(--leaf-sm); background: none; color: var(--text); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+    .part-switch [aria-pressed=true] { color: var(--bg); background: var(--text); }
+    .challenge-layout:not([data-part=task]) .challenge-brief,
+    .challenge-layout:not([data-part=code]) .challenge-work,
+    .challenge-layout:not([data-part=lint]) .challenge-help { display: none; }
+    .challenge-brief { padding-top: 0.5rem; }
+    .challenge-work { flex: 1; padding-top: 0.9rem; }
+    .challenge-help { padding-top: 0.5rem; }
+    .helper-box { padding-top: 0; border-top: 0; }
+    .task-goal { display: block; }
+    .task-goal > :not(:first-child) { display: none; }
+    .task-goal > :first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; }
+}
+@media (max-width: 820px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
+    :root:has(.player) { --bar: calc(61px + env(safe-area-inset-bottom)); }
+    .dock { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .dock .btn { min-height: 48px; }
+    .pieces-tray { position: static; max-height: none; }
+    .player .task-goal { display: none; }
+    .part-switch { margin-block: 0.4rem; }
+    .cleared .sprite { display: none; }
+}
+
+/* The card at the end of a lesson comes up from the bottom of a phone; player.js only opens it there */
+.cleared { width: 100%; max-width: 34rem; max-height: 92vh; margin: auto auto 0; padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border: 0; border-radius: 4px 28px 0 0; color: var(--text); background: var(--bg); text-align: center; }
+.cleared[open] { display: grid; justify-items: center; gap: 0.75rem; }
+.cleared::backdrop { background: rgb(27 20 48 / 0.6); }
+.cleared h2 { font-size: 1.8rem; outline: none; }
+.cleared-extra { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; }
+.cleared-close { position: absolute; top: 0.6rem; right: 0.75rem; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+.cleared-got { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.75rem; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+.cleared .btn { width: 100%; min-height: 52px; }
+.code-keys .code-key-run { position: sticky; right: 0; margin-left: auto; padding-inline: 1rem; color: var(--ink); background: var(--yellow); font-family: var(--font-display); }
