@@ -16,7 +16,13 @@
 else if (view is not null)
 {
     var summary = view.Summary;
-    <div class="lesson challenge-page" data-region="@summary.TrackSlug">
+    <header class="lesson-bar full-bleed phone-only">
+        <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+            <a href="/playground" aria-label="@T("Back to the Forge")"><Icon Name="close" Size="24" Class="icon-close" /></a>
+        </nav>
+        <span class="bar-title" aria-hidden="true">@summary.Title</span>
+    </header>
+    <div class="lesson challenge-page player" data-region="@summary.TrackSlug">
         <CodeTask View="view" PassedLabel="@T("Forged")" ClearedText="@T("Challenge forged!")">
             <Header>
                 <nav class="breadcrumb" aria-label="@T("Breadcrumb")">

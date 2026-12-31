@@ -1,0 +1,20 @@
+// What a lesson or code task needs from the browser when it fills a phone's screen.
+window.player = {
+    phone: () => matchMedia("(max-width: 820px)").matches,
+
+    // To the start of the part of a code task that was just opened. Its button is gone, so the focus moves along.
+    toTop() {
+        if (!this.phone()) { return; }
+        window.scrollTo(0, 0);
+        if (document.activeElement === document.body) {
+            document.querySelector("[data-part=lint] #ask-lint h2, .part-switch [aria-pressed=true]")?.focus({ preventScroll: true });
+        }
+    },
+
+    showCheck() {
+        document.querySelector(".quick-check")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    },
+
+    // Elsewhere the page itself says that the lesson is cleared.
+    openCard(card) { if (this.phone() && card?.showModal) { card.showModal(); } },
+};

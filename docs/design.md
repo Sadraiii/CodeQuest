@@ -67,3 +67,7 @@ python3 tools/art/build.py
 ## Code built from pieces
 
 An early code task can have `Pieces`: the program with gaps, plus a few pieces that are common mistakes. Leave `for`, `if` and other structure in place, and make gaps of what the lesson teaches. Three to six gaps and one or two leftovers are enough. The program is run against the task's tests like any other, and "Type it" is always there.
+
+## The player on a phone
+
+Up to 820px, a page with `.player` (a lesson, a forge challenge) has the whole screen: no top or bottom bar, a slim marigold bar with a close button and the steps, and a `.dock` at the bottom with the one main button. Write the dock beside the wide layout's own buttons; CSS shows one or the other. A code task shows one part at a time (`data-part`): the task, the code or Lint. The dock is sticky, not fixed, because `.shell` is a size container. Each lesson step has its own address (`?step=2`), so the back swipe goes one step back.
