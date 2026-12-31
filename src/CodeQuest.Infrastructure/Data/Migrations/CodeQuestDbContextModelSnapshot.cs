@@ -210,6 +210,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<bool>("SolutionRevealed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("XpEarned")
                         .HasColumnType("INTEGER");
 
@@ -411,11 +414,17 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int>("LongestStreak")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("ResetAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("StreakFreezes")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TotalXp")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -587,6 +596,10 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int>("Metric")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Slug")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Story")
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
@@ -606,6 +619,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
 
                     b.HasIndex("TrackId");
 
@@ -710,6 +726,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int>("TimesReviewed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("QuestionId");
@@ -739,6 +758,9 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int>("Gems")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid>("GlobalId")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Gold")
                         .HasColumnType("INTEGER");
 
@@ -748,10 +770,17 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.Property<int>("Source")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SourceKey")
+                        .HasMaxLength(160)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Xp")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GlobalId")
+                        .IsUnique();
 
                     b.HasIndex("LearnerId", "AtUtc");
 

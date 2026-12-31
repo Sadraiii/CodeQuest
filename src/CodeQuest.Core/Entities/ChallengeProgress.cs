@@ -1,8 +1,10 @@
 namespace CodeQuest.Core.Entities;
 
 /// <summary>The learner's history with one coding challenge (challenges themselves are content, keyed by slug).</summary>
-public class ChallengeProgress
+public class ChallengeProgress : IChangeTracked
 {
+    public DateTime? UpdatedAtUtc { get; set; }
+
     public int Id { get; set; }
     public int LearnerId { get; set; }
     public required string ChallengeSlug { get; set; }

@@ -72,6 +72,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
 
         modelBuilder.Entity<Quest>(quest =>
         {
+            quest.HasIndex(q => q.Slug).IsUnique();
+            quest.Property(q => q.Slug).HasMaxLength(64);
             quest.Property(q => q.Title).HasMaxLength(96);
             quest.Property(q => q.Description).HasMaxLength(256);
             quest.Property(q => q.Icon).HasMaxLength(32);
@@ -148,6 +150,8 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
         modelBuilder.Entity<RewardEntry>(entry =>
         {
             entry.HasIndex(e => new { e.LearnerId, e.AtUtc });
+            entry.HasIndex(e => e.GlobalId).IsUnique();
+            entry.Property(e => e.SourceKey).HasMaxLength(160);
             entry.Property(e => e.Description).HasMaxLength(160);
             entry.HasOne<Learner>().WithMany().HasForeignKey(e => e.LearnerId);
         });

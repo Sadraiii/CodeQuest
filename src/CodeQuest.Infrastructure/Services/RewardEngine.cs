@@ -17,7 +17,7 @@ internal static class RewardEngine
 {
     public static void Grant(
         CodeQuestDbContext db, Learner learner, int xp, int gold, RewardSource source, string reason, DateTime nowUtc, GameOutcome outcome,
-        int gems = 0)
+        int gems = 0, string? sourceKey = null)
     {
         if (xp == 0 && gold == 0 && gems == 0) { return; }
 
@@ -27,7 +27,7 @@ internal static class RewardEngine
         learner.Gems += gems;
         db.Rewards.Add(new RewardEntry
         {
-            LearnerId = learner.Id, Xp = xp, Gold = gold, Gems = gems, Source = source, Description = reason, AtUtc = nowUtc,
+            LearnerId = learner.Id, Xp = xp, Gold = gold, Gems = gems, Source = source, Description = reason, AtUtc = nowUtc, SourceKey = sourceKey,
         });
 
         // Spending isn't celebrated.
@@ -81,7 +81,8 @@ internal static class RewardEngine
             {
                 db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = nowUtc });
                 outcome.Add(new AchievementUnlocked(T(achievement.Name), T(achievement.Description), achievement.Icon, achievement.Rarity));
-                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, T("Achievement: {0}", T(achievement.Name)), nowUtc, outcome);
+                Grant(db, learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, T("Achievement: {0}", T(achievement.Name)), nowUtc, outcome,
+                    sourceKey: RewardKeys.Achievement(achievement.Slug));
             }
 
             await db.SaveChangesAsync(ct);

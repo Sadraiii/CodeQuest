@@ -42,6 +42,7 @@ public static class DatabaseSeeder
         if (!isNew)
         {
             await CarryOverLegacyXpAsync(db, cancellationToken);
+            await RewardKeys.FillMissingAsync(db, options.TimeProvider, cancellationToken);
             await AddMissingReviewCardsAsync(db, options.TimeProvider, cancellationToken);
         }
         else
@@ -72,7 +73,7 @@ public static class DatabaseSeeder
             var ledgerXp = await db.Rewards.Where(r => r.LearnerId == learner.Id).SumAsync(r => r.Xp, ct);
             if (ledgerXp == 0 && learner.TotalXp > 0)
             {
-                db.Rewards.Add(Entry(learner, learner.TotalXp, 0, RewardSource.Lesson, "XP carried over from earlier progress", learner.CreatedAtUtc));
+                db.Rewards.Add(Entry(learner, learner.TotalXp, 0, RewardSource.Lesson, "XP carried over from earlier progress", learner.CreatedAtUtc, RewardKeys.OpeningBalance));
             }
         }
 
@@ -189,22 +190,38 @@ public static class DatabaseSeeder
         await db.SaveChangesAsync(ct);
     }
 
-    private static async Task SeedGameContentAsync(CodeQuestDbContext db, CancellationToken ct)
+    /// <summary>Quests are known by slug. Databases from before slugs are matched by their English title once.</summary>
+    private static async Task SeedQuestsAsync(CodeQuestDbContext db, CancellationToken ct)
     {
-        // Add quests by title, so quests introduced in later versions reach existing databases.
-        var questTitles = (await db.Quests.Select(q => q.Title).ToListAsync(ct)).ToHashSet();
-        db.Quests.AddRange(GameContentSeed.CreateQuests().Where(q => !questTitles.Contains(q.Title)));
-
-        // Story and description texts are app content, so existing databases get corrections too. EF
-        // only writes the rows that differ.
-        var questTexts = GameContentSeed.CreateQuests().ToDictionary(q => q.Title);
-        foreach (var quest in await db.Quests.ToListAsync(ct))
+        var seeds = GameContentSeed.CreateQuests();
+        var existing = await db.Quests.ToListAsync(ct);
+        foreach (var quest in existing.Where(q => q.Slug is null))
         {
-            if (!questTexts.TryGetValue(quest.Title, out var seed)) { continue; }
+            quest.Slug = seeds.FirstOrDefault(s => s.Title == quest.Title && existing.All(q => q.Slug != s.Slug))?.Slug;
+        }
 
+        var added = seeds.Where(s => existing.All(q => q.Slug != s.Slug)).ToList();
+        db.Quests.AddRange(added);
+
+        var tracks = await db.Tracks.ToDictionaryAsync(t => t.Slug, t => t.Id, ct);
+        var bySlug = seeds.ToDictionary(s => s.Slug!);
+        foreach (var quest in existing.Concat(added))
+        {
+            if (quest.Slug is null || !bySlug.TryGetValue(quest.Slug, out var seed)) { continue; }
+
+            // Texts and the region are app content, so existing databases get corrections too.
+            quest.Title = seed.Title;
             quest.Description = seed.Description;
             quest.Story = seed.Story;
+            quest.TrackId = GameContentSeed.QuestTracks.TryGetValue(quest.Slug, out var track) ? tracks[track] : null;
         }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task SeedGameContentAsync(CodeQuestDbContext db, CancellationToken ct)
+    {
+        await SeedQuestsAsync(db, ct);
 
         var itemTexts = GameContentSeed.CreateItems().ToDictionary(i => i.Slug, i => i.Description);
         foreach (var item in await db.Items.ToListAsync(ct))
@@ -285,7 +302,7 @@ public static class DatabaseSeeder
             {
                 LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = at, XpEarned = reward.Xp, FirstTry = misses == 0,
             });
-            db.Rewards.Add(Entry(learner, reward.Xp, reward.Gold, RewardSource.Lesson, $"Cleared {lesson.Title}", at));
+            db.Rewards.Add(Entry(learner, reward.Xp, reward.Gold, RewardSource.Lesson, $"Cleared {lesson.Title}", at, RewardKeys.Lesson(track.Slug, lesson.Slug)));
         }
 
         // Yesterday the hero beat the Indentation Hydra and took its title.
@@ -293,18 +310,18 @@ public static class DatabaseSeeder
         var bossReward = RewardRules.ForBoss(hydra, homeTrack: true, firstVictory: true);
         var yesterday = now.AddDays(-1);
         db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = hydra.Id, DefeatedAtUtc = yesterday, HeartsLeft = 2 });
-        db.Rewards.Add(Entry(learner, bossReward.Xp, bossReward.Gold, RewardSource.Boss, $"Defeated {hydra.Name}", yesterday));
+        db.Rewards.Add(Entry(learner, bossReward.Xp, bossReward.Gold, RewardSource.Boss, $"Defeated {hydra.Name}", yesterday, RewardKeys.Boss(hydra.Slug)));
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = hydra.LootItemId!.Value, AcquiredAtUtc = yesterday });
         learner.EquippedTitleId = hydra.LootItemId;
 
-        var hunt = await db.Quests.SingleAsync(q => q.Title == "Hydra hunt", ct);
+        var hunt = await db.Quests.SingleAsync(q => q.Slug == "hydra-hunt", ct);
         db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = hunt.Id, ClaimedOn = today.AddDays(-1), ClaimedAtUtc = yesterday });
-        db.Rewards.Add(Entry(learner, hunt.XpReward, hunt.GoldReward, RewardSource.Quest, $"Quest: {hunt.Title}", yesterday));
+        db.Rewards.Add(Entry(learner, hunt.XpReward, hunt.GoldReward, RewardSource.Quest, $"Quest: {hunt.Title}", yesterday, RewardKeys.Quest(hunt.Slug!, today.AddDays(-1), daily: false)));
 
         // ...and spent some of the gold on a frame.
         var frame = await db.Items.SingleAsync(i => i.Slug == "arcane-frame", ct);
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = frame.Id, AcquiredAtUtc = yesterday.AddMinutes(5) });
-        db.Rewards.Add(Entry(learner, 0, -frame.Price!.Value, RewardSource.Shop, $"Bought {frame.Name}", yesterday.AddMinutes(5)));
+        db.Rewards.Add(Entry(learner, 0, -frame.Price!.Value, RewardSource.Shop, $"Bought {frame.Name}", yesterday.AddMinutes(5), RewardKeys.Item(frame.Slug)));
         learner.EquippedFrameId = frame.Id;
 
         learner.CurrentStreak = days;
@@ -329,7 +346,7 @@ public static class DatabaseSeeder
             {
                 unlocked.Add(achievement.Id);
                 db.LearnerAchievements.Add(new LearnerAchievement { LearnerId = learner.Id, AchievementId = achievement.Id, UnlockedAtUtc = yesterday });
-                db.Rewards.Add(Entry(learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", yesterday));
+                db.Rewards.Add(Entry(learner, achievement.XpReward, achievement.GoldReward, RewardSource.Achievement, $"Achievement: {achievement.Name}", yesterday, RewardKeys.Achievement(achievement.Slug)));
             }
         }
 
@@ -343,9 +360,9 @@ public static class DatabaseSeeder
         learner.Gold = entries.Sum(r => r.Gold);
     }
 
-    private static RewardEntry Entry(Learner learner, int xp, int gold, RewardSource source, string description, DateTime at) => new()
+    private static RewardEntry Entry(Learner learner, int xp, int gold, RewardSource source, string description, DateTime at, string sourceKey) => new()
     {
-        LearnerId = learner.Id, Xp = xp, Gold = gold, Source = source, Description = description, AtUtc = at,
+        LearnerId = learner.Id, Xp = xp, Gold = gold, Source = source, Description = description, AtUtc = at, SourceKey = sourceKey,
     };
 }
 

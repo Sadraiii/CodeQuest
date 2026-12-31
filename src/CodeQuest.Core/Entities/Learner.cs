@@ -1,8 +1,13 @@
 namespace CodeQuest.Core.Entities;
 
 /// <summary>The person using CodeQuest. The app is single-user (localhost) for now.</summary>
-public class Learner
+public class Learner : IChangeTracked
 {
+    public DateTime? UpdatedAtUtc { get; set; }
+
+    /// <summary>When progress was last reset, so older progress from elsewhere isn't brought back.</summary>
+    public DateTime? ResetAtUtc { get; set; }
+
     public int Id { get; set; }
     public required string DisplayName { get; set; }
     public int TotalXp { get; set; }
