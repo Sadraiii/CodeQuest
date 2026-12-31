@@ -35,7 +35,7 @@ public static class RewardRules
     {
         ArgumentNullException.ThrowIfNull(boss);
 
-        // Re-fighting a beaten boss is good review, so it still pays, just less.
+        // Re-fighting a beaten boss is good review, so it still pays, just less, and only once a day.
         var xp = WithClassBonus(firstVictory ? boss.XpReward : boss.XpReward / RematchDivisor, homeTrack);
         var gold = firstVictory ? boss.GoldReward : boss.GoldReward / RematchDivisor;
         return new Reward(xp, gold);

@@ -5,6 +5,10 @@ internal static class LearnerClock
 {
     public static DateOnly Today(TimeProvider time) => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
+    /// <summary>The learner's local day of a stored UTC instant.</summary>
+    public static DateOnly DateOf(DateTime utc, TimeProvider time) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), time.LocalTimeZone));
+
     /// <summary>The UTC instant at which the learner's current local day started.</summary>
     public static DateTime StartOfTodayUtc(TimeProvider time)
     {

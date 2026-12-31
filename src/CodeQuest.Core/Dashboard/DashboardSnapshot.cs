@@ -69,11 +69,11 @@ public sealed record BossView(
     int Id, string Slug, string Name, string Epithet, string Lore,
     string TrackName, string TrackSlug, string Region, string AccentColor,
     int Hp, int UnlockAfterLessons, int LessonsCleared, int XpReward, int GoldReward,
-    string? LootName, Rarity? LootRarity, BossStatus Status, int Victories)
+    string? LootName, Rarity? LootRarity, BossStatus Status, int Victories, bool RematchPaidToday = false)
 {
     /// <summary>What the next win pays, before any class bonus: rematches pay less than the first win.</summary>
-    public int NextXpReward => Victories > 0 ? XpReward / RewardRules.RematchDivisor : XpReward;
-    public int NextGoldReward => Victories > 0 ? GoldReward / RewardRules.RematchDivisor : GoldReward;
+    public int NextXpReward => RematchPaidToday ? 0 : Victories > 0 ? XpReward / RewardRules.RematchDivisor : XpReward;
+    public int NextGoldReward => RematchPaidToday ? 0 : Victories > 0 ? GoldReward / RewardRules.RematchDivisor : GoldReward;
 
     public double UnlockFraction => UnlockAfterLessons == 0 ? 1 : Math.Min(1, (double)LessonsCleared / UnlockAfterLessons);
 }

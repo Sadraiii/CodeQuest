@@ -49,7 +49,7 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             .ToList();
 
         var dailyQuests = await RewardEngine.GetQuestStatusesAsync(db, learner, time, QuestKind.Daily, cancellationToken);
-        var bosses = await GameService.LoadBossViewsAsync(db, learner.Id, cancellationToken);
+        var bosses = await GameService.LoadBossViewsAsync(db, learner.Id, time, cancellationToken);
         var nextBoss = bosses.FirstOrDefault(b => b.Status == BossStatus.Ready && b.TrackSlug == currentTrack?.Slug)
             ?? bosses.FirstOrDefault(b => b.Status == BossStatus.Ready)
             ?? bosses.Where(b => b.Status == BossStatus.Locked).OrderByDescending(b => b.UnlockFraction).ThenByDescending(b => b.TrackSlug == currentTrack?.Slug).FirstOrDefault();
