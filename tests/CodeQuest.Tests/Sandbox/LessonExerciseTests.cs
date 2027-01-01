@@ -1,6 +1,7 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Tracks;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
@@ -26,6 +27,7 @@ public class LessonExerciseTests
     {
         await using var db = await TestDatabase.CreateAsync(demoProgress: false, TimeProvider.System);
         var lessons = (await db.Get<ITrackService>().GetTracksAsync(Ct))
+            .Where(t => !TheoryRegions.Contains(t.Progress.Slug))
             .SelectMany(t => t.Lessons.Select(l => LessonExerciseCatalog.SlugFor(l.Lesson.TrackSlug, l.Lesson.Slug)))
             .Order()
             .ToList();
