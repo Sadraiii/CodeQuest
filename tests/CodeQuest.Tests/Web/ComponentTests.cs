@@ -32,6 +32,19 @@ public class ComponentTests : BunitContext
         Assert.Equal(ctrlEnterRuns, cut.Find(".run-placeholder").TextContent.Contains("Ctrl", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("mage", "hat,curls,braid", "robe,cloak,coat")]
+    [InlineData("knight", "helmet,crop,knot", "plate,surcoat,quilt")]
+    [InlineData("smith", "bun,moustache,wrap", "apron,overalls,jacket")]
+    [InlineData("ranger", "hood,cap,locs", "cape,poncho,jacket")]
+    public void The_art_sheet_has_every_part_of_the_wardrobe(string figure, string hair, string clothes)
+    {
+        var sheet = Render<ArtSheet>().FindAll("symbol").Select(s => s.Id).ToHashSet();
+
+        string[] parts = ["base", "armour-covers", "armour-scales", .. hair.Split(',').Select(h => $"hair-{h}"), .. clothes.Split(',').Select(c => $"clothes-{c}")];
+        Assert.All(parts, part => Assert.Contains($"{figure}-{part}", sheet));
+    }
+
     [Fact]
     public void Icon_falls_back_for_unknown_names()
     {

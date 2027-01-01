@@ -92,6 +92,19 @@
 [data-region="machine-learning"] { --accent: var(--machine-learning); --sky: light-dark(#7a62ad, #211840); --sky-ink: #fffaf0; --hills: light-dark(#614c93, #2f2456); --a: light-dark(#f3e6cf, #a89db5); --b: light-dark(#cdbcae, #7b7090); --accent2: light-dark(#f7b64d, #f2a93b); --grass: light-dark(#a98fd6, #58458a); --soil: light-dark(#463a70, #281f47); --soil2: light-dark(#3c3162, #211939); --dug: light-dark(#271e47, #130d27); --star: #fffaf0; }
 [data-region="algorithms"] { --accent: var(--algorithms); --sky: light-dark(#f3e6a6, #1f2a24); --sky-ink: light-dark(#2b2140, #f7f0dc); --sun: light-dark(#fff8df, #f3dfb0); --hills: light-dark(#ccc878, #35422f); --a: light-dark(#d98aa5, #a85c78); --b: light-dark(#a8436b, #7c3352); --accent2: #f2a93b; --grass: light-dark(#98a63f, #5f6c2e); --soil: light-dark(#4d5a34, #29321f); --soil2: light-dark(#434f2d, #222a1a); --dug: light-dark(#28311b, #11160b); }
 [data-region="networking"] { --accent: var(--networking); --sky: light-dark(#b7e3e6, #0f2a36); --sky-ink: light-dark(#12343f, #e8fbff); --sun: light-dark(#fff8df, #d8f0f2); --hills: light-dark(#7cc3c9, #1b4352); --a: light-dark(#f3e6cf, #a89db5); --b: light-dark(#cdbcae, #7b7090); --accent2: #f2a93b; --grass: light-dark(#d9c27e, #6e6340); --soil: light-dark(#1f6470, #173f4b); --soil2: light-dark(#1a5964, #133641); --dug: light-dark(#0e3941, #07202a); }
+
+/* A dressed hero: the layers from tools/art/wardrobe.py take their cloth and skin from here. */
+[data-cloth="violet"] { --hc: #6c57b0; --hd: #51408c; --ht: #f2a93b; }
+[data-cloth="moss"] { --hc: #5f8a4a; --hd: #466a35; --ht: #f6d9b0; }
+[data-cloth="brick"] { --hc: #c2503a; --hd: #97392a; --ht: #f2a93b; }
+[data-cloth="night"] { --hc: #3f5a8f; --hd: #2d4270; --ht: #8fd6c9; }
+[data-cloth="royal"] { --hc: #3f5bb5; --hd: #2f478f; --ht: #ee6a5f; }
+[data-cloth="ember"] { --hc: #d9573f; --hd: #5a3447; --ht: #f2a93b; }
+[data-cloth="teal"] { --hc: #2f8f83; --hd: #22736a; --ht: #f2a93b; }
+[data-skin="a"] { --hs: #8d5a3c; --hs2: #6f4329; }
+[data-skin="b"] { --hs: #c98b62; --hs2: #a86d47; }
+[data-skin="c"] { --hs: #e0a57a; --hs2: #c4865c; }
+[data-skin="d"] { --hs: #70462f; --hs2: #553322; }
 /* Further down it is darker */
 .deep[data-region], .deep [data-region] { --soil: color-mix(in srgb, var(--dug), var(--accent2) 9%); --soil2: color-mix(in srgb, var(--dug), var(--accent2) 4%); }
 .buried { font: 700 36px var(--font-mono); fill: #fffdf7; opacity: .16; display: var(--buried, none); }
