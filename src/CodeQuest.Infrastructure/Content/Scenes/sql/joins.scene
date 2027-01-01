@@ -1,0 +1,49 @@
+step 1
+code
+SELECT heroes.name, guilds.name
+FROM heroes
+JOIN guilds ON guilds.id = heroes.guild_id;
+end
+zone h 190 64 200 226 heroes
+zone g 480 64 200 226 guilds
+tag h1 Ada | 2
+tag h2 Bo | 1
+tag h3 Cy | 2
+tag g1 1 | Foxes || 1 | Ræve
+tag g2 2 | Owls || 2 | Ugler
+thread t1 345 130 524 230
+thread t2 340 180 520 130
+thread t3 340 230 524 230
+sign out 300 306 280 112 Result || Resultat
+start
+  show h g out
+  & show h1 290 130
+  & show h2 290 180
+  & show h3 290 230
+  & show g1 580 130
+  & show g2 580 230
+line 2
+en Each hero only stores a number: the guild they belong to.
+da Hver helt gemmer kun et tal: det guild, de hører til.
+  nod h1
+  nod h2
+  nod h3
+line 3
+en Ada has 2, and the guild with id 2 is the Owls. The two rows fit together.
+da Ada har 2, og guildet med id 2 er Ugler. De to rækker passer sammen.
+  lint point
+  show t1
+  good t1
+  print out Ada | Owls || Ada | Ugler
+line 3
+en The same is done for the others. Two heroes may well share a guild.
+da Det samme sker for de andre. To helte må gerne dele et guild.
+  show t2
+  print out Bo | Foxes || Bo | Ræve
+  show t3
+  print out Cy | Owls || Cy | Ugler
+line 1
+en The guild's name is written in one place only. Rename it there, and every answer is right.
+da Guildets navn står kun ét sted. Omdøb det der, og hvert svar bliver rigtigt.
+  nod g2
+  lint cheer
