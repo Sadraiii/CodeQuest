@@ -5,23 +5,23 @@ end
 card a 09:05 export
 card b 09:02 login failed || 09:02 login fejlede
 card c 09:03 login ok
-sign line 280 90 360 280 Timeline (UTC) || Tidslinje (UTC)
+sign line 390 90 270 280 Timeline (UTC) || Tidslinje (UTC)
 start
   show line
-  show a 230 120
-  show b 230 220
-  show c 230 320
+  show a 280 120
+  show b 280 220
+  show c 280 320
 line 1
 en The first thing that happened was a failed sign-in.
 da Det første, der skete, var et mislykket login.
-  move b 460 170
+  move b 525 170
 line 1
 en A minute later the same address got in.
 da Et minut senere kom den samme adresse ind.
-  move c 460 240
+  move c 525 240
 line 1
 en Then data left. Now the story has an order.
 da Derefter blev der hentet data ud. Nu har historien en rækkefølge.
-  move a 460 310
+  move a 525 310
   bad a
   lint point

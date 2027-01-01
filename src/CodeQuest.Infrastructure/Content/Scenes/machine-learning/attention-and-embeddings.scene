@@ -5,8 +5,8 @@ end
 card q query
 card cat cat || kat
 card car car || bil
-bar w1 320 400 120
-bar w2 520 400 120
+bar w1 300 300 44 cat || kat
+bar w2 300 370 44 car || bil
 start
   show cat 380 130
   show car 580 130
@@ -15,12 +15,12 @@ start
 line 1
 en The query is compared with the key of each word.
 da Queryen sammenlignes med hvert ords key.
-  show q 480 220
+  show q 480 210
 line 1
 en Softmax turns the scores into shares that add up to 1.
 da Softmax laver scorerne om til andele, der giver 1 tilsammen.
-  grow w1 180
-  & grow w2 20
+  grow w1 270
+  & grow w2 30
 line 1
 en Now the two values are mixed.
 da Nu bliver de to values blandet.
