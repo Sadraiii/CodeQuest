@@ -74,7 +74,7 @@ public static partial class Danish
         ["Keeping passwords in the repository"] = "At gemme adgangskoder i repositoriet",
         ["A script only needs to read one storage folder. What access should it get?"] = "Et script skal kun læse én lagermappe. Hvilken adgang skal det have?",
         ["Least privilege."] = "Least privilege.",
-        ["Give exactly what the job needs. If the script leaks, little else is exposed."] = "Giv præcis det, opgaven kræver. Lækker scriptet, er der ikke meget andet udsat.",
+        ["Give exactly what the job needs. If the script leaks, little else is exposed."] = "Giv præcis det, opgaven kræver. Bliver scriptet lækket, er der ikke meget andet udsat.",
         ["Administrator of everything"] = "Administrator over det hele",
         ["Read access to that folder"] = "Læseadgang til den mappe",
         ["The owner's password"] = "Ejerens adgangskode",

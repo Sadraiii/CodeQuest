@@ -20,8 +20,10 @@ why: Værtens 3000 sendes videre til 5000 i containeren.
 Et **volume** er lagerplads, som Docker holder uden for containeren, så data overlever, når containeren udskiftes.
 
 ```text
-docker run -v data:/var/lib/postgresql postgres:18
+docker run -e POSTGRES_PASSWORD=change-me -v data:/var/lib/postgresql postgres:18
 ```
+
+Et `postgres`-image skal også have en adgangskode for at oprette sin første database, her givet som en indstilling med `-e`.
 
 Et **bind mount** lægger i stedet en mappe fra din computer ind i containeren, hvilket er praktisk under udvikling.
 

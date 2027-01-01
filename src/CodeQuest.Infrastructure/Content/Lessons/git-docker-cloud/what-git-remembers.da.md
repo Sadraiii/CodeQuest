@@ -6,7 +6,7 @@ Hvert **commit** er et øjebliksbillede af hele projektet på ét tidspunkt med 
 
 ```text
 A  <--  B  <--  C
-first          newest
+første         nyeste
 ```
 
 ?> Hvad gemmer ét commit?

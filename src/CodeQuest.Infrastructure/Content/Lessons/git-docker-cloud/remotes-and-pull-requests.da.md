@@ -8,7 +8,7 @@ git fetch origin
 git pull
 ```
 
-`push` sender dine commits. `fetch` henter nye commits uden at røre dine filer. `pull` henter dem og fletter dem derefter ind i din branch.
+`push` sender dine commits. `fetch` henter nye commits uden at røre dine filer. `pull` henter dem og fletter dem derefter ind i din branch. Har begge sider nye commits, kan Git spørge hvordan: `git pull --no-rebase` merger dem.
 
 ?> Hvilken kommando henter nye commits, men lader dine filer være?
 - git pull

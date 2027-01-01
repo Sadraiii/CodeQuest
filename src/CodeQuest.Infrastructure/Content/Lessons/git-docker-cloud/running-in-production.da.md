@@ -26,7 +26,7 @@ why: Når tjekket fejler, kan trafikken flyttes væk, og en ny kopi startes.
 - Slå login med flere faktorer til på konti.
 - Sæt et **budget** med alerts. En glemt maskine bliver ved med at koste. En budget-alert advarer; den stopper ikke forbruget af sig selv.
 
-?> Du har sat en budget-alert, og den går af. Hvad sker der med dine maskiner?
+?> Du har sat en budget-alert, og den udløses. Hvad sker der med dine maskiner?
 + De kører videre, indtil nogen gør noget
 - De bliver alle slettet
 - Regningen refunderes

@@ -20,8 +20,10 @@ why: The host's 3000 is forwarded to 5000 in the container.
 A **volume** is storage that Docker keeps outside the container, so data survives when the container is replaced.
 
 ```text
-docker run -v data:/var/lib/postgresql postgres:18
+docker run -e POSTGRES_PASSWORD=change-me -v data:/var/lib/postgresql postgres:18
 ```
+
+The `postgres` image also needs a password to start its first database, here passed as a setting with `-e`.
 
 A **bind mount** instead puts a folder from your computer into the container, which is handy while developing.
 

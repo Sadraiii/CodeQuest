@@ -8,7 +8,7 @@ git fetch origin
 git pull
 ```
 
-`push` sends your commits. `fetch` downloads new commits without touching your files. `pull` fetches and then integrates them into your branch.
+`push` sends your commits. `fetch` downloads new commits without touching your files. `pull` fetches and then integrates them into your branch. If both sides have new commits, Git may ask you how: `git pull --no-rebase` merges them.
 
 ?> Which command downloads new commits but leaves your files alone?
 - git pull
