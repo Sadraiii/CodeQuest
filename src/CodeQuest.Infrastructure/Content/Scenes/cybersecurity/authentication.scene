@@ -1,0 +1,54 @@
+step 1
+code
+salt = os.urandom(16)
+digest = hashlib.scrypt(password.encode(), salt=salt,
+                        n=2**17, r=8, p=1, maxmem=2**28)
+return salt, digest
+end
+tag ada Ada
+tag bo Bo
+card pa dragon12
+card pb dragon12
+chip sa salt 7f3a
+chip sb salt c19e
+zone table 440 76 240 240 The database || Databasen
+tag ha 7f3a | 5be0...
+tag hb c19e | a47d...
+start
+  show table
+  & show ada 220 130
+  & show bo 220 230
+  & show pa 330 130
+  & show pb 330 230
+line 1
+en Ada and Bo picked the same password. Each of them gets some random bytes, a salt.
+da Ada og Bo har valgt samme adgangskode. Hver af dem får nogle tilfældige bytes, et salt.
+  show sa 330 130
+  move sa 330 84 0.7
+  show sb 330 230
+  move sb 330 282 0.7
+line 2-3
+en Password and salt go through a slow one-way function together.
+da Adgangskode og salt går sammen gennem en langsom envejsfunktion.
+  lint think
+  shake pa
+  & shake pb
+  text pa 5be0...
+  & text pb a47d...
+line 4
+en The salt and the result are saved. The password itself is thrown away.
+da Saltet og resultatet bliver gemt. Selve adgangskoden bliver smidt væk.
+  move pa 560 150
+  & hide sa
+  hide pa
+  & show ha 560 150
+  move pb 560 230
+  & hide sb
+  hide pb
+  & show hb 560 230
+line 4
+en The same password, and yet the two rows look nothing alike.
+da Den samme adgangskode, og alligevel ligner de to rækker slet ikke hinanden.
+  nod ha
+  & nod hb
+  lint cheer

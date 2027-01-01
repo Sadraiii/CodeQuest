@@ -1,0 +1,47 @@
+step 3
+code
+var potion = new Item("Potion", 20);
+var sale = potion with { Price = 15 };
+Console.WriteLine(potion == new Item("Potion", 20));
+end
+zone a 210 64 210 226 potion
+zone b 460 64 210 226 sale
+zone c 460 64 210 226 new Item
+card a1 Potion
+card a2 20
+card b1 Potion
+card b2 20
+card c1 Potion
+card c2 20
+sign out 300 330 200 84 Output || Udskrift
+start
+  show out
+line 1
+en A record is a small bundle of values.
+da En record er en lille samling værdier.
+  show a
+  show a1 315 162
+  & show a2 315 244
+line 2
+en `with` copies the whole record first.
+da `with` kopierer først hele recorden.
+  show b
+  show b1 315 162
+  & show b2 315 244
+  move b1 565 162
+  & move b2 565 244
+line 2
+en Then it changes the one value in the copy. The original is left alone.
+da Så ændrer den den ene værdi i kopien. Originalen bliver ladt i fred.
+  text b2 15
+  nod a2
+line 3
+en Two separate records with the same values are equal, because records compare what is inside.
+da To forskellige records med de samme værdier er ens, for records sammenligner indholdet.
+  hide b b1 b2
+  show c
+  move c1 565 162
+  & move c2 565 244
+  good a1 a2 c1 c2
+  text out True
+  lint cheer

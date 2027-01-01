@@ -116,6 +116,10 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Algorithms${part}.cs`, /\bTask\(\s*"algorithms"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
+    for (const part of [1, 2, 3]) {
+        read(`Exercises/LessonExerciseCatalog.Networking${part}.cs`, /\bTask\(\s*"networking"/g,
+            (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    }
     // A SQL task is the learner's query.sql beside the hidden main.py that runs it.
     const runnerFile = fs.readFileSync(path.join(content, 'Exercises/LessonExerciseCatalog.SqlRunner.cs'), 'utf8').replace(/\r\n/g, '\n');
     const runner = parser(runnerFile).at(runnerFile.indexOf('"""', runnerFile.indexOf('SqlRunner =')));

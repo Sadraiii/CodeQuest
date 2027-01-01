@@ -1,0 +1,42 @@
+step 3
+code
+app.MapDelete("/heroes/{id:int}", (int id) => TypedResults.NoContent())
+    .RequireAuthorization("GameMaster");
+end
+gate who 330 Who are you? || Hvem er du?
+gate may 520 May you? || Må du det?
+card none DELETE
+card master DELETE\n+ gm token
+chip s1 401
+chip s3 204
+line 1
+en Two doors stand between a request and the hero.
+da Der står to døre mellem en request og helten.
+  show who may
+line 2
+en A request without a token stops at the first one. Nobody knows who sent it: 401.
+da En request uden token stopper ved den første. Ingen ved, hvem der har sendt den: 401.
+  lint think
+  show none 236 180
+  shake none
+  bad none
+  show s1 236 90
+line 2
+en This one carries a valid token, so the first door opens.
+da Den her har et gyldigt token med, så den første dør åbner.
+  hide none s1
+  lint point
+  show master 236 180
+  open who
+  move master 425 200
+line 2
+en The policy asks for the role `gm`. The token has it, so the second one opens too.
+da Policyen kræver rollen `gm`. Den har tokenet, så den anden åbner også.
+  open may
+  move master 608 200
+  good master
+line 1
+en Only now does the endpoint run, and answers 204.
+da Først nu kører endpointet og svarer 204.
+  show s3 608 110
+  lint cheer

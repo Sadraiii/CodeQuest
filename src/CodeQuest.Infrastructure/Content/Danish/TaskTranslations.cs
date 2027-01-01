@@ -19,7 +19,8 @@ public static partial class TaskTranslations
         Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
-            .Concat(Algorithms1).Concat(Algorithms2).Concat(Algorithms3).Concat(Sql).ToDictionary();
+            .Concat(Algorithms1).Concat(Algorithms2).Concat(Algorithms3)
+            .Concat(Networking1).Concat(Networking2).Concat(Networking3).Concat(Sql).ToDictionary();
 
     public static IReadOnlyDictionary<string, TaskText> Danish => danish.Value;
 

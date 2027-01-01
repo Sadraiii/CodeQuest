@@ -44,7 +44,14 @@ else
                 {
                     <li class="@(entry.IsYou ? "you" : null)">
                         <span class="league-pos">@(i + 1)</span>
-                        <Sprite Name="@Figure(entry)" Height="52" />
+                        @if (entry.IsYou)
+                        {
+                            <HeroFigure Look="Player.Hero?.Look" Height="52" />
+                        }
+                        else
+                        {
+                            <Sprite Name="hero-none" Height="52" />
+                        }
                         <span class="league-name"><strong>@entry.Name</strong><span class="small muted">@entry.Note</span></span>
                         <span class="league-xp">@Formatting.Number(entry.Xp) XP</span>
                     </li>
@@ -98,8 +105,6 @@ else
     private const double Gap = 66;
 
     private sealed record Racer(LeagueEntry Entry, int Rank, double X);
-
-    private string Figure(LeagueEntry entry) => Sprite.ForClass(entry.IsYou ? Player.Hero?.Class ?? HeroClass.None : HeroClass.None);
 
     /// <summary>Every tier is the same stretch of road, although the higher ones take more XP to cross.</summary>
     private static double RoadX(int xp)
@@ -157,7 +162,14 @@ else
             var width = height * 120 / 170;
             var y = RoadY;
             <g class="@(racer.Entry.IsYou ? "racer you" : "racer")">
-                <use href="#@Sprite.Find(Figure(racer.Entry)).Symbol" x="@Formatting.Css(racer.X - (width / 2))" y="@Formatting.Css(y - height + 2)" width="@Formatting.Css(width)" height="@Formatting.Css(height)" />
+                @if (racer.Entry.IsYou)
+                {
+                    <HeroFigure Look="Player.Hero?.Look" Height="(int)height" x="@Formatting.Css(racer.X - (width / 2))" y="@Formatting.Css(y - height + 2)" />
+                }
+                else
+                {
+                    <use href="#@Sprite.Find("hero-none").Symbol" x="@Formatting.Css(racer.X - (width / 2))" y="@Formatting.Css(y - height + 2)" width="@Formatting.Css(width)" height="@Formatting.Css(height)" />
+                }
                 <circle cx="@Formatting.Css(racer.X)" cy="@Formatting.Css(y + 14)" r="14" />
                 @Words(racer.X, y + 19.5, "racer-rank", Formatting.Number(racer.Rank))
             </g>

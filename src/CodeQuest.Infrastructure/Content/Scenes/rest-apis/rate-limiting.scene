@@ -1,0 +1,61 @@
+step 2
+words
+The bucket is full: 3 tokens || Spanden er fuld: 3 tokens
+Three requests arrive at once || Tre requests kommer på én gang
+A fourth comes right after || En fjerde kommer lige efter
+A little time passes || Der går lidt tid
+end
+box bucket 330 200 tokens
+dot t1 280 300
+dot t2 330 300
+dot t3 380 300
+dot t4 330 300
+card r1 GET
+card r2 GET
+card r3 GET
+card r4 GET
+gate api 580 API
+chip no 429
+start
+  show api bucket
+line 1
+en This is a token bucket. Every request has to pay with one token.
+da Det her er en token bucket. Hver request skal betale med en token.
+  show t1 t2 t3
+line 2
+en Three tokens, so all three get in, even though they come together.
+da Tre tokens, så alle tre slipper ind, selv om de kommer samtidig.
+  open api
+  show r1 230 160
+  hide t1
+  move r1 580 330 0.6
+  hide r1
+  show r2 230 160
+  hide t2
+  move r2 580 330 0.6
+  hide r2
+  show r3 230 160
+  hide t3
+  move r3 580 330 0.6
+  hide r3
+  shut api
+line 3
+en The bucket is empty. The fourth is turned away with 429, "too many requests".
+da Spanden er tom. Den fjerde bliver afvist med 429, "for mange requests".
+  lint think
+  show r4 460 190
+  shake r4
+  bad r4
+  show no 460 110
+line 4
+en Tokens come back at a steady pace, so soon there is room for another.
+da Tokens kommer tilbage i et jævnt tempo, så snart er der plads til en mere.
+  hide no
+  show t4 330 180
+  move t4 330 300
+  plain r4
+  hide t4
+  open api
+  move r4 580 330 0.6
+  hide r4
+  lint cheer

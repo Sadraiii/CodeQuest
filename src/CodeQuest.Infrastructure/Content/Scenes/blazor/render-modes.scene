@@ -1,0 +1,54 @@
+step 3
+words
+The browser asks for the page || Browseren beder om siden
+The server renders plain HTML || Serveren renderer ren HTML
+The interactive version starts || Den interaktive version starter
+State carried across with [PersistentState] || Data båret med over med [PersistentState]
+end
+zone browser 200 84 210 200 Browser
+zone server 480 84 200 200 Server
+card ask GET\n/quests
+card html HTML
+sign page 224 130 162 130 Page || Side
+chip click click || klik
+card data 3 quests
+card data2 3 quests
+start
+  show browser server
+line 1
+en Everything starts with an ordinary request.
+da Alt begynder med en almindelig request.
+  show ask 305 190
+  move ask 580 190
+  hide ask
+line 2
+en The component runs once on the server. The page shows up fast, but its buttons do nothing yet.
+da Komponenten kører én gang på serveren. Siden dukker hurtigt op, men knapperne gør intet endnu.
+  show data 580 230
+  show html 580 150
+  move html 305 190
+  hide html
+  & show page
+  & text page 3 quests
+  show click 305 330
+  shake click
+  quiet click
+line 3
+en Then the interactive version takes over. It starts from nothing, so it loads its data again.
+da Så tager den interaktive version over. Den starter fra bunden, så den henter sine data igen.
+  lint think
+  shake data
+  hide data
+  text page Loading...
+  show data 580 230
+  text page 3 quests
+  plain click
+  & nod click
+line 4
+en With `[PersistentState]` the first result travels along in the page, and the second start uses it.
+da Med `[PersistentState]` rejser det første resultat med i siden, og den anden start bruger det.
+  show data2 580 230
+  move data2 305 330
+  hide click
+  good data2
+  lint cheer

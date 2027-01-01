@@ -1,0 +1,53 @@
+step 2
+code
+# Vulnerable
+return db.find_invoice(invoice_id)
+
+# Fixed
+return db.find_invoice(invoice_id, owner_id=current_user.id)
+end
+zone db 470 64 210 260 Invoices || Fakturaer
+tag i1 1042: Ada
+tag i2 1043: Bo
+tag ada Ada, logged in || Ada, logget ind
+card ask1 1042?
+card ask2 1043?
+card ask3 1043?
+card got Bo's\ninvoice || Bos\nfaktura
+chip no 404
+start
+  show db ada
+  & show i1 575 130
+  & show i2 575 200
+  & move ada 300 100
+line 1-2
+en Ada asks for her own invoice, 1042. That works as it should.
+da Ada beder om sin egen faktura, 1042. Det virker, som det skal.
+  show ask1 300 180
+  move ask1 440 130 0.8
+  good i1
+  hide ask1
+line 1-2
+en She changes one digit in the address. She is logged in, and nothing else is checked.
+da Hun ændrer ét ciffer i adressen. Hun er logget ind, og intet andet bliver tjekket.
+  lint think
+  show ask2 300 180
+  move ask2 440 200 0.8
+  hide ask2
+  show got 575 200
+  bad got
+  move got 300 200
+line 4-5
+en In the fixed version the lookup also asks whose invoice it is.
+da I den rettede version spørger opslaget også, hvis faktura det er.
+  hide got
+  show ask3 300 180
+  move ask3 440 200 0.8
+  shake i2
+line 4-5
+en Nothing both has number 1043 and belongs to Ada, so the answer is 404.
+da Intet har både nummer 1043 og tilhører Ada, så svaret er 404.
+  hide ask3
+  show no 440 200
+  move no 300 200
+  lint cheer

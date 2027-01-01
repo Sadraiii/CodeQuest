@@ -1,0 +1,50 @@
+step 2
+words
+Offset: "skip 3, take 3" || Offset: "spring 3 over, tag 3"
+A new row is added at the top || En ny række kommer ind øverst
+Cursor: "3 rows after quest C" || Cursor: "3 rækker efter quest C"
+end
+dot a 220 200 A
+dot b 295 200 B
+dot c 370 200 C
+dot d 445 200 D
+dot e 520 200 E
+dot f 595 200 F
+dot n 220 200 N
+zone window 188 150 214 100
+tag seen You saw A B C || Du så A B C
+sign next 250 300 380 90 Page 2 || Side 2
+start
+  show window
+  & show a b c d e f
+line 1
+en You have read the first page: A, B and C.
+da Du har læst den første side: A, B og C.
+  show seen 420 100
+  good a b c
+line 2
+en While you read, somebody adds N. Every row moves one place.
+da Mens du læser, tilføjer nogen N. Alle rækker flytter en plads.
+  move a 295 200
+  & move b 370 200
+  & move c 445 200
+  & move d 520 200
+  & move e 595 200
+  & move f 665 200
+  show n 220 200
+line 1
+en Now "skip 3" lands on C, which you have already read.
+da Nu rammer "spring 3 over" C, som du allerede har læst.
+  lint think
+  move window 520 200
+  show next
+  & text next C D E
+  shake c
+  bad c
+line 3
+en "After C" can't slip. It starts from the row itself, wherever that row is now.
+da "Efter C" kan ikke skride. Den går ud fra selve rækken, uanset hvor den er nu.
+  good c
+  move window 595 200
+  text next D E F
+  lint cheer

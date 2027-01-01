@@ -384,7 +384,10 @@ print(len(found) > 0, sorted(ran))
         const sql = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/sql'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'sql.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('sql.')).map((t) => t.slug).sort(), sql.sort());
-        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + sql.length + challenges);
+        const networking = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/networking'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'networking.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('networking.')).map((t) => t.slug).sort(), networking.sort());
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + networking.length + sql.length + challenges);
     });
     // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
     const BUDGET_MS = 5000 / 3;
