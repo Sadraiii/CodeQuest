@@ -61,6 +61,6 @@ public static partial class Danish
         ["First go"] = "Første forsøg",
         ["Pass 5 code tasks on the first submit."] = "Bestå 5 kodeopgaver ved første aflevering.",
         ["Tourist"] = "Turist",
-        ["Clear a lesson in all six regions."] = "Klar en lektion i alle seks regioner.",
+        ["Clear a lesson in six different regions."] = "Klar en lektion i seks forskellige regioner.",
     };
 }
