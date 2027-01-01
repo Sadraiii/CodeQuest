@@ -217,5 +217,62 @@ public static partial class WorldMap
                 new("eraser", "Eraser", "DELETE. It didn't ask which row, and nobody told it."),
             ],
             "the-whereless-moth"),
+
+        new("javascript", "Await", "Await's spot in the queue",
+            "I'm Await. Go ahead, I'll stand here until the answer comes. It always comes. Or an error does.",
+            [
+                new("take-a-number", "Somebody comes, somebody gives up, and somebody is served. Who is next?", 7),
+                new("torn-receipts", "The wind has been at the receipts. Add up the ones that can still be read.", 10),
+                new("ask-them-all", "Await asks one stall at a time. It doesn't have to take all day.", 11),
+            ],
+            "Two wires come out of the wall, and they should be the same. Somebody has written \"should be\" next to them.",
+            ["var", "let", "foo", "bar"], ["a == b", "???"],
+            [
+                new("banana", "Banana", "\"b\" + \"a\" + +\"a\" + \"a\". Try it. JavaScript spells it baNaNa."),
+                new("arrow", "Arrow", "=>. A function in too much of a hurry to have a name."),
+                new("backpack", "Backpack", "A closure. It took everything in the room along when it left."),
+                new("pager", "Pager", "A promise. It will buzz at some point. It doesn't say whether the news is good."),
+                new("knife", "Butter knife", "Three dots. Everything that was in the list is now all over the bread."),
+                new("jar", "Unlabelled jar", "any. TypeScript stopped asking what is in it. You shouldn't have."),
+            ],
+            "the-loose-chameleon"),
+
+        new("html-css", "Div", "Div's cocoon",
+            "I'm Div. I put things inside things. Don't ask me what they are, I only do the wrapping.",
+            [
+                new("made-of-spaces", "It lined up perfectly in the editor. The browser doesn't care.", 4),
+                new("three-beds", "Three beds share what is left when the gate has taken its part.", 10),
+                new("read-it-aloud", "Close your eyes, and find out which bed needs water.", 13),
+            ],
+            "The same garden hangs on the wall three times, in three sizes. Under each it says \"final\".",
+            ["#fff", "1px", "auto", "-1px"], ["z: 9999", "???"],
+            [
+                new("bubblewrap", "Bubble wrap", "Padding. It is inside the border, so it counts when you are measured."),
+                new("postcard", "Postcard", "alt. The picture is gone, but the back says what it was."),
+                new("hexnut", "Hex nut", "#b98f5d. That is what it answers when you ask what colour it is."),
+                new("rubberband", "Rubber band", "flex. It gives when there is room, and gives way when there isn't."),
+                new("tapemeasure", "Tape measure", "A breakpoint. At 600 pixels it suddenly changes its mind."),
+                new("seedtray", "Seed tray", "grid. Everybody got their own square, and the tall one got two."),
+            ],
+            "the-important-peacock"),
+
+        new("react", "Memo", "Memo's pool",
+            "I'm Memo. Ask me the same thing twice, and I'll give you the same answer without thinking. It saves time.",
+            [
+                new("high-water", "The spring only knows how high the water is now. Memo knows how high it has been.", 5),
+                new("ten-litres", "Pour from one pool into the other, without any of it getting lost.", 9),
+                new("take-it-back", "Memo regretted something, and then regretted that.", 11),
+            ],
+            "The water in here is quite still, and there are stones on the bottom with something painted underneath.",
+            ["key=0", "key=1", "key=1", "i"], ["useState", "???"],
+            [
+                new("paperboat", "Paper boat", "Props. They sail down with the stream, and never up again."),
+                new("thermos", "Flask", "useMemo. Still hot from last time, so nobody put the kettle on."),
+                new("ducks", "Two ducks", "StrictMode. In development, your component is called twice. Your component is called twice."),
+                new("periscope", "Periscope", "Context. You see the top from the bottom, and the floors between don't have to pass it on."),
+                new("stopper", "Bath plug", "Cleanup. An effect that turned something on has to turn it off when it leaves."),
+                new("bag", "Clear bag", "<>. It holds them together, and afterwards nobody knows it was there."),
+            ],
+            "the-prop-driller"),
     ];
 }

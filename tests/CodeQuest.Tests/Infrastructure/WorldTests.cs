@@ -21,7 +21,8 @@ public class WorldTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public static TheoryData<string> AllTasks() => [.. WorldTasks.All.Select(c => c.Slug)];
+    // The web languages run in a browser: tools/runner-tests/web checks their tasks.
+    public static TheoryData<string> AllTasks() => [.. WorldTasks.All.Where(c => !c.Language.IsWeb()).Select(c => c.Slug)];
 
     public static TheoryData<string> AllRegions() => [.. WorldMap.All.Select(r => r.TrackSlug)];
 
@@ -122,6 +123,15 @@ public class WorldTests
     [InlineData("sql", "at-least-at-most", "aggregates")]
     [InlineData("sql", "who-walked-friday", "outer-joins")]
     [InlineData("sql", "below-zero", "window-functions")]
+    [InlineData("javascript", "take-a-number", "arrays")]
+    [InlineData("javascript", "torn-receipts", "errors-and-json")]
+    [InlineData("javascript", "ask-them-all", "promises-and-async")]
+    [InlineData("html-css", "made-of-spaces", "lists-and-tables")]
+    [InlineData("html-css", "three-beds", "flexbox")]
+    [InlineData("html-css", "read-it-aloud", "accessibility")]
+    [InlineData("react", "high-water", "state")]
+    [InlineData("react", "ten-litres", "sharing-state")]
+    [InlineData("react", "take-it-back", "reducers")]
     [InlineData("algorithms", "left-or-right", "searching")]
     [InlineData("algorithms", "write-it-down", "recursion")]
     public void A_side_quest_waits_for_the_lesson_that_teaches_it(string track, string quest, string lesson)
