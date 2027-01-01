@@ -23,7 +23,7 @@ public class DashboardServiceTests
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
-        Assert.Equal(8, snapshot.Tracks.Count);
+        Assert.Equal(10, snapshot.Tracks.Count);
         Assert.All(snapshot.Tracks, t => Assert.Equal(0, t.LessonsCompleted));
 
         // With nothing done yet, the first lesson of the first track is recommended.
@@ -117,7 +117,7 @@ public class DashboardServiceTests
         await using var check = await factory.CreateDbContextAsync(ct);
         var track = check.Tracks.Single(t => t.Slug == "cybersecurity");
         Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
-        Assert.Equal(109, check.Questions.Count());
+        Assert.Equal(135, check.Questions.Count());
         Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "the-phantom-packet").TrackId);
         Assert.Equal(1, check.Items.Count(i => i.Slug == "gate-warden"));
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
@@ -137,15 +137,18 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(8, check.Tracks.Count());
-        Assert.Equal(109, check.Questions.Count());
-        Assert.Equal(8, check.Bosses.Count());
+        Assert.Equal(10, check.Tracks.Count());
+        Assert.Equal(135, check.Questions.Count());
+        Assert.Equal(10, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }
 
-    [Fact]
-    public async Task An_older_save_gets_the_algorithms_region_and_keeps_its_progress()
+    [Theory]
+    [InlineData("algorithms", "brute-force-minotaur", "shortcut-finder", "wind-the-clockwork", "face-the-minotaur")]
+    [InlineData("networking", "packet-kraken", "signal-keeper", "light-the-beacon", "untangle-the-kraken")]
+    public async Task An_older_save_gets_a_new_region_and_keeps_its_progress(
+        string region, string bossSlug, string lootSlug, string mainQuest, string bossQuest)
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
@@ -154,10 +157,10 @@ public class DashboardServiceTests
         (int Xp, int Gold, int Lessons, int Achievements, int Rewards) before;
         await using (var context = await factory.CreateDbContextAsync(ct))
         {
-            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == "brute-force-minotaur"));
-            context.Items.Remove(context.Items.Single(i => i.Slug == "shortcut-finder"));
-            context.Quests.RemoveRange(context.Quests.Where(q => q.Slug == "wind-the-clockwork" || q.Slug == "face-the-minotaur"));
-            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == "algorithms"));
+            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == bossSlug));
+            context.Items.Remove(context.Items.Single(i => i.Slug == lootSlug));
+            context.Quests.RemoveRange(context.Quests.Where(q => q.Slug == mainQuest || q.Slug == bossQuest));
+            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == region));
             await context.SaveChangesAsync(ct);
             var learner = context.Learners.Single();
             before = (learner.TotalXp, learner.Gold, context.LessonCompletions.Count(), context.LearnerAchievements.Count(), context.Rewards.Count());
@@ -165,9 +168,38 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(ct);
-        var track = check.Tracks.Single(t => t.Slug == "algorithms");
+        var track = check.Tracks.Single(t => t.Slug == region);
         Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
-        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "brute-force-minotaur").TrackId);
+        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == bossSlug).TrackId);
+        Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
+        var after = check.Learners.Single();
+        Assert.Equal(before, (after.TotalXp, after.Gold, check.LessonCompletions.Count(), check.LearnerAchievements.Count(), check.Rewards.Count()));
+    }
+
+    [Fact]
+    public async Task An_older_save_gets_the_cloud_harbour_region_and_keeps_its_progress()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
+        var factory = db.Get<Microsoft.EntityFrameworkCore.IDbContextFactory<CodeQuest.Infrastructure.Data.CodeQuestDbContext>>();
+
+        (int Xp, int Gold, int Lessons, int Achievements, int Rewards) before;
+        await using (var context = await factory.CreateDbContextAsync(ct))
+        {
+            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == "merge-conflict-crab"));
+            context.Items.Remove(context.Items.Single(i => i.Slug == "peacemaker"));
+            context.Quests.RemoveRange(context.Quests.Where(q => q.Slug == "dock-at-cloud-harbour" || q.Slug == "untangle-the-crab"));
+            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == "git-docker-cloud"));
+            await context.SaveChangesAsync(ct);
+            var learner = context.Learners.Single();
+            before = (learner.TotalXp, learner.Gold, context.LessonCompletions.Count(), context.LearnerAchievements.Count(), context.Rewards.Count());
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(context.Database, ct);
+        }
+
+        await using var check = await factory.CreateDbContextAsync(ct);
+        var track = check.Tracks.Single(t => t.Slug == "git-docker-cloud");
+        Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
+        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "merge-conflict-crab").TrackId);
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
         var after = check.Learners.Single();
         Assert.Equal(before, (after.TotalXp, after.Gold, check.LessonCompletions.Count(), check.LearnerAchievements.Count(), check.Rewards.Count()));
