@@ -64,6 +64,7 @@ public static partial class LessonExerciseCatalog
                 Show("3 1\n2\ncache 9 3\nmodules 5 9\n", "cache"),
                 Hide("1 3\n2\ncache 9 3\nmodules 5 9\n", "modules"),
                 Hide("1 1\n3\na 2 2\nb 3 1\nc 4 4\n", "c"),
+                Hide("1 1\n2\na 3 4\nb 4 3\n", "a"),
                 Hide("2 5\n3\nfast 10 1\neven 6 6\nflex 1 10\n", "flex"),
             ]) with
             {

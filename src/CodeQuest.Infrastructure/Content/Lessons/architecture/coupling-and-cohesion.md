@@ -11,7 +11,7 @@ why: Parts that need little from each other, and hold related things, can change
 
 ## Tight coupling
 
-Here `report` reaches into the way a hero stores things. If `bag` becomes a dictionary, `report` breaks too.
+Here `report` reaches into the way a hero stores things. If `bag` becomes a dictionary of amounts, such as `{"rope": 2, "lamp": 1}`, `len` counts the kinds, not the items, and `report` is quietly wrong.
 
 ```python
 class Hero:

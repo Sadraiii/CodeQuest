@@ -1,19 +1,20 @@
 ## Skriv beslutningen ned
 
-En **architecture decision record** (ADR), beskrevet af Michael Nygard, er en kort note: baggrunden, beslutningen og dens følger. Senere læsere får at vide **hvorfor**, ikke kun hvad.
+En **architecture decision record** (ADR), beskrevet af Michael Nygard, er en kort note: baggrunden, beslutningen, dens status og dens følger. Senere læsere får at vide **hvorfor**, ikke kun hvad.
 
 ```text
-Title: Use SQLite for local storage
-Context: One learner, one computer, no server.
-Decision: Store data in a SQLite file.
-Consequences: Easy to back up. Not for many writers at once.
+Titel: Brug SQLite til lokal lagring
+Status: Accepteret
+Baggrund: Én elev, én computer, ingen server.
+Beslutning: Gem data i en SQLite-fil.
+Følger: Nem at tage backup af. Ikke til mange, der skriver på én gang.
 ```
 
 ?> Hvad bevarer en ADR først og fremmest?
 + Grundene og afvejningerne bag et valg
 - Hele kildekoden
 - Hvem der kom for sent til mødet
-hint: Code shows what was done; what is missing?
+hint: Koden viser, hvad der blev gjort. Hvad mangler?
 why: Uden grundene kan man ikke se, om valget stadig holder.
 
 ## Forandr i små trin
@@ -24,7 +25,7 @@ why: Uden grundene kan man ikke se, om valget stadig holder.
 + Systemet bliver ved med at virke, og hvert trin kan tjekkes
 - Der skal ikke testes
 - Det er altid billigere
-hint: What if the rewrite goes wrong after a year?
+hint: Hvad hvis omskrivningen går galt efter et år?
 why: Små skridt giver tidlig feedback og kan rulles tilbage.
 
 ## Tests som sikkerhedsnet
@@ -35,5 +36,5 @@ For at ændre struktur uden at ændre adfærd (**refaktorering**) skal man førs
 - Skrive det hele om
 + Skrive tests, der fanger dens nuværende adfærd
 - Slette de ældste filer
-hint: How will you know nothing changed?
+hint: Hvordan ved du, at intet har ændret sig?
 why: Tests viser, at adfærden er den samme.

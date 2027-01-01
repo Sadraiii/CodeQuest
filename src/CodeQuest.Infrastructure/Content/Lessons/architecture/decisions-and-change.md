@@ -1,9 +1,10 @@
 ## Write the decision down
 
-An **architecture decision record** (ADR), described by Michael Nygard, is a short note: the context, the decision, and its consequences. Later readers learn **why**, not only what.
+An **architecture decision record** (ADR), described by Michael Nygard, is a short note: the context, the decision, its status and its consequences. Later readers learn **why**, not only what.
 
 ```text
 Title: Use SQLite for local storage
+Status: Accepted
 Context: One learner, one computer, no server.
 Decision: Store data in a SQLite file.
 Consequences: Easy to back up. Not for many writers at once.

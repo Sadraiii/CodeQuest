@@ -6,12 +6,12 @@ I 1972 foreslog David Parnas at dele et program op, så hvert modul **skjuler é
 + Hvad andre kan bede det om at gøre
 - Alle lister og dictionaries, det bruger indeni
 - Rækkefølgen af dets private hjælpekald
-hint: Callers should not have to know how it works.
-why: Jo mindre de, der kalder, ved, jo mindre går i stykker, når det indre ændres.
+hint: De, der kalder, skal ikke behøve at vide, hvordan det virker.
+why: Jo mindre de, der kalder, ved, desto mindre går der i stykker, når det indre ændres.
 
 ## Et lille interface, et dybt modul
 
-Denne pung lover tre ting. Om den gemmer et tal eller en liste med transaktioner, er dens egen hemmelighed.
+Denne pung lover to ting. Om den gemmer et tal eller en liste med transaktioner, er dens egen hemmelighed.
 
 ```python
 class Wallet:
@@ -34,7 +34,7 @@ print(w.balance())   # 7
 + Intet, `add` og `balance` virker som før
 - De skal læse `_history`
 - De skal kalde `add` to gange
-hint: Callers only use the two methods.
+hint: De, der kalder, bruger kun de to metoder.
 why: Historikken er skjult, så den kan udskiftes.
 
 ## Vogt reglerne
@@ -52,5 +52,5 @@ def spend(self, amount):
 - Lister kan ikke rumme negative tal
 + Reglen "aldrig under nul" tjekkes ét sted
 - Det bruger mindre hukommelse
-hint: Where would you put the check if anyone could edit the list?
+hint: Hvor ville du lægge tjekket, hvis alle kunne redigere listen?
 why: Én dør betyder ét sted til reglen.

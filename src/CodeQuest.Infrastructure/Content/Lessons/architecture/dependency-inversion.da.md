@@ -6,10 +6,10 @@
 - Et bestemt mailfirmas bibliotek
 + En lille kontrakt som "har en metode `send`"
 - Databasedriveren
-hint: Rules should survive a change of email provider.
-why: Alt, der opfylder kontrakten, kan bruges, så reglerne ændres aldrig for en ny udbyder.
+hint: Reglerne skal overleve et skift af mailudbyder.
+why: Alt, der opfylder kontrakten, kan bruges, så reglerne aldrig skal ændres for en ny udbyder.
 
-## Giv den ind udefra
+## Send den ind udefra
 
 At sende en samarbejdspartner ind udefra kaldes **dependency injection**. I Python dur ethvert objekt med den rigtige metode (duck typing); C# erklærer et `interface`.
 
@@ -32,8 +32,8 @@ Reminder(ConsoleSender()).remind("Ada")
 + `Reminder` kalder kun `send`, på det, den får
 - Python springer `send` over i tests
 - Falske objekter er hurtigere end klasser
-hint: Who creates the sender?
-why: Den, der kalder, vælger afsenderen, så en test giver en, der gemmer beskederne.
+hint: Hvem opretter afsenderen?
+why: Den, der kalder, vælger afsenderen, så en test kan sende en afsender ind, der gemmer beskederne.
 
 ## Ét sted, der kobler det hele sammen
 
@@ -43,5 +43,5 @@ Et sted, som regel tæt på programmets start, ligger **composition root**: sted
 - Inde i `Reminder.remind`
 + Der, hvor programmet sættes op
 - I hver funktion, der måske får brug for den
-hint: Which place should know about the choice?
-why: Ét sted at skifte udbyder, og reglerne ved intet om det.
+hint: Hvilket sted skal kende til valget?
+why: Der er kun ét sted at skifte udbyder, og reglerne ved intet om det.

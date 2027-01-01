@@ -44,7 +44,7 @@ public static partial class Danish
         ["Ask or change, not both, and CQRS."] = "Spørg eller ændr, ikke begge dele, og CQRS.",
         ["Monoliths & Services"] = "Monolitter og services",
         ["One program or many, and where to draw borders."] = "Ét program eller mange, og hvor grænserne skal gå.",
-        ["Designing for Failure"] = "Design til fejl",
+        ["Designing for Failure"] = "Design, der tåler fejl",
         ["Timeouts, retries, idempotency and circuit breakers."] = "Timeouts, retries, idempotens og circuit breakers.",
         ["Caching & Scaling"] = "Caching og skalering",
         ["Stateless servers and keeping copies honest."] = "Tilstandsløse servere og ærlige kopier.",

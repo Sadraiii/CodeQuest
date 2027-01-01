@@ -6,11 +6,13 @@ En almindelig måde at ordne et program på er i **lag**: præsentation (skærme
 presentation  →  domain  →  data
 ```
 
+Det er den klassiske udgave. De næste to lektioner vender pilen mellem domæne og data om.
+
 ?> Hvor hører "en helt får 10 XP pr. lektion" til?
 - I koden til skærmen
 + I domænelaget
 - I databasetabellen
-hint: It is a rule of the game.
+hint: Det er en regel i spillet.
 why: Reglerne bor i domænet, så alle skærme og API'er bruger den samme.
 
 ## Hold skærmen tynd
@@ -18,10 +20,10 @@ why: Reglerne bor i domænet, så alle skærme og API'er bruger den samme.
 Skærmen læser input og viser output. Den beder domænet om svaret.
 
 ```python
-def xp_for(lessons):          # domain
+def xp_for(lessons):          # domæne
     return lessons * 10
 
-def show(lessons):            # presentation
+def show(lessons):            # præsentation
     print(f"XP: {xp_for(lessons)}")
 ```
 
@@ -31,7 +33,7 @@ Hvis der senere kommer en telefonapp, kalder den også `xp_for`, og reglen blive
 - `print` kan ikke gange
 + En skærm nummer to skulle have en kopi af reglen
 - Funktioner skal være korte
-hint: Think about adding a phone app.
+hint: Tænk på, at der kommer en telefonapp.
 why: Kopier af en regel glider fra hinanden.
 
 ## Prisen for lag
@@ -42,5 +44,5 @@ Lag giver flere trin. Et lille script har ikke brug for dem; et program, der ska
 - Ja, det er hurtigere
 + Nej, den går gennem laget under sig
 - Kun i weekender
-hint: Which layer does the screen talk to?
+hint: Hvilket lag taler skærmen med?
 why: Springes et lag over, spredes lagringsdetaljer og regler ud i skærmene.

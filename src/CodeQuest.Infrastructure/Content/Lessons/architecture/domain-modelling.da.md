@@ -1,12 +1,12 @@
 ## Giv ting de navne, eksperterne bruger
 
-En **domænemodel** er kode, der bruger problemets ord: Order, Quest, Reward. Eric Evans kalder dette fælles ordforråd det **allestedsnærværende sprog** (ubiquitous language): de samme ord i samtale og i kode.
+En **domænemodel** er kode, der bruger problemets ord: Order, Quest, Reward. Eric Evans kalder dette ordforråd det **fælles sprog** (ubiquitous language): de samme ord i samtale og i kode.
 
 ?> En laugsmester siger "en mission bliver opgivet". Hvad skal metoden hedde?
 + `abandon()`
 - `set_flag_3()`
 - `update_row()`
-hint: Use the speaker's words.
+hint: Brug de ord, den talende bruger.
 why: Kode, der læses som samtalen, er lettere at holde op mod, hvad der var ment.
 
 ## Værdier og entiteter
@@ -25,11 +25,11 @@ print(Gold(5) == Gold(5))   # True
 
 `frozen=True` betyder, at det ikke kan ændres, efter det er lavet.
 
-?> Hvilken er en entitet?
+?> Hvilken af disse er en entitet?
 - Farven rød
 - Et beløb på 5 guld
 + En bestemt spillers konto
-hint: Would two with the same contents still be two different things?
+hint: Ville to med samme indhold stadig være to forskellige ting?
 why: En konto beholder sin identitet, selv om alle dens data svarer til en andens.
 
 ## Invarianter
@@ -52,5 +52,5 @@ class Party:
 - Så listen kan udskrives
 + Så ingen, der kalder, nogensinde kan bryde reglen
 - Så det kører hurtigere
-hint: What if five screens all add heroes?
+hint: Hvad nu, hvis fem skærme alle tilføjer helte?
 why: Én bevogtet vej ind holder reglen sand overalt.

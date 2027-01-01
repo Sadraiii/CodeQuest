@@ -6,10 +6,10 @@ En **hændelse** (event) er en besked om, at noget allerede er sket: `LessonComp
 - `SendEmailNow`
 + `LessonCompleted`
 - `DoStuff`
-hint: An event reports the past.
+hint: En hændelse fortæller om noget, der er sket.
 why: Det fastslår en kendsgerning; modtagerne bestemmer, hvad der skal ske.
 
-## En lillebitte event bus
+## En lillebitte eventbus
 
 ```python
 handlers = {}
@@ -32,7 +32,7 @@ En tredje reaktion kræver ét `subscribe` mere. Koden, der udgiver hændelsen, 
 + Intet andet end, at de kan kaldes
 - Deres navne
 - Hvad hver af dem gør
-hint: It just loops over whatever was registered.
+hint: Den løber bare igennem det, der er blevet tilmeldt.
 why: Afsenderen og abonnenterne er afkoblede.
 
 ## Prisen
@@ -43,5 +43,5 @@ Forløbet er sværere at følge: at læse `publish` viser ikke, hvad der sker ba
 - Trække betalingen to gange
 + Opdage, at den er behandlet, og ignorere gentagelsen
 - Gå ned
-hint: The event has an id.
+hint: Hændelsen har et id.
 why: En handler, der kan gentages uden skade, kaldes idempotent.

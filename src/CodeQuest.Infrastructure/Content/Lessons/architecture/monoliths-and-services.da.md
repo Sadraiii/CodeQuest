@@ -6,7 +6,7 @@ En **monolit** udgives som én enhed. **Microservices** er små services, der ud
 + Ét program, der udgives samlet, delt i klart adskilte moduler
 - Mange services på én server
 - Et program helt uden funktioner
-hint: One unit outside, borders inside.
+hint: Én enhed udadtil, grænser indeni.
 why: Du får klare grænser uden netværket imellem.
 
 ## Netværket er ikke et funktionskald
@@ -17,7 +17,7 @@ Et kald mellem services kan være langsomt, fejle eller lykkes, uden at du høre
 - Det kan returnere et tal
 + Det kan få timeout, så du ikke ved, om det skete
 - Det kan have parametre
-hint: Think of a lost reply.
+hint: Tænk på et svar, der går tabt.
 why: Arbejdet kan være udført, selv om svaret aldrig kom tilbage.
 
 ## Grænser først
@@ -30,5 +30,5 @@ Mange teams starter med ét program og deler først, når en del virkelig skal s
 + En modulær monolit
 - Tyve microservices
 - Slet ingen struktur
-hint: Start simple, keep borders.
+hint: Start enkelt, og hold grænserne.
 why: Den er hurtig at bygge og drive, og grænserne holder muligheden for at dele åben.

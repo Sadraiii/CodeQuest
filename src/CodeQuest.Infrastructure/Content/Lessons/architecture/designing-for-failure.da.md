@@ -6,18 +6,20 @@ En server kan være langsom eller nede. Gode systemer bestemmer på forhånd, hv
 + Så en langsom service ikke kan få dig til at vente for evigt
 - For at gøre servicen hurtigere
 - For at skjule fejlen
-hint: What happens if no answer ever comes?
+hint: Hvad sker der, hvis der aldrig kommer et svar?
 why: Venter man uden grænse, bindes ens egne ressourcer.
 
 ## Prøv igen, med omtanke
 
-Nogle fejl går over af sig selv, så et **retry** kan hjælpe. Vent længere hver gang (**exponential backoff**), og stop efter få forsøg.
+Nogle fejl går over af sig selv, så et **retry** kan hjælpe. Vent længere hver gang (**exponential backoff**), og stop efter få forsøg. Læg lidt tilfældighed ind, så alle klienter ikke prøver igen samtidig.
 
 ```python
 delay = 1
-for attempt in range(4):
-    print(f"attempt {attempt + 1}, then wait {delay}s")
-    delay *= 2
+for attempt in range(1, 5):
+    print(f"attempt {attempt}")
+    if attempt < 4:
+        print(f"wait {delay}s")
+        delay *= 2
 ```
 
 Gentag kun det, der trygt kan gøres to gange. At læse er som regel trygt; "træk på kortet" er ikke, medmindre servicen genkender en gentagelse, fx med en **idempotency key**.
@@ -26,7 +28,7 @@ Gentag kun det, der trygt kan gøres to gange. At læse er som regel trygt; "tr�
 - En længere timeout
 + Servicen genkender den samme nøgle og trækker kun én gang
 - At prøve hurtigere
-hint: The service needs to know it has seen this request.
+hint: Servicen skal kunne se, at den har set forespørgslen før.
 why: Med nøglen giver en gentagelse det første resultat i stedet for at betale igen.
 
 ## Circuit breaker
@@ -37,5 +39,5 @@ Efter flere fejl i træk "åbner" en **circuit breaker** (sikring): kald fejler 
 + Afviser kald med det samme i et stykke tid
 - Sender flere kald
 - Genstarter serveren
-hint: Think of the fuse in your home.
+hint: Tænk på sikringen derhjemme.
 why: Den skåner begge sider, mens den anden kommer sig.

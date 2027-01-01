@@ -6,7 +6,7 @@
 + Kode, der kobler en port til en rigtig teknologi
 - En regel i spillet
 - En slags testresultat
-hint: It translates between the middle and the outside world.
+hint: Den oversætter mellem midten og omverdenen.
 why: Reglerne taler deres eget sprog; adapteren oversætter det til SQL, HTTP eller filer.
 
 ## Samme regler, to adaptere
@@ -38,7 +38,7 @@ print(scores.best())   # Ada
 - Den gemmer aldrig noget
 + Den behøver kun et objekt med `save`
 - Tests udskifter Pythons database
-hint: What is the first argument?
+hint: Hvad er det første argument?
 why: Enhver adapter med de rigtige metoder passer, også den i hukommelsen.
 
 ## Afhængigheder peger indad
@@ -49,5 +49,5 @@ Reglerne importerer aldrig databasekoden. Adapteren afhænger af porten, så man
 - At databaseadapteren importerer reglerne
 + At reglerne importerer databaseadapteren
 - At en test importerer reglerne
-hint: The middle knows nothing about the outside.
+hint: Midten ved intet om omverdenen.
 why: Hvis midten importerer en adapter, ændres reglerne, når teknologien skiftes.

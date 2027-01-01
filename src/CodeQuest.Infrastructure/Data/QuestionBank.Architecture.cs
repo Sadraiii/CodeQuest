@@ -37,7 +37,7 @@ internal static partial class QuestionBank
             "Who creates the sender?",
             "When the sender is handed in, the test can hand in its own."),
         ["architecture/ports-and-adapters"] = Q(
-            "Which of these should depend on the other?",
+            "In ports and adapters, which dependency is right?",
             null,
             ["The rules on the database adapter", "The database adapter on the rules' port", "Both on the screen", "Neither may know anything"], 1,
             "Dependencies point inwards.",

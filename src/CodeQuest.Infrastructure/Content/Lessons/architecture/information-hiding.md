@@ -11,7 +11,7 @@ why: The less callers know, the less breaks when the inside changes.
 
 ## A small interface, a deep module
 
-This wallet promises three things. Whether it stores a number or a list of transactions is its own secret.
+This wallet promises two things. Whether it stores a number or a list of transactions is its own secret.
 
 ```python
 class Wallet:

@@ -7,7 +7,7 @@ public static partial class TaskTranslations
         ["architecture.what-is-architecture"] = new(
             "Vælg efter det, der tæller",
             """
-            Dit laug skal vælge et design. Hvert design har en score fra 0 til 10 for **hastighed** og for **nemhed at
+            Dit laug skal vælge et design. Hvert design har en score fra 0 til 10 for **hastighed** og for **hvor nemt det er at
             ændre**, og lauget giver hver kvalitet en vægt.
 
             Input: en linje med de to vægte (hastighed, ændring), derefter et tal `n` og så `n` linjer `navn hastighed ændring`.
@@ -28,7 +28,7 @@ public static partial class TaskTranslations
             """,
             [
                 "Gang hver kvalitet med dens vægt, før du lægger sammen.",
-                "Udskift kun det bedste design, når den nye score er skarpt højere.",
+                "Udskift kun det bedste design, når den nye score er højere, ikke bare lige så høj.",
             ]),
 
         ["architecture.coupling-and-cohesion"] = new(
@@ -110,7 +110,7 @@ public static partial class TaskTranslations
             ]),
 
         ["architecture.dependency-inversion"] = new(
-            "Giv afsenderen ind",
+            "Send afsenderen ind",
             """
             `Reminder` må ikke selv oprette sin afsender. Giv den en afsender udefra, så de samme regler kan udskrive eller
             samle beskeder.

@@ -12,7 +12,7 @@ public static partial class TaskTranslations
 
             Input: et tal `n` og derefter `n` linjer `join navn klasse` eller `leave navn`.
 
-            Udskriv `joined navn` eller `refused navn` for hvert `join`. Forlader en, der ikke er i gruppen, sker der intet.
+            Udskriv `joined navn` eller `refused navn` for hvert `join`. Hvis en, der ikke er i gruppen, forlader den, sker der intet.
             Udskriv til sidst navnene i den rækkefølge, de kom med, adskilt af mellemrum (eller `empty`).
 
             ```text
@@ -37,7 +37,7 @@ public static partial class TaskTranslations
         ["architecture.events"] = new(
             "Reagér på det, der skete",
             """
-            Skriv en event bus, så en ny reaktion aldrig ændrer koden, der udgiver hændelsen.
+            Skriv en eventbus, så en ny reaktion aldrig ændrer koden, der udgiver hændelsen.
 
             Input: et tal `n` og derefter `n` linjer `navn antal_lektioner`, som hver betyder, at helten har klaret en lektion.
 
@@ -98,8 +98,8 @@ public static partial class TaskTranslations
 
             Input: et antal varer `k`, derefter `k` linjer `vare antal`, så `n` og derefter `n` linjer `vare antal` (ordrer).
 
-            En ordre accepteres, når der er nok: reservér den og udskriv `ok vare antal`. Ellers udskriv `no vare tilbage`,
-            hvor `tilbage` er det, der er ledigt. Ukendte varer har 0.
+            En ordre accepteres, når der er nok: reservér den og udskriv `ok vare antal`. Ellers udskriv `no <vare> <ledige>`,
+            hvor `<ledige>` er det, der er ledigt. Ukendte varer har 0.
 
             ```text
             1
@@ -118,7 +118,7 @@ public static partial class TaskTranslations
             """,
             [
                 "`dict.get(item, 0)` svarer 0 for en ukendt vare.",
-                "`place_order` må kun ændre noget gennem `Stock`s to metoder.",
+                "`place_order` må kun tilgå lageret gennem de to metoder i `Stock`.",
             ]),
 
         ["architecture.designing-for-failure"] = new(
@@ -162,7 +162,7 @@ public static partial class TaskTranslations
 
             Input: et tal `n` og derefter `n` linjer: `set navn score` eller `get navn`.
 
-            `set` gemmer scoren i databasen. `get` udskriver scoren, og hvor den kom fra: `12 db` ved et miss (gem den så i
+            `set` gemmer scoren i databasen og fjerner navnet fra cachen. `get` udskriver scoren, og hvor den kom fra: `12 db` ved et miss (gem den så i
             cachen) eller `12 cache` ved et træf. Et navn, der aldrig er sat, udskriver `0 db` og caches ikke.
 
             ```text
@@ -182,7 +182,7 @@ public static partial class TaskTranslations
             """,
             [
                 "Fjern navnet fra cachen, når du skriver. `cache.pop(name, None)` er sikkert, hvis det ikke er der.",
-                "Cach kun et navn, der står i databasen.",
+                "Gem kun et navn i cachen, hvis det står i databasen.",
             ]),
 
         ["architecture.decisions-and-change"] = new(

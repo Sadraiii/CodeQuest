@@ -11,13 +11,15 @@ why: Waiting without a limit ties up your own resources.
 
 ## Retry, carefully
 
-Some failures pass on their own, so a **retry** can help. Wait longer each time (**exponential backoff**) and stop after a few tries.
+Some failures pass on their own, so a **retry** can help. Wait longer each time (**exponential backoff**) and stop after a few tries. Add a little randomness, so clients don't all retry at once.
 
 ```python
 delay = 1
-for attempt in range(4):
-    print(f"attempt {attempt + 1}, then wait {delay}s")
-    delay *= 2
+for attempt in range(1, 5):
+    print(f"attempt {attempt}")
+    if attempt < 4:
+        print(f"wait {delay}s")
+        delay *= 2
 ```
 
 Only retry what is safe to do twice. Reading is usually safe; "charge the card" is not unless the service recognises a repeat, for example by an **idempotency key**.

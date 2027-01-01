@@ -6,6 +6,8 @@ A common way to arrange a program is in **layers**: presentation (screens and AP
 presentation  →  domain  →  data
 ```
 
+This is the classic version. The next two lessons turn the arrow between domain and data around.
+
 ?> Where does "a hero gets 10 XP per lesson" belong?
 - In the screen code
 + In the domain layer

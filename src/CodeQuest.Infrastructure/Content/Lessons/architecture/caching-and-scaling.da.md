@@ -6,7 +6,7 @@ At **skalere op** betyder en større maskine. At **skalere ud** betyder flere ma
 + Enhver server kan klare enhver forespørgsel
 - De bruger ingen hukommelse
 - De fejler aldrig
-hint: What if the next request lands on another machine?
+hint: Hvad hvis næste forespørgsel lander på en anden maskine?
 why: Intet, brugeren har brug for, sidder fast på en bestemt server.
 
 ## Cache-aside
@@ -19,18 +19,18 @@ cache = {}
 
 def get(name):
     if name not in cache:
-        cache[name] = db[name]      # miss: read and keep
+        cache[name] = db[name]      # miss: læs og gem
     return cache[name]
 
-print(get("ada"))   # 12, from the database
-print(get("ada"))   # 12, from the cache
+print(get("ada"))   # 12, fra databasen
+print(get("ada"))   # 12, fra cachen
 ```
 
 ?> Hvornår læses databasen i `get`?
 - Ved hvert kald
 + Kun når navnet ikke er i cachen
 - Aldrig
-hint: What does the `if` check?
+hint: Hvad tjekker `if`-sætningen?
 why: Et træf returnerer den gemte kopi.
 
 ## Forældede data
@@ -41,5 +41,5 @@ why: Et træf returnerer den gemte kopi.
 + At fjerne den spillers post i cachen
 - Ikke at gøre noget
 - At tilføje en cache mere
-hint: The next read should miss.
+hint: Næste læsning skal give et miss.
 why: Næste læsning henter den nye værdi.

@@ -294,7 +294,7 @@ public static partial class LessonExerciseCatalog
             Input: a number of items `k`, then `k` lines `item count`, then `n`, then `n` lines `item amount` (orders).
 
             An order is accepted when enough is available: reserve it and print `ok item amount`. Otherwise print
-            `no item left`, where `left` is what is available. Unknown items have 0.
+            `no <item> <left>`, where `<left>` is what is available. Unknown items have 0.
 
             ```text
             1
@@ -371,7 +371,7 @@ public static partial class LessonExerciseCatalog
             """,
             [
                 "`dict.get(item, 0)` answers 0 for an unknown item.",
-                "Only change `place_order`'s view of the world through the two methods of `Stock`.",
+                "`place_order` should only touch the stock through the two methods of `Stock`.",
             ],
             [
                 Show("1\nrope 3\n3\nrope 2\nrope 2\nrope 1\n", "ok rope 2\nno rope 1\nok rope 1"),
@@ -463,7 +463,7 @@ public static partial class LessonExerciseCatalog
 
             Input: a number `n`, then `n` lines: `set name score` or `get name`.
 
-            `set` stores the score in the database. `get` prints the score and where it came from: `12 db` on a miss
+            `set` stores the score in the database and removes that name from the cache. `get` prints the score and where it came from: `12 db` on a miss
             (then keep it in the cache) or `12 cache` on a hit. A name never set prints `0 db` and is not cached.
 
             ```text
