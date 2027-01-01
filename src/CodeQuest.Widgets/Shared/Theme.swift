@@ -23,6 +23,7 @@ enum Theme {
         case "rest-apis": return "RestApis"
         case "cybersecurity": return "Cybersecurity"
         case "machine-learning": return "MachineLearning"
+        case "algorithms": return "Algorithms"
         default: return "Python"
         }
     }
