@@ -13,6 +13,7 @@ The browser shows the content, not the tags. Elements can sit inside each other,
 + `<p>Hello</p>`
 - `<p>Hello<p>`
 - `p Hello /p`
+- `<p/>Hello`
 hint: The closing tag has one extra character.
 why: An opening tag `<p>`, the content and a closing tag `</p>` make the element.
 

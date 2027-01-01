@@ -12,6 +12,7 @@ Text goes in quotes. The semicolon ends a statement.
 + `Hi`
 - `"Hi"`
 - `console.log Hi`
+- `undefined`
 hint: The quotes mark where the text starts and ends.
 why: The quotes are part of the code, not of the text, so only `Hi` is printed.
 

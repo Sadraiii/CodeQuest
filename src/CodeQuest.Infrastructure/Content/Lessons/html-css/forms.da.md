@@ -13,6 +13,7 @@ Nu læser en skærmlæser teksten op sammen med feltet, og et klik på teksten s
 + Labelens `for` svarer til inputtets `id`
 - Labelens `for` svarer til inputtets `type`
 - De skal bare stå på den samme linje
+- Etiketten og feltet har samme `class`
 hint: En attribut på hver med den samme værdi.
 why: `for="city"` peger på elementet med `id="city"`.
 

@@ -15,6 +15,7 @@ Spread kopierer alle egenskaber, og dem, der skrives efter, vinder.
 - Tal kan ikke ændres
 + Det er det samme object som før, så React ser ingen ændring
 - `setUser` virker kun med strenge
+- `user` er erklæret med `const`
 hint: React sammenligner den gamle og den nye værdi på identitet.
 why: Referencen er uændret, så React springer renderingen over.
 

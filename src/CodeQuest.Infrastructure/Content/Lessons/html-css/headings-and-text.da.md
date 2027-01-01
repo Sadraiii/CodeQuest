@@ -15,6 +15,7 @@ Brug én `<h1>`, og spring ikke niveauer over. Brugere af skærmlæsere hopper o
 + `<h3>`
 - `<h1>`
 - `<h5>`
+- `<h6>`
 hint: Gå ét trin ned.
 why: Niveauerne viser strukturen, så en del af et `<h2>`-afsnit får en `<h3>`.
 

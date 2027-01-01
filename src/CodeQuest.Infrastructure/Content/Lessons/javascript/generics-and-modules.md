@@ -17,6 +17,7 @@ TypeScript works out `T` from the argument.
 + `boolean | undefined`
 - `T`
 - `any`
+- `unknown`
 hint: `T` is replaced by the type of the items.
 why: The items are booleans, so `T` is `boolean`.
 

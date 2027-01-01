@@ -13,6 +13,7 @@ Browseren viser indholdet, ikke tags. Elementer kan ligge inden i hinanden, og d
 + `<p>Hello</p>`
 - `<p>Hello<p>`
 - `p Hello /p`
+- `<p/>Hello`
 hint: Sluttagget har et ekstra tegn.
 why: Et starttag `<p>`, indholdet og et sluttag `</p>` udgør elementet.
 

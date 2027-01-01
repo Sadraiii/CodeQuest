@@ -21,6 +21,7 @@ export default function App() {
 - `windowSize`
 - `getWindowSize`
 + `useWindowSize`
+- `WindowSize`
 hint: Reacts egne hooks har et fælles præfiks.
 why: Præfikset `use` fortæller både folk og værktøjer, at funktionen følger reglerne for hooks.
 

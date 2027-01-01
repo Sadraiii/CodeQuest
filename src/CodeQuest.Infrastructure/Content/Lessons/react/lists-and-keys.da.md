@@ -19,6 +19,7 @@ Listen har tre punkter. Kommer der et nyt element i dit array, kommer der et nyt
 - `forEach`
 + `map`
 - `find`
+- `reduceRight`
 hint: Du skal have et nyt array tilbage.
 why: `map` returnerer et nyt array med ét resultat pr. værdi, mens `forEach` ikke returnerer noget.
 

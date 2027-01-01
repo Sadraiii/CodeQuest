@@ -27,6 +27,7 @@ try {
 + `A` og derefter `C`
 - `A`, `B` og derefter `C`
 - Kun `C`
+- Ingenting
 look: 3
 hint: Fejlen sker mellem `A` og `B`.
 why: `A` udskrives, den næste linje kaster en fejl, så `B` springes over, og `catch` udskriver `C`.

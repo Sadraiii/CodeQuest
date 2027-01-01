@@ -25,6 +25,7 @@ if (n > 10) {
 + `big`
 - `big` and then `medium`
 - `medium`
+- Nothing
 hint: Only one branch of an `if` chain runs.
 why: `n > 10` is true, so that block runs and the rest of the chain is skipped.
 

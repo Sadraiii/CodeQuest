@@ -24,6 +24,7 @@ export default function App() {
 - I dem begge
 + I deres nærmeste fælles forælder
 - I en global variabel
+- I en fil for sig
 hint: Data løber nedad.
 why: Forælderen har ét eksemplar og giver det til begge, så de ikke kan blive uenige.
 

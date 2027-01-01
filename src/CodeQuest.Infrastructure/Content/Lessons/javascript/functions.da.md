@@ -21,6 +21,7 @@ console.log(add(2, 3));
 + `undefined`
 - `5`
 - `a + b`
+- `23`
 look: 2
 hint: Sender funktionen noget tilbage?
 why: Summen regnes ud, men returneres aldrig, så kaldet giver `undefined`.

@@ -13,6 +13,7 @@ console.log(scores);                        // [ 40, 75, 90 ]
 + `[1, 4, 9]`
 - `[2, 4, 6]`
 - `14`
+- `[1, 2, 3]`
 hint: `map` giver ét resultat for hvert element.
 why: Hvert tal ganges med sig selv, og resultaterne bliver til et nyt array.
 

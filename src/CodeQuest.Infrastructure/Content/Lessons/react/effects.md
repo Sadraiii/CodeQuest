@@ -21,6 +21,7 @@ The page first says `Waiting`, then `Ready`. If you can calculate something duri
 - Adding two numbers to show the sum
 - Saving when the user clicks Save
 + Keeping a timer running while the component is on screen
+- Building a list from an array that is already there
 hint: Something outside React that must stay in step with the component.
 why: Calculations belong in render and user actions in handlers; a timer is an outside system.
 

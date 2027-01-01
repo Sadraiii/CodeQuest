@@ -18,6 +18,7 @@ A `?` makes a property optional. `??` gives the right side when the left is `nul
 + `{ x: 1, y: 2 }`
 - `{ x: 1 }`
 - `{ x: "1", y: "2" }`
+- `{ a: 1, b: 2 }`
 hint: Every required property must be there with the right type.
 why: Only the first has both `x` and `y` as numbers.
 

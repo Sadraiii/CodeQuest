@@ -15,6 +15,7 @@ The spread copies every property, and the ones written after it win.
 - Numbers cannot be changed
 + It is the same object as before, so React sees no change
 - `setUser` only works with strings
+- `user` is declared with `const`
 hint: React compares the old and new value by identity.
 why: The reference is unchanged, so React skips the render.
 

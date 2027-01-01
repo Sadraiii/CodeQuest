@@ -18,6 +18,7 @@ Et `?` gør en property valgfri. `??` giver højre side, når venstre er `null` 
 + `{ x: 1, y: 2 }`
 - `{ x: 1 }`
 - `{ x: "1", y: "2" }`
+- `{ a: 1, b: 2 }`
 hint: Alle påkrævede properties skal være der med den rigtige type.
 why: Kun det første har både `x` og `y` som tal.
 

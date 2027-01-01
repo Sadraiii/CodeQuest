@@ -18,6 +18,7 @@ This shows `Ada: 120 XP`. Text can be written in quotes; everything else goes in
 - `count="5"`
 + `count={5}`
 - `count=5`
+- `count='number 5'`
 hint: Quotes always make a string.
 why: Braces hold a JavaScript value, so `{5}` is a number while `"5"` is a string.
 

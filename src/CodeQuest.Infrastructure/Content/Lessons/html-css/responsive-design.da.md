@@ -12,6 +12,7 @@ Uden den stiller browsere på telefoner som regel siden op, som om skærmen var 
 + Opstil siden i bredden på enhedens skærm
 - Gør alle billeder lige så brede som skærmen
 - Forhindr den besøgende i at zoome
+- Hent en mindre udgave af siden
 hint: Det handler om den bredde, opstillingen beregnes ud fra.
 why: Opstillingens bredde følger enheden i stedet for en bred standard fra computeren.
 

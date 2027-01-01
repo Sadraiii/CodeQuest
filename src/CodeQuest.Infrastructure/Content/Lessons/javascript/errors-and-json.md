@@ -27,6 +27,7 @@ try {
 + `A` then `C`
 - `A`, `B`, then `C`
 - Only `C`
+- Nothing
 look: 3
 hint: The error happens between `A` and `B`.
 why: `A` is printed, the next line throws, so `B` is skipped and `catch` prints `C`.

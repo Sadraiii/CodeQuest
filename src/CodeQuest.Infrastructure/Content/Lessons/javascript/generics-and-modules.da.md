@@ -17,6 +17,7 @@ TypeScript regner `T` ud fra argumentet.
 + `boolean | undefined`
 - `T`
 - `any`
+- `unknown`
 hint: `T` erstattes af elementernes type.
 why: Elementerne er booleans, så `T` er `boolean`.
 

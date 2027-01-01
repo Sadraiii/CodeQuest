@@ -38,6 +38,18 @@ function tasks() {
             });
         }
     }
+    const source = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.WebBugHunts.cs'), 'utf8').replace(/\r\n/g, '\n');
+    const p = parser(source);
+    for (const match of source.matchAll(/\bnew\(\s*"fix-/g)) {
+        const a = p.at(match.index).args;
+        const language = a[2].split('.')[1];
+        found.push({
+            slug: `${a[3]}.${a[0]}`, language, difficulty: a[4].split('.')[1],
+            starter: [{ name: ENTRY[language], content: a[7] }], solution: [{ name: ENTRY[language], content: a[8] }],
+            solutionText: a[8], composed: null, hunt: true,
+            tests: a[10].map((t) => ({ input: t.args[0], expected: t.args[1], hidden: t.args.length > 2 })),
+        });
+    }
     return found;
 }
 
@@ -98,7 +110,7 @@ async function main() {
             if (!task.tests.some((t) => !t.hidden) || (task.tests.some((t) => t.input) && !task.tests.some((t) => t.hidden))) {
                 fail(`${task.slug}: needs a visible and a hidden test`);
             }
-            if (task.difficulty === 'Beginner' && task.composed === null) { fail(`${task.slug}: a beginner task needs Pieces`); }
+            if (task.difficulty === 'Beginner' && !task.hunt && task.composed === null) { fail(`${task.slug}: a beginner task needs Pieces`); }
             if (task.composed !== null && task.composed !== task.solutionText) { fail(`${task.slug}: the pieces don't spell the solution`); }
         }
 

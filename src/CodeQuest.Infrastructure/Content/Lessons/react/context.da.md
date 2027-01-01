@@ -16,6 +16,7 @@ const ThemeContext = createContext("light");
 - Altid, før providerens værdi
 + Når der ikke er en provider til den context over din component
 - Aldrig
+- Kun ved den første rendering
 hint: Det er en reserve.
 why: Standardværdien gælder kun, når der ikke findes en passende provider højere oppe.
 

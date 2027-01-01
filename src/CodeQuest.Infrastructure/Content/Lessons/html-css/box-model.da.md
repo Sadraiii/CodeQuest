@@ -16,6 +16,7 @@ Baggrundsfarven dækker indholdet og padding, ikke margin.
 + `padding`
 - `margin`
 - `width`
+- `border`
 hint: Det er luften inde i kassen.
 why: `padding` ligger inden for kanten, `margin` uden for.
 

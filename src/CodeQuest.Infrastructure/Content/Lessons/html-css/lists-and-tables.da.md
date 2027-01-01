@@ -15,6 +15,7 @@ Brug `<ol>`, når rækkefølgen betyder noget, som i en opskrift.
 + `<ol>`
 - `<ul>`
 - `<li>` for sig selv
+- `<table>`
 hint: Ville det gøre noget, hvis trinene blev blandet?
 why: Rækkefølgen betyder noget, så det er en sorteret liste. `<li>` hører til inde i en liste.
 

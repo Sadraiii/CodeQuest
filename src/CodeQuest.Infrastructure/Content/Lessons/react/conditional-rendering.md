@@ -18,6 +18,7 @@ This shows `Away`.
 - `if` is slower
 + Braces take an expression, and `if` is a statement
 - `if` cannot compare strings
+- `if` only works in class components
 hint: Think about what may stand inside `{}`.
 why: Only expressions, which produce a value, can go in braces.
 

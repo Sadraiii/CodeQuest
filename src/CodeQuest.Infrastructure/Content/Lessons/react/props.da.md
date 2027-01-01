@@ -18,6 +18,7 @@ Det viser `Ada: 120 XP`. Tekst kan skrives i anførselstegn, alt andet skrives i
 - `count="5"`
 + `count={5}`
 - `count=5`
+- `count='number 5'`
 hint: Anførselstegn giver altid en streng.
 why: Klammerne indeholder en JavaScript-værdi, så `{5}` er et tal, mens `"5"` er en streng.
 

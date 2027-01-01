@@ -14,6 +14,7 @@ Alle tre er den samme farve. Hex er rød, grøn og blå med to cifre hver, fra `
 + Rød
 - Grøn
 - Blå
+- Sort
 hint: Cifrene læses som rød, grøn, blå.
 why: Rød er på det højeste, `ff`, og grøn og blå er nul.
 

@@ -12,6 +12,7 @@ En `<button>` kan nås med Tab, trykkes på med Enter eller mellemrum og bliver 
 + Den virker med tastaturet og bliver læst op som en knap
 - Den er altid blå
 - Den indlæses hurtigere
+- Den kan få mere tekst
 hint: Tænk på en, der ikke bruger mus.
 why: Browseren har bygget tastaturunderstøttelse og knaprollen ind i `<button>`.
 

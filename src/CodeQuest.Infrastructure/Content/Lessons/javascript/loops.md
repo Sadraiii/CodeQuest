@@ -19,6 +19,7 @@ for (let i = 0; i < 4; i++) {
 + 4
 - 3
 - 5
+- It never stops
 hint: Count the values of `i` that are less than 4.
 why: `i` is 0, 1, 2 and 3. At 4 the condition is false.
 

@@ -19,6 +19,7 @@ console.log(reducer(5, { type: "reset" }));           // 0
 - Ingenting, for den ændrer state direkte
 + Den næste state
 - Actionen
+- En funktion, der renderer komponenten
 hint: Resultatet er det, du ser næste gang.
 why: En reducer får state og action og returnerer den nye state.
 

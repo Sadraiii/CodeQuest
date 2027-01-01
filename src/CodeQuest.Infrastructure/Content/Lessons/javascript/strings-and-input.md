@@ -17,6 +17,7 @@ console.log(`Gold: ${gold * 2}`);
 + `Gold: 14`
 - `Gold: ${gold * 2}`
 - `Gold: 7 * 2`
+- `Gold: 72`
 hint: The text is in backticks, not ordinary quotes.
 why: Inside backticks, `${gold * 2}` is calculated and inserted.
 

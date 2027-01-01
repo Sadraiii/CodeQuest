@@ -17,6 +17,7 @@ Brug punktum, når du kender navnet, og kantede parenteser, når navnet ligger i
 + `hero[key]`
 - `hero.key`
 - `hero["key"]`
+- `hero(key)`
 hint: En af dem leder efter en property, der bogstaveligt hedder `key`.
 why: Kantede parenteser bruger variablens værdi, så `hero[key]` betyder `hero["hp"]`.
 

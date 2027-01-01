@@ -23,6 +23,7 @@
 + The direct children of the flex container
 - Every element inside it, at any depth
 - Only the container itself
+- Only the first child
 hint: Grandchildren are not affected.
 why: Flexbox lays out one level: the container's own children.
 

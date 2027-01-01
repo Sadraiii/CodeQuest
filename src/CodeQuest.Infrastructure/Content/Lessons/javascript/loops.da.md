@@ -19,6 +19,7 @@ for (let i = 0; i < 4; i++) {
 + 4
 - 3
 - 5
+- Den stopper aldrig
 hint: Tæl de værdier af `i`, der er mindre end 4.
 why: `i` er 0, 1, 2 og 3. Ved 4 er betingelsen falsk.
 

@@ -15,6 +15,7 @@ Use `<ol>` when the order matters, as in a recipe.
 + `<ol>`
 - `<ul>`
 - `<li>` on its own
+- `<table>`
 hint: Would it matter if the steps were shuffled?
 why: The order matters, so it is an ordered list. `<li>` belongs inside a list.
 

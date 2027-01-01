@@ -18,6 +18,7 @@ Det viser `Away`.
 - `if` er langsommere
 + Klammerne tager et udtryk, og `if` er en sætning
 - `if` kan ikke sammenligne strenge
+- `if` virker kun i klassekomponenter
 hint: Tænk på, hvad der må stå inde i `{}`.
 why: Kun udtryk, som giver en værdi, kan stå i klammerne.
 

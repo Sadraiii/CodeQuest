@@ -18,6 +18,7 @@ console.log("fast");
 + `fast`
 - `slow`
 - Ingenting, før der er gået 100 ms
+- Begge på samme tid
 hint: `setTimeout` planlægger kun funktionen.
 why: Timeren planlægges, og programmet går direkte videre til næste linje.
 

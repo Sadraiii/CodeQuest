@@ -16,6 +16,7 @@ The background colour covers the content and the padding, not the margin.
 + `padding`
 - `margin`
 - `width`
+- `border`
 hint: It is the space inside the box.
 why: `padding` is inside the border, `margin` outside.
 

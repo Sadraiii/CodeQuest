@@ -16,6 +16,7 @@ console.log(loot[10]);      // undefined
 + `"b"`
 - `"a"`
 - `"c"`
+- `1`
 hint: The first position is 0.
 why: Position 1 is the second item.
 

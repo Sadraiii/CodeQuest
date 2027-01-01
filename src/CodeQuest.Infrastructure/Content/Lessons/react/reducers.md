@@ -19,6 +19,7 @@ console.log(reducer(5, { type: "reset" }));           // 0
 - Nothing; it changes the state in place
 + The next state
 - The action
+- A function that renders the component
 hint: Its result becomes what you see next.
 why: A reducer takes state and action and returns the new state.
 

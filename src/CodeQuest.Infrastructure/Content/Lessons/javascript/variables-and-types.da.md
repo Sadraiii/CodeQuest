@@ -21,6 +21,7 @@ a = 4;
 + `a = 4;`
 - `b = 3;`
 - `let b = 2;`
+- Ingen af dem
 look: 4
 hint: Et af navnene er erklæret med `const`.
 why: `a` er en `const`, så den kan ikke få en ny værdi.

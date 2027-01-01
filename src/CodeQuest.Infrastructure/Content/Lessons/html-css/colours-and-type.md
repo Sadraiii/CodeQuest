@@ -14,6 +14,7 @@ All three are the same colour. Hex is red, green and blue, two digits each, from
 + Red
 - Green
 - Blue
+- Black
 hint: The digits are read as red, green, blue.
 why: Red is at its highest, `ff`, and green and blue are zero.
 

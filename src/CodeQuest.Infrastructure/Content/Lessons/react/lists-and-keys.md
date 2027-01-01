@@ -19,6 +19,7 @@ The list has three items. With a new item in the array, there is a new item on t
 - `forEach`
 + `map`
 - `find`
+- `reduceRight`
 hint: You need a new array back.
 why: `map` returns a new array with one result per item; `forEach` returns nothing.
 

@@ -25,6 +25,7 @@ if (n > 10) {
 + `big`
 - `big` og derefter `medium`
 - `medium`
+- Ingenting
 hint: Kun én gren i en `if`-kæde kører.
 why: `n > 10` er sand, så den blok kører, og resten af kæden springes over.
 

@@ -21,6 +21,7 @@ export default function App() {
 - `windowSize`
 - `getWindowSize`
 + `useWindowSize`
+- `WindowSize`
 hint: React's own hooks share a prefix.
 why: The `use` prefix tells people and tools that the function follows the rules of hooks.
 

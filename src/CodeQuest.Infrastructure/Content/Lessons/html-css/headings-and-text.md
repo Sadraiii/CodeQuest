@@ -15,6 +15,7 @@ Use one `<h1>` and don't skip levels. Screen reader users often jump from headin
 + `<h3>`
 - `<h1>`
 - `<h5>`
+- `<h6>`
 hint: Go one step down.
 why: Levels show structure, so a part of an `<h2>` section gets an `<h3>`.
 

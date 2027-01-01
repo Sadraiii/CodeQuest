@@ -12,6 +12,7 @@ Skriv en linktekst, der giver mening i sig selv. "Read the MDN docs" siger mere 
 + `href`
 - `src`
 - `link`
+- `url`
 hint: Det er en forkortelse af "hypertext reference".
 why: `href` indeholder målet. `src` bruges af elementer, der henter en fil ind på siden, f.eks. `<img>`.
 

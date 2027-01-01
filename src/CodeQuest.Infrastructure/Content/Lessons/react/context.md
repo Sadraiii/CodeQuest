@@ -16,6 +16,7 @@ const ThemeContext = createContext("light");
 - Always, before the provider's value
 + When no provider for that context is above the component
 - Never
+- Only on the first render
 hint: It is a fallback.
 why: The default applies only when there is no matching provider higher up.
 

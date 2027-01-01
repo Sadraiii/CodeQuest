@@ -16,6 +16,7 @@ To kolonner på 100px og 200px med 10px imellem. Børnene fylder cellerne fra ve
 + 3
 - 2
 - 5
+- 4
 hint: Fyld to ad gangen.
 why: To, to og en: tre rækker.
 

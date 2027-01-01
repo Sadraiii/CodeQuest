@@ -22,6 +22,7 @@ Every keystroke updates the state, so the greeting follows along. With `value` b
 + From React state
 - From the HTML file
 - From a global variable the browser keeps
+- From the `name` attribute
 hint: Look at the `value` prop.
 why: The input always shows the `value` it is given, which comes from state.
 

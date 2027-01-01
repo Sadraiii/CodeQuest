@@ -12,6 +12,7 @@ Tekst står i anførselstegn. Semikolonet afslutter en sætning.
 + `Hi`
 - `"Hi"`
 - `console.log Hi`
+- `undefined`
 hint: Anførselstegnene viser, hvor teksten starter og slutter.
 why: Anførselstegnene er en del af koden, ikke af teksten, så kun `Hi` udskrives.
 

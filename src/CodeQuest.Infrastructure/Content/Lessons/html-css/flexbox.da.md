@@ -23,6 +23,7 @@
 + Flex-containerens direkte børn
 - Alle elementer inde i den, uanset dybde
 - Kun containeren selv
+- Kun det første barn
 hint: Børnebørn bliver ikke påvirket.
 why: Flexbox opstiller ét niveau: containerens egne børn.
 

@@ -12,6 +12,7 @@ A `<button>` can be reached with Tab, pressed with Enter or Space, and is announ
 + It works with the keyboard and is announced as a button
 - It is always blue
 - It loads faster
+- It can be given more text
 hint: Think of someone who doesn't use a mouse.
 why: The browser builds keyboard support and the button role into `<button>`.
 

@@ -15,6 +15,7 @@ Writing `level = "four"` would be a type error. You often don't need the annotat
 + `string`
 - `any`
 - It has no type until you write one
+- `number`
 hint: TypeScript looks at the first value.
 why: The type is inferred from the value, so `x` is a `string`.
 

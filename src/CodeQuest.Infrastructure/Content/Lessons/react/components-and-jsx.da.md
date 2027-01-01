@@ -23,6 +23,7 @@ Siden viser `Hello!` to gange. Skriv den én gang, og brug den så tit, du vil.
 - Tags med små bogstaver er en syntaksfejl
 + React opfatter et tag med småt som et HTML-element og ikke som din component
 - Det er kun en stilregel uden virkning
+- Små bogstaver er forbeholdt variabler
 hint: Tænk over, hvordan React skelner `<div>` fra dine egne tags.
 why: Navne med småt opfattes som HTML-tags, mens navne med stort henviser til components.
 

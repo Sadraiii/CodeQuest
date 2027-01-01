@@ -17,6 +17,7 @@ Writing `onClick={handleClick()}` would call the function while rendering, not o
 + `<button onClick={save}>`
 - `<button onClick={save()}>`
 - `<button onclick="save">`
+- `<button click={save}>`
 hint: Hand the function over; don't call it.
 why: `onClick={save}` passes the function. With `()` it runs during rendering.
 

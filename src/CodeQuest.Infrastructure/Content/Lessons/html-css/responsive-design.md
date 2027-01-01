@@ -12,6 +12,7 @@ Without it, phone browsers usually lay the page out as if the screen were much w
 + Lay the page out at the width of the device's screen
 - Make every image as wide as the screen
 - Stop the visitor from zooming
+- Load a smaller copy of the page
 hint: It is about the width the layout is calculated for.
 why: The layout width follows the device instead of a wide desktop default.
 

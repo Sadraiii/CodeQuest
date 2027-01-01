@@ -15,6 +15,7 @@ Læg reglerne i en fil, og link til den i head med `<link rel="stylesheet" href=
 + Selektoren
 - Egenskaben
 - Værdien
+- Deklarationen
 hint: Den vælger, hvad reglen handler om.
 why: Selektoren vælger elementerne. `color` er egenskaben og `red` værdien.
 

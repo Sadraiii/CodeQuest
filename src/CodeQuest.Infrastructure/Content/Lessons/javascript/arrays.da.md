@@ -16,6 +16,7 @@ console.log(loot[10]);      // undefined
 + `"b"`
 - `"a"`
 - `"c"`
+- `1`
 hint: Den første position er 0.
 why: Position 1 er det andet element.
 

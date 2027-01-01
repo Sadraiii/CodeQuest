@@ -15,6 +15,7 @@ They look like a `<div>` until you style them. The difference is in the meaning.
 + `<main>`
 - `<div>`
 - `<header>`
+- `<footer>`
 hint: The name says it.
 why: `<main>` is the content that is special to this page. Use one visible `<main>` per page.
 

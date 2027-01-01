@@ -13,6 +13,7 @@ A screen reader now reads the label with the field, and clicking the label puts 
 + The label's `for` matches the input's `id`
 - The label's `for` matches the input's `type`
 - They only need to be on the same line
+- The label and the input have the same `class`
 hint: One attribute on each, with the same value.
 why: `for="city"` points at the element with `id="city"`.
 

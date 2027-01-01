@@ -16,6 +16,7 @@ Two columns, 100px and 200px, with 10px between them. The children fill the cell
 + 3
 - 2
 - 5
+- 4
 hint: Fill two at a time.
 why: Two, two and one: three rows.
 

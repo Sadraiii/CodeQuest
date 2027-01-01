@@ -24,6 +24,7 @@ export default function App() {
 - In both of them
 + In their closest common parent
 - In a global variable
+- In a file of its own
 hint: Data flows downwards.
 why: The parent holds one copy and hands it to both, so they can't disagree.
 

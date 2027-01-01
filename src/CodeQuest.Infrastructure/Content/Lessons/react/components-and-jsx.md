@@ -23,6 +23,7 @@ The page shows `Hello!` twice. Write once, use as often as you like.
 - Lowercase tags are a syntax error
 + React treats a lowercase tag as an HTML element, not as your component
 - It is only a style rule with no effect
+- Small letters are reserved for variables
 hint: Think about how React tells `<div>` apart from your own tags.
 why: Lowercase names are taken to be HTML tags; capitalised names refer to components.
 

@@ -21,6 +21,7 @@ a = 4;
 + `a = 4;`
 - `b = 3;`
 - `let b = 2;`
+- None of them
 look: 4
 hint: One of the names was declared with `const`.
 why: `a` is a `const`, so it can't be given a new value.

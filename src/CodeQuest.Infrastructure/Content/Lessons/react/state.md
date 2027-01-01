@@ -17,6 +17,7 @@ export default function App() {
 - Changing any local variable
 + Calling the state's set function with a new value
 - Calling `useState` again yourself
+- Reading the state twice
 hint: React has to be told.
 why: The set function stores the new value and asks React for a new render.
 

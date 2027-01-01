@@ -17,6 +17,7 @@ Skriver du `onClick={handleClick()}`, bliver funktionen kaldt under renderingen 
 + `<button onClick={save}>`
 - `<button onClick={save()}>`
 - `<button onclick="save">`
+- `<button click={save}>`
 hint: Aflevér funktionen uden at kalde den.
 why: `onClick={save}` sender funktionen. Med `()` kører den under renderingen.
 

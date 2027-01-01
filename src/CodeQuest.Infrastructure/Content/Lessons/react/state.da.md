@@ -17,6 +17,7 @@ export default function App() {
 - At en hvilken som helst lokal variabel ændres
 + At state-variablens set-funktion kaldes med en ny værdi
 - At du selv kalder `useState` igen
+- At læse state to gange
 hint: React skal have besked.
 why: Set-funktionen gemmer den nye værdi og beder React om en ny rendering.
 

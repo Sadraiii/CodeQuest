@@ -21,6 +21,7 @@ Siden viser først `Waiting` og derefter `Ready`. Kan du regne noget ud under re
 - At lægge to tal sammen og vise summen
 - At gemme, når brugeren klikker på Gem
 + At holde en timer kørende, så længe din component er på skærmen
+- At bygge en liste ud fra et array, der allerede findes
 hint: Noget uden for React, der skal følge din component.
 why: Udregninger hører til i renderingen og brugerens handlinger i handlers. En timer er et system udefra.
 

@@ -18,6 +18,7 @@ console.log("fast");
 + `fast`
 - `slow`
 - Nothing until 100 ms have passed
+- Both at the same time
 hint: `setTimeout` only schedules the function.
 why: The timer is scheduled and the program goes straight on to the next line.
 

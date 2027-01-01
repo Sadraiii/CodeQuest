@@ -15,6 +15,7 @@ At skrive `level = "four"` ville være en typefejl. Ofte behøver du ikke annota
 + `string`
 - `any`
 - Den har ingen type, før du skriver en
+- `number`
 hint: TypeScript ser på den første værdi.
 why: Typen udledes af værdien, så `x` er en `string`.
 

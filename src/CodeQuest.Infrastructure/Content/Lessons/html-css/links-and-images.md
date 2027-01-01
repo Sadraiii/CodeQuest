@@ -12,6 +12,7 @@ Write link text that makes sense on its own. "Read the MDN docs" says more than 
 + `href`
 - `src`
 - `link`
+- `url`
 hint: It is short for "hypertext reference".
 why: `href` holds the destination. `src` is used by elements that load a file into the page, such as `<img>`.
 

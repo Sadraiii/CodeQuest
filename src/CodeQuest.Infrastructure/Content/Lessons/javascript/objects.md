@@ -17,6 +17,7 @@ Use a dot when you know the name, and brackets when the name is in a variable.
 + `hero[key]`
 - `hero.key`
 - `hero["key"]`
+- `hero(key)`
 hint: One of these looks for a property literally called `key`.
 why: Brackets use the value of the variable, so `hero[key]` means `hero["hp"]`.
 

@@ -15,6 +15,7 @@ Put rules in a file and link it in the head with `<link rel="stylesheet" href="s
 + The selector
 - The property
 - The value
+- The declaration
 hint: It picks what the rule is about.
 why: The selector picks the elements. `color` is the property and `red` the value.
 

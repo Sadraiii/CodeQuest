@@ -22,6 +22,7 @@ Hvert tastetryk opdaterer din state, så hilsenen følger med. Med `value`, men 
 + Fra React-state
 - Fra HTML-filen
 - Fra en global variabel, browseren holder
+- Fra attributten `name`
 hint: Se på din prop `value`.
 why: Feltet viser altid den `value`, det får, og den kommer fra state.
 

@@ -15,6 +15,7 @@ De ligner en `<div>`, indtil du giver dem en stil. Forskellen ligger i betydning
 + `<main>`
 - `<div>`
 - `<header>`
+- `<footer>`
 hint: Navnet siger det.
 why: `<main>` er det indhold, der er særligt for denne side. Brug én synlig `<main>` pr. side.
 
