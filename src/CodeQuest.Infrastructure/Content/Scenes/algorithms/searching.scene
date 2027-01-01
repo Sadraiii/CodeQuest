@@ -1,0 +1,54 @@
+step 2
+code
+while low <= high:
+    mid = (low + high) // 2
+    if items[mid] == wanted:
+        return mid
+    if items[mid] < wanted:
+        low = mid + 1
+    else:
+        high = mid - 1
+end
+card c0 1
+card c1 3
+card c2 7
+card c3 9
+card c4 12
+tag low low
+tag high high
+chip mid mid
+sign want 340 320 200 84 wanted
+start
+  show want
+  & text want 9
+  & show c0 250 200
+  & show c1 340 200
+  & show c2 430 200
+  & show c3 520 200
+  & show c4 610 200
+line 1
+en We are looking for 9. It can be anywhere between `low` and `high`.
+da Vi leder efter 9. Det kan være hvor som helst mellem `low` og `high`.
+  show low 250 272
+  & show high 610 272
+line 2
+en Look in the middle first. There is a 7.
+da Kig først i midten. Der ligger et 7-tal.
+  lint point
+  show mid 430 124
+  nod c2
+line 5-6
+en 7 is too small, and everything to its left is smaller still. Three cards are gone after one look.
+da 7 er for lille, og alt til venstre er endnu mindre. Tre kort er væk efter ét kig.
+  quiet c0 c1 c2
+  move low 520 272
+line 2
+en The middle of what is left. With an even number left, `//` rounds down.
+da Midten af det, der er tilbage. Med et lige antal tilbage runder `//` ned.
+  move mid 520 124
+line 3-4
+en There it is, after two looks. In a million sorted items, twenty looks are enough.
+da Der er det, efter to kig. I en million sorterede elementer er tyve kig nok.
+  good c3
+  nod c3
+  lint cheer

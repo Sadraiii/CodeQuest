@@ -1,0 +1,53 @@
+step 3
+code
+Task<string> woods = http.GetStringAsync(woodsUrl);
+Task<string> citadel = http.GetStringAsync(citadelUrl);
+string[] pages = await Task.WhenAll(woods, citadel);
+end
+tag woods woods
+tag citadel citadel
+bar wb 290 120 44
+bar cb 290 184 44
+thread now 290 84 290 224
+card p1 woods\npage
+card p2 citadel\npage
+box pages 580 220 pages
+line 1
+en The first download starts. You get a `Task` back right away, long before the page.
+da Den første download starter. Du får straks en `Task` tilbage, længe før siden.
+  show woods 232 120
+  & show wb now
+  grow wb 40
+  & bend now 330 84 330 224
+line 2
+en So the second one starts while the first is still on its way.
+da Så den anden starter, mens den første stadig er undervejs.
+  show citadel 226 184
+  & show cb
+  & move cb 330 184
+  grow wb 80
+  & grow cb 40
+  & bend now 370 84 370 224
+line 3
+en `await` waits for both. Your thread isn't stuck: it can do other work.
+da `await` venter på begge. Din tråd sidder ikke fast: den kan lave noget andet.
+  lint rest
+  grow wb 230
+  & grow cb 190
+  & bend now 520 84 520 224
+line 3
+en One finishes first, but `WhenAll` holds on until the last one is done.
+da Den ene bliver færdig først, men `WhenAll` holder fast, til den sidste er færdig.
+  good cb
+  show p2 380 290
+  grow wb 340
+  & bend now 630 84 630 224
+  good wb
+  show p1 280 290
+line 3
+en The pages come out in the order you passed the tasks in, not in the order they finished.
+da Siderne kommer i den rækkefølge, du gav opgaverne i, ikke i den rækkefølge, de blev færdige.
+  show pages
+  lint cheer
+  move p1 528 320
+  & move p2 632 320

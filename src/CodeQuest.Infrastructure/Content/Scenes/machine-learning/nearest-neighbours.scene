@@ -1,0 +1,42 @@
+step 3
+words
+k = 1: ask the closest one || k = 1: spørg den nærmeste
+k = 3: ask the three closest || k = 3: spørg de tre nærmeste
+end
+dot d1 300 350 D
+dot d2 330 280 D
+dot d3 420 320 D
+dot odd 440 225 G
+dot g1 590 120 G
+dot g2 640 170 G
+dot g3 560 180 G
+dot new 400 250 ?
+thread t1 400 250 440 225
+thread t2 400 250 420 320
+thread t3 400 250 330 280
+sign says 220 76 190 84 Prediction || Forudsigelse
+start
+  show d1 d2 d3 odd g1 g2 g3 says
+  & one d1 d2 d3
+  & two odd g1 g2 g3
+line 1
+en D is a dwarf and G is a giant. Somebody new turns up, and we don't know which one.
+da D er en dværg, og G er en kæmpe. Der dukker en ny op, og vi ved ikke hvilken.
+  show new
+line 1
+en The closest one is a giant standing among the dwarfs. So the answer is giant.
+da Den nærmeste er en kæmpe, der står blandt dværgene. Så svaret er kæmpe.
+  lint point
+  show t1
+  text says giant || kæmpe
+line 2
+en Ask two more.
+da Spørg to mere.
+  show t2
+  show t3
+line 2
+en Two dwarfs against one giant. One odd example no longer decides everything.
+da To dværge mod én kæmpe. Ét mærkeligt eksempel bestemmer ikke længere det hele.
+  text says dwarf || dværg
+  one new
+  lint cheer

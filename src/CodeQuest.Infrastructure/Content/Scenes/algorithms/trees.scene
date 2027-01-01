@@ -1,0 +1,51 @@
+step 2
+code
+def insert(root, value):
+    if root is None:
+        return Node(value)
+    if value < root.value:
+        root.left = insert(root.left, value)
+    elif value > root.value:
+        root.right = insert(root.right, value)
+    return root
+end
+thread l1 440 100 340 200
+thread r1 440 100 560 200
+thread l2 340 200 280 310
+thread r2 560 200 500 310
+dot n8 440 100 8
+dot n3 340 200 3
+dot n10 560 200 10
+dot n1 280 310 1
+dot n9 500 310 9
+card nine 9
+start
+  show l1 r1 l2 n8 n3 n10 n1
+line 1
+en We want to put 9 into this tree. It always starts at the top.
+da Vi vil sætte 9 ind i det her træ. Det starter altid øverst.
+  show nine 300 90
+line 6-7
+en 9 is bigger than 8, so it goes right.
+da 9 er større end 8, så det går til højre.
+  move nine 560 100
+  nod n8
+  good r1
+line 4-5
+en 9 is smaller than 10, so now it goes left.
+da 9 er mindre end 10, så nu går det til venstre.
+  move nine 640 200
+  nod n10
+line 2-3
+en That place is empty, so this is where it lives.
+da Den plads er tom, så her hører det til.
+  show r2
+  hide nine
+  & show n9
+  good n9
+line 8
+en Later the same two questions lead straight to it. Half the tree was never touched.
+da Senere fører de samme to spørgsmål direkte hen til det. Halvdelen af træet blev aldrig rørt.
+  quiet n3 n1
+  good r1 r2
+  lint cheer

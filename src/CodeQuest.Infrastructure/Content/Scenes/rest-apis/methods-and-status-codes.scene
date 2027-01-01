@@ -1,0 +1,49 @@
+step 2
+code
+PUT /quests/7
+PUT /quests/7
+POST /quests
+POST /quests
+end
+zone client 200 84 160 170 Client || Klient
+zone server 420 84 260 330 Quests on the server || Quests på serveren
+card p1 PUT 7
+card p2 PUT 7
+card q1 POST
+card q2 POST
+tag q7 7: Find the key
+tag q8 8: Slay a bug
+tag q9 9: Slay a bug
+start
+  show client server
+line 1
+en `PUT` says: make quest 7 look like this.
+da `PUT` siger: få quest 7 til at se sådan ud.
+  show p1 280 176
+  move p1 550 160
+  hide p1
+  & show q7 550 160
+line 2
+en The answer got lost, so the client sends it again. The result is the same.
+da Svaret blev væk, så klienten sender den igen. Resultatet er det samme.
+  show p2 280 176
+  move p2 550 160
+  hide p2
+  & nod q7
+  good q7
+line 3
+en `POST` says: make a new one.
+da `POST` siger: lav en ny.
+  show q1 280 176
+  move q1 550 240
+  hide q1
+  & show q8 550 240
+line 4
+en Send that twice, and you have two of them. That is why retrying a `POST` needs care.
+da Send den to gange, og du har to. Derfor skal man passe på med at gentage en `POST`.
+  lint think
+  show q2 280 176
+  move q2 550 320
+  hide q2
+  & show q9 550 320
+  bad q9

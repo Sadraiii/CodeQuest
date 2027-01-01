@@ -1,0 +1,73 @@
+step 2
+code
+while queue:
+    node = queue.popleft()
+    for near in roads[node]:
+        if near not in steps:
+            steps[near] = steps[node] + 1
+            queue.append(near)
+end
+thread ab 260 190 380 110
+thread ac 260 190 380 270
+thread bd 380 110 500 190
+thread cd 380 270 500 190
+thread de 500 190 630 190
+dot a 260 190 A
+dot b 380 110 B
+dot c 380 270 C
+dot d 500 190 D
+dot e 630 190 E
+tag s0 0
+tag s1 1
+tag s2 1
+tag s3 2
+tag s4 3
+sign q 340 340 260 84 queue
+start
+  show ab ac bd cd de a b c d e q
+  & quiet b c d e
+  & show s0 260 142
+  & text q A
+  & good a
+line 1-2
+en Take the first in the queue. That is A, 0 steps from the start.
+da Tag den første i køen. Det er A, 0 skridt fra starten.
+  nod a
+  text q (empty) || (tom)
+line 3-6
+en Its neighbours B and C are new, so they are one step away. They join the back of the queue.
+da Naboerne B og C er nye, så de er ét skridt væk. De stiller sig bagerst i køen.
+  good ab
+  & plain b
+  & show s1 380 62
+  good ac
+  & plain c
+  & show s2 380 318
+  text q B C
+line 2-6
+en B is next. From here we find D, two steps away. A has been seen, so it is skipped.
+da B er den næste. Herfra finder vi D, to skridt væk. A er set, så den springes over.
+  good b
+  nod b
+  good bd
+  & plain d
+  & show s3 500 142
+  text q C D
+line 2-4
+en Then C. Its road also leads to D, but D already has a number.
+da Så C. Dens vej fører også til D, men D har allerede et tal.
+  lint think
+  good c
+  nod c
+  shake d
+  text q D
+line 2-6
+en D finds E, three steps away. The search spread like rings in water.
+da D finder E, tre skridt væk. Søgningen bredte sig som ringe i vand.
+  good d
+  nod d
+  good de
+  & plain e
+  & show s4 630 142
+  text q E
+  lint cheer

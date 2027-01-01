@@ -1,6 +1,7 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.World;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -86,6 +87,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         await db.ReviewCards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChallengeProgress.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.ChestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.Placements.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.Attempts.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.SavedLessons.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.Equipment.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
@@ -102,7 +104,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var tracks = await db.Tracks.AsNoTracking().OrderBy(t => t.SortOrder).ToListAsync(cancellationToken);
         var cleared = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learner.Id)
             .GroupBy(c => c.Lesson!.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
-        var beaten = (await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learner.Id).Select(v => v.Boss!.TrackId).Distinct().ToListAsync(cancellationToken)).ToHashSet();
+        var beaten = (await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learner.Id).Select(v => new { v.Boss!.TrackId, v.Boss.Slug }).Distinct().ToListAsync(cancellationToken))
+            .Where(v => !WorldMap.IsDeepBoss(v.Slug)).Select(v => v.TrackId).ToHashSet();
 
         var attributes = tracks.Select(t =>
         {

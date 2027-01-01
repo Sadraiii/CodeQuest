@@ -1,0 +1,51 @@
+step 3
+code
+// Vulnerable
+if (req.body.isManager === "true") approveLeave(req.body.requestId);
+
+// Fixed
+const user = findUser(req.session.userId);
+if (leave.managerId !== user.id) return res.status(403).send("Not allowed");
+end
+zone browser 200 64 200 220 Browser
+zone server 480 64 200 220 Server
+sign page 216 106 168 64
+card lie isManager\n= true
+card again isManager\n= true
+tag record Bo: staff || Bo: ansat
+chip ok approved || godkendt
+chip no 403
+start
+  show browser server page
+  & text page no button || ingen knap
+line 1-2
+en Bo isn't a manager, so the page doesn't show the Approve button.
+da Bo er ikke leder, så siden viser ikke knappen Godkend.
+  nod page
+line 2
+en But a request is only text. Anyone can write one by hand and claim to be a manager.
+da Men en request er bare tekst. Alle kan skrive en i hånden og påstå, at de er leder.
+  lint think
+  show lie 300 230
+  bad lie
+  move lie 580 160
+line 2
+en The server believes it, and Bo's own leave is approved.
+da Serveren tror på det, og Bos egen ferie bliver godkendt.
+  show ok 580 240
+line 5
+en The fixed server ignores the claim and looks Bo up in its own records.
+da Den rettede server ignorerer påstanden og slår Bo op i sine egne data.
+  hide ok lie
+  show again 300 230
+  move again 580 160
+  quiet again
+  show record 580 240
+  nod record
+line 6
+en Bo isn't the manager for this request, whatever the message says.
+da Bo er ikke leder for denne anmodning, uanset hvad beskeden siger.
+  hide again
+  show no 580 160
+  move no 300 230
+  lint cheer

@@ -1,0 +1,51 @@
+step 1
+code
+for hero in ["Ada", "Linus", "Grace"]:
+    print("Welcome,", hero)
+end
+card ada "Ada"
+card linus "Linus"
+card grace "Grace"
+tag name hero
+sign out 400 180 250 160 Output || Udskrift
+start
+  show ada 200 120
+  & show linus 340 120
+  & show grace 490 120
+  & show out
+  & show name 280 226
+line 1
+en The loop takes the first item and gives it the name `hero`.
+da Loopet tager det første element og giver det navnet `hero`.
+  lint point
+  move ada 280 300
+line 2
+en The block runs with `hero` as `"Ada"`.
+da Blokken kører med `hero` som `"Ada"`.
+  nod ada
+  print out Welcome, Ada
+line 1
+en Back to the top. Now `hero` is the next item.
+da Tilbage til toppen. Nu er `hero` det næste element.
+  hide ada
+  move linus 280 300
+line 2
+en The same block runs again, with another value.
+da Den samme blok kører igen med en anden værdi.
+  nod linus
+  print out Welcome, Linus
+line 1
+en One item is left.
+da Der er ét element tilbage.
+  hide linus
+  move grace 280 300
+line 2
+en Three items, so the block has run three times.
+da Tre elementer, så blokken har kørt tre gange.
+  nod grace
+  print out Welcome, Grace
+line 1
+en Nothing is left, so the loop ends and the program goes on below it.
+da Der er ikke mere tilbage, så loopet slutter, og programmet fortsætter under det.
+  quiet grace name
+  lint cheer

@@ -66,14 +66,14 @@ public sealed class LearningService(
         await db.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, CancellationToken cancellationToken = default)
+    public async Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, int? choice = null, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(stepIndex);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
         var key = $"{await AttemptLog.LessonKeyAsync(db, lessonId, cancellationToken)}/{stepIndex}";
-        AttemptLog.Add(db, learner.Id, AttemptKind.QuickCheck, key, correct, time);
+        AttemptLog.Add(db, learner.Id, AttemptKind.QuickCheck, key, correct, time, choice: choice);
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -98,7 +98,9 @@ public sealed class LearningService(
         var boxes = Enumerable.Range(1, ReviewRules.MaxBox).Select(b => cards.Count(c => c.Box == b)).ToList();
         var nextDue = cards.Where(c => c.DueOn > today).Select(c => (DateOnly?)c.DueOn).Min();
 
-        return new ReviewSessionView(due, cards.Count, boxes, nextDue);
+        var pace = ReviewRules.Pace(cards.Sum(c => c.TimesReviewed), cards.Sum(c => c.TimesCorrect));
+
+        return new ReviewSessionView(due, cards.Count, boxes, nextDue, pace);
     }
 
     public async Task<ReviewAnswerResult> AnswerReviewAsync(int cardId, int choice, int previousMisses, CancellationToken cancellationToken = default)
@@ -118,14 +120,18 @@ public sealed class LearningService(
         var misses = correct ? previousMisses : previousMisses + 1;
         var outcome = new GameOutcome();
         var lessonKey = await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken);
-        AttemptLog.Add(db, learner.Id, AttemptKind.Review, AttemptLog.TrialKey(lessonKey), correct, time);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Review, AttemptLog.TrialKey(lessonKey), correct, time, choice: choice);
         await db.SaveChangesAsync(cancellationToken);
 
         // The first answer to a due card decides where it goes next; anything after that is practice.
         var scheduled = card.DueOn <= today && card.LastReviewedOn != today;
         if (scheduled)
         {
-            (card.Box, card.DueOn) = ReviewRules.Next(card.Box, correct, today);
+            var totals = await db.ReviewCards.Where(c => c.LearnerId == learner.Id)
+                .GroupBy(c => c.LearnerId)
+                .Select(g => new { Reviewed = g.Sum(c => c.TimesReviewed), Right = g.Sum(c => c.TimesCorrect) })
+                .SingleAsync(cancellationToken);
+            (card.Box, card.DueOn) = ReviewRules.Next(card.Box, correct, today, ReviewRules.Pace(totals.Reviewed, totals.Right));
             card.LastReviewedOn = today;
             card.TimesReviewed++;
             if (correct)
@@ -199,16 +205,16 @@ public sealed class LearningService(
         return items;
     }
 
-    public async Task RecordPracticeAsync(string contentKey, bool correct, CancellationToken cancellationToken = default)
+    public async Task RecordPracticeAsync(string contentKey, bool correct, int? choice = null, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
-        AttemptLog.Add(db, learner.Id, AttemptKind.Practice, contentKey, correct, time);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Practice, contentKey, correct, time, choice: choice);
         await db.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>A trial question in the shape of a quick check, whose texts are HTML.</summary>
-    private static QuickCheck ToCheck(Question question)
+    internal static QuickCheck ToCheck(Question question)
     {
         var view = GameService.ToQuestionView(question);
         return new QuickCheck(

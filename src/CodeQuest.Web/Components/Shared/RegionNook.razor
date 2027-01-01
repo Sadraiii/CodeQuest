@@ -1,0 +1,18 @@
+@* A room beside the tunnel: somebody or something in an arch, with its name and a way in. *@
+<div class="nook">
+    <div class="nook-dome @(Dark ? "dark" : null)"><Sprite Name="@Figure" Height="@Height" /></div>
+    <div class="nook-text">
+        <h3>@Title</h3>
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Figure { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public int Height { get; set; } = 176;
+
+    /// <summary>A boss that can't be fought yet: only its shape shows.</summary>
+    [Parameter] public bool Dark { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

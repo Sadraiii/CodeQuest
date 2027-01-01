@@ -1,0 +1,56 @@
+step 1
+words
+Two models look at five examples || To modeller ser på fem eksempler
+Four new examples turn up || Fire nye eksempler dukker op
+end
+dot p1 300 330
+dot p2 380 302
+dot p3 460 218
+dot p4 540 190
+dot p5 620 106
+curve steps 300 330 340 330 340 302 420 302 420 218 500 218 500 190 580 190 580 106 620 106
+thread fit 300 344 620 120
+dot n1 332 322
+dot n2 428 254
+dot n3 492 210
+dot n4 588 142
+thread e1 332 322 332 330
+thread e2 428 254 428 218
+thread e3 492 210 492 218
+thread e4 588 142 588 106
+sign err 216 84 200 92 Error || Fejl
+start
+  show p1 p2 p3 p4 p5 err
+line 1
+en The memoriser copies the nearest example. It goes through every point, so its error is 0.
+da Huskeren kopierer det nærmeste eksempel. Den går gennem hvert punkt, så dens fejl er 0.
+  show steps
+  text err 0.00
+line 1
+en A plain line misses a little everywhere.
+da En simpel linje rammer lidt ved siden af overalt.
+  hide steps
+  show fit
+  text err 0.25
+line 2
+en New points from the same place. First the memoriser, with its steps.
+da Nye punkter fra samme sted. Først huskeren med sine trin.
+  lint think
+  hide fit
+  quiet p1 p2 p3 p4 p5
+  show n1 n2 n3 n4
+  & two n1 n2 n3 n4
+  & text err ...
+  show steps
+line 2
+en It follows the bumps of the old points and misses the new ones.
+da Den følger de gamle punkters bump og rammer ved siden af de nye.
+  show e1 e2 e3 e4
+  & bad e1 e2 e3 e4
+  text err 0.89
+line 2
+en The line never learned the bumps. What does that do to its error here?
+da Linjen lærte aldrig bumpene. Hvad gør det ved dens fejl her?
+  hide steps e1 e2 e3 e4
+  show fit
+  & text err ?

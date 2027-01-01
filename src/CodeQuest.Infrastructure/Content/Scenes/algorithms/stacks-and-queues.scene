@@ -1,0 +1,39 @@
+step 3
+code
+line = deque(["Ada", "Bo"])
+line.append("Cy")
+print(line.popleft())
+print(list(line))
+end
+zone q 210 130 440 130 line
+card ada "Ada"
+card bo "Bo"
+card cy "Cy"
+sign out 330 310 220 100 Output || Udskrift
+start
+  show out
+line 1
+en Ada came first and stands at the front. Bo is behind.
+da Ada kom først og står forrest. Bo står bagved.
+  show q
+  show ada 290 206
+  & show bo 420 206
+line 2
+en Cy joins at the back. That is the only way in.
+da Cy stiller sig bagerst. Det er den eneste vej ind.
+  show cy 640 80
+  move cy 550 206
+line 3
+en The one in front leaves. Whoever has waited longest goes first.
+da Den forreste går. Den, der har ventet længst, kommer til først.
+  lint point
+  move ada 250 80
+  hide ada
+  & text out Ada
+line 4
+en The others keep their order. `deque` doesn't have to shift them one by one, as a list would.
+da De andre beholder deres rækkefølge. `deque` behøver ikke at flytte dem én for én, som en liste ville.
+  print out ['Bo', 'Cy']
+  move bo 290 206
+  & move cy 420 206
+  lint cheer

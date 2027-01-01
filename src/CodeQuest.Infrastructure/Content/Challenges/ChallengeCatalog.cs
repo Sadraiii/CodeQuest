@@ -554,6 +554,6 @@ public static partial class ChallengeCatalog
         .. AlgorithmsCSharp3(),
     ];
 
-    /// <summary>Finds a forge challenge or a lesson code task by slug.</summary>
-    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug);
+    /// <summary>Finds a forge challenge, a lesson code task or a task of the bigger world by slug.</summary>
+    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug) ?? World.WorldTasks.Find(slug);
 }

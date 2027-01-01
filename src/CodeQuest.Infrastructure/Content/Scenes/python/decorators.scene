@@ -1,0 +1,49 @@
+step 1
+code
+def shout(func):
+    def wrapper():
+        return func().upper() + "!"
+    return wrapper
+
+@shout
+def greet():
+    return "hello"
+
+print(greet())
+end
+zone wrapper 270 84 330 250 wrapper
+zone greet 350 190 170 130 greet
+card word "hello"
+tag name greet
+thread hand 226 160 266 160
+sign out 300 346 280 76 
+start
+  show out
+line 7-8
+en First a plain function that returns `"hello"`.
+da Først en almindelig funktion, der returnerer `"hello"`.
+  show greet
+line 6
+en `@shout` puts it inside a wrapper. From now on the name `greet` means the wrapper.
+da `@shout` lægger den ind i en wrapper. Fra nu af betyder navnet `greet` wrapperen.
+  show wrapper
+  show name 226 160
+  & show hand
+line 10
+en The call reaches the wrapper first, and the wrapper calls the function inside.
+da Kaldet når wrapperen først, og wrapperen kalder funktionen indeni.
+  lint point
+  nod name
+  show word 435 268
+line 3
+en On its way out the text is changed by the wrapper.
+da På vej ud bliver teksten ændret af wrapperen.
+  move word 435 150
+  text word "HELLO!"
+line 10
+en The caller gets the changed text. `greet` itself was never edited.
+da Den, der kalder, får den ændrede tekst. `greet` selv blev aldrig rettet.
+  move word 440 384 0.6
+  hide word
+  & text out HELLO!
+  lint cheer

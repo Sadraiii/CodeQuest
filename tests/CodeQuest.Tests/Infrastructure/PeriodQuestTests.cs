@@ -99,7 +99,7 @@ public sealed class PeriodQuestTests
         await context.SaveChangesAsync(Ct);
         Assert.False((await heroes.GetAchievementsAsync(Ct)).Single(a => a.Name == "No tabs were harmed").Progress >= 1);
 
-        var boss = await context.Bosses.SingleAsync(b => b.Track!.Slug == "python", Ct);
+        var boss = await context.Bosses.SingleAsync(b => b.Slug == "indentation-hydra", Ct);
         context.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = boss.Id, HeartsLeft = BattleRules.HeroHearts, DefeatedAtUtc = Thursday.UtcDateTime });
         await context.SaveChangesAsync(Ct);
         var after = await heroes.GetAchievementsAsync(Ct);

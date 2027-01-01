@@ -1,0 +1,50 @@
+step 1
+code
+def greet(name):
+    return f"Welcome, {name}!"
+
+message = greet("Ada")
+print(message)
+end
+zone greet 250 90 230 190 greet
+tag name name
+card arg "Ada"
+card back "Welcome,\nAda!"
+box message 440 message
+card copy "Welcome,\nAda!"
+sign out 510 96 160 100 Output || Udskrift
+start
+  show out
+line 1-2
+en Python learns what `greet` is. Nothing inside it runs yet.
+da Python lærer, hvad `greet` er. Intet inde i den kører endnu.
+  show greet
+  show name 365 150
+  quiet name
+line 4
+en The call sends `"Ada"` in, and inside the function it is called `name`.
+da Kaldet sender `"Ada"` ind, og inde i funktionen hedder den `name`.
+  lint point
+  show arg 230 330
+  move arg 365 218
+  plain name
+line 2
+en The function builds the text, and `return` sends it out.
+da Funktionen bygger teksten, og `return` sender den ud.
+  hide arg
+  & show back 365 218
+  wait 400
+line 4
+en The call is replaced by what came back, and `message` gets it.
+da Kaldet bliver erstattet af det, der kom tilbage, og `message` får det.
+  show message
+  & quiet name
+  drop back message
+line 5
+en Without `return` there would have been nothing to store or print.
+da Uden `return` ville der ikke have været noget at gemme eller udskrive.
+  show copy 440 320
+  move copy 590 150 0.6
+  hide copy
+  & text out Welcome,\nAda!
+  lint cheer

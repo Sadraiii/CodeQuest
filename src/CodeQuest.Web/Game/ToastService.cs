@@ -12,6 +12,7 @@ public enum ToastKind
     Streak,
     Achievement,
     Loot,
+    Find,
     Error,
 }
 
@@ -92,6 +93,8 @@ public sealed class ToastService
         StreakExtended s => new Toast(Guid.NewGuid(), ToastKind.Streak, T(s.Days == 1 ? "1-day streak" : "{0}-day streak", s.Days), T("See you tomorrow."), "flame"),
         AchievementUnlocked a => new Toast(Guid.NewGuid(), ToastKind.Achievement, T("Achievement: {0}", a.Name), a.Description, a.Icon, a.Rarity),
         LootDropped d => new Toast(Guid.NewGuid(), ToastKind.Loot, T(d.Kind == ItemKind.Title ? "New title: {0}" : "New frame: {0}", d.Name), T("{0} · find it in the Armory", T(d.Rarity)), "gem", d.Rarity),
+        ThingFound f => new Toast(Guid.NewGuid(), ToastKind.Find, T("You found: {0}", f.Name), f.Text, $"thing-{f.Thing}"),
+        SecretRoomFound s => new Toast(Guid.NewGuid(), ToastKind.Find, T("The planks came down"), T("There is a secret room in {0}. It's on the map.", s.Region), "star"),
         _ => null,
     };
 

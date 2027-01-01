@@ -1,0 +1,34 @@
+@* The shaky lessons, each with a way back into it. Practise shows only where extra practice has questions. *@
+
+<ul class="row-list weak-list">
+    @foreach (var lesson in Lessons)
+    {
+        <li>
+            <div>
+                <strong>@lesson.Title</strong>
+                <span class="small muted">@lesson.TrackName · @(T("{0} of your last {1} answers were wrong", lesson.Mastery.Wrong, lesson.Mastery.Total))</span>
+            </div>
+            <div class="weak-actions">
+                <a class="btn btn-ghost btn-sm" href="/learn/@lesson.TrackSlug/@lesson.LessonSlug">@T("Read lesson")</a>
+                @if (lesson.CanPractise)
+                {
+                    if (OnPractise.HasDelegate)
+                    {
+                        <button type="button" class="btn btn-ghost btn-sm" @onclick="() => OnPractise.InvokeAsync(lesson)">@T("Practise")</button>
+                    }
+                    else
+                    {
+                        <a class="btn btn-ghost btn-sm" href="/review?practise=@lesson.TrackSlug/@lesson.LessonSlug">@T("Practise")</a>
+                    }
+                }
+            </div>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<LessonInsight> Lessons { get; set; } = [];
+
+    /// <summary>Set on the Review page, which starts the round itself.</summary>
+    [Parameter] public EventCallback<LessonInsight> OnPractise { get; set; }
+}
