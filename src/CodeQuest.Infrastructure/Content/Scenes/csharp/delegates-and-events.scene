@@ -31,14 +31,14 @@ da Ét kald går til den første metode på listen.
   lint point
   nod announce
   show m1 330 118
-  move m1 590 118
+  move m1 582 128
   nod scribe
   print out Scribe: dragon!
 line 3
 en When it is done, the same call goes on to the next.
 da Når den er færdig, går det samme kald videre til den næste.
   show m2 330 208
-  move m2 590 208
+  move m2 582 212
   nod bard
   print out Bard: dragon!
   lint cheer

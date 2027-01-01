@@ -14,7 +14,7 @@ tag big big: not run yet || big: ikke kørt endnu
 card two2 2
 card five2 5
 card one2 1
-sign out 530 330 140 90 Output || Udskrift
+sign out 556 330 120 90 Output || Udskrift
 start
   show out
 line 1
@@ -50,8 +50,8 @@ da Både 2-tallet og det sene 5-tal slipper igennem. `Count` finder to.
   & show five2 444 156
   move two2 330 350
   & open where
-  move two2 420 350
+  move two2 424 350
   move five2 330 350
-  move five2 480 350
+  move five2 504 350
   text out 2
   lint cheer

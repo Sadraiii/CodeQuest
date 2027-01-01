@@ -8,8 +8,8 @@ ETag: "3"
 GET /heroes/1
 If-None-Match: "3"
 end
-zone client 200 84 190 200 Client || Klient
-zone server 490 84 190 200 Server
+zone client 200 62 190 216 Client || Klient
+zone server 490 62 190 216 Server
 card ask GET
 card hero Ada, lvl 5
 card etag "3"

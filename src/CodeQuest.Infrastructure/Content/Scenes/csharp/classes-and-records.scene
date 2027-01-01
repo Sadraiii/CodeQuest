@@ -4,9 +4,9 @@ var potion = new Item("Potion", 20);
 var sale = potion with { Price = 15 };
 Console.WriteLine(potion == new Item("Potion", 20));
 end
-zone a 210 90 210 200 potion
-zone b 460 90 210 200 sale
-zone c 460 90 210 200 new Item
+zone a 210 64 210 226 potion
+zone b 460 64 210 226 sale
+zone c 460 64 210 226 new Item
 card a1 Potion
 card a2 20
 card b1 Potion

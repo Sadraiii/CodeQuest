@@ -33,10 +33,10 @@ line 2
 en The policy asks for the role `gm`. The token has it, so the second one opens too.
 da Policyen kræver rollen `gm`. Den har tokenet, så den anden åbner også.
   open may
-  move master 625 200
+  move master 608 200
   good master
 line 1
 en Only now does the endpoint run, and answers 204.
 da Først nu kører endpointet og svarer 204.
-  show s3 625 110
+  show s3 608 110
   lint cheer

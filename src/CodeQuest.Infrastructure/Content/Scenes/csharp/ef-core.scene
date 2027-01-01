@@ -12,9 +12,9 @@ zone app 200 90 180 190 Your app || Din app
 zone db 500 90 180 190 Database
 card ask Guilds?
 card a1 3 guilds
-card q1 Heroes?
-card q2 Heroes?
-card q3 Heroes?
+tag q1 Heroes?
+tag q2 Heroes?
+tag q3 Heroes?
 card all Guilds +\ncounts?
 card a2 3 rows
 sign n 350 316 180 100 Queries || Forespørgsler
@@ -35,13 +35,13 @@ en Now the loop goes back and asks once for each guild.
 da Nu går loopet tilbage og spørger én gang for hver guild.
   lint think
   show q1 290 230
-  move q1 590 160
+  move q1 590 150
   text n 2
   show q2 290 230
-  move q2 590 200
+  move q2 590 196
   text n 3
   show q3 290 230
-  move q3 590 240
+  move q3 590 242
   text n 4
 line 2-3
 en Four trips for three guilds. With 100 guilds it would be 101.

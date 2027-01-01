@@ -11,7 +11,7 @@ bar cb 290 184 44
 thread now 290 84 290 224
 card p1 woods\npage
 card p2 citadel\npage
-box pages 590 160 pages
+box pages 580 220 pages
 line 1
 en The first download starts. You get a `Task` back right away, long before the page.
 da Den første download starter. Du får straks en `Task` tilbage, længe før siden.
@@ -49,5 +49,5 @@ en The pages come out in the order you passed the tasks in, not in the order the
 da Siderne kommer i den rækkefølge, du gav opgaverne i, ikke i den rækkefølge, de blev færdige.
   show pages
   lint cheer
-  move p1 548 320
-  & move p2 636 320
+  move p1 528 320
+  & move p2 632 320

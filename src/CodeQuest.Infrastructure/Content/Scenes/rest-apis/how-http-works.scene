@@ -7,8 +7,8 @@ Accept: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 end
-zone client 200 84 180 190 Client || Klient
-zone server 500 84 180 190 Server
+zone client 200 62 180 216 Client || Klient
+zone server 500 62 180 216 Server
 card ask GET\n/api/quests
 card answer 200 OK
 card body [ ... ]
