@@ -7,7 +7,8 @@ namespace CodeQuest.Tests.Web;
 
 public class ComponentTests : BunitContext
 {
-    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking"];
+    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking", "architecture", "git-docker-cloud"];
+    private static readonly string[] Deep = [.. Regions.Take(7)];
 
     [Theory]
     [InlineData(0.5, "50")]
@@ -88,11 +89,14 @@ public class ComponentTests : BunitContext
             "lint", "lint-point", "lint-hint", "lint-cheer", "lint-think", "lint-brave", "lint-rest", "lint-head",
             .. Enum.GetValues<CodeQuest.Core.Entities.HeroClass>().Select(Sprite.ForClass),
             .. Regions.Select(Sprite.ForBoss),
+            .. Deep.Select(Sprite.ForDeepBoss),
+            .. Deep.Select(r => $"folk-{r}"),
         ];
         Assert.All(names, name => Assert.True(Sprite.Exists(name), name));
         Assert.All(names, name => Assert.Contains(Sprite.Find(name).Symbol, sheet));
         Assert.All(Regions, region => Assert.Contains($"land-{region}", sheet));
         Assert.All(Regions, region => Assert.Contains($"soil-{region}", sheet));
+        Assert.All(Deep, region => Assert.Contains($"eyes-{region}-2", sheet));
         Assert.All(Regions, region => Assert.Contains(Sprite.Find(Sprite.ForBoss(region)).Symbol.Replace("fig-", "eyes-", StringComparison.Ordinal), sheet));
     }
 
