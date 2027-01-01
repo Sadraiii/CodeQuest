@@ -39,7 +39,7 @@ public static partial class Danish
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Lint).Concat(Mobile).Concat(Sandbox).Concat(Editor).Concat(FindingLessons)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
-            .Concat(MachineLearningGame).Concat(Data).Concat(Quests).Concat(Practice).Concat(Backup)
+            .Concat(MachineLearningGame).Concat(Data).Concat(Quests).Concat(Practice).Concat(Backup).Concat(Exercises)
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
             .Concat(SqlQuestions).Concat(SqlGame))
         {

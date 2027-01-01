@@ -51,7 +51,7 @@ public class ChallengeTests
         var starter = await service.SubmitAsync(slug, challenge.StarterCode, Ct);
         Assert.False(starter.Passed);
 
-        var solution = await service.SubmitAsync(slug, challenge.Solution, Ct);
+        var solution = await service.SubmitAsync(slug, challenge.Solutions, Ct);
         Assert.True(solution.Passed, string.Join("\n", solution.Tests.Select(t => $"{t.Number}: {t.Status} '{t.Actual}' {t.Stderr}")));
     }
 
@@ -136,7 +136,7 @@ public class ChallengeTests
         Assert.Equal(challenge.Solution, (await service.GetChallengeAsync(slug, Ct))!.Solution);
 
         // Passing after seeing the solution counts as cleared, but pays nothing.
-        var pass = await service.SubmitAsync(slug, challenge.Solution, Ct);
+        var pass = await service.SubmitAsync(slug, challenge.Solutions, Ct);
         Assert.True(pass.FirstClear);
         Assert.DoesNotContain(pass.Outcome.Events, e => e is RewardGained);
     }

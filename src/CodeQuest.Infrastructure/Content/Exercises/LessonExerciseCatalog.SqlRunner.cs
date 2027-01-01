@@ -53,5 +53,9 @@ public static partial class LessonExerciseCatalog
     private static Challenge SqlTask(
         string lesson, string title, Difficulty difficulty, string description,
         string starter, string solution, string[] hints, ChallengeTest[] tests) =>
-        Task("sql", lesson, title, difficulty, description, starter, solution, hints, tests);
+        Task("sql", lesson, title, difficulty, description, starter, solution, hints, tests) with
+        {
+            FileName = "query.sql",
+            Files = [new CodeFile("main.py", SqlRunner, Hidden: true)],
+        };
 }

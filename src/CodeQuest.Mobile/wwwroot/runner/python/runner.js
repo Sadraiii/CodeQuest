@@ -1,5 +1,5 @@
 // Runs learner Python with Pyodide in a web worker that is terminated on timeout. Offline.
-// window.codeQuestRunners.python.run(code, inputs, { timeoutMs, maxOutputChars, assetBase }) -> RunOutcome
+// window.codeQuestRunners.python.run(files, inputs, { timeoutMs, maxOutputChars, assetBase }) -> RunOutcome
 // window.codeQuestRunners.python.status({ assetBase }) -> { available, description }
 // Status strings are the names of CodeQuest.Core.Coding.RunStatus.
 (() => {
@@ -107,15 +107,16 @@
 
     const outcome = (status, runs, message) => ({ status, compilation: [], runs, message });
 
-    // Same rule as PythonRunner.ParseTraceback: the last frame in main.py, and the last line of stderr.
-    function diagnostics(stderr) {
-        const frames = [...stderr.matchAll(/File "(?:.*[\\/])?main\.py", line (\d+)/g)];
+    // Same rule as PythonRunner.ParseTraceback: the last frame in one of the program's files, and the last line of stderr.
+    function diagnostics(stderr, names) {
+        const frames = [...stderr.matchAll(/File "(?:[^"\n]*[\\/])?([^"\\/\n]+)", line (\d+)/g)].filter((f) => names.includes(f[1]));
         if (!stderr.trim() || frames.length === 0) return [];
         const message = stderr.trimEnd().split('\n').pop().trim();
-        return [{ severity: 'Error', message, line: Number(frames[frames.length - 1][1]), column: 1, code: null }];
+        const [, file, line] = frames[frames.length - 1];
+        return [{ severity: 'Error', message, line: Number(line), column: 1, code: null, ...(file === 'main.py' ? {} : { file }) }];
     }
 
-    function runOne(live, code, input, fresh, options) {
+    function runOne(live, files, input, fresh, options) {
         return new Promise((resolve) => {
             const id = nextId++;
             const { worker } = live;
@@ -132,7 +133,7 @@
                 const stderr = out.stderr.toWellFormed().replaceAll('/tmp/codequest-run/', '');
                 resolve({
                     status, stdout, stderr, exitCode,
-                    durationMs: Math.round(durationMs), diagnostics: diagnostics(stderr),
+                    durationMs: Math.round(durationMs), diagnostics: diagnostics(stderr, files.map((f) => f.name)),
                 });
             };
             const elapsed = () => performance.now() - started;
@@ -166,7 +167,7 @@
             };
             // In case the worker is wedged and never says it started.
             timer = setTimeout(() => { started = performance.now(); finish('TimedOut', null, options.timeoutMs, true); }, options.timeoutMs + 5000);
-            worker.postMessage({ type: 'run', id, code, input, fresh, maxOutputChars: options.maxOutputChars });
+            worker.postMessage({ type: 'run', id, files, input, fresh, maxOutputChars: options.maxOutputChars });
         });
     }
 
@@ -194,7 +195,10 @@
         abort?.();
     }
 
-    async function run(code, inputs, given, since) {
+    async function run(program, inputs, given, since) {
+        // A string is a program of one file.
+        const files = typeof program === 'string' ? [{ name: 'main.py', content: program }]
+            : program.map((f) => ({ name: String(f.name), content: String(f.content) }));
         const options = settings(given);
         const list = inputs && inputs.length ? inputs : [''];
         const runs = [];
@@ -207,7 +211,7 @@
             }
             if (since !== stops) break; // stopped while Python was starting, or between two inputs
             // A new worker has an empty folder anyway; otherwise the folder is emptied once per call, as on the server.
-            const result = await runOne(live, String(code), String(list[i] ?? ''), i === 0, options);
+            const result = await runOne(live, files, String(list[i] ?? ''), i === 0, options);
             runs.push(result);
             // A program stuck in a loop would use up the whole time limit again on every input.
             if (result.status === 'TimedOut' || since !== stops) break;
@@ -227,9 +231,9 @@
 
     window.codeQuestRunners = window.codeQuestRunners || {};
     window.codeQuestRunners.python = {
-        run: (code, inputs, options) => {
+        run: (files, inputs, options) => {
             const since = stops;
-            return enqueue(() => run(code, inputs, options, since));
+            return enqueue(() => run(files, inputs, options, since));
         },
         stop: cancel,
         status: (options) => enqueue(() => status(options)),

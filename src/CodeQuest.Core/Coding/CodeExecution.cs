@@ -40,7 +40,8 @@ public enum DiagnosticSeverity
 }
 
 /// <summary>A compile or runtime error pinned to a place in the learner's code (1-based line and column).</summary>
-public sealed record CodeDiagnostic(DiagnosticSeverity Severity, string Message, int Line, int Column, string? Code = null);
+/// <param name="File">The file it is in; null means the program's entry file.</param>
+public sealed record CodeDiagnostic(DiagnosticSeverity Severity, string Message, int Line, int Column, string? Code = null, string? File = null);
 
 /// <summary>One run of the program with one stdin input.</summary>
 public sealed record ExecutionResult(
@@ -55,13 +56,52 @@ public sealed record ExecutionResult(
 public sealed record RunOutcome(
     RunStatus Status, IReadOnlyList<CodeDiagnostic> Compilation, IReadOnlyList<ExecutionResult> Runs, string? Message = null);
 
+/// <summary>One file of a program. Every file sits in the same folder.</summary>
+public sealed record SourceFile(string Name, string Content);
+
+public static class SourceFiles
+{
+    public const int MaxFiles = 10;
+
+    /// <summary>Where a program starts: Python runs this file, C# gives it to a program of one file.</summary>
+    public static string EntryName(CodeLanguage language) => language == CodeLanguage.CSharp ? "Program.cs" : "main.py";
+
+    /// <summary>A plain file name: no folders, nothing a file system reads as anything else.</summary>
+    public static bool IsPlainName(string name) =>
+        name is { Length: > 0 and <= 60 } && name[0] != '.' && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
+
+    /// <summary>Whether a runner can take these files.</summary>
+    public static bool AreValid(IReadOnlyList<SourceFile> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        return files.Count is > 0 and <= MaxFiles
+            && files.All(f => IsPlainName(f.Name) && f.Content is not null)
+            // Windows and Apple file systems don't tell Hero.py from hero.py.
+            && files.Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() == files.Count;
+    }
+}
+
+public static class CodeRunnerExtensions
+{
+    /// <summary>Runs a program that is a single file.</summary>
+    public static Task<RunOutcome> RunAsync(
+        this ICodeRunner runner, CodeLanguage language, string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(runner);
+        ArgumentNullException.ThrowIfNull(code);
+        return runner.RunAsync(language, [new SourceFile(SourceFiles.EntryName(language), code)], inputs, cancellationToken);
+    }
+}
+
 /// <summary>
 /// Runs learner code outside the web process, with time, memory and output limits.
 /// </summary>
 public interface ICodeRunner
 {
+    /// <param name="files">The program. Python needs a <c>main.py</c>; C# compiles every <c>.cs</c> file together.
+    /// The size limit is for all of them together.</param>
     /// <param name="inputs">The stdin to feed each run. Pass one empty string for a single run.</param>
-    Task<RunOutcome> RunAsync(CodeLanguage language, string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default);
+    Task<RunOutcome> RunAsync(CodeLanguage language, IReadOnlyList<SourceFile> files, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default);
 
     /// <summary>Whether each language's runtime was found, with a version or a reason.</summary>
     Task<IReadOnlyList<RuntimeStatus>> GetRuntimesAsync(CancellationToken cancellationToken = default);

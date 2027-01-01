@@ -11,9 +11,9 @@ var tasks = ChallengeCatalog.All.Concat(LessonExerciseCatalog.All)
     .Select(c => new
     {
         slug = c.Slug,
-        solution = c.Solution,
-        starter = c.StarterCode,
+        solution = c.Program(c.Solutions),
+        starter = c.Program(new Dictionary<string, string>()),
         tests = c.Tests.Select(t => new { input = t.Input, expected = ChallengeRules.Normalize(t.ExpectedOutput) }),
     });
 
-Console.WriteLine(JsonSerializer.Serialize(tasks));
+Console.WriteLine(JsonSerializer.Serialize(tasks, JsonSerializerOptions.Web));

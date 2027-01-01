@@ -75,7 +75,7 @@ public class LessonExerciseTests
         var starter = await service.SubmitAsync(slug, task.StarterCode, Ct);
         Assert.False(starter.Passed);
 
-        var solution = await service.SubmitAsync(slug, task.Solution, Ct);
+        var solution = await service.SubmitAsync(slug, task.Solutions, Ct);
         Assert.True(solution.Passed, string.Join("\n", solution.Tests.Select(t => $"{t.Number}: {t.Status} '{t.Actual}' {t.Stderr}")) + "\n" + string.Join("\n", solution.Compilation.Select(d => d.ToString())));
     }
 }

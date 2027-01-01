@@ -1,7 +1,7 @@
-# Loaded once into Pyodide by worker.js. run() behaves like `python3 -I -B main.py` in a fresh process,
+# Loaded once into Pyodide by worker.js. run() behaves like `python3 -E -s -B main.py` in a fresh process,
 # as far as one long-lived interpreter allows. Nothing here is visible to the learner's program.
 def _make_runner():
-    import atexit, builtins, gc, io, os, sys, types, warnings
+    import atexit, builtins, gc, io, json, linecache, os, sys, types, warnings
 
     # CPython takes pbkdf2_hmac from OpenSSL, which Pyodide leaves out. Put it back on top of hmac.
     import hashlib, hmac
@@ -203,14 +203,16 @@ def _make_runner():
             except Exception:
                 pass
 
-    def run(code, fresh_folder):
+    def run(files_json, fresh_folder):
+        files = json.loads(files_json)
         os.makedirs(home, exist_ok=True)
         os.chdir(home)
         if fresh_folder:
             clean(home)
         path = home + "/main.py"
-        with open(path, "w", encoding="utf-8", errors="surrogatepass", newline="") as file:
-            file.write(code)
+        for source in files:
+            with open(home + "/" + source["name"], "w", encoding="utf-8", errors="surrogatepass", newline="") as file:
+                file.write(source["content"])
 
         reset()
         for name in hidden:
@@ -218,6 +220,10 @@ def _make_runner():
         sys.meta_path[:] = [Blocker(), *base_meta]
         open_streams()
         sys.argv = ["main.py"]
+        # So that the program can import its own other files, without leaving .pyc files among them.
+        sys.path.insert(0, home)
+        sys.dont_write_bytecode = True
+        linecache.clearcache()
         if "exit" not in builtins.__dict__ or "quit" not in builtins.__dict__:
             def leave(status=None):
                 raise SystemExit(status)
@@ -228,7 +234,7 @@ def _make_runner():
 
         status = 0
         try:
-            if "asyncio" in code:
+            if any("asyncio" in source["content"] for source in files):
                 use_blocking_event_loop()
                 for name in hidden:
                     sys.modules.pop(name, None)
