@@ -11,13 +11,14 @@ internal static class AttemptLog
     public const int MaxCodeLength = 20_000;
 
     public static void Add(
-        CodeQuestDbContext db, int learnerId, AttemptKind kind, string contentKey, bool correct, TimeProvider time, string? code = null) =>
+        CodeQuestDbContext db, int learnerId, AttemptKind kind, string contentKey, bool correct, TimeProvider time, string? code = null, int? choice = null) =>
         db.Attempts.Add(new AnswerAttempt
         {
             LearnerId = learnerId,
             Kind = kind,
             ContentKey = contentKey,
             Correct = correct,
+            Choice = choice,
             Code = code is { Length: > MaxCodeLength } ? code[..MaxCodeLength] : code,
             AtUtc = time.GetUtcNow().UtcDateTime,
         });

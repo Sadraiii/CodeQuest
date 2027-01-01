@@ -26,6 +26,7 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<IssuedCertificate> Certificates => Set<IssuedCertificate>();
     public DbSet<AnswerAttempt> Attempts => Set<AnswerAttempt>();
     public DbSet<SavedLesson> SavedLessons => Set<SavedLesson>();
+    public DbSet<Placement> Placements => Set<Placement>();
     public DbSet<CodeDraft> CodeDrafts => Set<CodeDraft>();
     public DbSet<CodeSnippet> CodeSnippets => Set<CodeSnippet>();
 
@@ -186,6 +187,14 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             saved.Property(s => s.TrackSlug).HasMaxLength(64);
             saved.Property(s => s.LessonSlug).HasMaxLength(64);
             saved.HasOne<Learner>().WithMany().HasForeignKey(s => s.LearnerId);
+        });
+
+        modelBuilder.Entity<Placement>(placement =>
+        {
+            placement.HasIndex(p => new { p.LearnerId, p.TrackSlug }).IsUnique();
+            placement.Property(p => p.TrackSlug).HasMaxLength(64);
+            placement.Property(p => p.LessonSlug).HasMaxLength(64);
+            placement.HasOne<Learner>().WithMany().HasForeignKey(p => p.LearnerId);
         });
 
         modelBuilder.Entity<CodeDraft>(draft =>

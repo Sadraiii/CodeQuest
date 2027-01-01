@@ -77,7 +77,13 @@ else
             </h2>
             @if (open)
             {
-            <p class="course-about muted">@track.Description</p>
+            <div class="course-about">
+                <p class="muted">@track.Description</p>
+                @if (track.Lessons.Count(l => !l.IsCompleted) >= 2)
+                {
+                    <p class="course-level"><a class="link" href="/level/@p.Slug">@T("Know some of this already? Find your level")</a></p>
+                }
+            </div>
             <div class="course-body">
                 @if (cleared.Count > 0)
                 {
@@ -198,7 +204,7 @@ else
                     <span class="btn btn-primary">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="18" /></span>
                 </a>
             }
-            else if (item.IsNext || item.IsCompleted)
+            else if (item.IsOpen)
             {
                 <a class="course-row @(item.IsCompleted ? "done" : "open")" href="/learn/@p.Slug/@lesson.Slug">
                     @if (item.IsCompleted)
@@ -209,7 +215,7 @@ else
                     else
                     {
                         <span class="course-mark" aria-hidden="true">@lesson.Order</span>
-                        @Row(lesson, T("Up next"))
+                        @Row(lesson, item.IsNext ? T("Up next") : T("Open"))
                     }
                 </a>
             }
@@ -225,7 +231,7 @@ else
 
     /// <summary>A lesson outside its region's own list, so it says which region it is from.</summary>
     private RenderFragment Listed(LessonStatusView item, string about) => @<li data-region="@item.Lesson.TrackSlug">
-        @if (item.IsCompleted || item.IsNext)
+        @if (item.IsOpen)
         {
             <a class="course-row found-row" href="/learn/@item.Lesson.TrackSlug/@item.Lesson.Slug">@ListedText(item, about)</a>
         }
@@ -236,11 +242,11 @@ else
     </li>;
 
     private RenderFragment ListedText(LessonStatusView item, string about) => @<text>
-        <span class="course-mark" aria-hidden="true"><Icon Name="@(item.IsCompleted ? "check" : item.IsNext ? "arrow-right" : "lock")" Size="18" /></span>
+        <span class="course-mark" aria-hidden="true"><Icon Name="@(item.IsCompleted ? "check" : item.IsNext ? "arrow-right" : item.IsSkipped ? "arrow-right" : "lock")" Size="18" /></span>
         <span class="course-title">
             <strong>@item.Lesson.Title</strong>
             <span class="found-about">@about</span>
-            <span class="found-place">@item.Lesson.TrackName · @(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
+            <span class="found-place">@item.Lesson.TrackName · @(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : item.IsSkipped ? T("Open") : T("Locked"))</span>
         </span>
     </text>;
 

@@ -55,6 +55,7 @@ public sealed class BackupFileTests : IDisposable
         var lesson = await db.Lessons.OrderByDescending(l => l.Id).FirstAsync(Ct);
         db.LessonProgress.Add(new LessonProgress { LearnerId = me.Id, LessonId = lesson.Id, Step = 2, TrialMisses = 1, UpdatedAtUtc = at });
         db.SavedLessons.Add(new SavedLesson { LearnerId = me.Id, TrackSlug = "python", LessonSlug = "loops", SavedAtUtc = at });
+        db.Placements.Add(new Placement { LearnerId = me.Id, TrackSlug = "python", LessonSlug = "loops", TakenAtUtc = at });
         db.ChallengeProgress.Add(new ChallengeProgress { LearnerId = me.Id, ChallengeSlug = "test-task", FailedSubmissions = 2, HintsRevealed = 1, SolutionRevealed = true, CompletedAtUtc = at, XpEarned = 7 });
         db.BossVictories.Add(new BossVictory { LearnerId = me.Id, BossId = (await db.Bosses.FirstAsync(Ct)).Id, DefeatedAtUtc = at, HeartsLeft = 2 });
         db.QuestClaims.Add(new QuestClaim { LearnerId = me.Id, QuestId = (await db.Quests.OrderBy(q => q.Id).LastAsync(Ct)).Id, ClaimedOn = new(2026, 12, 29), ClaimedAtUtc = at });
@@ -100,7 +101,7 @@ public sealed class BackupFileTests : IDisposable
 
         Assert.Equal(
             ["AnswerAttempt", "BossVictory", "ChallengeProgress", "ChestClaim", "CodeDraft", "CodeSnippet", "InventoryItem", "IssuedCertificate", "LearnerAchievement",
-                "LessonCompletion", "LessonProgress", "QuestClaim", "ReviewCard", "RewardEntry", "SavedLesson"], tables);
+                "LessonCompletion", "LessonProgress", "Placement", "QuestClaim", "ReviewCard", "RewardEntry", "SavedLesson"], tables);
         Assert.Equal(
             ["Class", "CreatedAtUtc", "CurrentStreak", "DisplayName", "EquippedFrameId", "EquippedTitleId", "Gems", "Gold", "Id", "LastActiveOn",
                 "LongestStreak", "ResetAtUtc", "StreakFreezes", "TotalXp", "UpdatedAtUtc"],

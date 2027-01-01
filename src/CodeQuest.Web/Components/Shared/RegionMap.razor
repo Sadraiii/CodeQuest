@@ -54,7 +54,7 @@
         @for (var i = 0; i < lessons.Count; i++)
         {
             var item = lessons[i];
-            var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
+            var state = item.IsCompleted ? "done" : item.IsNext ? "next" : item.IsSkipped ? "open" : "locked";
             <li class="map-stop @state" style="@styles[i]" title="@item.Lesson.Summary">
                 <span class="map-segment" aria-hidden="true"></span>
                 @if (state == "locked")
@@ -90,6 +90,6 @@
             @if (item.IsNext && HeroIsHere) { <Sprite Name="lint" Height="112" Class="map-hero" /> }
         </span>
         <strong>@item.Lesson.Title</strong>
-        <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
+        <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : item.IsSkipped ? T("Open") : T("Locked"))</span>
     </text>;
 }
