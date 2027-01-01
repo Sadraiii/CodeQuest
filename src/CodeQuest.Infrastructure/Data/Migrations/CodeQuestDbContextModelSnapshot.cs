@@ -313,6 +313,41 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                     b.ToTable("CodeSnippets");
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.Equipment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HeroClass")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LearnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Slot")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("LearnerId", "HeroClass", "Slot")
+                        .IsUnique();
+
+                    b.ToTable("Equipment");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -1021,6 +1056,22 @@ namespace CodeQuest.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CodeQuest.Core.Entities.Equipment", b =>
+                {
+                    b.HasOne("CodeQuest.Core.Entities.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CodeQuest.Core.Entities.Learner", null)
+                        .WithMany("Equipment")
+                        .HasForeignKey("LearnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+                });
+
             modelBuilder.Entity("CodeQuest.Core.Entities.InventoryItem", b =>
                 {
                     b.HasOne("CodeQuest.Core.Entities.Item", "Item")
@@ -1203,6 +1254,8 @@ namespace CodeQuest.Infrastructure.Data.Migrations
             modelBuilder.Entity("CodeQuest.Core.Entities.Learner", b =>
                 {
                     b.Navigation("Completions");
+
+                    b.Navigation("Equipment");
                 });
 
             modelBuilder.Entity("CodeQuest.Core.Entities.Lesson", b =>
