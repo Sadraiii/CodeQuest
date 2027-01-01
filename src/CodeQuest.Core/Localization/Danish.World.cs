@@ -26,7 +26,6 @@ public static partial class Danish
         ["On the shelf"] = "På hylden",
         ["You find each thing once, the first time you do something new. {0} of {1} found."] = "Du finder hver ting én gang, første gang du gør noget nyt. {0} af {1} fundet.",
         ["Done"] = "Færdig",
-        ["Not started"] = "Ikke begyndt",
         ["{0} of {1} lessons"] = "{0} af {1} lektioner",
         ["Not found yet"] = "Ikke fundet endnu",
         ["There is nothing behind this wall"] = "Der er ikke noget bag denne væg",

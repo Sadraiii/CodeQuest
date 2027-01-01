@@ -60,7 +60,7 @@ public class PracticeTests
 
         Assert.Equal(key, Assert.Single(await learning.GetPracticeAsync(Ct), i => i.Missed).ContentKey);
 
-        await learning.RecordPracticeAsync(key, correct: true, Ct);
+        await learning.RecordPracticeAsync(key, correct: true, null, Ct);
 
         Assert.DoesNotContain(await learning.GetPracticeAsync(Ct), i => i.Missed);
     }
@@ -73,8 +73,8 @@ public class PracticeTests
         var hero = await db.Get<IHeroService>().GetHeroAsync(Ct);
         var before = await learning.GetReviewAsync(Ct);
 
-        await learning.RecordPracticeAsync("python/hello-python/trial", correct: false, Ct);
-        await learning.RecordPracticeAsync("python/hello-python/trial", correct: true, Ct);
+        await learning.RecordPracticeAsync("python/hello-python/trial", correct: false, null, Ct);
+        await learning.RecordPracticeAsync("python/hello-python/trial", correct: true, null, Ct);
 
         var after = await learning.GetReviewAsync(Ct);
         Assert.Equal(before.BoxCounts, after.BoxCounts);

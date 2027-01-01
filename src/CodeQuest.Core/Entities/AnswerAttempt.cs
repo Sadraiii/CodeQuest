@@ -30,6 +30,9 @@ public class AnswerAttempt
 
     public bool Correct { get; set; }
 
+    /// <summary>The option picked, counted from 0. Null for code tasks and for answers from before it was kept.</summary>
+    public int? Choice { get; set; }
+
     /// <summary>The submitted program, for code tasks only. It never leaves this database.</summary>
     public string? Code { get; set; }
 
