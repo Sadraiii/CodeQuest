@@ -81,12 +81,27 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         return GameResult.Ok(outcome);
     }
 
-    public async Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default)
+    public Task<SubmissionResult> SubmitAsync(string slug, string code, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(code);
         var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+        return SubmitAsync(slug, new Dictionary<string, string> { [challenge.FileName] = code }, cancellationToken);
+    }
 
-        var outcome = await runner.RunAsync(challenge.Language, code, [.. challenge.Tests.Select(t => t.Input)], cancellationToken);
+    public Task<RunOutcome> TryAsync(string slug, IReadOnlyDictionary<string, string> files, string input, CancellationToken cancellationToken = default)
+    {
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+        return runner.RunAsync(challenge.Language, challenge.Program(files), [input], cancellationToken);
+    }
+
+    public async Task<SubmissionResult> SubmitAsync(string slug, IReadOnlyDictionary<string, string> files, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var challenge = ChallengeCatalog.Find(slug) ?? throw new KeyNotFoundException($"Challenge '{slug}' does not exist.");
+        var program = challenge.Program(files);
+        var code = program[0].Content;
+
+        var outcome = await runner.RunAsync(challenge.Language, program, [.. challenge.Tests.Select(t => t.Input)], cancellationToken);
         // Stop ends the program, never the saving: once it has run, the result is kept whole.
         cancellationToken = CancellationToken.None;
         var tests = challenge.Tests.Select((test, i) =>
@@ -194,6 +209,10 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
             CanRevealSolution(progress),
             showSolution ? challenge.Solution : null,
             homeTrack,
-            challenge.Pieces);
+            challenge.Pieces)
+        {
+            FileName = challenge.FileName,
+            Files = [.. challenge.Files.Where(f => !f.Hidden).Select(f => showSolution ? f : f with { Solution = f.Solution is null ? null : "" })],
+        };
     }
 }

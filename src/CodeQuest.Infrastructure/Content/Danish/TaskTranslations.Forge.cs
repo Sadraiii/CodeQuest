@@ -4,6 +4,27 @@ public static partial class TaskTranslations
 {
     private static readonly Dictionary<string, TaskText> Forge = new()
     {
+        // ---------- Several files ----------
+        ["market-basket"] = new(
+            "Markedskurven",
+            """
+            Markedet har sine priser i `prices.csv`, én `vare,pris` pr. linje. Læs en kurv fra input: varenavne
+            adskilt af mellemrum. Udskriv den samlede pris og derefter én linje for hver vare i kurven, som
+            markedet ikke sælger, i den rækkefølge de står:
+
+            ```text
+            Total: 8
+            Not sold here: sword
+            ```
+
+            Læg arbejdet i `shop.py`, og lad `main.py` læse input og udskrive.
+            """,
+            [
+                "`line.split(\",\")` laver `apple,3` om til `[\"apple\", \"3\"]`. Prisen er stadig tekst.",
+                "`prices.get(item, 0)` giver 0 for en vare, der ikke findes i opslagsværket.",
+                "Udskriv totalen først, og løb så kurven igennem igen efter de varer, der ikke er i `prices`.",
+            ]),
+
         // ---------- Python ----------
         ["welcome-the-hero"] = new(
             "Byd helten velkommen",

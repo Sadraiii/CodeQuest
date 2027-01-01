@@ -10,7 +10,9 @@ using CodeQuest.Web.Endpoints;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents()
+    // The editor sends a whole file at once: 20,000 characters can be more than the 32 KB that is the default.
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = 256 * 1024);
 
 builder.Services.AddCodeQuestInfrastructure(
     DatabasePath.Resolve(builder.Configuration.GetConnectionString("CodeQuest"), builder.Environment.ContentRootPath),

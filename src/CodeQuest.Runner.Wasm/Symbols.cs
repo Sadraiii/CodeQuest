@@ -9,7 +9,7 @@ namespace CodeQuest.Runner.Wasm;
 /// <summary>Finds the learner's line from a stack frame, for when the runtime leaves it out of the trace.</summary>
 internal static class Symbols
 {
-    public static int? FindLine(Exception exception, Assembly assembly, byte[] symbols)
+    public static (string File, int Line)? FindLine(Exception exception, Assembly assembly, byte[] symbols)
     {
         using var provider = MetadataReaderProvider.FromPortablePdbImage(ImmutableArray.Create(symbols));
         var reader = provider.GetMetadataReader();
@@ -21,14 +21,14 @@ internal static class Symbols
             if (offset == StackFrame.OFFSET_UNKNOWN) { continue; }
 
             var handle = MetadataTokens.MethodDefinitionHandle(method.MetadataToken & 0xFFFFFF);
-            int? line = null;
+            (string, int)? place = null;
             foreach (var point in reader.GetMethodDebugInformation(handle).GetSequencePoints())
             {
                 if (point.Offset > offset) { break; }
-                if (!point.IsHidden) { line = point.StartLine; }
+                if (!point.IsHidden) { place = (reader.GetString(reader.GetDocument(point.Document).Name), point.StartLine); }
             }
 
-            if (line is not null) { return line; }
+            if (place is not null) { return place; }
         }
 
         return null;
