@@ -173,6 +173,13 @@
                     <span class="small muted kbd-hint">@((MarkupString)T("<kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the editor")).</span>
                 }
             </div>
+            @if (HasPreview)
+            {
+                <div class="web-preview" hidden="@(!previewShown)">
+                    <h3 class="file-name">@T("Your page")</h3>
+                    <div class="web-preview-host" data-title="@T("Your page")" @ref="preview" @key="Slug"></div>
+                </div>
+            }
             <div @ref="output" tabindex="-1" class="bench-output">
             @if (result is null)
             {
@@ -339,12 +346,29 @@
     }
 
     private ElementReference helper;
+    private ElementReference preview;
+    private bool previewShown;
+    private Dictionary<string, string>? toPreview;
+
+    private bool HasPreview => view.Summary.Language is CodeLanguage.Html or CodeLanguage.React;
     private ElementReference output;
     private ElementReference verdict;
     private bool came;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (toPreview is { } drawn && !busy)
+        {
+            toPreview = null;
+            SourceFile[] files = [.. drawn.Select(f => new SourceFile(f.Key, f.Value)),
+                .. view.Files.Where(f => !drawn.ContainsKey(f.Name)).Select(f => new SourceFile(f.Name, f.Content))];
+            if (await JS.InvokeAsync<bool>("codeQuestRunners.web.preview", preview, view.Summary.Language.ToString(), files))
+            {
+                previewShown = true;
+                StateHasChanged();
+            }
+        }
+
         // The result is below the buttons, so on a phone it would arrive out of sight.
         if (came && !busy)
         {
@@ -368,6 +392,8 @@
         shownFile = null;
         others.Clear();
         hints.Clear();
+        previewShown = false;
+        toPreview = null;
         hints.AddRange(view.RevealedHints);
         talk.Clear();
         talk.AddRange(view.RevealedHints.Select(h => new HelpLine(h, Hint: true)));
@@ -418,6 +444,7 @@
             tryOutcome = null;
             result = null;
             result = await Challenges.SubmitAsync(Slug, files, stop.Token);
+            toPreview = HasPreview ? files : null;
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
             // A machine that couldn't run the code says nothing about the learner.
@@ -458,6 +485,7 @@
             var files = await GetFilesAsync();
             var input = view.VisibleTests.FirstOrDefault()?.Input ?? "";
             tryOutcome = await Challenges.TryAsync(Slug, files, input, stop.Token);
+            toPreview = HasPreview ? files : null;
             await ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)

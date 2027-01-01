@@ -13,7 +13,8 @@ public static class DependencyInjection
             builder.Configure(configure);
         }
 
-        services.AddSingleton<ICodeRunner, CodeRunner>();
+        services.AddSingleton<CodeRunner>();
+        services.AddSingleton<ICodeRunner>(provider => provider.GetRequiredService<CodeRunner>());
         return services;
     }
 }
