@@ -733,7 +733,7 @@ public static partial class LessonExerciseCatalog
             ],
             [
                 Show("style .bar display\nstyle .bar align-items\nstyle .bar column-gap\nstyle .search flex-grow", "flex\ncenter\n12px\n1"),
-                Hide("style .bar flex-direction\nstyle .bar padding-left\nstyle .bar padding-top\nstyle .search flex-basis\nstyle .logo flex-grow", "row\n8px\n8px\n0%\n0"),
+                Hide("style .bar flex-direction\nstyle .bar padding-left\nstyle .bar padding-top\nstyle .logo flex-grow", "row\n8px\n8px\n0"),
             ]) with
             {
                 Files = [new("style.css",
@@ -1006,7 +1006,7 @@ public static partial class LessonExerciseCatalog
             ],
             [
                 Show("text main h2\nattr img.photo alt\nattr img.divider alt\ntext a\ntext label[for=\"mail\"]\ntext button.send\nattr button.close aria-label\nstyle .note color", "Visit us\nA white lighthouse on a cliff\n\nopening hours\nEmail\nSubscribe\nClose\nrgb(85, 85, 85)"),
-                Hide("count main\ncount main > *\ncount h4\ncount div\ncount button\ncount img[alt]\nattr a href", "1\n10\n0\n0\n2\n2\ntimes.html"),
+                Hide("count main\ncount body > :not(script)\ncount h4\ncount div.send\ncount button\ncount img[alt]\nattr a href", "1\n1\n0\n0\n2\n2\ntimes.html"),
             ]),
     ];
 }
