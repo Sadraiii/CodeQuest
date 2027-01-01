@@ -10,15 +10,42 @@
     const DEFAULTS = { timeoutMs: 5000, maxOutputChars: 20000, loadTimeoutMs: 60000 };
 
     // The frame's own script: it owns the workers and passes messages on.
+    // A worker that runs learner code can send anything it likes, as often as it likes, so the frame passes on
+    // only the messages the runner knows, cut to size, and ends a worker that floods.
     const HOST = `
         const workers = new Map();
+        const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : '';
+        const known = (m) => {
+            switch (m && m.type) {
+                case 'ready': case 'started': case 'overflow': return { type: m.type };
+                case 'output': return { type: 'output', stream: m.stream === 'stderr' ? 'stderr' : 'stdout', text: text(m.text, 20000) };
+                case 'page': return { type: 'page', html: text(m.html, 100000) };
+                case 'failed': return { type: 'failed', message: text(m.message, 2000) };
+                case 'done': return { type: 'done', failure: m.failure ? { message: text(m.failure.message, 2000), file: text(m.failure.file, 60), line: Number(m.failure.line) || 0 } : null };
+                default: return null;
+            }
+        };
         onmessage = ({ data, source }) => {
             if (source !== parent) return;
             if (data.type === 'start') {
                 const url = URL.createObjectURL(new Blob(data.sources, { type: 'text/javascript' }));
                 const worker = new Worker(url);
                 workers.set(data.worker, worker);
-                worker.onmessage = (e) => parent.postMessage({ worker: data.worker, message: e.data }, '*');
+                let messages = 0, chars = 0;
+                const pass = (message) => parent.postMessage({ worker: data.worker, message }, '*');
+                worker.onmessage = (e) => {
+                    if (!data.untrusted) return pass(e.data);
+                    const message = known(e.data);
+                    messages++;
+                    chars += message ? JSON.stringify(message).length : 0;
+                    if (messages > 30000 || chars > 500000) {
+                        worker.terminate();
+                        workers.delete(data.worker);
+                        pass({ type: 'overflow' });
+                    } else if (message) {
+                        pass(message);
+                    }
+                };
                 worker.onerror = (e) => { e.preventDefault(); parent.postMessage({ worker: data.worker, message: { type: 'failed', message: e.message } }, '*'); };
             } else if (data.type === 'post') {
                 workers.get(data.worker)?.postMessage(data.message);
@@ -31,7 +58,8 @@
     `;
     const HOST_POLICY = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:";
 
-    let frame = null; // Promise of the sandboxed frame that holds the workers
+    const frames = new Map(); // 'compile' or 'run' -> Promise of the sandboxed frame that holds the workers
+    const homes = new Map(); // worker name -> which of the two
     const listeners = new Map(); // worker name -> function(message)
     let compiler = null; // Promise of the compiler worker's name
     let nextId = 1;
@@ -64,47 +92,58 @@
         return element;
     }
 
-    function openFrame() {
-        frame ??= new Promise((resolve) => {
-            const element = sandbox(`<!doctype html><meta http-equiv="Content-Security-Policy" content="${HOST_POLICY}"><script>${HOST}<\/script>`, 10);
-            const listen = (event) => {
-                if (event.source !== element.contentWindow) return;
-                if (event.data?.hello) resolve(element);
-                else listeners.get(event.data?.worker)?.(event.data.message);
-            };
-            window.addEventListener('message', listen);
-            document.body.appendChild(element);
-        });
-        return frame;
+    function openFrame(kind) {
+        if (!frames.has(kind)) {
+            frames.set(kind, new Promise((resolve) => {
+                const element = sandbox(`<!doctype html><meta http-equiv="Content-Security-Policy" content="${HOST_POLICY}"><script>${HOST}<\/script>`, 10);
+                element.listen = (event) => {
+                    if (event.source !== element.contentWindow) return;
+                    if (event.data?.hello) resolve(element);
+                    else listeners.get(event.data?.worker)?.(event.data.message);
+                };
+                window.addEventListener('message', element.listen);
+                document.body.appendChild(element);
+            }));
+        }
+        return frames.get(kind);
     }
 
-    const send = async (data) => (await openFrame()).contentWindow.postMessage(data, '*');
+    /** Throws the frame away, in case a program took its process or its memory down with it. */
+    function closeFrame(kind) {
+        const opened = frames.get(kind);
+        frames.delete(kind);
+        if (kind === 'compile') compiler = null;
+        opened?.then((element) => { window.removeEventListener('message', element.listen); element.remove(); });
+    }
 
-    async function startWorker(sources, timeoutMs, what) {
+    const send = async (data) => (await openFrame(homes.get(data.worker))).contentWindow.postMessage(data, '*');
+
+    async function startWorker(kind, sources, timeoutMs, what) {
         const name = `w${nextId++}`;
-        await openFrame();
+        homes.set(name, kind);
+        await openFrame(kind);
         await new Promise((resolve, reject) => {
-            const fail = (message) => { clearTimeout(timer); kill(name); reject(new Error(message)); };
+            const fail = (message) => { clearTimeout(timer); kill(name); closeFrame(kind); reject(new Error(message)); };
             const timer = setTimeout(() => fail(`${what} took too long to start.`), timeoutMs);
             listeners.set(name, (message) => {
                 if (message.type === 'ready') { clearTimeout(timer); resolve(); }
                 else if (message.type === 'failed') fail(message.message);
             });
-            send({ type: 'start', worker: name, sources });
+            send({ type: 'start', worker: name, sources, untrusted: kind === 'run' });
         });
         return name;
     }
 
     function kill(name) {
         listeners.delete(name);
-        send({ type: 'kill', worker: name });
+        send({ type: 'kill', worker: name }).finally(() => homes.delete(name));
     }
 
     function compilerWorker(options) {
         compiler ??= (async () => {
             const [typescript, compile, libs] = await Promise.all(['typescript.js', 'compile.js', 'typescript-libs.json']
                 .map((file) => load(new URL(file, options.assetBase).href)));
-            const name = await startWorker([typescript, '\n', compile], options.loadTimeoutMs, 'The compiler');
+            const name = await startWorker('compile', [typescript, '\n', compile], options.loadTimeoutMs, 'The compiler');
             await send({ type: 'post', worker: name, message: { type: 'libs', libs } });
             return name;
         })();
@@ -116,7 +155,7 @@
         const name = await compilerWorker(options);
         return new Promise((resolve, reject) => {
             const done = (work) => { clearTimeout(timer); abort = null; listeners.delete(name); work(); };
-            const restart = (message) => done(() => { kill(name); compiler = null; reject(new Error(message)); });
+            const restart = (message) => done(() => { closeFrame('compile'); reject(new Error(message)); });
             const timer = setTimeout(() => restart('Compiling took too long.'), options.loadTimeoutMs);
             abort = () => restart('Stopped.');
             listeners.set(name, (message) => {
@@ -130,7 +169,7 @@
     async function runModules(language, modules, input, options) {
         const files = language === 'React' ? ['react.js', 'run.js'] : ['run.js'];
         const sources = await Promise.all(files.map((file) => load(new URL(file, options.assetBase).href)));
-        const name = await startWorker(sources.flatMap((s) => [s, '\n']), options.loadTimeoutMs, language);
+        const name = await startWorker('run', sources.flatMap((s) => [s, '\n']), options.loadTimeoutMs, language);
         return new Promise((resolve) => {
             const streams = { stdout: '', stderr: '' };
             let started = performance.now();
@@ -138,6 +177,7 @@
                 clearTimeout(timer);
                 abort = null;
                 kill(name);
+                if (status === 'TimedOut') closeFrame('run');
                 resolve({
                     status, stdout: streams.stdout.toWellFormed(), stderr: streams.stderr.toWellFormed(), exitCode,
                     durationMs: Math.round(performance.now() - started),
@@ -154,7 +194,7 @@
                     const room = options.maxOutputChars - streams.stdout.length - streams.stderr.length;
                     if (room > 0) streams[message.stream === 'stderr' ? 'stderr' : 'stdout'] += String(message.text).slice(0, room);
                 } else if (message.type === 'overflow') finish('OutputLimit', null);
-                else if (message.type === 'page') lastPage = message.html;
+                else if (message.type === 'page') { if (language === 'React') lastPage = message.html; }
                 else if (message.type === 'done') finish(message.failure ? 'RuntimeError' : 'Success', message.failure ? 1 : 0, message.failure);
                 else if (message.type === 'failed') { streams.stderr += message.message + '\n'; finish('RuntimeError', 1); }
             });
@@ -167,17 +207,20 @@
 
     // ---- HTML and CSS
 
+    // A style sheet can't close its own element: it is written into the page as it is.
+    const plainCss = (css) => css.replace(/<\/(?=style)/gi, '<\\/');
+
     /** The learner's page with its style sheet inlined and everything that could run or load taken out. */
     function page(files) {
         const html = files.find((f) => f.name.toLowerCase() === 'index.html')?.content ?? '';
         const parsed = new DOMParser().parseFromString(html, 'text/html'); // inert: nothing runs or loads
-        parsed.querySelectorAll('script, meta[http-equiv], base, iframe, frame, object, embed, portal').forEach((e) => e.remove());
+        parsed.querySelectorAll('script, noscript, template, meta[http-equiv], base, iframe, frame, object, embed, portal').forEach((e) => e.remove());
         const sheets = new Map(files.filter((f) => f.name.toLowerCase().endsWith('.css')).map((f) => [f.name.toLowerCase(), f.content]));
         parsed.querySelectorAll('link').forEach((link) => {
             const css = sheets.get((link.getAttribute('href') ?? '').replace(/^\.\//, '').toLowerCase());
             if (css !== undefined && /stylesheet/i.test(link.rel)) {
                 const style = parsed.createElement('style');
-                style.textContent = css;
+                style.textContent = plainCss(css);
                 link.replaceWith(style);
             } else {
                 link.remove();
@@ -242,7 +285,7 @@
             const listen = (event) => {
                 if (event.source !== element.contentWindow) return;
                 if (event.data?.loaded) element.contentWindow.postMessage({ input }, '*');
-                else finish(event.data.error ? 'RuntimeError' : 'Success', event.data.out, event.data.error ?? '');
+                else finish(event.data.error ? 'RuntimeError' : 'Success', String(event.data.out ?? ''), String(event.data.error ?? '').slice(0, 2000));
             };
             const timer = setTimeout(() => finish('TimedOut', '', ''), options.timeoutMs);
             abort = () => finish('RuntimeError', '', '');
@@ -294,7 +337,7 @@
         } else if (language === 'React' && lastPage !== null) {
             const css = files.find((f) => f.name.toLowerCase().endsWith('.css'))?.content ?? '';
             parts = page([{ name: 'index.html', content: lastPage }]);
-            parts.head = `<style>${css.replace(/<\/style/gi, '')}</style>`;
+            parts.head = `<style>${plainCss(css)}</style>`;
         } else {
             return false;
         }
@@ -305,6 +348,8 @@
             element.title = host.getAttribute('data-title') ?? '';
             host.appendChild(element);
         }
+        // Nothing leads anywhere: a click in the preview mustn't load a page.
+        parts.body = parts.body.replace(/\s(xlink:)?href\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
         element.srcdoc = documentFor(parts);
         return true;
     }

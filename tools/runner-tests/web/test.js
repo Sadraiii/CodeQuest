@@ -44,7 +44,9 @@ function tasks() {
 const normalize = (text) => text.replace(/\r\n/g, '\n').split('\n').map((l) => l.trimEnd()).join('\n').replace(/\n+$/, '');
 
 async function open() {
+    let hits = 0;
     const server = http.createServer((request, response) => {
+        if (request.url.startsWith('/hit')) { hits++; return response.end(); }
         if (request.url === '/') {
             response.setHeader('content-type', 'text/html');
             return response.end('<!doctype html><body><script src="/runner/web/runner.js"></script>');
@@ -58,7 +60,9 @@ async function open() {
     const browser = await chromium.launch();
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    const base = `http://127.0.0.1:${server.address().port}`;
     return {
+        base, page, hits: () => hits,
         run: (language, files, inputs, options = {}) => page.evaluate(([a, b, c, d]) => codeQuestRunners.web.run(a, b, c, d), [language, files, inputs, options]),
         close: async () => { await browser.close(); server.close(); },
     };
@@ -115,6 +119,22 @@ async function main() {
             await expect('no scripts from elsewhere', 'JavaScript', 'try { importScripts("http://127.0.0.1:1/x.js"); console.log("loaded"); } catch { console.log("blocked"); }', 'Success', 'blocked');
             const pageTest = await runner.run('Html', [{ name: 'index.html', content: '<p>safe</p><script>document.body.innerHTML = "ran"</script><img src="x" onerror="document.body.innerHTML = \'ran\'"><meta http-equiv="refresh" content="0;url=http://127.0.0.1:1">' }], ['text p']);
             if (!passes(pageTest, [{ expected: 'safe' }])) { fail(`a page's own scripts don't run\n      ${describe(pageTest)}`); }
+
+            // A pasted page must not get out, also not by writing markup that is read differently the second time.
+            const hit = `${runner.base}/hit`;
+            const escapes = [
+                [{ name: 'index.html', content: `<p>x</p><noscript><style></noscript><meta http-equiv=refresh content='0;url=${hit}'><textarea></style></noscript>` }],
+                [{ name: 'index.html', content: '<link rel="stylesheet" href="style.css"><p>x</p>' },
+                    { name: 'style.css', content: `</style><meta http-equiv=refresh content='0;url=${hit}'><textarea>` }],
+            ];
+            for (const files of escapes) { await runner.run('Html', files, ['text p'], { timeoutMs: 1000 }); }
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            if (runner.hits()) { fail('a pasted page reached the network'); }
+
+            await expect('a flood of messages is stopped', 'JavaScript', 'const s = "a".repeat(65536); for (;;) self.postMessage({ type: "output", text: s });', 'OutputLimit', undefined, { timeoutMs: 3000 });
+            const huge = await one('JavaScript', 'self.postMessage({ type: "failed", message: "A".repeat(5e6) });');
+            if ((huge.runs[0]?.stderr.length ?? 0) > 20000) { fail('a forged message gets past the output limit'); }
+            await expect('the runner still works afterwards', 'JavaScript', 'console.log("ok")', 'Success', 'ok');
         }
         console.log(failures ? `${failures} failure(s)` : `${chosen.length} tasks and the sandbox checks pass`);
     } finally {

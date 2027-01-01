@@ -212,13 +212,11 @@
         const rest = space < 0 ? '' : line.slice(space + 1).trim();
         const root = cqDocument.getElementById('root');
         if (command === 'click') {
-            find(rest).dispatchEvent(new cqEvent('click', { bubbles: true, cancelable: true }));
+            click(find(rest));
             await settle();
         } else if (command === 'type') {
             const bar = rest.indexOf('|');
-            const element = find(rest.slice(0, bar).trim());
-            element.value = rest.slice(bar + 1).trim();
-            CQReact.change(element);
+            type(find(rest.slice(0, bar).trim()), rest.slice(bar + 1).trim());
             await settle();
         } else if (command === 'text') {
             const element = root.querySelector(rest);
@@ -231,18 +229,92 @@
         }
     }
 
-    /** React's change handlers listen for 'input', and skip it unless the value really changed. */
-    function changeHandler(element) {
-        const props = Object.entries(element).find(([name]) => name.startsWith('__reactProps'))?.[1];
-        const event = { target: element, currentTarget: element, preventDefault() { }, stopPropagation() { } };
+    // The page React draws into here has no behaviour of its own, so ticking boxes, choosing and sending
+    // forms are done the way a browser would.
+
+    const propsOf = (element) => Object.entries(element).find(([name]) => name.startsWith('__reactProps'))?.[1] ?? {};
+    const tag = (element) => element.tagName.toLowerCase();
+    const kind = (element) => (element.getAttribute('type') ?? '').toLowerCase();
+
+    function eventFor(element, type) {
+        const event = {
+            type, target: element, currentTarget: element, nativeEvent: {}, defaultPrevented: false,
+            preventDefault() { event.defaultPrevented = true; }, stopPropagation() { }, persist() { },
+        };
+        return event;
+    }
+
+    function expose(element) {
+        for (const name of ['type', 'name']) {
+            if (element[name] === undefined) Object.defineProperty(element, name, { configurable: true, value: element.getAttribute(name) ?? '' });
+        }
+    }
+
+    function changed(element) {
+        const props = propsOf(element);
         CQReact.ReactDOM.flushSync(() => {
-            props?.onInput?.(event);
-            props?.onChange?.(event);
+            props.onInput?.(eventFor(element, 'input'));
+            props.onChange?.(eventFor(element, 'change'));
         });
+        // A controlled field shows what the state says, also when the handler refused the change.
+        const now = propsOf(element);
+        if (now.value !== undefined && tag(element) !== 'select') element.value = String(now.value);
+        if (now.checked !== undefined) element.checked = Boolean(now.checked);
+    }
+
+    function type(element, value) {
+        expose(element);
+        if (tag(element) === 'select') {
+            for (const option of element.querySelectorAll('option')) {
+                option.selected = (option.getAttribute('value') ?? option.textContent) === value;
+            }
+            Object.defineProperty(element, 'value', { configurable: true, writable: true, value });
+        } else {
+            element.value = value;
+            Object.defineProperty(element, 'valueAsNumber', { configurable: true, value: value.trim() === '' ? NaN : Number(value) });
+        }
+        changed(element);
+    }
+
+    function click(element) {
+        if (element.disabled || element.hasAttribute('disabled')) return;
+        const name = tag(element);
+        const tick = name === 'input' && ['checkbox', 'radio'].includes(kind(element));
+        if (tick) {
+            expose(element);
+            element.checked = kind(element) === 'radio' ? true : !element.checked;
+        }
+        let prevented = false;
+        const event = new cqEvent('click', { bubbles: true, cancelable: true });
+        const preventDefault = event.preventDefault.bind(event);
+        event.preventDefault = () => { prevented = true; preventDefault(); };
+        CQReact.ReactDOM.flushSync(() => { element.dispatchEvent(event); });
+        if (tick) {
+            changed(element);
+        } else if (!prevented && name === 'label') {
+            const id = element.getAttribute('for');
+            const control = id ? cqDocument.getElementById(id) : element.querySelector('input, select, textarea, button');
+            if (control) click(control);
+        } else if (!prevented && ((name === 'button' && ['', 'submit'].includes(kind(element))) || (name === 'input' && kind(element) === 'submit'))) {
+            const form = element.closest('form');
+            if (form) submit(form);
+        }
+    }
+
+    function submit(form) {
+        const props = propsOf(form);
+        const event = eventFor(form, 'submit');
+        CQReact.ReactDOM.flushSync(() => { props.onSubmit?.(event); });
+        if (event.defaultPrevented || typeof props.action !== 'function') return;
+        const data = new FormData();
+        for (const field of form.querySelectorAll('input, select, textarea')) {
+            const name = field.getAttribute('name');
+            if (name && (!['checkbox', 'radio'].includes(kind(field)) || field.checked)) data.append(name, field.value ?? '');
+        }
+        CQReact.ReactDOM.startTransition(() => props.action(data));
     }
 
     async function react(input) {
-        CQReact.change = changeHandler;
         const require = loader(CQReact.modules);
         const app = require('./App');
         const App = app.default ?? app.App;

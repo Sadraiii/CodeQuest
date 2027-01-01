@@ -1,0 +1,66 @@
+## En flex-container
+
+`display: flex` på et element gør dets **direkte børn** til flex items. Som standard stiller de sig på række.
+
+```html
+<div class="bar">
+  <span>Home</span>
+  <span>Shop</span>
+  <span>Help</span>
+</div>
+```
+
+```css
+.bar {
+  display: flex;
+  gap: 16px;
+}
+```
+
+`gap` sætter 16px mellem elementerne. `flex-direction: column` stabler dem i stedet.
+
+?> Hvilke elementer bliver til flex items?
++ Flex-containerens direkte børn
+- Alle elementer inde i den, uanset dybde
+- Kun containeren selv
+hint: Børnebørn bliver ikke påvirket.
+why: Flexbox opstiller ét niveau: containerens egne børn.
+
+## To akser
+
+**Hovedaksen** går i den retning, `flex-direction` angiver, og **tværaksen** går på tværs af den. `justify-content` virker på hovedaksen, `align-items` på tværaksen.
+
+```css
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+```
+
+I en række skubber det det første og sidste element ud i enderne, fordeler pladsen mellem elementerne og centrerer dem lodret.
+
+?> Hvilken egenskab flytter elementerne til den vandrette midte i en flex-række?
++ `justify-content: center`
+- `align-items: center`
+- `flex-direction: center`
+hint: I en række er hovedaksen vandret.
+why: `justify-content` placerer elementerne langs hovedaksen.
+
+## Vokse og ombryde
+
+`flex: 1` på et element lader det tage en andel af den ledige plads. Elementer med den samme værdi får lige store andele. `flex-wrap: wrap` lader elementer rykke ned på en ny linje, når de ikke kan være der.
+
+```css
+.bar { display: flex; flex-wrap: wrap; }
+.search { flex: 1; }
+```
+
+Her tager elementet med klassen `search` al den plads, de andre efterlader.
+
+?> To elementer har begge `flex: 1` i en række med ledig plads. Hvor brede er de, hvis indholdet kan være der?
++ Lige brede
+- Så brede som deres tekst
+- Det første tager det hele
+hint: Samme tal, samme andel.
+why: `flex: 1` lader begge starte fra nul og deler pladsen ligeligt.

@@ -6,5 +6,5 @@ import * as JsxRuntime from 'react/jsx-runtime';
 
 globalThis.CQReact = {
     modules: { react: React, 'react-dom': ReactDOM, 'react-dom/client': ReactDOMClient, 'react/jsx-runtime': JsxRuntime },
-    React, ReactDOM, ReactDOMClient,
+    React, ReactDOM: { ...ReactDOM, startTransition: React.startTransition }, ReactDOMClient,
 };
