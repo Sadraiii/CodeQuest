@@ -7,7 +7,7 @@ namespace CodeQuest.Infrastructure.Content.Challenges;
 /// The coding challenges. Each reads from stdin and prints to stdout, and is checked by running it
 /// against its tests in the sandbox. Tests verify that every solution passes and every starter fails.
 /// </summary>
-public static class ChallengeCatalog
+public static partial class ChallengeCatalog
 {
     public static IReadOnlyList<Challenge> All { get; } =
     [
@@ -474,6 +474,11 @@ public static class ChallengeCatalog
                 "`string.Join(separator, values)` puts the separator between every pair of values.",
             ],
             [new("the dragon sleeps\n", "sleeps dragon the"), new("hello\n", "hello", Hidden: true), new("a b\n", "b a", Hidden: true)]),
+
+        // ---------- Algorithms in C#: the same problems as the region's lesson tasks ----------
+        .. AlgorithmsCSharp1(),
+        .. AlgorithmsCSharp2(),
+        .. AlgorithmsCSharp3(),
     ];
 
     /// <summary>Finds a forge challenge or a lesson code task by slug.</summary>

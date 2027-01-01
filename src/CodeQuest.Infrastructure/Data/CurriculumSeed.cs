@@ -94,6 +94,22 @@ internal static class CurriculumSeed
             ("k-means-clustering", "k-means Clustering", "Find groups in data that has no labels.", Difficulty.Advanced),
             ("neural-networks", "Neural Networks", "Neurons, layers, activations and a forward pass.", Difficulty.Advanced),
             ("machine-learning-in-practice", "ML in Practice", "Pipelines, bias, drift and using models responsibly.", Difficulty.Advanced)),
+        Track(7, "algorithms", "Algorithms", "var(--algorithms)", "layers", "Clockwork Labyrinth", "Many paths lead out. Only some get there in time.",
+            "Learn the data structures and algorithms that make programs fast.",
+            "Count how running time grows, then master arrays, searching, sorting, hashing, stacks, queues, linked lists, recursion, trees, heaps, graphs, shortest paths and dynamic programming, in Python and C#.",
+            ("counting-steps", "Counting Steps", "See how running time grows, and name it with Big O.", Difficulty.Beginner),
+            ("arrays-and-lists", "Arrays & Lists", "Know what is cheap and what is expensive in a list.", Difficulty.Beginner),
+            ("searching", "Searching", "Linear and binary search.", Difficulty.Beginner),
+            ("sorting", "Sorting", "Simple sorts, merge sort and quicksort.", Difficulty.Intermediate),
+            ("hashing", "Hashing", "Look things up at once with dictionaries and sets.", Difficulty.Intermediate),
+            ("stacks-and-queues", "Stacks & Queues", "Last in, first out, or first in, first out.", Difficulty.Intermediate),
+            ("linked-lists", "Linked Lists", "Chains of nodes that are cheap to splice.", Difficulty.Intermediate),
+            ("recursion", "Recursion", "Solve a problem with smaller copies of itself.", Difficulty.Intermediate),
+            ("trees", "Trees", "Binary search trees and how to walk them.", Difficulty.Intermediate),
+            ("heaps", "Heaps", "Always get the smallest next.", Difficulty.Intermediate),
+            ("graph-search", "Graph Search", "Breadth-first and depth-first search.", Difficulty.Advanced),
+            ("shortest-paths", "Shortest Paths", "Dijkstra's algorithm on weighted graphs.", Difficulty.Advanced),
+            ("greedy-and-dynamic-programming", "Greedy & Dynamic Programming", "Take the best now, or remember answers.", Difficulty.Advanced)),
     ];
 
     private static Track Track(
