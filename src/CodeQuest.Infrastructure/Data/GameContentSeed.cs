@@ -24,6 +24,8 @@ internal static partial class GameContentSeed
         ["untangle-the-kraken"] = "networking",
         ["dock-at-cloud-harbour"] = "git-docker-cloud",
         ["untangle-the-crab"] = "git-docker-cloud",
+        ["open-the-ledgers"] = "sql",
+        ["fell-the-colossus"] = "sql",
         ["hydra-hunt"] = "python",
         ["banish-the-wraith"] = "csharp",
         ["break-the-golem"] = "blazor",
@@ -52,6 +54,8 @@ internal static partial class GameContentSeed
         new() { Slug = "untangle-the-kraken", Title = "Untangle the Kraken", Description = "Defeat the Packet Kraken.", Story = "It has a tentacle on every cable, and it drops whatever it likes.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "dock-at-cloud-harbour", Title = "Dock at Cloud Harbour", Description = "Clear every Git, Docker and cloud lesson.", Story = "Ships come and go, and every crate has a history.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
         new() { Slug = "untangle-the-crab", Title = "Untangle the Crab", Description = "Defeat the Merge Conflict Crab.", Story = "Both claws are sure they are right.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
+        new() { Slug = "open-the-ledgers", Title = "Open the Ledgers", Description = "Clear every SQL lesson.", Story = "The vaults hold every record the guild ever wrote. Nobody has found one twice.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
+        new() { Slug = "fell-the-colossus", Title = "Fell the Colossus", Description = "Defeat the Cartesian Colossus.", Story = "It grew out of one join without a condition.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "hydra-hunt", Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Fix one indent and two more break. Line up your blocks.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "banish-the-wraith", Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "You were sure that variable had a value.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "break-the-golem", Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It grows every time something calls StateHasChanged, which is often.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
@@ -85,6 +89,7 @@ internal static partial class GameContentSeed
         Title("mason-of-boundaries", "Mason of Boundaries", "Proof you can draw a line that holds.", Rarity.Epic, null),
         Title("signal-keeper", "Signal Keeper", "Proof your messages get through.", Rarity.Epic, null),
         Title("peacemaker", "Peacemaker", "Proof you removed every conflict marker.", Rarity.Epic, null),
+        Title("row-tamer", "Row Tamer", "Proof you asked for the rows you meant.", Rarity.Epic, null),
         .. SecondBossTitles(),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
@@ -155,6 +160,12 @@ internal static partial class GameContentSeed
             Lore = "Its two claws pull one crate both ways. Answer correctly to settle it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        ("sql", "row-tamer", new Boss
+        {
+            Slug = "cartesian-colossus", Name = "The Cartesian Colossus", Epithet = "Giant of the Ledger Vaults",
+            Lore = "Every row joined to every row, and it keeps growing. Answer correctly to cut it down.",
+            Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
+        }),
         .. SecondBosses(),
     ];
 
@@ -182,6 +193,7 @@ internal static partial class GameContentSeed
         A(AchievementRules.RegionSlug("architecture"), "Load-bearing", "Clear the Keystone Halls and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("networking"), "Message received", "Clear the Signal Isles and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("git-docker-cloud"), "Shipshape", "Clear Cloud Harbour and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("sql"), "No loose ends", "Clear the Ledger Vaults and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A("deep-digger", "Deep digger", "Clear every lesson on one deeper map.", "layers", Rarity.Epic, AchievementCriterion.DeeperMapsCleared, 1, 150, 75),
         A("fifty-green", "Fifty green", "Pass 50 code tasks without the solution.", "code", Rarity.Epic, AchievementCriterion.CodeTasksPassed, 50, 200, 100),
         A("long-memory", "Long memory", "Get 20 review cards to Mastered.", "refresh", Rarity.Epic, AchievementCriterion.CardsMastered, 20, 150, 75),
