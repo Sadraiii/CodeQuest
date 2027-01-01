@@ -1,0 +1,46 @@
+## Tre lag
+
+En almindelig måde at ordne et program på er i **lag**: præsentation (skærme og API), domæne (reglerne) og data (lagring). Et lag taler med det under sig, ikke op igen.
+
+```text
+presentation  →  domain  →  data
+```
+
+?> Hvor hører "en helt får 10 XP pr. lektion" til?
+- I koden til skærmen
++ I domænelaget
+- I databasetabellen
+hint: It is a rule of the game.
+why: Reglerne bor i domænet, så alle skærme og API'er bruger den samme.
+
+## Hold skærmen tynd
+
+Skærmen læser input og viser output. Den beder domænet om svaret.
+
+```python
+def xp_for(lessons):          # domain
+    return lessons * 10
+
+def show(lessons):            # presentation
+    print(f"XP: {xp_for(lessons)}")
+```
+
+Hvis der senere kommer en telefonapp, kalder den også `xp_for`, og reglen bliver ikke kopieret.
+
+?> Hvorfor ikke udregne XP inde i `show`?
+- `print` kan ikke gange
++ En skærm nummer to skulle have en kopi af reglen
+- Funktioner skal være korte
+hint: Think about adding a phone app.
+why: Kopier af en regel glider fra hinanden.
+
+## Prisen for lag
+
+Lag giver flere trin. Et lille script har ikke brug for dem; et program, der skal vokse, har glæde af dem. I et strengt lagdelt design rører præsentationen aldrig data direkte.
+
+?> Må skærmen i et strengt lagdelt design selv forespørge i databasen?
+- Ja, det er hurtigere
++ Nej, den går gennem laget under sig
+- Kun i weekender
+hint: Which layer does the screen talk to?
+why: Springes et lag over, spredes lagringsdetaljer og regler ud i skærmene.
