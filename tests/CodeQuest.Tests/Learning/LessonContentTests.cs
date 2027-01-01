@@ -125,4 +125,42 @@ public class LessonContentTests
     {
         Assert.Throws<FormatException>(() => LessonContentParser.Parse(markdown, "test"));
     }
+
+    [Fact]
+    public void Checks_can_be_built_by_filling_gaps_or_ordering_lines()
+    {
+        var content = LessonContentParser.Parse("""
+            ## Fill
+            Text.
+
+            ?> Fill it
+            ```fill
+            for i in «range»(«3»):
+            ```
+            decoy: len
+            hint: h
+            why: w
+
+            ## Order
+            Text.
+
+            ?> Order it
+            ```order
+            for x in items:
+                print(x)
+            ```
+            hint: h
+            why: w
+            """, "test");
+
+        var fill = content.Steps[0].Check!.Pieces!;
+        Assert.Equal(["range", "3"], fill.Answers);
+        Assert.Equal(["3", "len", "range"], fill.Bank);
+
+        var order = content.Steps[1].Check!.Pieces!;
+        Assert.Equal(["for x in items:", "print(x)"], order.Answers);
+        // The indentation stays with the place, not with the line that goes there.
+        Assert.Equal("for x in items:\n    print(x)", order.Compose(order.Answers));
+    }
+
 }

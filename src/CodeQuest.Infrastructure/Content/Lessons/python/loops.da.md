@@ -38,13 +38,17 @@ print("Slimen er besejret")
 
 Noget i loopet skal på et tidspunkt gøre betingelsen falsk. Ellers kører det for evigt (her i appen bliver det dog stoppet af tidsgrænsen).
 
-?> Hvad er den sidste linje, der bliver udskrevet før "Slimen er besejret"?
-- `Ramt! HP: 0`
-+ `Ramt! HP: 2`
-- `Ramt! HP: 4`
-- `Ramt! HP: -2`
-hint: Hold øje med `hp`: først 10, så 6, så ...
-why: Der bliver udskrevet ved 10, 6 og 2. Derefter bliver `hp` til -2, betingelsen `hp > 0` er falsk, og loopet stopper.
+?> Udfyld hullerne, så loopet rammer slimen, indtil dens `hp` er brugt op.
+```fill
+hp = 10
+while hp «>» 0:
+    print("Ramt! HP:", hp)
+    hp «-=» 4
+```
+decoy: <
+decoy: +=
+hint: Loopet kører, så længe betingelsen er sand, og hver runde skal bringe `hp` tættere på 0.
+why: Det gentager, så længe `hp > 0`, og `hp -= 4` trækker 4 fra i hver runde, så det slutter.
 
 ## break, continue og enumerate
 
@@ -63,17 +67,12 @@ for i, item in enumerate(loot, start=1):
 
 Koden udskriver `1 eliksir`, `3 sværd` og til sidst beskeden om fælden. Den når aldrig frem til rubinen.
 
-?> Hvad udskriver koden?
-```
+?> Sæt linjerne i rækkefølge, så programmet udskriver summen af 0 til 4.
+```order
+total = 0
 for n in range(5):
-    if n == 3:
-        break
-    print(n, end=" ")
+    total += n
+print(total)
 ```
-- `0 1 2 3`
-+ `0 1 2`
-- `0 1 2 4`
-- `3`
-look: 2
-hint: Når `n` er 3, kommer `break` før `print`.
-why: Loopet udskriver 0, 1 og 2. Når `n` er 3, afslutter `break` loopet, før der bliver udskrevet mere.
+hint: Hvad skal findes, før loopet kan lægge til, og hvad skal kun ske én gang til sidst?
+why: `total` starter på 0, loopet lægger hvert tal til, og den ikke-indrykkede `print` kører én gang, når loopet er færdigt.

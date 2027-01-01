@@ -38,13 +38,17 @@ print("The slime is defeated")
 
 Something in the loop must eventually make the condition false. If nothing does, the loop runs forever (in the Playground, the time limit stops it).
 
-?> What is the last line this prints before "The slime is defeated"?
-- `Hit! HP: 0`
-+ `Hit! HP: 2`
-- `Hit! HP: 4`
-- `Hit! HP: -2`
-hint: Track `hp`: 10, then 6, then...
-why: It prints at 10, 6 and 2. After that `hp` becomes -2, the condition `hp > 0` is false, and the loop stops.
+?> Fill the gaps so that the loop hits the slime until its `hp` runs out.
+```fill
+hp = 10
+while hp «>» 0:
+    print("Hit! HP:", hp)
+    hp «-=» 4
+```
+decoy: <
+decoy: +=
+hint: The loop runs while the condition is true, and each round must bring `hp` closer to 0.
+why: It repeats while `hp > 0`, and `hp -= 4` takes 4 away each round, so it ends.
 
 ## break, continue and enumerate
 
@@ -63,17 +67,12 @@ for i, item in enumerate(loot, start=1):
 
 This prints `1 potion`, `3 sword`, then the trap message. The gem is never reached.
 
-?> What does this print?
-```
+?> Put the lines in order, so that the program prints the sum of 0 to 4.
+```order
+total = 0
 for n in range(5):
-    if n == 3:
-        break
-    print(n, end=" ")
+    total += n
+print(total)
 ```
-- `0 1 2 3`
-+ `0 1 2`
-- `0 1 2 4`
-- `3`
-look: 2
-hint: `break` happens before the `print` when `n` is 3.
-why: The loop prints 0, 1 and 2. When `n` is 3, `break` ends the loop before printing.
+hint: What has to exist before the loop can add to it, and what should happen only once, at the end?
+why: `total` starts at 0, the loop adds each number, and the unindented `print` runs once when the loop is done.

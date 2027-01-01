@@ -12,20 +12,17 @@ print(message)   # Velkommen, Ada!
 
 `name` er en **parameter**, og `"Ada"` er det **argument**, du sender med. `return` sender en værdi tilbage til det sted, hvor funktionen blev kaldt. En funktion uden `return` giver `None` tilbage.
 
-?> Hvad udskriver koden?
-```
+?> Udfyld hullerne, så koden udskriver `8`.
+```fill
 def double(n):
-    n * 2
+    «return» n * 2
 
-print(double(4))
+print(«double»(4))
 ```
-- `8`
-- `4`
-+ `None`
-- En fejl
-look: 2
-hint: Bliver resultatet af `n * 2` sendt nogen steder hen?
-why: Funktionen beregner `n * 2`, men returnerer aldrig resultatet, så kaldet giver `None`.
+decoy: print
+decoy: def
+hint: Funktionen skal sende resultatet tilbage, og den sidste linje skal kalde den.
+why: `return` giver `n * 2` tilbage til den, der kaldte, og `double(4)` kalder funktionen med 4.
 
 ## Standardværdier og navngivne argumenter
 

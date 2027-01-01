@@ -47,7 +47,7 @@ public class PracticeTests
         Assert.All(items, i => Assert.Equal(("python", "hello-python"), (i.TrackSlug, i.LessonSlug)));
         Assert.Contains(items, i => i.ContentKey == "python/hello-python/trial" && i.Step is null && i.LastAnsweredUtc is not null);
         Assert.Contains(items, i => i.Step is not null && i.ContentKey == $"python/hello-python/{i.Step}" && i.LastAnsweredUtc is null);
-        Assert.All(items, i => Assert.InRange(i.Check.CorrectIndex, 0, i.Check.Options.Count - 1));
+        Assert.All(items.Where(i => i.Check.Pieces is null), i => Assert.InRange(i.Check.CorrectIndex, 0, i.Check.Options.Count - 1));
         Assert.DoesNotContain(items, i => i.Missed);
     }
 

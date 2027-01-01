@@ -98,7 +98,7 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
         var lessonKey = key.Split('.')[0];
         return new LessonContent([.. lesson.Steps.Select((step, i) =>
         {
-            if (step.Check is not { } check) { return step; }
+            if (step.Check is not { Pieces: null } check) { return step; }
             var (options, correct) = AnswerOrder.Arrange($"{lessonKey}#{i}", check.Options, check.CorrectIndex);
             return step with { Check = check with { Options = options, CorrectIndex = correct } };
         })]);
