@@ -1,0 +1,64 @@
+step 1
+code
+SELECT * FROM heroes WHERE name = 'Ada';
+
+CREATE INDEX idx_heroes_name ON heroes (name);
+end
+zone table 190 62 490 132 heroes
+card c1 Mo
+card c2 Di
+card c3 Bo
+card c4 Ada
+card c5 Cy
+zone idx 190 210 490 90 idx_heroes_name
+tag i1 Ada: 4
+tag i2 Bo: 3
+tag i3 Cy: 5
+tag i4 Di: 2
+tag i5 Mo: 1
+sign n 340 320 200 84 Rows read || Læste rækker
+start
+  show table n
+  & show c1 245 144
+  & show c2 340 144
+  & show c3 435 144
+  & show c4 530 144
+  & show c5 625 144
+line 1
+en The rows lie in the order they were added. To find Ada, the database has to start from one end.
+da Rækkerne ligger i den rækkefølge, de blev tilføjet. For at finde Ada må databasen begynde fra en ende af.
+  nod c1
+  & text n 1
+  nod c2
+  & text n 2
+  nod c3
+  & text n 3
+  good c4
+  & text n 4
+line 1
+en It can't stop there, because there might be another Ada. So it reads them all.
+da Den kan ikke stoppe der, for der kan være en Ada til. Så den læser dem alle.
+  lint think
+  nod c5
+  & text n 5
+line 3
+en An index is a sorted list beside the table: the name, and where its row is.
+da Et indeks er en sorteret liste ved siden af tabellen: navnet og hvor rækken er.
+  plain c4
+  & text n 0
+  show idx
+  show i1 245 266
+  show i2 340 266
+  show i3 435 266
+  show i4 530 266
+  show i5 625 266
+line 1
+en Sorted names are quick to search, as in a phone book. Then it goes straight to the row.
+da Sorterede navne er hurtige at søge i, som i en telefonbog. Så går den lige til rækken.
+  lint point
+  good i1
+  nod i1
+  good c4
+  nod c4
+  & text n 1
+  lint cheer

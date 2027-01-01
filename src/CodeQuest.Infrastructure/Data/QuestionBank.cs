@@ -15,7 +15,7 @@ internal static partial class QuestionBank
         var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro())
             .Concat(MachineLearning1()).Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4()).Concat(Algorithms()).Concat(Architecture()).Concat(Sql()).Concat(Networking()).Concat(GitDockerCloud())
             .ToDictionary();
-        foreach (var track in new[] { "python", "csharp", "blazor", "rest-apis" })
+        foreach (var track in new[] { "python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning" })
         {
             foreach (var lesson in Deep.DeepLesson.For(track))
             {

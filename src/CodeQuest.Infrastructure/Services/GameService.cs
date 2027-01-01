@@ -359,9 +359,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var opened = (await db.ChestClaims.Where(c => c.LearnerId == learnerId).Select(c => new { c.TrackId, c.Chapter }).ToListAsync(ct))
             .Select(c => (c.TrackId, c.Chapter)).ToHashSet();
 
-        return [.. tracks.SelectMany(track => track.Lessons
-            .OrderBy(l => l.Order)
-            .Chunk(GemRules.ChapterSize)
+        return [.. tracks.SelectMany(track => MapAreas.Chapters(track.Slug, [.. track.Lessons.OrderBy(l => l.Order)], l => l.Slug, GemRules.ChapterSize)
             .Select((lessons, i) => new ChestView(
                 track.Slug, T(track.Name), track.AccentColor, i + 1,
                 [.. lessons.Select(l => T(l.Title))],

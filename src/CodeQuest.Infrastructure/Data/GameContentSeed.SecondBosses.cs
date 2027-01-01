@@ -49,6 +49,24 @@ internal static partial class GameContentSeed
             Lore = "Each of them calls two more, and none of them writes anything down. Answer correctly to stop counting.",
             Hp = 6, UnlockAfterLessons = 13, XpReward = 300, GoldReward = 150,
         }),
+        ("networking", "loop-cutter", new Boss
+        {
+            Slug = "the-broadcast-storm", Name = "The Broadcast Storm", Epithet = "Weather over the Signal Isles",
+            Lore = "Every switch passes it on, and the last one passes it back. Answer correctly to cut the loop.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
+        ("git-docker-cloud", "gatekeeper-of-main", new Boss
+        {
+            Slug = "the-force-push-ram", Name = "The Force-Push Ram", Epithet = "Straight through Cloud Harbour's fences",
+            Lore = "It lowers its head and pushes. Whatever you had on that branch isn't there anymore. Answer correctly to hold the gate.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
+        ("architecture", "border-surveyor", new Boss
+        {
+            Slug = "the-distributed-monolith", Name = "The Distributed Monolith", Epithet = "Nine lodgers in the Keystone Halls",
+            Lore = "It was cut into nine services, and none of them can move alone. Answer correctly to untie one.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
     ];
 
     private static IReadOnlyList<Item> SecondBossTitles() =>
@@ -60,5 +78,8 @@ internal static partial class GameContentSeed
         Title("parameter-binder", "Parameter Binder", "Proof you never glue text into a query.", Rarity.Legendary, null),
         Title("exam-guard", "Exam Guard", "Proof the test data stayed in its envelope.", Rarity.Legendary, null),
         Title("note-taker", "Note Taker", "Proof you wrote the answer down the first time.", Rarity.Legendary, null),
+        Title("loop-cutter", "Loop Cutter", "Proof you found the cable that went in a circle.", Rarity.Legendary, null),
+        Title("gatekeeper-of-main", "Gatekeeper of Main", "Proof you look at what is there before you push.", Rarity.Legendary, null),
+        Title("border-surveyor", "Border Surveyor", "Proof you drew the borders before you cut.", Rarity.Legendary, null),
     ];
 }

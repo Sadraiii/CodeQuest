@@ -1,0 +1,32 @@
+step 2
+words
+Three folds take turns as the test set || Tre folds skiftes til at være testsæt
+end
+chip a A
+chip b B
+chip c C
+sign train 240 90 250 150 Train || Træning
+sign test 520 90 150 150 Test
+start
+  show train
+  show test
+  show a 300 340
+  show b 400 340
+  show c 500 340
+line 1
+en Round one: A and B train the model, C tests it.
+da Runde et: A og B træner modellen, C tester den.
+  move a 310 170
+  & move b 420 170
+  & move c 595 170
+line 1
+en Round two: B is held back instead.
+da Runde to: Nu holdes B tilbage i stedet.
+  move c 420 170
+  & move b 595 170
+line 1
+en Round three: A gets its turn.
+da Runde tre: A får sin tur.
+  move b 310 170
+  & move a 595 170
+  lint cheer

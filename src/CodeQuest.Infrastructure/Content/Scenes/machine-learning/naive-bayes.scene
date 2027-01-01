@@ -1,0 +1,31 @@
+step 1
+words
+100 messages: 20 spam and 80 normal || 100 beskeder: 20 spam og 80 normale
+end
+bar s 340 200 60
+bar h 340 300 60
+tag ls spam
+tag lh normal || normale
+sign out 300 70 340 80 With "free" || Med "free"
+start
+  show s
+  show h
+  show ls 270 200
+  show lh 270 300
+line 1
+en Before reading a word, normal mail is far more common.
+da Før vi læser et ord, er normale mails langt mere almindelige.
+  grow s 80
+  & grow h 320
+line 1
+en Half the spam says "free": 10 messages. Of normal mail, only 4 do.
+da Halvdelen af spammen siger "free": 10 beskeder. Af de normale gør kun 4 det.
+  grow s 40
+  & grow h 16
+line 1
+en So among messages with "free", 10 of 14 are spam.
+da Så blandt beskeder med "free" er 10 ud af 14 spam.
+  show out
+  text out 10 / 14 = 71% spam
+  good s
+  lint cheer
