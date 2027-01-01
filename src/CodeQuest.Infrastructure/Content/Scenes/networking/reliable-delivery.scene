@@ -1,0 +1,56 @@
+step 2
+words
+Three segments are sent || Tre segmenter bliver sendt
+The middle one gets lost || Det midterste går tabt
+It is sent again || Det bliver sendt igen
+end
+zone sender 182 60 166 290 Sender || Afsender
+zone receiver 522 60 166 290 Receiver || Modtager
+card a 1-500
+card b 501-1000
+card c 1001-1500
+chip ack1 ACK 501
+chip ack2 ACK 501
+chip ack3 ACK 1501
+start
+  show sender receiver
+  & show a 265 140
+  & show b 265 225
+  & show c 265 310
+line 1
+en Each segment carries 500 bytes, and every byte has a number.
+da Hvert segment bærer 500 bytes, og hver byte har et nummer.
+  nod a
+  nod b
+  nod c
+line 1
+en The first one arrives. The answer names the next byte the receiver is waiting for.
+da Det første når frem. Svaret nævner den næste byte, modtageren venter på.
+  move a 605 140
+  show ack1 540 140
+  move ack1 435 140
+line 2
+en The second one never arrives.
+da Det andet når aldrig frem.
+  hide ack1
+  move b 435 225
+  bad b
+  hide b
+line 2
+en The third one does, but there is a gap before it. So the receiver repeats the same number.
+da Det gør det tredje, men der er et hul før det. Så modtageren gentager det samme nummer.
+  lint think
+  move c 605 310
+  show ack2 540 310
+  move ack2 435 310
+line 3
+en The sender sends the lost piece again. Now everything up to 1500 is there.
+da Afsenderen sender det tabte stykke igen. Nu er alt op til 1500 på plads.
+  hide ack2
+  plain b
+  & show b 265 225
+  move b 605 225
+  show ack3 540 225
+  move ack3 435 225
+  good a b c
+  lint cheer

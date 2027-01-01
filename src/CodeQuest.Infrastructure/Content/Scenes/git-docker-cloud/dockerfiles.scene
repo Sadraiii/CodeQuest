@@ -1,0 +1,56 @@
+step 2
+code
+FROM python:3.14-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+end
+tag l1 python:3.14-slim
+tag l2 /app
+tag l3 requirements.txt
+tag l4 pip install
+tag l5 your code || din kode
+card edit + flask
+chip c1 cache
+chip c2 cache
+sign time 540 80 130 84 Build
+start
+line 1-5
+en The first build runs every step. Each one leaves a layer on top of the last.
+da Det første build kører hvert trin. Hvert af dem lægger et lag oven på det forrige.
+  show time
+  & text time slow || langsomt
+  show l1 350 380
+  show l2 350 328
+  show l3 350 276
+  show l4 350 224
+  show l5 350 172
+line 3
+en You need one more package, so you change `requirements.txt` and build again.
+da Du skal bruge en pakke mere, så du ændrer `requirements.txt` og bygger igen.
+  lint point
+  show edit 610 246
+  bad l3
+  & text time ...
+line 1-2
+en The steps above it in the file are the same as before, so their layers are reused.
+da Trinnene over den i filen er de samme som før, så deres lag bliver genbrugt.
+  good l1 l2
+  show c1 510 380
+  & show c2 510 328
+line 3-5
+en From the changed file and on, everything is done again, also `pip install`.
+da Fra den ændrede fil og frem bliver alt lavet igen, også `pip install`.
+  lint think
+  hide edit
+  & hide l3 l4 l5
+  show l3 350 276
+  & plain l3
+  show l4 350 224
+  show l5 350 172
+  text time slow || langsomt
+line 5
+en That is why your code is copied last: it changes the most.
+da Derfor bliver din kode kopieret til sidst: den ændrer sig mest.
+  nod l5

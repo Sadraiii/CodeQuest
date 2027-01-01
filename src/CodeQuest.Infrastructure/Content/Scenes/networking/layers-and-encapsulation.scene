@@ -1,0 +1,47 @@
+step 3
+code
+frame = "ETH|IP|TCP|GET /"
+layers = frame.split("|")
+print(layers[-1])
+end
+card get GET /
+tag tcp TCP
+tag ip IP
+tag eth ETH
+zone z3 220 92 430 184 Ethernet
+zone z2 300 126 330 140 IP
+zone z1 380 156 230 100 TCP
+sign out 340 320 200 84 Output || Udskrift
+start
+  show out
+line 1
+en What arrives is a letter inside a letter inside a letter.
+da Det, der kommer frem, er et brev inde i et brev inde i et brev.
+  show z3
+  show z2
+  show z1
+  show get 495 222
+  & move get 495 222 0.7
+line 2
+en Ethernet reads its own header and takes it off.
+da Ethernet læser sin egen header og tager den af.
+  show eth 260 300
+  hide z3
+line 2
+en IP does the same. A router on the way would have stopped here and sent it on.
+da IP gør det samme. En router undervejs ville være stoppet her og have sendt det videre.
+  lint point
+  show ip 260 340
+  hide z2
+line 2
+en TCP is the last one.
+da TCP er den sidste.
+  show tcp 260 380
+  hide z1
+line 3
+en Left is the message, exactly as it was sent.
+da Tilbage er beskeden, præcis som den blev sendt.
+  move get 495 200 1
+  good get
+  print out GET /
+  lint cheer

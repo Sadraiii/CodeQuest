@@ -1,0 +1,39 @@
+step 1
+code
+docker run -p 8080:80 nginx
+end
+zone host 190 64 490 300 Your computer || Din computer
+zone box 440 110 210 220 Container
+tag web nginx
+chip in 80
+chip out 8080
+thread pipe 335 240 530 240
+card req localhost\n:8080
+start
+  show host
+line 1
+en nginx runs in a container and listens on port 80 in there.
+da nginx kører i en container og lytter på port 80 derinde.
+  show box
+  & show web 560 180
+  show in 560 240
+line 1
+en The container is closed. From outside, nobody can reach that port.
+da Containeren er lukket. Udefra kan ingen nå den port.
+  lint think
+  shake box
+line 1
+en `-p` opens a way in: 8080 on your computer leads to 80 in the container.
+da `-p` åbner en vej ind: 8080 på din computer fører til 80 i containeren.
+  show out 290 240
+  show pipe
+line 1
+en Open `localhost:8080` in the browser, and nginx gets the request.
+da Åbn `localhost:8080` i browseren, og nginx får din request.
+  show req 290 150
+  move req 290 240 0.8
+  move req 560 240 0.8
+  hide req
+  good web
+  nod web
+  lint cheer

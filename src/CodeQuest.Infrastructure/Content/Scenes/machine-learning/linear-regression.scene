@@ -10,6 +10,7 @@ dot p4 540 184
 dot p5 620 128
 thread fit 300 380 620 100
 thread r1 300 352 300 380
+thread r2 380 310 380 309
 thread r3 460 226 460 240
 thread r4 540 184 540 170
 thread r5 620 128 620 100
@@ -25,20 +26,21 @@ line 1
 en The red pieces are the misses. Square each one, take the average, and you get 2.00.
 da De røde stykker er fejlene. Sæt hver af dem i anden, tag gennemsnittet, og du får 2,00.
   lint point
-  show r1 r3 r4 r5
-  & bad r1 r3 r4 r5
+  show r1 r2 r3 r4 r5
+  & bad r1 r2 r3 r4 r5
   text mse 2.00
 line 2
 en Tilt the line a little and lift its left end.
 da Vip linjen lidt, og løft dens venstre ende.
   bend fit 300 355 620 125
   & bend r1 300 352 300 355
+  & bend r2 380 310 380 297
   & bend r3 460 226 460 240
   & bend r4 540 184 540 183
   & bend r5 620 128 620 125
 line 2
-en The misses have shrunk, and the number says so: 0.38.
-da Fejlene er blevet mindre, og tallet siger det samme: 0,38.
+en One miss grew a little, but in total they are smaller, and the number says so: 0.38.
+da Én fejl voksede lidt, men samlet er de mindre, og tallet siger det samme: 0,38.
   text mse 0.38
   good fit
   lint cheer

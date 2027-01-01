@@ -1,0 +1,47 @@
+step 3
+words
+A packet leaves your home || En pakke forlader dit hjem
+The reply comes back || Svaret kommer tilbage
+end
+zone home 190 70 180 180 Home || Hjemme
+tag laptop 192.168.1.20
+zone router 400 200 280 150 The router's table || Routerens tabel
+tag row1 192.168.1.20 : 51000
+tag row2 203.0.113.5 : 40001
+card out 192.168.1.20\n: 51000
+card back to 203.0.113.5\n: 40001 || til 203.0.113.5\n: 40001
+chip web Web server || Webserver
+start
+  show home router
+  & show laptop 280 130
+  & show web 560 84
+line 1
+en Your laptop sends a packet. Its private address means nothing out on the internet.
+da Din computer sender en pakke. Dens private adresse betyder ingenting ude på internettet.
+  show out 280 200
+line 1
+en The router writes down who sent it, and swaps in its own public address and a port it picks.
+da Routeren skriver ned, hvem der sendte den, og sætter sin egen offentlige adresse og en port, den vælger, i stedet.
+  lint point
+  move out 540 160 0.7
+  show row1 540 260
+  show row2 540 310
+  text out 203.0.113.5\n: 40001
+line 1
+en The web server only ever sees the router.
+da Webserveren ser kun routeren.
+  move out 560 140 0.5
+  hide out
+  nod web
+line 2
+en The reply is addressed to the router, at that port.
+da Svaret er adresseret til routeren på den port.
+  show back 560 158
+  nod row2
+line 2
+en The table says whose it is, so it finds its way home.
+da Tabellen siger, hvis det er, så det finder hjem.
+  nod row1
+  text back to 192.168.1.20\n: 51000 || til 192.168.1.20\n: 51000
+  move back 280 200 0.9
+  lint cheer

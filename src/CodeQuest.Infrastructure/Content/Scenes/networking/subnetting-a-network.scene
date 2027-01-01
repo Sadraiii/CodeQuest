@@ -1,0 +1,49 @@
+step 2
+code
+hosts = 50
+bits = 0
+while 2 ** bits < hosts + 2:
+    bits += 1
+print(32 - bits)
+end
+bar block 260 262 70
+sign b 250 90 120 84 bits
+sign n 400 90 200 84 Addresses || Adresser
+tag need needed: 52 || behov: 52
+sign out 360 330 200 80 Output || Udskrift
+start
+  show b n out
+  & text b ?
+line 1
+en 50 computers, and two addresses are always taken: the network's own and the broadcast.
+da 50 computere, og to adresser er altid optaget: netværkets egen og broadcast.
+  show need 572 202
+line 2
+en Start with 0 bits. That gives a single address.
+da Start med 0 bits. Det giver en enkelt adresse.
+  show block
+  & grow block 6
+  & text b 0
+  & text n 1
+line 3-4
+en Too small, so add a bit. Every bit doubles the block.
+da For lille, så læg en bit til. Hver bit fordobler blokken.
+  lint point
+  text b 3
+  & text n 8
+  & grow block 48
+  text b 5
+  & text n 32
+  & grow block 192
+line 3-4
+en 32 is still not enough. One more, and it fits.
+da 32 er stadig ikke nok. Én mere, og så passer det.
+  text b 6
+  & text n 64
+  & grow block 384
+  good block
+line 5
+en 6 bits for the hosts leave 26 for the network.
+da 6 bits til værterne efterlader 26 til netværket.
+  print out 26
+  lint cheer
