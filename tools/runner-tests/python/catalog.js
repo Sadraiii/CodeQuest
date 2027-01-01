@@ -124,20 +124,22 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Networking${part}.cs`, /\bTask\(\s*"networking"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
-    const source = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
-    const forge = parser(source);
-    for (const match of source.matchAll(/\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g)) {
-        const { args: a, set } = forge.at(match.index);
-        const task = { slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) };
-        if (set?.Files) {
-            // Every file, as Challenge.Program puts them together.
-            const main = set.FileName ?? 'main.py';
-            const program = (code, finished) => [{ name: main, content: code },
-                ...set.Files.map((f) => ({ name: f.args[0], content: (finished && f.set?.Solution) || f.args[1] }))];
-            task.starter = program(task.starter, false);
-            task.solution = program(task.solution, true);
+    for (const file of ['ChallengeCatalog.cs', 'ChallengeCatalog.BugHunts.cs']) {
+    const source = fs.readFileSync(path.join(content, 'Challenges', file), 'utf8').replace(/\r\n/g, '\n');
+        const forge = parser(source);
+        for (const match of source.matchAll(/\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g)) {
+            const { args: a, set } = forge.at(match.index);
+            const task = { slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) };
+            if (set?.Files) {
+                // Every file, as Challenge.Program puts them together.
+                const main = set.FileName ?? 'main.py';
+                const program = (code, finished) => [{ name: main, content: code },
+                    ...set.Files.map((f) => ({ name: f.args[0], content: (finished && f.set?.Solution) || f.args[1] }))];
+                task.starter = program(task.starter, false);
+                task.solution = program(task.solution, true);
+            }
+            tasks.push(task);
         }
-        tasks.push(task);
     }
     return tasks;
 };

@@ -16,7 +16,7 @@ public static partial class TaskTranslations
     private static readonly Lazy<Dictionary<string, TaskText>> danish = new(Merge);
 
     private static Dictionary<string, TaskText> Merge() =>
-        Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
+        Forge.Concat(BugHunts).Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
             .Concat(WorldPython).Concat(WorldCSharp).Concat(WorldBlazor).Concat(WorldRestApis)
             .Concat(WorldCybersecurity).Concat(WorldMachineLearning).Concat(WorldAlgorithms)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
