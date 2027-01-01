@@ -576,7 +576,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .folk-quests .locked strong { color: var(--text-muted); }
 .folk-end { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-display); font-weight: 700; text-align: right; }
 .folk-end .muted { max-width: 8rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.95rem; line-height: 1.3; }
-.find-shelf { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 1.5rem; margin-top: 0.75rem; }
+.find-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1.5rem; margin-top: 0.75rem; }
 .find-shelf li { display: grid; align-content: start; line-height: 1.35; }
 .find-shelf strong { margin-top: 0.5rem; padding-right: 0.6rem; }
 .find-shelf li > span:last-child:not(.find-thing) { padding-right: 0.75rem; font-size: 0.95rem; color: var(--text-muted); }
@@ -612,7 +612,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .nook-dome .sprite { width: 128px; max-height: 100px; }
     .nook-text h3 { font-size: 1.3rem; }
     .folk-says { margin-bottom: 0; }
-    .find-shelf { grid-template-columns: repeat(3, 1fr); }
+    .find-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .secret-text { grid-template-columns: 1fr; margin-top: 1.25rem; }
 }
 
