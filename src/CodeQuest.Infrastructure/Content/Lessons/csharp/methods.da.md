@@ -13,13 +13,19 @@ Console.WriteLine(Damage(5, 3));   // 13
 
 Returtypen står først (`int`). En metode, der ikke returnerer noget, bruger `void`. Compileren tjekker hvert eneste kald: hvis du sender en `string`, hvor der forventes en `int`, får du en kompileringsfejl og ikke en overraskelse under kørslen.
 
-?> Hvilken erklæring passer til en metode, der tager et navn og ikke returnerer noget?
-- `string Greet(void name)`
-- `Greet(string name): void`
-+ `void Greet(string name)`
-- `void Greet(name: string)`
-hint: I C# står returtypen før metodens navn, og hver parameter skrives som `Type navn`.
-why: `void` fortæller, at metoden ikke returnerer noget, og `string name` erklærer en parameter, der hedder `name` og har typen `string`.
+?> Erklær en metode, der tager et navn og ikke returnerer noget.
+```fill
+«void» Greet(«string» name)
+{
+    Console.WriteLine($"Hej, {name}!");
+}
+
+Greet("Ada");
+```
+decoy: return
+decoy: int
+hint: Returtypen står først, og hver parameter skrives som `Type navn`.
+why: `void` fortæller, at metoden ikke returnerer noget, og `string name` er en parameter af typen `string`.
 
 ## Valgfrie og navngivne argumenter
 

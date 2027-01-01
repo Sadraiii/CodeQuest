@@ -45,13 +45,18 @@ var rank = level switch
 
 `>= 50` is a **relational pattern**. You can combine patterns with `and`, `or` and `not`: `>= 1 and <= 4 => "Starter"`. If no arm matches at run time, it throws, so finish with `_` unless you've covered every case.
 
-?> With `level = 20`, what is `rank` in the example above?
-- `"Grandmaster"`
-+ `"Expert"`
-- `"Adept"`
-- `"Novice"`
-hint: The arms are tried in order, and the first match wins.
-why: `20 >= 50` is false, `20 >= 20` is true, so the second arm matches and the rest are never checked.
+?> Put the arms in the order that gives every level the right rank.
+```order
+var rank = level switch
+{
+    >= 50 => "Grandmaster",
+    >= 20 => "Expert",
+    >= 5 => "Adept",
+    _ => "Novice",
+};
+```
+hint: The arms are tried from the top, and the first match wins. Which test must come before which?
+why: The highest threshold comes first, otherwise `>= 5` would catch a level of 50. `_` matches anything, so it is last.
 
 ## Pattern matching
 

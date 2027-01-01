@@ -18,6 +18,7 @@ public class DanishLessonTests
             {
                 Assert.Equal(pair.Second.Check?.Options.Count, pair.First.Check?.Options.Count);
                 Assert.Equal(pair.Second.Check?.CorrectIndex, pair.First.Check?.CorrectIndex);
+                Assert.Equal(pair.Second.Check?.Pieces?.Answers.Count, pair.First.Check?.Pieces?.Answers.Count);
             });
         });
     }

@@ -12,20 +12,17 @@ print(message)   # Welcome, Ada!
 
 `name` is a **parameter**; `"Ada"` is the **argument** you pass in. `return` sends a value back to the caller. A function without a `return` gives back `None`.
 
-?> What does this print?
-```
+?> Fill the gaps so that this prints `8`.
+```fill
 def double(n):
-    n * 2
+    «return» n * 2
 
-print(double(4))
+print(«double»(4))
 ```
-- `8`
-- `4`
-+ `None`
-- An error
-look: 2
-hint: Is the result of `n * 2` sent anywhere?
-why: The function computes `n * 2` but never returns it, so the call evaluates to `None`.
+decoy: print
+decoy: def
+hint: The function has to send its result back, and the last line has to call it.
+why: `return` hands `n * 2` back to the caller, and `double(4)` calls the function with 4.
 
 ## Default and keyword arguments
 

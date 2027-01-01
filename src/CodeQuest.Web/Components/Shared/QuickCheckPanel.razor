@@ -1,7 +1,7 @@
 @* A lesson's quick check: try, get a hint, and see the answer after a couple of misses. Graded here
    because it earns nothing. Lint stands beside it, and after a wrong answer points at the line to look at. *@
 
-<div class="quick-check @(wrong.Count > 0 || IsSolved ? "answered" : null)" role="group" aria-labelledby="@headingId">
+<div class="quick-check @(Misses > 0 || IsSolved ? "answered" : null)" role="group" aria-labelledby="@headingId">
     <h3 class="visually-hidden" id="@headingId">@T("Quick check")</h3>
     <p class="question-prompt">@((MarkupString)Check.Prompt)</p>
     @if (Check.CodeHtml is not null)
@@ -17,6 +17,26 @@
             <svg class="tongue" viewBox="0 0 48 30" width="48" height="30"><path d="M2 4C12 30 22 28 30 16S40 15 45 15" /></svg>
         }
     </div>
+    @if (Check.Pieces is { } pieces)
+    {
+        <div class="bench check-bench">
+            @if (IsSolved)
+            {
+                <pre class="check-answer"><code>@Answer</code></pre>
+            }
+            else
+            {
+                <PieceBoard @ref="board" Pieces="pieces" OnChanged="PiecesChanged" OnRunRequested="CheckPiecesAsync" />
+            }
+        </div>
+        @if (!IsSolved)
+        {
+            <p class="gaps-left" role="status">@(gapsLeft == 0 ? null : T(gapsLeft == 1 ? "There is still {0} empty gap." : "There are still {0} empty gaps.", gapsLeft))</p>
+            <button type="button" class="btn btn-primary check-pieces" @onclick="CheckPiecesAsync">@T("Check")</button>
+        }
+    }
+    else
+    {
     <div class="options @(shortOptions ? "short" : null)" role="group" aria-label="@T("Answers")">
         @for (var i = 0; i < Check.Options.Count; i++)
         {
@@ -28,21 +48,30 @@
             </button>
         }
     </div>
+    }
 
     @if (IsSolved)
     {
         <div class="feedback feedback-success" role="status">
-            <div><strong>@(wrong.Count == 0 && !Done ? T("Spot on!") : T("That's it."))</strong> @((MarkupString)Check.Explanation)</div>
+            <div><strong>@(Misses == 0 && !Done ? T("Spot on!") : T("That's it."))</strong> @((MarkupString)Check.Explanation)</div>
         </div>
     }
-    else if (wrong.Count > 0)
+    else if (Misses > 0)
     {
         <div class="feedback feedback-hint" role="status">
             <div>
                 <strong>@T("Not quite.")</strong> @(PointsAt is { } at ? T("Look at line {0}.", at) + " " : "")@((MarkupString)Check.Hint)
                 @if (Revealed)
                 {
-                    <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + Check.CorrectIndex))) @((MarkupString)Check.Explanation) @T("Select it to continue.")</p>
+                    @if (Check.Pieces is null)
+                    {
+                        <p class="feedback-reveal">@((MarkupString)T("The answer is <strong>{0}</strong>.", (char)('A' + Check.CorrectIndex))) @((MarkupString)Check.Explanation) @T("Select it to continue.")</p>
+                    }
+                    else
+                    {
+                        <p class="feedback-reveal">@T("Here is one way that works. Build it to continue.") @((MarkupString)Check.Explanation)</p>
+                        <pre class="check-answer"><code>@Answer</code></pre>
+                    }
                 }
             </div>
         </div>
@@ -57,12 +86,17 @@
 
     [Parameter] public EventCallback OnSolved { get; set; }
 
-    /// <summary>Every option tried, counted from 0.</summary>
-    [Parameter] public EventCallback<int> OnAnswered { get; set; }
+    /// <summary>Every answer tried: whether it was right, and the option, counted from 0. A built program has none.</summary>
+    [Parameter] public EventCallback<(bool Correct, int? Choice)> OnAnswered { get; set; }
 
     private readonly string headingId = $"check-{Guid.NewGuid():N}";
     private readonly HashSet<int> wrong = [];
     private bool solved;
+    private PieceBoard? board;
+    private int gapsLeft;
+
+    /// <summary>Wrong programs built, for a check made of pieces.</summary>
+    private int misbuilt;
     private string[] lines = [];
 
     /// <summary>Four short answers stand two by two.</summary>
@@ -86,16 +120,18 @@
     }
 
     private int? PointsAt => wrong.Count > 0 && !IsSolved ? Check.LookAt : null;
-    private string Pose => IsSolved ? "lint-cheer" : PointsAt is not null ? "lint-point" : wrong.Count > 0 ? "lint-think" : "lint";
+    private string Pose => IsSolved ? "lint-cheer" : PointsAt is not null ? "lint-point" : Misses > 0 ? "lint-think" : "lint";
 
     private bool IsSolved => solved || Done;
-    private bool Revealed => wrong.Count >= RewardRules.MissesBeforeReveal;
+    private bool Revealed => Misses >= RewardRules.MissesBeforeReveal;
+    private int Misses => wrong.Count + misbuilt;
+    private string Answer => Check.Pieces!.Compose(Check.Pieces.Answers);
 
     private async Task AnswerAsync(int choice)
     {
         if (IsSolved || wrong.Contains(choice)) { return; }
 
-        await OnAnswered.InvokeAsync(choice);
+        await OnAnswered.InvokeAsync((choice == Check.CorrectIndex, choice));
         if (choice == Check.CorrectIndex)
         {
             solved = true;
@@ -104,6 +140,28 @@
         else
         {
             wrong.Add(choice);
+        }
+    }
+
+    private void PiecesChanged() => gapsLeft = 0;
+
+    /// <summary>Right when it reads like the answer, so two pieces that say the same are interchangeable.</summary>
+    private async Task CheckPiecesAsync()
+    {
+        if (IsSolved || board is null) { return; }
+        gapsLeft = board.EmptyGaps;
+        if (gapsLeft > 0) { return; }
+
+        var right = board.Code == Answer;
+        await OnAnswered.InvokeAsync((right, null));
+        if (right)
+        {
+            solved = true;
+            await OnSolved.InvokeAsync();
+        }
+        else
+        {
+            misbuilt++;
         }
     }
 

@@ -45,13 +45,18 @@ var rank = level switch
 
 `>= 50` er et **relationelt pattern**. Du kan kombinere patterns med `and`, `or` og `not`: `>= 1 and <= 4 => "Begynder"`. Hvis ingen gren matcher under kørslen, bliver der kastet en exception, så slut af med `_`, medmindre du har dækket alle tilfælde.
 
-?> Hvad er `rank` i eksemplet ovenfor, når `level = 20`?
-- `"Stormester"`
-+ `"Ekspert"`
-- `"Kyndig"`
-- `"Nybegynder"`
-hint: Grenene bliver prøvet i rækkefølge, og det første match vinder.
-why: `20 >= 50` er falsk, `20 >= 20` er sand, så den anden gren matcher, og resten bliver aldrig tjekket.
+?> Sæt grenene i den rækkefølge, der giver hvert niveau den rigtige rang.
+```order
+var rank = level switch
+{
+    >= 50 => "Stormester",
+    >= 20 => "Ekspert",
+    >= 5 => "Kyndig",
+    _ => "Nybegynder",
+};
+```
+hint: Grenene prøves oppefra, og det første match vinder. Hvilken test skal stå før hvilken?
+why: Den højeste grænse står først, ellers ville `>= 5` fange niveau 50. `_` matcher alt, så den står sidst.
 
 ## Pattern matching
 
