@@ -57,11 +57,11 @@ public sealed class WorldService(IDbContextFactory<CodeQuestDbContext> dbFactory
 
             var secretDone = Passed(WorldMap.Secret);
             // A pass after the solution was shown earned no XP, and doesn't count here either.
-            var secretFound = At(mine.Where(p => p.XpEarned > 0).Select(p => p.At), WorldMap.TasksForSecret);
+            var secretFound = At(mine.Where(p => p.XpEarned > 0).Select(p => p.At), WorldMap.TasksFor(track.Slug));
             DateTime?[] found =
             [
                 At(dates, 3),
-                At(mine.Select(p => p.At), 1),
+                TheoryRegions.Contains(track.Slug) ? At(dates, 6) : At(mine.Select(p => p.At), 1),
                 region.Count > 0 && region.All(l => cleared.ContainsKey(l.Id)) ? region.Max(l => cleared[l.Id]) : null,
                 Beaten(deep: false),
                 At(extras.Quests.Select(q => Passed(q.Slug)).OfType<DateTime>(), 1),
