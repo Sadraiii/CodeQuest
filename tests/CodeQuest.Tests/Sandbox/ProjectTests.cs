@@ -1,6 +1,7 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content.Challenges;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Sandbox;
 using Microsoft.Extensions.Options;
 
@@ -15,7 +16,8 @@ public class ProjectTests
     [Fact]
     public void Every_region_that_runs_code_has_one_project_of_several_steps()
     {
-        Assert.Equal(ProjectCatalog.All.Count, ProjectCatalog.All.Select(p => p.TrackSlug).Distinct().Count());
+        var regions = LessonExerciseCatalog.All.Select(c => c.TrackSlug).Distinct().Order();
+        Assert.Equal(regions, ProjectCatalog.All.Select(p => p.TrackSlug).Order());
         Assert.All(ProjectCatalog.All, project =>
         {
             Assert.InRange(project.Steps.Count, 3, 6);
@@ -83,9 +85,9 @@ public class ProjectTests
         Assert.False(await PassesAsync(runner, step, step.StarterCode), "The starting code already passes.");
     }
 
-    private static async Task<bool> PassesAsync(ICodeRunner runner, Challenge step, string code)
+    private static async Task<bool> PassesAsync(CodeRunner runner, Challenge step, string code)
     {
-        var outcome = await runner.RunAsync(step.Language, code, [.. step.Tests.Select(t => t.Input)], Ct);
+        var outcome = await runner.RunAsync(step.Language, step.Program(new Dictionary<string, string> { [step.FileName] = code }), [.. step.Tests.Select(t => t.Input)], Ct);
         return outcome.Runs.Count == step.Tests.Count
             && outcome.Runs.Zip(step.Tests).All(p => p.First.Succeeded && ChallengeRules.OutputMatches(p.Second.ExpectedOutput, p.First.Stdout));
     }

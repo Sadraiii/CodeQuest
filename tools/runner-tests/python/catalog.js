@@ -155,8 +155,9 @@ module.exports = function pythonTasks(repo) {
         const projects = parser(source);
         for (const match of source.matchAll(/\bProject\(\s*"[\w-]+",\s*"[\w-]+",\s*CodeLanguage\.Python/g)) {
             const { args: a } = projects.at(match.index);
+            const as = a[1] === 'sql' ? sql : (code) => code;
             a[6].forEach(({ args: step }, i) => tasks.push({ slug: `project.${a[0]}.${i + 1}`,
-                starter: i === 0 ? a[5] : a[6][i - 1].args[2], solution: step[2], tests: tests(step[4]) }));
+                starter: as(i === 0 ? a[5] : a[6][i - 1].args[2]), solution: as(step[2]), tests: tests(step[4]) }));
         }
     }
     return tasks;

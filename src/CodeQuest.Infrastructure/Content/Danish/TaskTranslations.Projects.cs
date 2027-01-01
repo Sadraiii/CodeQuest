@@ -201,6 +201,28 @@ public static partial class TaskTranslations
                 "Tjek TTL, før du leder efter en rute.",
                 "Hver router sænker TTL med én, så en vildfaren pakke ikke kører i ring for evigt.",
             ]),
+
+        ["project.hero-report.1"] = new(
+            "De rigeste først",
+            "Vis hver helts `name` og `gold`, med mest guld først. Helte med lige meget guld kommer i navnerækkefølge.\n\nTabellerne er `heroes (name, gold)` og `quests (hero, title, reward)`.",
+            [
+                "To kolonner, og `ORDER BY` kan tage flere end én.",
+                "`ORDER BY gold DESC, name` sorterer efter guld faldende og derefter efter navn.",
+            ]),
+        ["project.hero-report.2"] = new(
+            "Tæl opgaverne",
+            "Tilføj en tredje kolonne: hvor mange opgaver hver helt har. En helt uden opgaver skal stadig vises, med `0`.",
+            [
+                "Hvilket join beholder de helte, der ikke matcher noget?",
+                "Brug `LEFT JOIN`, gruppér efter helt, og tæl en kolonne fra `quests`.",
+            ]),
+        ["project.hero-report.3"] = new(
+            "Samlet formue",
+            "Tilføj en fjerde kolonne: heltens guld plus belønningerne fra alle heltens opgaver. Sortér efter summen, den højeste først, og derefter efter navn.",
+            [
+                "Hvad er `SUM` af slet ingen rækker?",
+                "`COALESCE(SUM(q.reward), 0)` gør en manglende sum til 0.",
+            ]),
     };
 
     private static readonly Dictionary<string, (string Title, string About)> ProjectNames = new()
@@ -214,5 +236,6 @@ public static partial class TaskTranslations
         ["dungeon-map"] = ("Fangekælderens kort", "Læs et kort over en fangekælder, og find vej igennem."),
         ["order-service"] = ("Ordretjenesten", "Byg en ordretjeneste ud, uden at den bliver til en rodebunke."),
         ["packet-router"] = ("Pakkeruteren", "Bestem, hvor hver pakke skal hen, som en router gør."),
+        ["hero-report"] = ("Skatkammerets rapport", "Skriv én forespørgsel, der vokser til en rapport om laugets helte."),
     };
 }

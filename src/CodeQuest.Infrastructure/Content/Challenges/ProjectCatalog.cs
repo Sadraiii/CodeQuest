@@ -1,5 +1,6 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
+using CodeQuest.Infrastructure.Content.Exercises;
 
 namespace CodeQuest.Infrastructure.Content.Challenges;
 
@@ -904,6 +905,56 @@ public static class ProjectCatalog
                     ],
                     [new("10.0.0.0/8 lan\n\n10.0.0.1 64\n10.0.0.1 1\n\n", "lan 63\nexpired"), new("10.0.0.0/8 lan\n\n8.8.8.8 5\n\n", "drop"), new("0.0.0.0/0 wan\n\n1.2.3.4 2\n5.6.7.8 0\n\n", "wan 1\nexpired", Hidden: true)]),
             ]),
+
+        Project("hero-report", "sql", CodeLanguage.Python,
+            "The treasury report",
+            "Write one query that grows into a report on the guild's heroes.",
+            """
+            -- Tables: heroes (name, gold) and quests (hero, title, reward)
+            SELECT name FROM heroes;
+            """,
+            [
+                new("Richest first",
+                    "Show each hero's `name` and `gold`, the most gold first. Heroes with the same gold come in name order.\n\nThe tables are `heroes (name, gold)` and `quests (hero, title, reward)`.",
+                    """
+                    SELECT name, gold
+                    FROM heroes
+                    ORDER BY gold DESC, name;
+                    """,
+                    [
+                        "Two columns, and `ORDER BY` takes more than one.",
+                        "`ORDER BY gold DESC, name` sorts by gold downwards, then by name.",
+                    ],
+                    [new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ada', 50), ('Bo', 80), ('Cy', 20);\nINSERT INTO quests VALUES ('Ada', 'Rats', 10), ('Ada', 'Bridge', 60), ('Cy', 'Map', 5);\n", "Bo | 80\nAda | 50\nCy | 20"), new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ike', 5), ('Fay', 30), ('Eli', 30);\nINSERT INTO quests VALUES ('Ike', 'Well', 100), ('Fay', 'Cave', 1);\n", "Eli | 30\nFay | 30\nIke | 5", Hidden: true)]),
+                new("Count the quests",
+                    "Add a third column: how many quests each hero has. A hero without any still shows, with `0`.",
+                    """
+                    SELECT h.name, h.gold, COUNT(q.title)
+                    FROM heroes h
+                    LEFT JOIN quests q ON q.hero = h.name
+                    GROUP BY h.name, h.gold
+                    ORDER BY h.gold DESC, h.name;
+                    """,
+                    [
+                        "Which join keeps the heroes that match nothing?",
+                        "Use `LEFT JOIN`, group by hero, and count a column from `quests`.",
+                    ],
+                    [new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ada', 50), ('Bo', 80), ('Cy', 20);\nINSERT INTO quests VALUES ('Ada', 'Rats', 10), ('Ada', 'Bridge', 60), ('Cy', 'Map', 5);\n", "Bo | 80 | 0\nAda | 50 | 2\nCy | 20 | 1"), new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ike', 5), ('Fay', 30), ('Eli', 30);\nINSERT INTO quests VALUES ('Ike', 'Well', 100), ('Fay', 'Cave', 1);\n", "Eli | 30 | 0\nFay | 30 | 1\nIke | 5 | 1", Hidden: true)]),
+                new("Total wealth",
+                    "Add a fourth column: the hero's gold plus the rewards of all their quests. Order by that total, the highest first, then by name.",
+                    """
+                    SELECT h.name, h.gold, COUNT(q.title), h.gold + COALESCE(SUM(q.reward), 0) AS total
+                    FROM heroes h
+                    LEFT JOIN quests q ON q.hero = h.name
+                    GROUP BY h.name, h.gold
+                    ORDER BY total DESC, h.name;
+                    """,
+                    [
+                        "What is `SUM` of no rows at all?",
+                        "`COALESCE(SUM(q.reward), 0)` turns a missing sum into 0.",
+                    ],
+                    [new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ada', 50), ('Bo', 80), ('Cy', 20);\nINSERT INTO quests VALUES ('Ada', 'Rats', 10), ('Ada', 'Bridge', 60), ('Cy', 'Map', 5);\n", "Ada | 50 | 2 | 120\nBo | 80 | 0 | 80\nCy | 20 | 1 | 25"), new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ike', 5), ('Fay', 30), ('Eli', 30);\nINSERT INTO quests VALUES ('Ike', 'Well', 100), ('Fay', 'Cave', 1);\n", "Ike | 5 | 1 | 105\nFay | 30 | 1 | 31\nEli | 30 | 0 | 30", Hidden: true)]),
+            ]),
     ];
 
     public static CodeProject? Find(string slug) => All.FirstOrDefault(p => p.Slug == slug);
@@ -915,6 +966,11 @@ public static class ProjectCatalog
         [
             .. steps.Select((step, i) => new Challenge(
                 CodeProject.StepSlug(slug, i + 1), step.Title, language, track, i == 0 ? Difficulty.Beginner : Difficulty.Intermediate, 40 + (10 * i),
-                step.Description, i == 0 ? starter : steps[i - 1].Solution, step.Solution, step.Hints, step.Tests)),
+                step.Description, i == 0 ? starter : steps[i - 1].Solution, step.Solution, step.Hints, step.Tests))
+                .Select(c => track == "sql" ? Sql(c) : c),
         ]);
+
+    // A SQL step is the learner's query.sql beside the hidden program that runs it.
+    private static Challenge Sql(Challenge step) =>
+        step with { FileName = "query.sql", Files = [new("main.py", LessonExerciseCatalog.SqlRunner, Hidden: true)] };
 }
