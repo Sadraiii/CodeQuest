@@ -12,6 +12,7 @@ from lands import GLYPHS, LANDS, soil
 from lint import POSES
 from props import PROPS
 from shapes import symbol
+from wardrobe import lint_wears, parts
 
 WEB = pathlib.Path(__file__).parents[2] / "src" / "CodeQuest.Web"
 HEAD = """@* Every drawing in CodeQuest, as SVG symbols. App.razor includes this once per page, and <Sprite> and <Landscape>
@@ -20,11 +21,13 @@ HEAD = """@* Every drawing in CodeQuest, as SVG symbols. App.razor includes this
 """
 
 symbols = [(n, BOX, f()) for n, f in HEROES.items()]
+symbols += [(n, BOX, body) for n, body in parts()]
 for n, (v, f) in BOSSES.items():
     seen.clear()
     symbols += [(n, v, f()), (n.replace("fig-", "eyes-"), v, "".join(seen))]
 symbols += [(n, v, f()) for n, (v, f) in PROPS.items()]
 symbols += [(n, v, body) for n, (v, body) in POSES.items()]
+symbols += [(n, POSES[n.rsplit("-", 1)[0]][0], body) for n, body in lint_wears()]
 symbols += [(f"land-{n}", "0 0 1200 520", f()) for n, f in LANDS.items()]
 symbols += [(f"soil-{n}", "0 0 1200 400", soil(n)) for n in GLYPHS]
 
@@ -33,7 +36,7 @@ def razor(body):
     return re.sub(r"<text.*?</text>", lambda m: '@((MarkupString)"' + m[0].replace('"', '\\"') + '")', body)
 
 
-(WEB / "Components/Shared/ArtSheet.razor").write_text(HEAD + "\n".join(symbol(n, v, razor(b)) for n, v, b in symbols) + "\n</svg>\n")
+(WEB / "Components/Shared/ArtSheet.razor").write_text(HEAD + "\n".join(symbol(n, v, razor(b)) for n, v, b in symbols).replace('-lamp" viewBox', '-lamp" overflow="visible" viewBox') + "\n</svg>\n")
 logo = PROPS["logo"][1]().replace("var(--vest)", "#2b2140")
 (WEB / "wwwroot/favicon.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">{logo}</svg>\n')
 for name, viewbox, _ in symbols:
