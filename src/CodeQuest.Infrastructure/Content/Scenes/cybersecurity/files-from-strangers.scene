@@ -1,0 +1,28 @@
+step 2
+code
+base = "/srv/files"
+path = normpath(join(base, name))
+ok = path.startswith(base + "/")
+end
+card name ../keys
+sign path 300 110 340 80 path
+sign ok 300 260 340 80 ok
+start
+  show path
+  show ok
+line 1
+en The folder is chosen by us. The name comes from a stranger.
+da Mappen har vi valgt. Navnet kommer fra en fremmed.
+  show name 240 100
+line 2
+en Joined and tidied, the `..` has climbed out of the folder.
+da Sat sammen og ryddet op er `..` klatret ud af mappen.
+  move name 300 150 0.8
+  hide name
+  & text path /srv/keys
+line 3
+en The finished path does not start with our folder, so the request is refused.
+da Den færdige sti starter ikke med vores mappe, så forespørgslen bliver afvist.
+  text ok False
+  bad ok
+  lint think

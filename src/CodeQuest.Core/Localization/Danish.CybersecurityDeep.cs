@@ -1,0 +1,53 @@
+namespace CodeQuest.Core.Localization;
+
+public static partial class Danish
+{
+    /// <summary>The Lower Cellars: lesson titles, summaries, trial questions and answer options.</summary>
+    private static Dictionary<string, string> CybersecurityDeep => new()
+    {
+        ["The Lower Cellars"] = "De Nederste Kældre",
+        ["Old code lives down here, and some of it still runs. It starts with signatures."] = "Her nede bor den gamle kode, og noget af den kører stadig. Det begynder med signaturer.",
+        ["Hashes & Signatures"] = "Hashes og signaturer",
+        ["Tell whether data was changed, and who could have made it."] = "Se om data er ændret, og hvem der kan have lavet dem.",
+        ["A webhook is checked like this. What is wrong?"] = "Webhook-tjekket ser sådan ud. Hvad er galt?",
+        ["What does the sender need to know to make a matching tag?"] = "Hvad skal afsenderen vide for at lave et tag, der passer?",
+        ["A plain SHA-256 has no key. Use HMAC with a shared secret, so only a holder of the secret can make the tag."] = "En almindelig SHA-256 har ingen nøgle. Brug HMAC med en fælles hemmelighed, så kun den, der kender den, kan lave tagget.",
+        ["Anyone can compute the tag, because no secret is used"] = "Alle kan beregne tagget, fordi der ikke bruges nogen hemmelighed",
+        ["compare_digest cannot compare strings"] = "compare_digest kan ikke sammenligne strenge",
+        ["SHA-256 gives a different result every time"] = "SHA-256 giver et nyt resultat hver gang",
+        ["The body must be compared with =="] = "Bodyen skal sammenlignes med ==",
+        ["Files From Strangers"] = "Filer fra fremmede",
+        ["Path traversal and uploads: names and content are input."] = "Path traversal og uploads: navne og indhold er input.",
+        ["What does this print?"] = "Hvad skriver dette?",
+        ["Work out the tidied path, then compare it letter by letter."] = "Find den oprydede sti, og sammenlign så bogstav for bogstav.",
+        ["The path is /srv/files-old/a.txt. It is another folder, but its text starts with /srv/files. Compare with base + \"/\"."] = "Stien er /srv/files-old/a.txt. Det er en anden mappe, men teksten starter med /srv/files. Sammenlign med base + \"/\".",
+        ["A ValueError"] = "En ValueError",
+        ["Server-Side Request Forgery"] = "Server-side request forgery",
+        ["Stop your server from fetching addresses it never should."] = "Forhindr din server i at hente adresser, den aldrig burde.",
+        ["A fetcher checks that the URL's host resolves to a public address, then follows redirects. What can still happen?"] = "Et program, der henter URL'er, tjekker, at URL'ens vært peger på en offentlig adresse, og følger derefter omdirigeringer. Hvad kan stadig ske?",
+        ["Which requests did the check look at?"] = "Hvilke forespørgsler kiggede tjekket på?",
+        ["Each redirect is a new URL. Check every one, or do not follow them."] = "Hver omdirigering er en ny URL. Tjek dem alle, eller lad være med at følge dem.",
+        ["A redirect sends it to an internal address that was never checked"] = "En omdirigering sender den til en intern adresse, der aldrig blev tjekket",
+        ["Public addresses cannot redirect"] = "Offentlige adresser kan ikke omdirigere",
+        ["Only the first byte is downloaded"] = "Kun den første byte bliver hentet",
+        ["Nothing, the check covers every request"] = "Intet, tjekket dækker alle forespørgsler",
+        ["Secrets & Dependencies"] = "Hemmeligheder og pakker",
+        ["Keep keys out of code, and know what you install."] = "Hold nøgler ude af koden, og kend det, du installerer.",
+        ["A key was committed last week and removed in the next commit. Is it safe now?"] = "En nøgle blev committet i sidste uge og fjernet i det næste commit. Er den sikker nu?",
+        ["Can someone still look at the earlier commit?"] = "Kan nogen stadig se det tidligere commit?",
+        ["Git keeps old versions. Revoke the key, then clean up and check whether it was used."] = "Git gemmer gamle versioner. Spær nøglen, ryd op bagefter, og tjek, om den er blevet brugt.",
+        ["No, it is still in the history and should be revoked"] = "Nej, den står stadig i historikken og bør spærres",
+        ["Yes, the newest version no longer has it"] = "Ja, den nyeste version har den ikke længere",
+        ["Yes, if the repository is private"] = "Ja, hvis repositoryet er privat",
+        ["Yes, after one week keys expire"] = "Ja, nøgler udløber efter en uge",
+        ["Incident Response"] = "Håndtering af hændelser",
+        ["Prepare, build a timeline, contain, recover and learn."] = "Forbered, byg en tidslinje, inddæm, genopret og lær.",
+        ["You find that an intruder is logged in with a stolen account. What is the best first step?"] = "Du opdager, at en indtrænger er logget ind med en stjålet konto. Hvad er det bedste første skridt?",
+        ["Stop the damage without destroying the evidence."] = "Stop skaden uden at ødelægge beviserne.",
+        ["Containment limits the harm, and the logs are needed to learn what happened."] = "Inddæmning begrænser skaden, og loggene skal bruges til at finde ud af, hvad der skete.",
+        ["Disable the account, end its sessions and keep the logs"] = "Deaktivér kontoen, afslut dens sessioner, og gem loggene",
+        ["Delete the logs so the intruder cannot read them"] = "Slet loggene, så indtrængeren ikke kan læse dem",
+        ["Change the password next week"] = "Skift adgangskoden i næste uge",
+        ["Write the report before touching anything"] = "Skriv rapporten, før du rører ved noget",
+    };
+}
