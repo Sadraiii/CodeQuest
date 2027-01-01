@@ -60,6 +60,25 @@ xcrun simctl io "$udid" screenshot "$out/screen-final.png" || true
 echo "----- app output (last 100 lines) -----"
 tail -n 100 "$out/stdout.log" "$out/stderr.log" 2>/dev/null || true
 
+# Without "DONE" the app most likely crashed: say where, as the artifact isn't always at hand.
+if [ -z "$result" ]; then
+  sleep 10
+  for report in "$HOME"/Library/Logs/DiagnosticReports/*.ips; do
+    [ -f "$report" ] || continue
+    echo "----- crash report $(basename "$report") -----"
+    python3 -I -c '
+import json, sys
+body = json.loads(open(sys.argv[1]).read().split("\n", 1)[1])
+print(body.get("exception"), body.get("termination"), body.get("asi"))
+images = body.get("usedImages", [])
+thread = body.get("threads", [{}])[body.get("faultingThread", 0)]
+for frame in (body.get("lastExceptionBacktrace") or thread.get("frames", []))[:40]:
+    print(images[frame["imageIndex"]].get("name"), frame.get("symbol"), frame.get("imageOffset"))
+' "$report" || true
+  done
+  grep -aE 'Terminating app|Fatal error|SIGABRT|SIGSEGV|Unhandled' "$out/system.log" "$out/stderr.log" | tail -n 30 || true
+fi
+
 case $result in
   "SELFTEST DONE ok") echo "$result" ;;
   "SELFTEST DONE fail") echo "::error::The app's self-test failed. See the ios-simulator artifact."; exit 1 ;;

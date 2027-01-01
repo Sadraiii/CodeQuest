@@ -8,6 +8,14 @@ public sealed record NextLesson(string Title, string Region, string RegionSlug, 
 
 public sealed record QuestProgress(string Title, int Progress, int Target);
 
+/// <param name="Done">Lessons completed, of <paramref name="Total"/>.</param>
+public sealed record RegionProgress(string Slug, string Name, int Done, int Total);
+
+/// <param name="Start">The week's Monday.</param>
+/// <param name="Xp">XP earned on each day, Monday first: always seven numbers.</param>
+/// <param name="Lessons">Lessons completed this week.</param>
+public sealed record WeekStats(DateOnly Start, IReadOnlyList<int> Xp, int Lessons, int LastWeekXp);
+
 /// <summary>What the phone shows outside the app (reminders and widgets), with titles already translated.</summary>
 /// <param name="Streak">The streak as of today, 0 if it has lapsed.</param>
 /// <param name="StreakEnds">The last local day on which practising still keeps the streak, freezes included.</param>
@@ -18,7 +26,9 @@ public sealed record PhoneState(
     bool PractisedToday,
     IReadOnlyList<CardDates> Cards,
     NextLesson? NextLesson,
-    IReadOnlyList<QuestProgress> Quests)
+    IReadOnlyList<QuestProgress> Quests,
+    IReadOnlyList<RegionProgress>? Regions = null,
+    WeekStats? Week = null)
 {
     /// <summary>The same rule as the Review page: due by then, and not already answered that day.</summary>
     public int CardsDue(DateOnly day) => Cards.Count(c => c.DueOn <= day && c.LastReviewedOn != day);

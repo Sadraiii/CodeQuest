@@ -108,7 +108,7 @@ public class ReminderPlannerTests
         var root = json.RootElement;
 
         Assert.Equal(
-            ["version", "language", "day", "hasHero", "streak", "streakEnds", "practisedToday", "cardsDue", "cardsDueByDay", "nextLesson", "quests"],
+            ["version", "language", "day", "hasHero", "streak", "streakEnds", "practisedToday", "cardsDue", "cardsDueByDay", "nextLesson", "quests", "regions", "week"],
             root.EnumerateObject().Select(p => p.Name));
         Assert.Equal("2026-12-31", root.GetProperty("streakEnds").GetString());
         Assert.Equal(1, root.GetProperty("cardsDue").GetInt32());

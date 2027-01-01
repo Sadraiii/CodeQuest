@@ -99,6 +99,34 @@ struct QuestsWidget: Widget {
     }
 }
 
+struct RegionsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CodeQuestRegions", provider: Provider()) { entry in
+            RegionsView(model: entry.model)
+                .widgetURL(DeepLink.open("/learn"))
+                .containerBackground(Theme.bg, for: .widget)
+        }
+        .configurationDisplayName(Text(verbatim: galleryLanguage.regionsName))
+        .description(Text(verbatim: galleryLanguage.regionsAbout))
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
+struct WeekWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CodeQuestWeek", provider: Provider()) { entry in
+            WeekView(model: entry.model)
+                .widgetURL(DeepLink.open("/league"))
+                .containerBackground(Theme.bg, for: .widget)
+        }
+        .configurationDisplayName(Text(verbatim: galleryLanguage.weekName))
+        .description(Text(verbatim: galleryLanguage.weekAbout))
+        .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
+    }
+}
+
 struct LockStreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "CodeQuestLockStreak", provider: Provider()) { entry in
@@ -135,6 +163,8 @@ struct CodeQuestWidgets: WidgetBundle {
         CardsWidget()
         LessonWidget()
         QuestsWidget()
+        RegionsWidget()
+        WeekWidget()
         LockStreakWidget()
         LockLessonWidget()
     }

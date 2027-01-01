@@ -49,6 +49,13 @@ enum Snapshots {
         check(snapshot.on(day: "2027-01-02").cardsDue == 8, "cards due across the new year")
         check(snapshot.on(day: "2027-02-01").cardsDue == 11, "cards due past the last day counted")
         check(same.questsByUrgency.map(\.target) == [2, 100, 3, 1], "finished quests are not last")
+        check(Snapshot.monday(of: "2027-01-03") == "2026-12-28", "monday of a Sunday")
+        check(Snapshot.monday(of: "2027-01-04") == "2027-01-04", "monday of a Monday")
+        check(same.week?.xp.reduce(0, +) == 480 && same.regions?.count == 11, "week or regions missing")
+        check(snapshot.on(day: "2027-01-03").week?.lessons == 6, "Sunday is in the same week")
+        let monday = snapshot.on(day: "2027-01-04").week
+        check(monday?.xp.reduce(0, +) == 0 && monday?.lessons == 0 && monday?.lastWeekXp == 480, "new week")
+        check(snapshot.on(day: "2027-01-11").week?.lastWeekXp == 0, "a skipped week")
         let utc = TimeZone(identifier: "UTC")!
         check(Snapshot.dayString(Date(timeIntervalSince1970: 0), timeZone: utc) == "1970-01-01", "day format")
         check(DeepLink.open("/lesson/8").absoluteString == "codequest://open?route=/lesson/8", "link")
@@ -76,6 +83,7 @@ enum Snapshots {
         // The sizes of a 393 pt wide iPhone.
         let small = CGSize(width: 158, height: 158)
         let medium = CGSize(width: 338, height: 158)
+        let large = CGSize(width: 338, height: 354)
         for (state, model) in states {
             for scheme in [ColorScheme.light, ColorScheme.dark] {
                 let name = "\(state)-\(scheme == .dark ? "dark" : "light")"
@@ -83,6 +91,8 @@ enum Snapshots {
                 try save(CardsView(model: model), CardsView.background(model), small, scheme, folder, "cards-\(name)")
                 try save(LessonView(model: model), LessonView.background(model), medium, scheme, folder, "lesson-\(name)")
                 try save(QuestsView(model: model), Theme.bg, medium, scheme, folder, "quests-\(name)")
+                try save(RegionsView(model: model), Theme.bg, large, scheme, folder, "regions-\(name)")
+                try save(WeekView(model: model), Theme.bg, large, scheme, folder, "week-\(name)")
             }
             // The Lock Screen draws in white on the wallpaper; this only shows the layout.
             let wallpaper = Color(red: 0.23, green: 0.18, blue: 0.33)
