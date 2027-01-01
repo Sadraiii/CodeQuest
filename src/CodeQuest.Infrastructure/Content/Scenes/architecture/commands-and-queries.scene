@@ -1,0 +1,47 @@
+step 2
+code
+def next_id(counter):
+    counter["value"] += 1     # changes
+    return counter["value"]   # and answers
+
+c = {"value": 0}
+print(next_id(c), next_id(c))
+end
+box value 380 120 "value"
+card n 0
+card ans 1
+card ans2 2
+sign out 470 90 200 88 Output || Udskrift
+start
+  show out
+line 5
+en The counter starts at 0.
+da Tælleren starter på 0.
+  show value
+  show n 380 180
+  drop n value
+line 6
+en Ask for an id. First the counter goes up, then you get the number.
+da Bed om et id. Først tæller den op, så får du tallet.
+  lift n
+  text n 1
+  drop n value
+  show ans 380 210
+  move ans 570 250
+  text out 1
+line 6
+en Ask in exactly the same way once more, and you get something else.
+da Spørg på præcis samme måde igen, og du får noget andet.
+  lint think
+  hide ans
+  lift n
+  text n 2
+  drop n value
+  show ans2 380 210
+  move ans2 570 250
+  text out 1 2
+line 2-3
+en It looked like a question, but every time you ask, something changes.
+da Det lignede et spørgsmål, men hver gang du spørger, ændrer noget sig.
+  nod n
+  bad n

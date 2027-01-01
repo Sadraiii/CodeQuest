@@ -92,7 +92,7 @@ public class LessonSceneTests
     [Fact]
     public void Every_main_region_has_scenes()
     {
-        string[] regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms"];
+        string[] regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking", "git-docker-cloud", "architecture"];
         var counts = Scenes().CountBy(s => s.Key.Split('/')[0]).ToDictionary();
 
         Assert.All(regions, region => Assert.True(counts.GetValueOrDefault(region) >= 6, $"{region} has too few scenes"));
