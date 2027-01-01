@@ -1,0 +1,44 @@
+step 1
+code
+power = {"Ada": 9, "Bo": 4}
+print(power["Ada"])
+end
+box b0 260 100 0
+box b1 375 100 1
+box b2 490 100 2
+box b3 605 100 3
+card ada Ada: 9
+card bo Bo: 4
+tag key "Ada"
+chip hash hash
+start
+  show b0 b1 b2 b3
+  & show hash 440 110
+line 1
+en The key goes into the hash function, and out comes a number. Say it is 2 for `"Ada"`.
+da Nøglen går ind i hashfunktionen, og ud kommer et tal. Lad os sige 2 for `"Ada"`.
+  show ada 290 110
+  move ada 440 110
+  nod hash
+  drop ada b2
+line 1
+en `"Bo"` gives another number, so it lands in another box.
+da `"Bo"` giver et andet tal, så den lander i en anden kasse.
+  show bo 290 110
+  move bo 440 110
+  nod hash
+  drop bo b0
+line 2
+en To look up `"Ada"`, Python runs the same function and gets the same number.
+da For at slå `"Ada"` op kører Python den samme funktion og får det samme tal.
+  lint point
+  show key 290 110
+  move key 440 160
+  nod hash
+line 2
+en It walks straight to box 2. Nobody looked in the others.
+da Den går direkte til kasse 2. Ingen kiggede i de andre.
+  move key 490 240
+  good ada
+  nod ada
+  lint cheer

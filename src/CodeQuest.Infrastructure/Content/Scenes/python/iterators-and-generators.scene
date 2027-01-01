@@ -1,0 +1,59 @@
+step 2
+code
+def countdown(n):
+    print("starting")
+    while n > 0:
+        yield n
+        n -= 1
+
+steps = countdown(2)
+print(next(steps))
+print(next(steps))
+end
+zone body 210 92 240 190 countdown
+tag state paused at the top || holder ved toppen
+tag n n = 2
+card v2 2
+card v1 1
+sign out 490 100 170 190 Output || Udskrift
+start
+  show out
+line 7
+en Calling it runs nothing. You only get a generator that is ready to start.
+da Kaldet kører intet. Du får kun en generator, der er klar til at starte.
+  show body
+  show n 330 160
+  & show state 330 326
+  quiet state
+line 8
+en `next` starts the body, so now it prints `starting`.
+da `next` sætter kroppen i gang, så nu udskriver den `starting`.
+  text state running || kører
+  & good state
+  print out starting
+line 4
+en `yield` hands out 2, and the body stops right there. `n` is not forgotten.
+da `yield` giver 2 fra sig, og kroppen stopper lige der. `n` bliver ikke glemt.
+  show v2 330 226
+  move v2 575 226 0.7
+  hide v2
+  & print out 2
+  text state paused at yield || holder ved yield
+  & quiet state
+line 9
+en The next `next` wakes it on the same spot. It takes 1 from `n` and goes round again.
+da Det næste `next` vækker den samme sted. Den trækker 1 fra `n` og tager en runde til.
+  lint point
+  text state running || kører
+  & good state
+  text n n = 1
+line 4
+en It hands out 1 and sleeps again. A generator only works when you ask for a value.
+da Den giver 1 fra sig og sover igen. En generator arbejder kun, når du beder om en værdi.
+  show v1 330 226
+  move v1 575 240 0.7
+  hide v1
+  & print out 1
+  text state paused at yield || holder ved yield
+  & quiet state
+  lint cheer

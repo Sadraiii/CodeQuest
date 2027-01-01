@@ -1,0 +1,41 @@
+step 1
+words
+Start with a guess: w = 0 || Start med et gæt: w = 0
+Feel the slope, step downhill || Mærk hældningen, tag et skridt ned
+Repeat || Gentag
+end
+curve bowl 260 137 278 184 296 227 314 264 332 296 350 322 368 343 386 359 404 371 422 378 440 380 458 378 476 371 494 359 512 343 530 322 548 296 566 264 584 227 602 184 620 137
+dot ball 260 137
+sign w 350 100 180 80 w
+start
+  show bowl w
+line 1
+en The height of the curve is the loss, how wrong the model is. We start high up.
+da Kurvens højde er tabet, altså hvor forkert modellen er. Vi starter højt oppe.
+  show ball
+  & text w 0.00
+line 2
+en Here the ground falls steeply to the right, so the step is long.
+da Her falder jorden stejlt mod højre, så skridtet er langt.
+  lint point
+  move ball 344 311
+  & text w 0.93
+line 3
+en It is less steep now, so the next step is shorter by itself.
+da Nu er det mindre stejlt, så det næste skridt bliver helt af sig selv kortere.
+  move ball 389 360
+  & text w 1.43
+line 3
+en And shorter still, the nearer it gets.
+da Og kortere endnu, jo tættere den kommer på.
+  move ball 413 374
+  & text w 1.70
+  move ball 425 378
+  & text w 1.84
+line 3
+en After a few more steps it lies almost at the bottom. Nobody told it where that was.
+da Efter et par skridt mere ligger den næsten på bunden. Ingen havde fortalt den, hvor det var.
+  move ball 440 380
+  & text w 2.00
+  good ball
+  lint cheer

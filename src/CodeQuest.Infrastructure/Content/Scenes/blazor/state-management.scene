@@ -1,0 +1,37 @@
+step 2
+code
+items.Add(item);
+Changed?.Invoke();
+end
+zone shop 200 84 200 150 Shop page || Butikssiden
+zone header 480 84 200 150 Header || Sidehoved
+card item Potion
+sign badge 540 136 80 72 
+box cart 440 160 CartState
+thread s 500 340 580 234
+chip news Changed
+start
+  show shop header cart s badge
+  & text badge 0
+  & show item 300 170
+line 1
+en You put a potion in the cart. The page asks the shared service to add it.
+da Du lægger en potion i kurven. Siden beder den fælles service om at tilføje den.
+  move item 440 226
+  drop item cart
+line 1
+en The service has it now, but the header still says 0. Nobody told it.
+da Servicen har den nu, men sidehovedet siger stadig 0. Ingen har sagt det til det.
+  lint think
+  shake badge
+line 2
+en The service calls everyone who listens to `Changed`.
+da Servicen kalder alle, der lytter på `Changed`.
+  show news 500 340
+  move news 580 240 0.8
+line 2
+en The header listened, so it renders again with the new number.
+da Sidehovedet lyttede med, så det renderes igen med det nye tal.
+  hide news
+  text badge 1
+  lint cheer

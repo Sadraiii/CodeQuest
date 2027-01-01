@@ -26,6 +26,7 @@ else if (certificate is { } c)
             <p>@T("has completed")</p>
             <h2 class="cert-track">@c.TrackName</h2>
             <p class="cert-region">@T("the {0}", c.Region)</p>
+            @if (TheoryRegions.Contains(c.TrackSlug)) { <p class="cert-region">@T("Theory only: this region has no code tasks.")</p> }
             <dl class="cert-stats">
                 <div><dt>@T("Lessons")</dt><dd>@c.LessonsCleared / @c.LessonCount</dd></div>
                 @if (c.CodeTasksPassed > 0) { <div><dt>@T("Code tasks")</dt><dd>@c.CodeTasksPassed / @c.LessonCount</dd></div> }

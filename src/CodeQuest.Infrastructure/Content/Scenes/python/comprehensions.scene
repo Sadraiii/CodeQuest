@@ -1,0 +1,68 @@
+step 2
+code
+scores = [72, 45, 90, 58, 81]
+passed = [s for s in scores if s >= 60]
+end
+card a 72
+card b 45
+card c 90
+card d 58
+card e 81
+card a2 72
+card b2 45
+card c2 90
+card d2 58
+card e2 81
+gate test 430 s >= 60
+zone new 480 250 190 170 passed
+start
+  show a 230 110
+  & show b 320 110
+  & show c 410 110
+  & show d 500 110
+  & show e 590 110
+line 1
+en Five scores in a list.
+da Fem resultater i en liste.
+  nod a
+  & nod b
+  & nod c
+  & nod d
+  & nod e
+line 2
+en Each score is tested on its own. 72 is at least 60, so it goes into the new list.
+da Hvert resultat bliver testet for sig. 72 er mindst 60, så det kommer med i den nye liste.
+  show test new
+  show a2 230 110
+  move a2 330 330
+  open test
+  move a2 525 320 0.7
+  shut test
+line 2
+en 45 fails the test. It isn't an error, it is just left out.
+da 45 klarer ikke testen. Det er ikke en fejl, det kommer bare ikke med.
+  show b2 320 110
+  move b2 330 330
+  shake b2
+  hide b2
+line 2
+en 90 passes, 58 doesn't, 81 passes.
+da 90 kommer med, 58 gør ikke, og 81 kommer med.
+  show c2 410 110
+  move c2 330 330
+  open test
+  move c2 585 320 0.7
+  shut test
+  show d2 500 110
+  move d2 330 330
+  shake d2
+  hide d2
+  show e2 590 110
+  move e2 330 330
+  open test
+  move e2 645 320 0.7
+  shut test
+line 2
+en `passed` has three scores, in the same order as before. `scores` itself still has all five.
+da `passed` har tre resultater i samme rækkefølge som før. `scores` selv har stadig alle fem.
+  lint cheer

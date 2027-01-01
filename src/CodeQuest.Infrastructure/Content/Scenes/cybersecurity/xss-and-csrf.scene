@@ -1,0 +1,42 @@
+step 4
+words
+You log in at your bank || Du logger ind i din bank
+You open another page in the same browser || Du åbner en anden side i samme browser
+The page sends a form to the bank || Siden sender en formular til banken
+end
+zone browser 200 64 230 300 Your browser || Din browser
+zone bank 470 64 210 220 bank.example
+chip cookie cookie
+chip copy cookie
+tag evil prizes.example
+card form transfer\n500
+sign account 496 110 158 70 Balance || Saldo
+start
+  show browser bank account
+  & text account 2000
+line 1
+en The bank gives your browser a cookie. From now on it means "this is you".
+da Banken giver din browser en cookie. Fra nu af betyder den "det er dig".
+  show cookie 575 230
+  move cookie 315 150
+line 2
+en In another tab you open a page that has nothing to do with the bank.
+da I en anden fane åbner du en side, der intet har med banken at gøre.
+  show evil 315 220
+line 3
+en Hidden on it is a form that sends itself, addressed to your bank.
+da Gemt på den ligger en formular, der sender sig selv, adresseret til din bank.
+  lint think
+  show form 315 300
+  bad form
+line 3
+en The browser adds the bank's cookie, as it always does. That habit is the whole trick.
+da Browseren lægger bankens cookie ved, som den altid gør. Den vane er hele tricket.
+  show copy 315 150
+  move copy 390 250 0.8
+  move form 530 230 0.85
+  & move copy 630 230 0.8
+line 3
+en The bank sees a valid login and moves the money. You only opened a page.
+da Banken ser et gyldigt login og flytter pengene. Du åbnede bare en side.
+  text account 1500

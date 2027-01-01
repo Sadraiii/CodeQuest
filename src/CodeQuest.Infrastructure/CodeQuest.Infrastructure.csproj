@@ -13,6 +13,8 @@
        "<lesson>.da.md". WithCulture="false" stops MSBuild moving those to a satellite assembly. -->
   <ItemGroup>
     <EmbeddedResource Include="Content\Lessons\**\*.md" Exclude="Content\Lessons\README.md" WithCulture="false" LogicalName="lessons/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Moving pictures for a lesson step: "scenes/<track>/<lesson>.scene" -->
+    <EmbeddedResource Include="Content\Scenes\**\*.scene" WithCulture="false" LogicalName="scenes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,53 @@
+step 1
+code
+hero = {"name": "Ada", "gold": 120}
+hero["gold"] += 30
+hero["title"] = "Hydra Tamer"
+print(hero["gold"])
+end
+box name 270 "name"
+box gold 425 "gold"
+box title 580 "title"
+card ada "Ada"
+card amount 120
+card tamer "Hydra\nTamer"
+card copy 150
+chip plus +30
+sign out 420 66 190 84 Output || Udskrift
+start
+  show out
+line 1
+en Two keys, so two boxes. The key is the label, and the value goes inside.
+da To nøgler, så to kasser. Nøglen er mærkatet, og værdien ligger indeni.
+  show name
+  & show gold
+  drop ada name
+  drop amount gold
+line 2
+en Python finds the box labelled `"gold"`, takes out 120, adds 30 and puts 150 back.
+da Python finder kassen med mærkatet `"gold"`, tager 120 ud, lægger 30 til og lægger 150 tilbage.
+  lint point
+  nod gold
+  lift amount
+  show plus 580 226
+  wait 300
+  move plus 450 226 0.7
+  hide plus
+  & text amount 150
+  wait 400
+  drop amount gold
+line 3
+en There is no `"title"` yet, so Python makes a new box for it.
+da Der er ingen `"title"` endnu, så Python laver en ny kasse til den.
+  show title
+  drop tamer title
+line 4
+en The key finds the box and Python reads what is inside. The 150 stays where it was.
+da Nøglen finder kassen, og Python læser, hvad der ligger i den. De 150 bliver, hvor de var.
+  nod gold
+  show copy 425 320
+  move copy 425 240
+  move copy 515 130 0.6
+  hide copy
+  & text out 150
+  lint cheer

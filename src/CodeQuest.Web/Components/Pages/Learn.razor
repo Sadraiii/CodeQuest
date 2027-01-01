@@ -68,7 +68,7 @@ else
             <h2 class="course-fold" id="track-@p.Slug">
                 <button type="button" class="postcard" aria-expanded="@(open ? "true" : "false")" @onclick="() => ToggleRegion(p.Slug)">
                     <span class="postcard-art"><Landscape Region="@p.Slug" /></span>
-                    <span class="postcard-title"><strong>@p.Name</strong> <span class="muted">@p.Region</span></span>
+                    <span class="postcard-title"><strong>@p.Name</strong> <span class="muted">@p.Region@(TheoryRegions.Contains(p.Slug) ? $" · {T("Theory")}" : null)</span></span>
                     <span class="beads" aria-hidden="true">
                         @for (var i = 0; i < p.LessonCount; i++) { <i class="@(i < p.LessonsCompleted ? "on" : null)"></i> }
                     </span>

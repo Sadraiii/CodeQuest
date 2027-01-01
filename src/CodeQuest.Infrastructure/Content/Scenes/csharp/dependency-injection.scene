@@ -1,0 +1,43 @@
+step 2
+code
+services.AddSingleton<IDiceRoller, RandomDiceRoller>();
+services.AddTransient<BattleService>();
+using var provider = services.BuildServiceProvider();
+var battle = provider.GetRequiredService<BattleService>();
+end
+zone list 200 70 480 142 The container's list || Containerens liste
+tag r1 IDiceRoller: RandomDiceRoller
+tag r2 BattleService
+zone battle 390 240 260 176 BattleService
+tag need needs IDiceRoller || mangler IDiceRoller
+chip dice RandomDiceRoller
+start
+  show list
+line 1
+en You tell the container: when someone needs an `IDiceRoller`, use this class.
+da Du siger til containeren: når nogen har brug for en `IDiceRoller`, så brug denne klasse.
+  show r1 440 134
+line 2
+en And you add the service itself. Nothing has been created yet.
+da Og du tilføjer selve servicen. Intet er oprettet endnu.
+  show r2 440 182
+line 3-4
+en You ask for a `BattleService`. The container looks at its constructor and sees what is missing.
+da Du beder om en `BattleService`. Containeren ser på dens constructor og opdager, hvad der mangler.
+  lint think
+  nod r2
+  show battle
+  show need 520 310
+  bad need
+line 4
+en It finds the roller on its list, creates it and passes it in.
+da Den finder terningkasteren på sin liste, opretter den og giver den med.
+  nod r1
+  show dice 440 136
+  move dice 520 364
+  good need
+line 4
+en You get a finished service. You never wrote `new` yourself.
+da Du får en færdig service. Du skrev aldrig selv `new`.
+  nod battle
+  lint cheer
