@@ -45,7 +45,7 @@ public class GemTests
         var chests = await db.Get<IGameService>().GetChestsAsync(Ct);
 
         // 18 + 16 + 12 + 12 + 13 + 12 lessons → 6 + 6 + 4 + 4 + 5 + 4 chapters; the last chapter of a region can be short.
-        Assert.Equal(29, chests.Count);
+        Assert.Equal(34, chests.Count);
         Assert.All(chests, c => Assert.InRange(c.LessonTitles.Count, 1, GemRules.ChapterSize));
         Assert.DoesNotContain(chests, c => c.Ready || c.Opened);
     }

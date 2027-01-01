@@ -16,6 +16,8 @@ internal static class GameContentSeed
         ["hold-lantern-keep"] = "cybersecurity",
         ["read-the-stars"] = "machine-learning",
         ["question-the-oracle"] = "machine-learning",
+        ["wind-the-clockwork"] = "algorithms",
+        ["face-the-minotaur"] = "algorithms",
         ["hydra-hunt"] = "python",
         ["banish-the-wraith"] = "csharp",
         ["break-the-golem"] = "blazor",
@@ -36,6 +38,8 @@ internal static class GameContentSeed
         new() { Slug = "hold-lantern-keep", Title = "Hold Lantern Keep", Description = "Clear every lesson in Lantern Keep.", Story = "The keep assumes your input is hostile. It is often right.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
         new() { Slug = "read-the-stars", Title = "Read the Stars", Description = "Clear every Machine Learning lesson.", Story = "The observatory has plenty of data and no model yet.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 12, XpReward = 500, GoldReward = 200, Icon = "map" },
         new() { Slug = "question-the-oracle", Title = "Question the Oracle", Description = "Defeat the Overfit Oracle.", Story = "100% on the training data. Ask it about tomorrow.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
+        new() { Slug = "wind-the-clockwork", Title = "Wind the Clockwork", Description = "Clear every Algorithms lesson.", Story = "The labyrinth runs on gears, and each one turns a little faster than your first idea.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
+        new() { Slug = "face-the-minotaur", Title = "Face the Minotaur", Description = "Defeat the Brute Force Minotaur.", Story = "It tries every path, one by one. You will have to be quicker than that.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "hydra-hunt", Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Fix one indent and two more break. Line up your blocks.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "banish-the-wraith", Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "You were sure that variable had a value.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "break-the-golem", Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It grows every time something calls StateHasChanged, which is often.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
@@ -65,6 +69,7 @@ internal static class GameContentSeed
         Title("gatekeeper", "Gatekeeper", "Proof you returned the right status.", Rarity.Epic, null),
         Title("gate-warden", "Gate Warden", "Proof you check before you trust.", Rarity.Epic, null),
         Title("star-reader", "Star Reader", "Proof you can tell learning from memorising.", Rarity.Epic, null),
+        Title("shortcut-finder", "Shortcut Finder", "Proof you found a better way than trying everything.", Rarity.Epic, null),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
@@ -110,6 +115,12 @@ internal static class GameContentSeed
             Lore = "It memorised every old star and gets each new one wrong. Answer correctly to beat it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        ("algorithms", "shortcut-finder", new Boss
+        {
+            Slug = "brute-force-minotaur", Name = "The Brute Force Minotaur", Epithet = "Keeper of the Clockwork Labyrinth",
+            Lore = "It tries every path and will still be trying next year. Answer correctly to take the short one.",
+            Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
+        }),
     ];
 
     public static IReadOnlyList<Achievement> CreateAchievements() =>
@@ -132,6 +143,7 @@ internal static class GameContentSeed
         A(AchievementRules.RegionSlug("rest-apis"), "200 OK", "Clear the Gateway Plains and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("cybersecurity"), "Trust nobody", "Clear Lantern Keep and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("machine-learning"), "It generalises", "Clear the Oracle Observatory and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("algorithms"), "Out in time", "Clear the Clockwork Labyrinth and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A("deep-digger", "Deep digger", "Clear every lesson on one deeper map.", "layers", Rarity.Epic, AchievementCriterion.DeeperMapsCleared, 1, 150, 75),
         A("fifty-green", "Fifty green", "Pass 50 code tasks without the solution.", "code", Rarity.Epic, AchievementCriterion.CodeTasksPassed, 50, 200, 100),
         A("long-memory", "Long memory", "Get 20 review cards to Mastered.", "refresh", Rarity.Epic, AchievementCriterion.CardsMastered, 20, 150, 75),
@@ -139,7 +151,7 @@ internal static class GameContentSeed
         A("untouched", "Untouched", "Beat a boss without losing a heart.", "swords", Rarity.Rare, AchievementCriterion.FlawlessBosses, 1, 50, 25),
         A("stubborn", "Stubborn", "Pass a code task after 3 failed tries, without the solution.", "bolt", Rarity.Rare, AchievementCriterion.HardWonPasses, 1, 50, 25),
         A("first-go", "First go", "Pass 5 code tasks on the first submit.", "target", Rarity.Rare, AchievementCriterion.FirstGoPasses, 5, 75, 40),
-        A("tourist", "Tourist", "Clear a lesson in all six regions.", "star", Rarity.Rare, AchievementCriterion.RegionsVisited, 6, 75, 40),
+        A("tourist", "Tourist", "Clear a lesson in six different regions.", "star", Rarity.Rare, AchievementCriterion.RegionsVisited, 6, 75, 40),
     ];
 
     private static Item Title(string slug, string name, string description, Rarity rarity, int? price) => new()

@@ -258,7 +258,8 @@ using (var error = new StreamWriter(Console.OpenStandardError(256))) error.Write
     const content = path.join(__dirname, '../../../src/CodeQuest.Infrastructure/Content');
     const lessons = ['csharp', 'blazor', 'rest-apis'].flatMap((track) => fs.readdirSync(path.join(content, 'Lessons', track))
         .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => `${track}.${f.slice(0, -3)}`));
-    const challenges = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').match(/CodeLanguage\.CSharp/g).length;
+    const challenges = fs.readdirSync(path.join(content, 'Challenges'))
+        .reduce((sum, f) => sum + (fs.readFileSync(path.join(content, 'Challenges', f), 'utf8').match(/CodeLanguage\.CSharp/g)?.length ?? 0), 0);
     const slugs = new Set(tasks.map((t) => t.slug));
     const missing = lessons.filter((l) => !slugs.has(l));
     check(`catalog has the expected C# tasks (${tasks.length})`, !missing.length && tasks.length === lessons.length + challenges,
