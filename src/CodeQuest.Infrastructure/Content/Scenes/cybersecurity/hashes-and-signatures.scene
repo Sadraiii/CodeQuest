@@ -1,0 +1,28 @@
+step 2
+words
+The sender makes a tag from the message and the key || Afsenderen laver et tag af beskeden og nøglen
+The receiver makes its own tag and compares || Modtageren laver sit eget tag og sammenligner
+end
+chip key KEY || NØGLE
+card msg pay 100 || betal 100
+card tag tag 9f2c
+sign out 300 310 340 80 Receiver || Modtager
+start
+  show msg 260 120
+  show key 260 210
+  show out
+line 1
+en The message and the secret key go into HMAC, and out comes a tag.
+da Beskeden og den hemmelige nøgle går ind i HMAC, og ud kommer et tag.
+  move key 300 150 0.8
+  show tag 450 150
+line 1
+en The message and the tag travel to the receiver.
+da Beskeden og tagget rejser til modtageren.
+  move msg 400 260
+  & move tag 540 260
+line 2
+en Now the receiver has to decide whether to believe the message.
+da Nu skal modtageren afgøre, om man kan stole på beskeden.
+  text out Believe it? || Tro på den?
+  lint think

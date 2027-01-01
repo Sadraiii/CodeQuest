@@ -67,6 +67,12 @@ internal static partial class GameContentSeed
             Lore = "It was cut into nine services, and none of them can move alone. Answer correctly to untie one.",
             Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
         }),
+        ("sql", "moth-catcher", new Boss
+        {
+            Slug = "the-whereless-moth", Name = "The Whereless Moth", Epithet = "Hungry in the Ledger Vaults",
+            Lore = "It was asked to remove one row, and nobody said which. Answer correctly to save the rest.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
     ];
 
     private static IReadOnlyList<Item> SecondBossTitles() =>
@@ -81,5 +87,6 @@ internal static partial class GameContentSeed
         Title("loop-cutter", "Loop Cutter", "Proof you found the cable that went in a circle.", Rarity.Legendary, null),
         Title("gatekeeper-of-main", "Gatekeeper of Main", "Proof you look at what is there before you push.", Rarity.Legendary, null),
         Title("border-surveyor", "Border Surveyor", "Proof you drew the borders before you cut.", Rarity.Legendary, null),
+        Title("moth-catcher", "Moth Catcher", "Proof you write the WHERE before the DELETE.", Rarity.Legendary, null),
     ];
 }

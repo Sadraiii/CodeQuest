@@ -337,10 +337,61 @@ def scarf(route, tail):
     return P(SCALE2, end) + P(CREAM, join(*stripes).intersection(end)) + P(SCALE, tube(route, [18, 22, 17], 30, caps=True))
 
 
+def crown(head="76,66 112,60 152,72 194,92", widths=(48, 54, 29, 16), at=(117, 57), ear=(80, 38)):
+    """Where a hat sits: puts shapes drawn around 0,0 on top of the head, turned the way the head is."""
+    skull = join(tube(head, widths, 60).buffer(3), dot(*at, 24))
+    (x0, y0, _), (x1, y1, _) = pts(head)[:2]
+    x = ear[0] * .5 + at[0] * .5
+    y = box(x - .5, -99, x + .5, 300).intersection(skull).bounds[1]
+    return lambda g: move(g, x, y, 1, math.degrees(math.atan2(y1 - y0, x1 - x0)))
+
+
+def bobble(**head):
+    """Winter: knitted by somebody who measured the head once, from memory."""
+    on = crown(**head)
+    cap = shape("-34,14! -33,-10 -18,-28 2,-32 22,-26 33,-8 32,14! 0,8")
+    rib = shape("-37,8! 0,1 35,8! 36,22! 0,15 -37,22!")
+    return (P("#3f6fb5", on(cap)) + P("#2c5290", on(shape("-34,14! -33,-10 -18,-28 -6,-31! -18,-14 -20,11!")))
+            + P(CREAM, on(join(*[poly(f"{x},-4 {x + 6},-13 {x + 12},-4 {x + 6},5") for x in (-20, -4, 12)])))
+            + P(TONGUE, on(rib)) + P("#c94c42", on(join(*[box(x, 4, x + 2.6, 19).intersection(rib) for x in range(-30, 34, 9)])))
+            + P(CREAM, on(join(dot(2, -39, 11), *[dot(2 + 9 * math.cos(a * 1.047), -39 + 9 * math.sin(a * 1.047), 4.6) for a in range(6)]))) + P("#e2c9a0", on(dot(5, -35, 5))))
+
+
+def flower(**head):
+    """Spring: it was there this morning, and now it lives there."""
+    on = crown(**head)
+    petals = lambda x, y, r: join(*[dot(x + r * math.cos(a * 1.257 - 1.571), y + r * math.sin(a * 1.257 - 1.571), r * .74) for a in range(5)])
+    return (P("#5f8a4a", on(join(shape("-12,0! -30,-4 -36,-16! -18,-14"), shape("6,0! 24,-2 32,-12! 14,-14"), tube("-6,4 -8,-10 -4,-20", [5, 4, 4], 12))))
+            + P("#ee6a8f", on(petals(-4, -22, 13))) + P("#c94873", on(join(*[tube(f"-4,-22 {-4 + 15 * math.cos(a * 1.257 - 1.571)},{-22 + 15 * math.sin(a * 1.257 - 1.571)}", [2.4, 1], 6) for a in range(5)])))
+            + P(GOLD, on(dot(-4, -22, 7))) + P("#8fa0e0", on(petals(17, -8, 6))) + P(GOLD, on(dot(17, -8, 3.2))))
+
+
+def sunhat(**head):
+    """Summer: straw, and wide enough for the snout to be in the sun anyway."""
+    on = crown(**head)
+    return (P("#c99a4a", on(shape("-58,14 -34,1 0,-3 36,1 60,12 38,20 0,13 -36,21"))) + P("#f3d48a", on(shape("-58,12 -34,-1 0,-6 36,-1 60,10 36,14 0,8 -36,16")))
+            + P("#f3d48a", on(shape("-29,6! -28,-18 -14,-28 2,-25 18,-28 29,-16 29,5! 0,1"))) + P("#dcb565", on(shape("-29,6! -28,-18 -14,-28! -18,-12 -17,3!")))
+            + P("#2f8f83", on(shape("-29.5,-7! 0,-12 29.5,-8! 30,5! 0,1 -29.5,6!"))) + P("#22736a", on(shape("24,-8! 42,2 50,16! 40,14 36,20! 30,8 22,4!"))))
+
+
+def leaves(route):
+    """Autumn: the collar came down by itself. Lint only stood under it."""
+    leaf, tones, line, out = shape("0,-13! 9,-7 9,4 0,15! -9,4 -9,-7"), ("#d2452f", GOLD, "#a5643a", "#e0762c"), path(route), ""
+    for row, count, grow in ((0, 7, 1.12), (1, 6, .95)):
+        for i in range(count):
+            x, y, tx, ty = frame(line, .02 + (i + row * .5) * .96 / 6)
+            n = math.degrees(math.atan2(ty, tx)) + (-20, 14, -6, 22, -14, 8, -18)[i]
+            at = lambda g: move(g, x, y + (6 if row == 0 else -3), grow, n)
+            out += P(tones[(i + row * 2) % 4], at(leaf)) + P("#7a3b22", at(box(-.9, -10, .9, 11)))
+    return out
+
+
 def lint_wears():
     """What Lint can put on, one symbol per pose, to lay over the pose in the same box."""
     for pose, (head, route, tail) in LINT.items():
-        for name, body in (("lamp", lamp(**head)), ("scarf", scarf(route, tail) if route else "")):
+        for name, body in (
+                ("lamp", lamp(**head)), ("scarf", scarf(route, tail) if route else ""), ("bobble", bobble(**head)), ("flower", flower(**head)),
+                ("sunhat", sunhat(**head)), ("leaves", leaves(route) if route else "")):
             if body:
                 yield f"{pose}-{name}", f'<g transform="translate(0 -17)">{body}</g>' if pose in JUMPS else body
 

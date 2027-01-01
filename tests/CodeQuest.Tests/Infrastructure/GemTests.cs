@@ -44,8 +44,10 @@ public class GemTests
 
         var chests = await db.Get<IGameService>().GetChestsAsync(Ct);
 
-        // 18 + 16 + 12 + 12 + 13 + 12 + 13 + 13 + 13 + 13 lessons → 6 + 6 + 4 + 4 + 5 + 4 + 5 + 5 + 5 + 5 chapters; the last chapter of a region can be short.
-        Assert.Equal(54, chests.Count);
+        // 18 + 16 + 12 + 12 + (13 + 5) + (12 + 5) + 13 + 13 + 13 + 13 + 13 lessons → 6 + 6 + 4 + 4 + 7 + 6 + 5 + 5 + 5 + 5 + 5 chapters; the last chapter of a region can be short.
+        Assert.Equal(58, chests.Count);
+        // The short last chapter of a region stays as it was: the deeper map starts a chapter of its own.
+        Assert.Single(chests.Single(c => c.TrackSlug == "cybersecurity" && c.Chapter == 5).LessonTitles);
         Assert.All(chests, c => Assert.InRange(c.LessonTitles.Count, 1, GemRules.ChapterSize));
         Assert.DoesNotContain(chests, c => c.Ready || c.Opened);
     }
