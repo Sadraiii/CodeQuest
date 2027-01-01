@@ -1,0 +1,43 @@
+step 1
+code
+SELECT name FROM heroes
+WHERE level > (SELECT AVG(level) FROM heroes);
+end
+card a Ada\n12
+card b Bo\n4
+card c Cy\n9
+card d Di\n3
+card avg 7
+tag q AVG(level)
+sign out 480 300 196 110 Result || Resultat
+start
+  show out
+  & show a 270 120
+  & show b 380 120
+  & show c 490 120
+  & show d 600 120
+line 2
+en The brackets run first. All four levels go into the average: 28 shared by 4.
+da Parentesen kører først. Alle fire levels indgår i gennemsnittet: 28 delt med 4.
+  nod a
+  nod b
+  nod c
+  nod d
+  show q 340 230
+line 2
+en The whole inner query is now just a number.
+da Hele den indre forespørgsel er nu bare et tal.
+  lint point
+  show avg 340 300
+line 2
+en The outer query compares each hero with it.
+da Den ydre forespørgsel sammenligner hver helt med det.
+  good a
+  quiet b
+  good c
+  quiet d
+line 1
+en If somebody gains a level tomorrow, the average moves along by itself.
+da Hvis nogen stiger et level i morgen, følger gennemsnittet selv med.
+  text out Ada\nCy
+  lint cheer
