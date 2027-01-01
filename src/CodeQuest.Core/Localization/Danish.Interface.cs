@@ -168,7 +168,7 @@ public static partial class Danish
         ["Earned on {0}"] = "Opnået {0}",
         ["Every lesson ended in a trial answered by the learner and checked by CodeQuest; the boss fight drew only on those lessons."] = "Hver lektion sluttede med en prøve, som blev besvaret af den lærende og rettet af CodeQuest. Bosskampen byggede kun på de lektioner.",
         ["Print or save as PDF"] = "Udskriv eller gem som PDF",
-        ["Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF."] = "Gennemfør alle lektioner i en region, og besejr dens boss for at få regionens certifikat. Du kan udskrive det eller gemme det som PDF.",
+        ["Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF. Pass every code task too before then, and it says it was earned with code."] = "Gennemfør alle lektioner i en region, og besejr dens boss for at få regionens certifikat. Du kan udskrive det eller gemme det som PDF. Består du også alle kodeopgaver inden da, står der, at det er optjent med kode.",
         ["Unrolling the scrolls…"] = "Ruller pergamenterne ud…",
         ["Earned"] = "Opnået",
         ["Not earned yet"] = "Ikke opnået endnu",
@@ -575,7 +575,5 @@ public static partial class Danish
         ["{0} lessons"] = "Lektioner i {0}",
         ["Unlocked achievements"] = "Opnåede bedrifter",
         ["Still to earn"] = "Mangler endnu",
-        ["Still under construction. You can practise in the Forge until it opens."] = "Stadig under opbygning. Du kan øve dig i smedjen, indtil det åbner.",
-        ["Open the Forge"] = "Åbn smedjen",
     };
 }

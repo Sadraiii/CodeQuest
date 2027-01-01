@@ -50,6 +50,19 @@ function tasks() {
             tests: a[10].map((t) => ({ input: t.args[0], expected: t.args[1], hidden: t.args.length > 2 })),
         });
     }
+    // Projects: each step starts from the solution of the step before.
+    const projects = parser(fs.readFileSync(path.join(content, 'Challenges/ProjectCatalog.cs'), 'utf8').replace(/\r\n/g, '\n'));
+    const text = fs.readFileSync(path.join(content, 'Challenges/ProjectCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
+    for (const match of text.matchAll(/\bProject\(\s*"[\w-]+",\s*"[\w-]+",\s*CodeLanguage\.(JavaScript|TypeScript|Html|React)\b/g)) {
+        const a = projects.at(match.index).args;
+        const language = match[1];
+        const file = (code) => [{ name: ENTRY[language], content: code }];
+        a[6].forEach(({ args: step }, i) => found.push({
+            slug: `project.${a[0]}.${i + 1}`, language, difficulty: 'Intermediate', composed: null,
+            starter: file(i === 0 ? a[5] : a[6][i - 1].args[2]), solution: file(step[2]),
+            tests: step[4].map((t) => ({ input: t.args[0], expected: t.args[1], hidden: t.args.some((x) => x?.name === 'Hidden') })),
+        }));
+    }
 
     // The side quests and secret rooms of the bigger world: Quest(slug, title, language, track, ...) and Secret(title, language, track, ...).
     const world = path.join(content, 'World');

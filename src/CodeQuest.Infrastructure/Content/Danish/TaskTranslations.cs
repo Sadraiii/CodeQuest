@@ -16,7 +16,7 @@ public static partial class TaskTranslations
     private static readonly Lazy<Dictionary<string, TaskText>> danish = new(Merge);
 
     private static Dictionary<string, TaskText> Merge() =>
-        Forge.Concat(BugHunts).Concat(WebBugHunts).Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
+        Forge.Concat(BugHunts).Concat(WebBugHunts).Concat(Projects).Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
             .Concat(WorldPython).Concat(WorldCSharp).Concat(WorldBlazor).Concat(WorldRestApis)
             .Concat(WorldCybersecurity).Concat(WorldMachineLearning).Concat(WorldAlgorithms)
             .Concat(WorldNetworking).Concat(WorldGitDockerCloud).Concat(WorldArchitecture).Concat(WorldSql)
@@ -29,6 +29,14 @@ public static partial class TaskTranslations
             .Concat(Sql).Concat(JavaScript).Concat(HtmlCss).Concat(React).ToDictionary();
 
     public static IReadOnlyDictionary<string, TaskText> Danish => danish.Value;
+
+    public static TaskText Localize(CodeProject project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        return Lang.IsDanish && ProjectNames.TryGetValue(project.Slug, out var text)
+            ? new TaskText(text.Title, text.About, [])
+            : new TaskText(project.Title, project.Description, []);
+    }
 
     /// <summary>The task's text in the current language, or in English when it isn't translated.</summary>
     public static TaskText Localize(Challenge challenge)

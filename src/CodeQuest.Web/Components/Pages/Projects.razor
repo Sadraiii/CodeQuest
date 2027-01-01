@@ -1,13 +1,86 @@
 @page "/projects"
+@using System.Globalization
+@using CodeQuest.Web.Game
+@inject IChallengeService Challenges
+@inject IRecordsService Records
+@inject IFileSaver Files
+@inject TimeProvider Time
 
 <PageTitle>@T("Projects") · CodeQuest</PageTitle>
 
-@* Not built yet: says so, says what will be here, and points at what works today. *@
-<section class="projects" data-region="blazor">
-    <div>
-        <h1 tabindex="-1">@T("Projects")</h1>
-        <p class="projects-status">@T("Still under construction. You can practise in the Forge until it opens.")</p>
-        <a class="btn btn-primary" href="/playground">@T("Open the Forge") <Icon Name="arrow-right" Size="18" /></a>
-    </div>
-    <Sprite Name="lint-rest" Height="140" />
-</section>
+<PageHeader Title="@T("Projects")" Subtitle="@T("One program per region, built step by step. Your code carries over from each step to the next.")" />
+
+@if (projects is not null)
+{
+    <ul class="project-list">
+        @foreach (var project in projects)
+        {
+            var next = project.Steps.FirstOrDefault(s => !s.Passed);
+            <li class="project-row" data-region="@project.TrackSlug" id="@project.Slug">
+                <div class="project-text">
+                    <h2>@project.Title</h2>
+                    <p class="muted">@project.TrackName@(LanguageNote(project)) · @T("{0} of {1} steps done", project.Passed, project.Steps.Count)</p>
+                    <p>@project.Description</p>
+                </div>
+                <ol class="project-steps">
+                    @foreach (var step in project.Steps)
+                    {
+                        <li>
+                            @if (step.Open)
+                            {
+                                <a class="link" href="/projects/@project.Slug/@step.Number">@step.Number. @step.Title</a>
+                                @if (step.Passed) { <span class="chip chip-accent"><Icon Name="check" Size="12" /> @T("Passed")</span> }
+                            }
+                            else
+                            {
+                                <span class="muted"><Icon Name="lock" Size="12" /> @step.Number. @step.Title</span>
+                            }
+                        </li>
+                    }
+                </ol>
+                @if (next is not null)
+                {
+                    <a class="btn @(project.Passed > 0 ? "btn-primary" : "btn-ghost") project-go" href="/projects/@project.Slug/@next.Number">@(project.Passed > 0 ? T("Continue") : T("Start"))</a>
+                }
+            </li>
+        }
+    </ul>
+
+    <section class="portfolio" aria-labelledby="portfolio-title">
+        <h2 id="portfolio-title">@T("Portfolio")</h2>
+        <p class="muted">@T("Save your finished projects and certificates as one file, to share if you choose. Nothing is published.")</p>
+        <button class="btn btn-ghost" @onclick="ExportAsync">@T("Save portfolio file")</button>
+        <p role="status">@message</p>
+    </section>
+}
+
+@code {
+    private IReadOnlyList<ProjectView>? projects;
+    private string? message;
+
+    // The regions named after their language need no second mention of it.
+    private static string LanguageNote(ProjectView project)
+    {
+        // The web regions are named after what is written in them, and the SQL project is run by a hidden
+        // Python program while the learner writes only SQL.
+        if (project.TrackSlug == "sql" || project.Language.IsWeb()) { return ""; }
+
+        var language = project.Language == CodeLanguage.CSharp ? "C#" : "Python";
+        return project.TrackName == language ? "" : $" · {language}";
+    }
+
+    private async Task ExportAsync()
+    {
+        message = null;
+        if (await Records.GetPortfolioAsync() is not { } file)
+        {
+            message = T("Finish a project or earn a certificate first.");
+            return;
+        }
+
+        var day = Time.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        await Files.SaveAsync($"codequest-portfolio-{day}.html", file);
+    }
+
+    protected override async Task OnInitializedAsync() => projects = await Challenges.GetProjectsAsync();
+}
