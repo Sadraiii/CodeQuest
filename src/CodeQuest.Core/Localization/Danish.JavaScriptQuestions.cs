@@ -1,0 +1,51 @@
+namespace CodeQuest.Core.Localization;
+
+public static partial class Danish
+{
+    /// <summary>Trial questions of the JavaScript region.</summary>
+    private static readonly Dictionary<string, string> JavaScriptQuestions = new()
+    {
+        ["How do you print a line in JavaScript?"] = "Hvordan udskriver du en linje i JavaScript?",
+        ["It is a method of the console."] = "Det er en metode på console.",
+        ["console.log() writes its arguments as one line."] = "console.log() skriver sine argumenter ud som én linje.",
+        ["Look at the quotes around one of the values."] = "Se på anførselstegnene omkring en af værdierne.",
+        ["a is a string, so + joins the two as text and gives 34."] = "a er en streng, så + sætter de to sammen som tekst og giver 34.",
+        ["The part inside ${ } is run as code."] = "Delen inden i ${ } køres som kode.",
+        ["The template literal inserts the result of toUpperCase(), followed by the exclamation mark."] = "Template literalen indsætter resultatet af toUpperCase() efterfulgt af udråbstegnet.",
+        ["Is this string empty?"] = "Er den streng tom?",
+        ["Only the empty string is falsy. \"0\" has one character, so it counts as true."] = "Kun den tomme streng er falsy. \"0\" har ét tegn, så den tæller som sand.",
+        ["The condition uses <=, so the last number is included."] = "Betingelsen bruger <=, så det sidste tal er med.",
+        ["The loop adds 1, 2, 3 and 4, which makes 10."] = "Loopet lægger 1, 2, 3 og 4 sammen, og det giver 10.",
+        ["Look at the braces and look for return."] = "Se på klammerne, og led efter return.",
+        ["With braces an arrow function only returns what follows return. There is none here."] = "Med klammer returnerer en arrow function kun det, der står efter return. Her er der intet.",
+        ["Does const b = a copy the array?"] = "Kopierer const b = a arrayet?",
+        ["a and b are the same array, so the new item is seen through both names."] = "a og b er det samme array, så det nye element ses gennem begge navne.",
+        ["The object has no property with that name."] = "Objectet har ingen property med det navn.",
+        ["Reading a property that does not exist gives undefined, not an error."] = "Læser du en property, der ikke findes, får du undefined og ikke en fejl.",
+        ["Which method returns a new array with only the items that pass a test?"] = "Hvilken metode returnerer et nyt array med kun de elementer, der består en test?",
+        ["It sieves the items."] = "Den sorterer elementerne fra som en si.",
+        ["filter keeps the items where the function returns a truthy value. find gives only the first of them."] = "filter beholder de elementer, hvor funktionen returnerer en truthy værdi. find giver kun det første af dem.",
+        ["What does JSON.parse do when the text is not valid JSON?"] = "Hvad gør JSON.parse, når teksten ikke er gyldig JSON?",
+        ["You need try and catch around it."] = "Du skal have try og catch omkring den.",
+        ["JSON.parse throws a SyntaxError for text it can't read."] = "JSON.parse kaster en SyntaxError for tekst, den ikke kan læse.",
+        ["It throws a SyntaxError"] = "Den kaster en SyntaxError",
+        ["It returns null"] = "Den returnerer null",
+        ["It returns undefined"] = "Den returnerer undefined",
+        ["It returns the text unchanged"] = "Den returnerer teksten uændret",
+        ["An async function runs straight away until its first await. A timer waits."] = "En async-funktion kører med det samme, indtil dens første await. En timer venter.",
+        ["f() has no await, so B is printed at once. The timer runs only when the other code has finished."] = "f() har ingen await, så B udskrives med det samme. Timeren kører først, når den øvrige kode er færdig.",
+        ["What happens to the types when TypeScript code is run?"] = "Hvad sker der med typerne, når TypeScript-kode køres?",
+        ["The result is plain JavaScript."] = "Resultatet er almindelig JavaScript.",
+        ["Type annotations are erased. They help before the program runs, not while it runs."] = "Typeannotationerne fjernes. De hjælper, før programmet kører, ikke mens det kører.",
+        ["They are removed before the program runs"] = "De fjernes, før programmet kører",
+        ["They are checked again while it runs"] = "De tjekkes igen, mens det kører",
+        ["They make the numbers take less memory"] = "De får tallene til at fylde mindre i hukommelsen",
+        ["They turn into if statements"] = "De bliver til if-sætninger",
+        ["Which type means a value is either the string on or the string off?"] = "Hvilken type betyder, at en værdi enten er strengen on eller strengen off?",
+        ["A union is written with one character between the choices."] = "En union skrives med ét tegn mellem valgmulighederne.",
+        ["The | makes a union of the two literal types."] = "Tegnet | laver en union af de to literal types.",
+        ["What is the type of x?"] = "Hvilken type har x?",
+        ["What is T when the array holds strings?"] = "Hvad er T, når arrayet indeholder strenge?",
+        ["T is inferred as string, and the return type adds undefined for an empty array."] = "T udledes til string, og returtypen tilføjer undefined for et tomt array.",
+    };
+}

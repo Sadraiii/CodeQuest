@@ -5,6 +5,9 @@ import { EditorView, keymap, lineNumbers, highlightActiveLine, gutterLineClass, 
 import { history, historyKeymap, defaultKeymap } from '@codemirror/commands';
 import { syntaxHighlighting, HighlightStyle, bracketMatching, StreamLanguage, indentUnit } from '@codemirror/language';
 import { python } from '@codemirror/lang-python';
+import { javascript } from '@codemirror/lang-javascript';
+import { html } from '@codemirror/lang-html';
+import { css } from '@codemirror/lang-css';
 import { csharp } from '@codemirror/legacy-modes/mode/clike';
 import { tags as t } from '@lezer/highlight';
 
@@ -54,7 +57,14 @@ function newLine(view) {
     return true;
 }
 
-const grammar = (language) => (language === 'csharp' ? StreamLanguage.define(csharp) : python());
+const grammars = {
+    csharp: () => StreamLanguage.define(csharp),
+    javascript: () => javascript({ jsx: true }),
+    typescript: () => javascript({ typescript: true }),
+    html: () => html(),
+    css: () => css(),
+};
+const grammar = (language) => (grammars[language] ?? python)();
 
 /**
  * options: { doc, language, label, readOnly, plainText(text), run(), leaves(keyEvent), changed() }

@@ -24,7 +24,7 @@ public class DashboardServiceTests
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
-        Assert.Equal(11, snapshot.Tracks.Count);
+        Assert.Equal(14, snapshot.Tracks.Count);
         Assert.All(snapshot.Tracks, t => Assert.Equal(0, t.LessonsCompleted));
 
         // With nothing done yet, the first lesson of the first track is recommended.
@@ -118,7 +118,7 @@ public class DashboardServiceTests
         await using var check = await factory.CreateDbContextAsync(ct);
         var track = check.Tracks.Single(t => t.Slug == "cybersecurity");
         Assert.Equal(18, check.Lessons.Count(l => l.TrackId == track.Id));
-        Assert.Equal(158, check.Questions.Count());
+        Assert.Equal(198, check.Questions.Count());
         Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "the-phantom-packet").TrackId);
         Assert.Equal(1, check.Items.Count(i => i.Slug == "gate-warden"));
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
@@ -138,8 +138,8 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(11, check.Tracks.Count());
-        Assert.Equal(158, check.Questions.Count());
+        Assert.Equal(14, check.Tracks.Count());
+        Assert.Equal(198, check.Questions.Count());
         Assert.Equal(GameContentSeed.CreateBosses().Count, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());

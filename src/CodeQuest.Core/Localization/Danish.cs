@@ -5,7 +5,7 @@ namespace CodeQuest.Core.Localization;
 /// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
 /// <c>Questions</c> (lesson trials), <c>Lint</c>, <c>Mobile</c> (the iPhone app), <c>FindingLessons</c>, <c>Practice</c>, <c>Insights</c>, <c>Backup</c>,
 /// <c>Data</c> (saving, upgrades, certificates), <c>Quests</c> (weekly and monthly quests, newer achievements),
-/// <c>Editor</c> (the code editor) <c>Security*</c> (the cybersecurity track) <c>Algorithms*</c>, <c>Architecture*</c>, <c>Networking*</c> and <c>GitDockerCloud*</c> (those regions).
+/// <c>Editor</c> (the code editor) <c>Web*</c> (the runner and the web regions) <c>Security*</c> (the cybersecurity track) <c>Algorithms*</c>, <c>Architecture*</c>, <c>Networking*</c> and <c>GitDockerCloud*</c> (those regions).
 /// </summary>
 public static partial class Danish
 {
@@ -24,7 +24,7 @@ public static partial class Danish
         Questions.GetValueOrDefault(english) ?? AnswerTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
 
     private static IEnumerable<Dictionary<string, string>> AnswerTables =>
-        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, AlgorithmsQuestions, ArchitectureQuestions, SqlQuestions, NetworkingQuestions, GitDockerCloudQuestions, .. DeepTables,
+        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, AlgorithmsQuestions, ArchitectureQuestions, SqlQuestions, NetworkingQuestions, GitDockerCloudQuestions, JavaScriptQuestions, HtmlCssQuestions, ReactQuestions, .. DeepTables,
          SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
 
     private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep, CybersecurityDeep, MachineLearningDeep];
@@ -43,7 +43,8 @@ public static partial class Danish
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
             .Concat(ArchitectureQuestions).Concat(ArchitectureGame)
             .Concat(NetworkingQuestions).Concat(NetworkingGame)
-            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe).Concat(SqlQuestions).Concat(SqlGame))
+            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe).Concat(SeasonGoals)
+            .Concat(JavaScriptQuestions).Concat(HtmlCssQuestions).Concat(ReactQuestions).Concat(WebGame).Concat(SqlQuestions).Concat(SqlGame))
         {
             result.Add(english, danish);
         }

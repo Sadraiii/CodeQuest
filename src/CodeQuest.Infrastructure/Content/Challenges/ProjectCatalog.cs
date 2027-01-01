@@ -955,6 +955,321 @@ public static class ProjectCatalog
                     ],
                     [new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ada', 50), ('Bo', 80), ('Cy', 20);\nINSERT INTO quests VALUES ('Ada', 'Rats', 10), ('Ada', 'Bridge', 60), ('Cy', 'Map', 5);\n", "Ada | 50 | 2 | 120\nBo | 80 | 0 | 80\nCy | 20 | 1 | 25"), new("CREATE TABLE heroes (name TEXT, gold INTEGER);\nCREATE TABLE quests (hero TEXT, title TEXT, reward INTEGER);\nINSERT INTO heroes VALUES ('Ike', 5), ('Fay', 30), ('Eli', 30);\nINSERT INTO quests VALUES ('Ike', 'Well', 100), ('Fay', 'Cave', 1);\n", "Ike | 5 | 1 | 105\nFay | 30 | 1 | 31\nEli | 30 | 0 | 30", Hidden: true)]),
             ]),
+
+        Project("potion-shop", "javascript", CodeLanguage.JavaScript,
+            "The potion shop",
+            "Keep the shelves of a potion shop in order, one command at a time.",
+            """
+            let total = 0;
+            let line;
+            while ((line = readLine())) {
+              const [command, name, amount] = line.split(" ");
+              // Handle the command here.
+            }
+            console.log(`Potions: ${total}`);
+            """,
+            [
+                new("Stock the shelves",
+                    "Each line is `add NAME N`. Read until an empty line, then print `Potions: <total>`.",
+                    """
+                    let total = 0;
+                    let line;
+                    while ((line = readLine())) {
+                      const [command, name, amount] = line.split(" ");
+                      if (command === "add") total += Number(amount);
+                    }
+                    console.log(`Potions: ${total}`);
+                    """,
+                    [
+                        "The amount arrives as text.",
+                        "`Number(amount)` turns it into a number you can add.",
+                    ],
+                    [new("add healing 3\nadd mana 2\n", "Potions: 5"), new("add healing 1\n", "Potions: 1"), new("add a 10\nadd a 5\n", "Potions: 15", Hidden: true)]),
+                new("Sell only what you have",
+                    "Add `sell NAME N`. Remember each potion on its own. Selling more than you have of it changes nothing and prints `Not enough NAME`.",
+                    """
+                    const stock = new Map();
+                    let line;
+                    while ((line = readLine())) {
+                      const [command, name, amount] = line.split(" ");
+                      const have = stock.get(name) ?? 0;
+                      if (command === "add") stock.set(name, have + Number(amount));
+                      else if (have >= Number(amount)) stock.set(name, have - Number(amount));
+                      else console.log(`Not enough ${name}`);
+                    }
+                    let total = 0;
+                    for (const count of stock.values()) total += count;
+                    console.log(`Potions: ${total}`);
+                    """,
+                    [
+                        "One total can't tell the potions apart. What maps a name to a count?",
+                        "A `Map` keeps a count per name. Add up its values at the end.",
+                    ],
+                    [new("add healing 3\nsell healing 1\n", "Potions: 2"), new("add healing 2\nsell mana 1\n", "Not enough mana\nPotions: 2"), new("add a 2\nadd b 5\nsell a 3\nsell b 5\n", "Not enough a\nPotions: 2", Hidden: true)]),
+                new("The inventory",
+                    "After the total, print `NAME: N` for each potion you still have, in name order.",
+                    """
+                    const stock = new Map();
+                    let line;
+                    while ((line = readLine())) {
+                      const [command, name, amount] = line.split(" ");
+                      const have = stock.get(name) ?? 0;
+                      if (command === "add") stock.set(name, have + Number(amount));
+                      else if (have >= Number(amount)) stock.set(name, have - Number(amount));
+                      else console.log(`Not enough ${name}`);
+                    }
+                    let total = 0;
+                    for (const count of stock.values()) total += count;
+                    console.log(`Potions: ${total}`);
+                    for (const name of [...stock.keys()].sort()) {
+                      if (stock.get(name) > 0) console.log(`${name}: ${stock.get(name)}`);
+                    }
+                    """,
+                    [
+                        "A `Map` remembers the order names arrived in, which isn't name order.",
+                        "Sort `[...stock.keys()]`, and skip the ones with 0 left.",
+                    ],
+                    [new("add mana 2\nadd healing 3\n", "Potions: 5\nhealing: 3\nmana: 2"), new("add b 1\nadd a 1\nsell b 1\n", "Potions: 1\na: 1", Hidden: true)]),
+            ]),
+
+        Project("inn-page", "html-css", CodeLanguage.Html,
+            "The inn's web page",
+            "Build a page for an inn: first the words, then the menu, then the looks.",
+            """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Untitled</title>
+            </head>
+            <body>
+              <!-- Your page goes here -->
+            </body>
+            </html>
+            """,
+            [
+                new("Open the doors",
+                    "Make the tab title and an `h1` say `The Lantern Inn`, and add one paragraph: `A warm bed and hot soup.`",
+                    """
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                      <meta charset="utf-8">
+                      <title>The Lantern Inn</title>
+                    </head>
+                    <body>
+                      <h1>The Lantern Inn</h1>
+                      <p>A warm bed and hot soup.</p>
+                    </body>
+                    </html>
+                    """,
+                    [
+                        "The tab title lives in the head, the heading in the body.",
+                        "`<title>` for the tab, `<h1>` and `<p>` for the page.",
+                    ],
+                    [new("title\ntext h1\ntext p", "The Lantern Inn\nThe Lantern Inn\nA warm bed and hot soup."), new("count h1\ncount body p", "1\n1", Hidden: true)]),
+                new("Hang up the menu",
+                    "Below the paragraph, add a `nav` with a link `See the menu` that goes to `#menu`. Then a `section` with the id `menu`, an `h2` saying `Menu` and a list of `Soup`, `Bread` and `Cider`.",
+                    """
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                      <meta charset="utf-8">
+                      <title>The Lantern Inn</title>
+                    </head>
+                    <body>
+                      <h1>The Lantern Inn</h1>
+                      <p>A warm bed and hot soup.</p>
+                      <nav><a href="#menu">See the menu</a></nav>
+                      <section id="menu">
+                        <h2>Menu</h2>
+                        <ul>
+                          <li>Soup</li>
+                          <li>Bread</li>
+                          <li>Cider</li>
+                        </ul>
+                      </section>
+                    </body>
+                    </html>
+                    """,
+                    [
+                        "A link to `#menu` jumps to the element whose id is `menu`.",
+                        "A list is a `ul` with one `li` for each dish.",
+                    ],
+                    [new("text h2\ncount li\ntext li:nth-child(1)\nattr nav a href", "Menu\n3\nSoup\n#menu"), new("text nav a\ncount section#menu li\ntext li:last-child\ncount h1", "See the menu\n3\nCider\n1", Hidden: true)]),
+                new("Light the lanterns",
+                    "Add a `style` element in the head: centre the `h1`, colour the list items `saddlebrown`, and give the `section` 16px of padding.",
+                    """
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                      <meta charset="utf-8">
+                      <title>The Lantern Inn</title>
+                      <style>
+                        h1 { text-align: center; }
+                        li { color: saddlebrown; }
+                        section { padding: 16px; }
+                      </style>
+                    </head>
+                    <body>
+                      <h1>The Lantern Inn</h1>
+                      <p>A warm bed and hot soup.</p>
+                      <nav><a href="#menu">See the menu</a></nav>
+                      <section id="menu">
+                        <h2>Menu</h2>
+                        <ul>
+                          <li>Soup</li>
+                          <li>Bread</li>
+                          <li>Cider</li>
+                        </ul>
+                      </section>
+                    </body>
+                    </html>
+                    """,
+                    [
+                        "Each rule is a selector and then the declarations in braces.",
+                        "`text-align`, `color` and `padding` are the three properties.",
+                    ],
+                    [new("style h1 text-align\nstyle li color\nstyle section padding-left", "center\nrgb(139, 69, 19)\n16px"), new("style li:last-child color\nstyle section padding-top\ncount li\nstyle p color", "rgb(139, 69, 19)\n16px\n3\nrgb(0, 0, 0)", Hidden: true)]),
+            ]),
+
+        Project("quest-board", "react", CodeLanguage.React,
+            "The quest board",
+            "Build a board where quests are pinned up, ticked off and cleared away.",
+            """
+            import { useState } from "react";
+
+            export default function App() {
+              const [name, setName] = useState("");
+              const [quests, setQuests] = useState([]);
+
+              return (
+                <div>
+                  <input id="quest" />
+                  <button id="add">Add</button>
+                  <ul></ul>
+                </div>
+              );
+            }
+            """,
+            [
+                new("Pin up a quest",
+                    "The input `#quest` is controlled by state. A click on `#add` adds an `li` with the quest's name in a `span`, and empties the field.",
+                    """
+                    import { useState } from "react";
+
+                    export default function App() {
+                      const [name, setName] = useState("");
+                      const [quests, setQuests] = useState([]);
+
+                      function add() {
+                        setQuests([...quests, { name, done: false }]);
+                        setName("");
+                      }
+
+                      return (
+                        <div>
+                          <input id="quest" value={name} onChange={(e) => setName(e.target.value)} />
+                          <button id="add" onClick={add}>Add</button>
+                          <ul>
+                            {quests.map((quest, i) => (
+                              <li key={i}>
+                                <span>{quest.name}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    }
+                    """,
+                    [
+                        "The field's text and the list are two pieces of state.",
+                        "Make a new array with `[...quests, item]` instead of changing the old one.",
+                    ],
+                    [new("type #quest | Rats\nclick #add\ncount li\ntext li span", "1\nRats"), new("type #quest | Map\nclick #add\ntype #quest | Well\nclick #add\ncount li\ntext li:nth-child(2) span\nattr #quest value", "2\nWell", Hidden: true)]),
+                new("Tick it off",
+                    "Give each `li` a button with the class `done`. A click on it gives that `li` the class `done`, and a second click takes it off again.",
+                    """
+                    import { useState } from "react";
+
+                    export default function App() {
+                      const [name, setName] = useState("");
+                      const [quests, setQuests] = useState([]);
+
+                      function add() {
+                        setQuests([...quests, { name, done: false }]);
+                        setName("");
+                      }
+
+                      function toggle(index) {
+                        setQuests(quests.map((quest, i) => (i === index ? { ...quest, done: !quest.done } : quest)));
+                      }
+
+                      return (
+                        <div>
+                          <input id="quest" value={name} onChange={(e) => setName(e.target.value)} />
+                          <button id="add" onClick={add}>Add</button>
+                          <ul>
+                            {quests.map((quest, i) => (
+                              <li key={i} className={quest.done ? "done" : ""}>
+                                <span>{quest.name}</span>
+                                <button className="done" onClick={() => toggle(i)}>Done</button>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      );
+                    }
+                    """,
+                    [
+                        "Whether a quest is done belongs in its own item in the state.",
+                        "`map` over the quests, and flip `done` only where the index matches.",
+                    ],
+                    [new("type #quest | Rats\nclick #add\nclick li .done\nattr li class", "done"), new("type #quest | Map\nclick #add\ntype #quest | Well\nclick #add\nclick li:nth-child(2) .done\ncount li.done\nattr li:nth-child(2) class\nclick li:nth-child(2) .done\ncount li.done", "1\ndone\n0", Hidden: true)]),
+                new("Clear the board",
+                    "Add a `p` with the id `left` that shows `Left: N`, the number of quests not done, and a button `#clear` that removes the done ones.",
+                    """
+                    import { useState } from "react";
+
+                    export default function App() {
+                      const [name, setName] = useState("");
+                      const [quests, setQuests] = useState([]);
+
+                      function add() {
+                        setQuests([...quests, { name, done: false }]);
+                        setName("");
+                      }
+
+                      function toggle(index) {
+                        setQuests(quests.map((quest, i) => (i === index ? { ...quest, done: !quest.done } : quest)));
+                      }
+
+                      const left = quests.filter((quest) => !quest.done).length;
+
+                      return (
+                        <div>
+                          <input id="quest" value={name} onChange={(e) => setName(e.target.value)} />
+                          <button id="add" onClick={add}>Add</button>
+                          <ul>
+                            {quests.map((quest, i) => (
+                              <li key={i} className={quest.done ? "done" : ""}>
+                                <span>{quest.name}</span>
+                                <button className="done" onClick={() => toggle(i)}>Done</button>
+                              </li>
+                            ))}
+                          </ul>
+                          <p id="left">Left: {left}</p>
+                          <button id="clear" onClick={() => setQuests(quests.filter((quest) => !quest.done))}>Clear</button>
+                        </div>
+                      );
+                    }
+                    """,
+                    [
+                        "The number left can be worked out from the list while rendering.",
+                        "`filter` gives both the count and the list to keep.",
+                    ],
+                    [new("text #left\ntype #quest | Rats\nclick #add\ntext #left\nclick li .done\ntext #left", "Left: 0\nLeft: 1\nLeft: 0"), new("type #quest | Rats\nclick #add\ntype #quest | Map\nclick #add\nclick li:nth-child(1) .done\nclick #clear\ncount li\ntext li span\ntext #left", "1\nMap\nLeft: 1", Hidden: true)]),
+            ]),
     ];
 
     public static CodeProject? Find(string slug) => All.FirstOrDefault(p => p.Slug == slug);

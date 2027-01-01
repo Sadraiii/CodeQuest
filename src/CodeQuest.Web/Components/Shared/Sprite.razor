@@ -28,8 +28,9 @@
         get
         {
             if (Wearing is null || !Name.StartsWith("lint", StringComparison.Ordinal)) { yield break; }
-            if (Wearing.Scarf && Name != "lint-head") { yield return CodeQuest.Core.Game.Wardrobe.Scarf; }
-            if (Wearing.Lamp) { yield return CodeQuest.Core.Game.Wardrobe.Lamp; }
+            // Nothing goes round the neck of a head on its own.
+            if (Wearing.LintNeck != CodeQuest.Core.Game.Wardrobe.Nothing && Name != "lint-head") { yield return Wearing.LintNeck; }
+            if (Wearing.LintHead != CodeQuest.Core.Game.Wardrobe.Nothing) { yield return Wearing.LintHead; }
         }
     }
 

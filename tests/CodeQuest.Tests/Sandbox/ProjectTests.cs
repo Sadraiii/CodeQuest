@@ -11,7 +11,8 @@ public class ProjectTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public static TheoryData<string> AllSteps() => [.. ProjectCatalog.All.SelectMany(p => p.Steps).Select(s => s.Slug)];
+    // The web languages run in a browser: tools/runner-tests/web checks their steps.
+    public static TheoryData<string> AllSteps() => [.. ProjectCatalog.All.SelectMany(p => p.Steps).Where(s => !s.Language.IsWeb()).Select(s => s.Slug)];
 
     [Fact]
     public void Every_region_that_runs_code_has_one_project_of_several_steps()

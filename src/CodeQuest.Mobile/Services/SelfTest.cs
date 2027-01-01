@@ -32,6 +32,9 @@ public sealed class SelfTest(string logPath)
         });
         await CheckRunAsync("python-hello", runner, CodeLanguage.Python, "print(\"hello selftest\")", RunStatus.Success, "hello selftest");
         await CheckRunAsync("csharp-hello", runner, CodeLanguage.CSharp, "Console.WriteLine(\"hello selftest\");", RunStatus.Success, "hello selftest");
+        await CheckRunAsync("javascript-hello", runner, CodeLanguage.JavaScript, "console.log(\"hello selftest\")", RunStatus.Success, "hello selftest");
+        await CheckRunAsync("typescript-hello", runner, CodeLanguage.TypeScript, "const word: string = \"selftest\";\nconsole.log(`hello ${word}`);", RunStatus.Success, "hello selftest");
+        await CheckRunAsync("javascript-timeout", runner, CodeLanguage.JavaScript, "while (true) { }", RunStatus.TimedOut, "");
         await CheckRunAsync("python-timeout", runner, CodeLanguage.Python, "while True:\n    pass", RunStatus.TimedOut, "");
         await CheckRunAsync("csharp-timeout", runner, CodeLanguage.CSharp, "while (true) { }", RunStatus.TimedOut, "");
         // The lesson shortcut reads what the widgets read, so publish it first.

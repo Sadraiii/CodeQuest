@@ -61,10 +61,11 @@
     // The regions named after their language need no second mention of it.
     private static string LanguageNote(ProjectView project)
     {
-        // The SQL project is run by a hidden Python program, but the learner writes only SQL.
-        if (project.TrackSlug == "sql") { return ""; }
+        // The web regions are named after what is written in them, and the SQL project is run by a hidden
+        // Python program while the learner writes only SQL.
+        if (project.TrackSlug == "sql" || project.Language.IsWeb()) { return ""; }
 
-        var language = project.Language == CodeLanguage.CSharp ? "C#" : project.Language.ToString();
+        var language = project.Language == CodeLanguage.CSharp ? "C#" : "Python";
         return project.TrackName == language ? "" : $" · {language}";
     }
 

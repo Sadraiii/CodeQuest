@@ -223,6 +223,72 @@ public static partial class TaskTranslations
                 "Hvad er `SUM` af slet ingen rækker?",
                 "`COALESCE(SUM(q.reward), 0)` gør en manglende sum til 0.",
             ]),
+
+        ["project.potion-shop.1"] = new(
+            "Fyld hylderne",
+            "Hver linje er `add NAME N`. Læs indtil en tom linje, og udskriv derefter `Potions: <total>`.",
+            [
+                "Antallet kommer ind som tekst.",
+                "`Number(amount)` laver det om til et tal, du kan lægge til.",
+            ]),
+        ["project.potion-shop.2"] = new(
+            "Sælg kun det, du har",
+            "Tilføj `sell NAME N`. Husk hver eliksir for sig. Sælger du flere, end du har, sker der intet, og programmet udskriver `Not enough NAME`.",
+            [
+                "Én samlet sum kan ikke skelne eliksirerne. Hvad kobler et navn til et antal?",
+                "Et `Map` holder et antal pr. navn. Læg værdierne sammen til sidst.",
+            ]),
+        ["project.potion-shop.3"] = new(
+            "Lagerlisten",
+            "Udskriv efter summen `NAME: N` for hver eliksir, du stadig har, i navnerækkefølge.",
+            [
+                "Et `Map` husker den rækkefølge, navnene kom i, og det er ikke navnerækkefølge.",
+                "Sortér `[...stock.keys()]`, og spring dem med 0 tilbage over.",
+            ]),
+
+        ["project.inn-page.1"] = new(
+            "Slå dørene op",
+            "Lad fanens titel og en `h1` sige `The Lantern Inn`, og tilføj ét afsnit: `A warm bed and hot soup.`",
+            [
+                "Fanens titel hører til i head, overskriften i body.",
+                "`<title>` til fanen, `<h1>` og `<p>` til siden.",
+            ]),
+        ["project.inn-page.2"] = new(
+            "Hæng menuen op",
+            "Tilføj under afsnittet en `nav` med et link `See the menu`, der går til `#menu`. Derefter en `section` med id'et `menu`, en `h2` med teksten `Menu` og en liste med `Soup`, `Bread` og `Cider`.",
+            [
+                "Et link til `#menu` hopper til det element, hvis id er `menu`.",
+                "En liste er en `ul` med én `li` for hver ret.",
+            ]),
+        ["project.inn-page.3"] = new(
+            "Tænd lanternerne",
+            "Tilføj et `style`-element i head: centrér `h1`, farv listepunkterne `saddlebrown`, og giv `section` 16px padding.",
+            [
+                "Hver regel er en selektor og derefter erklæringerne i krøllede parenteser.",
+                "`text-align`, `color` og `padding` er de tre egenskaber.",
+            ]),
+
+        ["project.quest-board.1"] = new(
+            "Slå en opgave op",
+            "Feltet `#quest` styres af state. Et klik på `#add` tilføjer en `li` med opgavens navn i en `span` og tømmer feltet.",
+            [
+                "Feltets tekst og listen er to stykker state.",
+                "Lav et nyt array med `[...quests, item]` i stedet for at ændre det gamle.",
+            ]),
+        ["project.quest-board.2"] = new(
+            "Kryds den af",
+            "Giv hver `li` en knap med klassen `done`. Et klik på den giver den `li` klassen `done`, og et klik mere fjerner den igen.",
+            [
+                "Om en opgave er klaret, hører til i dens eget element i state.",
+                "Kør `map` over opgaverne, og vend kun `done`, hvor indekset passer.",
+            ]),
+        ["project.quest-board.3"] = new(
+            "Ryd tavlen",
+            "Tilføj en `p` med id'et `left`, der viser `Left: N`, antallet af opgaver der ikke er klaret, og en knap `#clear`, der fjerner de klarede.",
+            [
+                "Antallet tilbage kan regnes ud fra listen, mens der renderes.",
+                "`filter` giver både antallet og listen, der skal beholdes.",
+            ]),
     };
 
     private static readonly Dictionary<string, (string Title, string About)> ProjectNames = new()
@@ -237,5 +303,8 @@ public static partial class TaskTranslations
         ["order-service"] = ("Ordretjenesten", "Byg en ordretjeneste ud, uden at den bliver til en rodebunke."),
         ["packet-router"] = ("Pakkeruteren", "Bestem, hvor hver pakke skal hen, som en router gør."),
         ["hero-report"] = ("Skatkammerets rapport", "Skriv én forespørgsel, der vokser til en rapport om laugets helte."),
+        ["potion-shop"] = ("Eliksirbutikken", "Hold styr på hylderne i en eliksirbutik, én kommando ad gangen."),
+        ["inn-page"] = ("Kroens hjemmeside", "Byg en side til en kro: først ordene, så menuen og til sidst udseendet."),
+        ["quest-board"] = ("Opgavetavlen", "Byg en tavle, hvor opgaver slås op, krydses af og ryddes væk."),
     };
 }

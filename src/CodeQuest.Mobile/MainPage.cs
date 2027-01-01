@@ -1,4 +1,5 @@
 using CodeQuest.Mobile.Shell;
+using Microsoft.AspNetCore.Components.WebView;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebView.Maui;
 
@@ -15,6 +16,12 @@ public sealed partial class MainPage : ContentPage
         var webView = new BlazorWebView { HostPage = "wwwroot/index.html" };
         webView.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Root) });
         webView.RootComponents.Add(new RootComponent { Selector = "head::after", ComponentType = typeof(HeadOutlet) });
+        // The web-language runners work in sandboxed frames written with srcdoc. The web view would treat their
+        // address as a link to somewhere outside the app and stop them from loading.
+        webView.UrlLoading += (_, e) =>
+        {
+            if (e.Url.AbsoluteUri == "about:srcdoc") { e.UrlLoadingStrategy = UrlLoadingStrategy.OpenInWebView; }
+        };
         Configure(webView);
         Content = webView;
     }

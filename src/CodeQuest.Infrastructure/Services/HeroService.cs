@@ -1,3 +1,4 @@
+using System.Globalization;
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
@@ -205,7 +206,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return await GetWardrobeAsync(db, learner, cancellationToken);
     }
 
-    private static async Task<WardrobeView> GetWardrobeAsync(CodeQuestDbContext db, Learner learner, CancellationToken ct)
+    private async Task<WardrobeView> GetWardrobeAsync(CodeQuestDbContext db, Learner learner, CancellationToken ct)
     {
         var look = Wardrobe.Look(learner.Class, learner.Equipment);
         var earned = await db.LearnerAchievements.Where(a => a.LearnerId == learner.Id).Select(a => a.Achievement!.Slug).ToListAsync(ct);
@@ -215,6 +216,8 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var achievements = await db.Achievements.AsNoTracking().ToDictionaryAsync(a => a.Slug, a => a.Description, ct);
         var bosses = await db.Bosses.AsNoTracking().ToDictionaryAsync(b => b.Slug, b => b.Name, ct);
 
+        var seasons = await SeasonProgress.LoadAsync(db, learner.Id, time, ct);
+
         var options = Wardrobe.For(learner.Class).Select(p =>
         {
             var wearing = look.Get(p.Slot) == p.Id;
@@ -223,6 +226,7 @@ public sealed class HeroService(IDbContextFactory<CodeQuestDbContext> dbFactory,
                 Unlock.Gold g => (bought.Contains(RewardKeys.Look(learner.Class, p.Slot, p.Id)), T("{0} gold", g.Price)),
                 Unlock.Achievement a => (earned.Contains(a.Slug), T(achievements[a.Slug])),
                 Unlock.Boss b => (beaten.Contains(b.Slug), T("Defeat {0}", T(bosses[b.Slug]))),
+                Unlock.Season s => (SeasonProgress.IsEarned(seasons, s.Id), T("Reach the {0}", T(Seasons.All.Single(x => x.Id == s.Id).Name).ToLower(CultureInfo.CurrentCulture))),
                 _ => (true, null),
             };
             return new WardrobeOption(p.Slot, p.Id, T(p.Name), unlocked || wearing, wearing,

@@ -554,6 +554,7 @@ public static partial class ChallengeCatalog
         .. AlgorithmsCSharp3(),
 
         .. BugHunts(),
+        .. WebBugHunts(),
     ];
 
     /// <summary>Finds a forge challenge, a lesson code task, a task of the bigger world or a project step by slug.</summary>

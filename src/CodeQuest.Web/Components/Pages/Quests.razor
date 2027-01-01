@@ -23,6 +23,32 @@ else
 
     <div class="quest-layout">
         <div class="quest-board">
+            @if (season is { } goal)
+            {
+                <section class="season-goal" aria-labelledby="season-title">
+                    <header class="section-head">
+                        <h2 id="season-title">@T(goal.Season.Name)</h2>
+                        <span class="muted">@T("{0}, every year", T(goal.Season.Months))</span>
+                    </header>
+                    <div class="season-body">
+                        <span class="season-look">
+                            <CascadingValue Value="Reward(goal.Season)"><Sprite Name="lint" Height="96" /></CascadingValue>
+                        </span>
+                        <div>
+                            @if (goal.Earned)
+                            {
+                                <p><strong>@T("The look is yours.")</strong> <a class="link" href="/wardrobe">@T("Open the wardrobe")</a></p>
+                            }
+                            else
+                            {
+                                <p>@T("Lint gets a new look after {0} new lessons, new code tasks, first boss wins or due reviews.", goal.Target)</p>
+                                <p class="small"><span class="quest-count">@goal.Progress/@goal.Target</span></p>
+                                <ProgressBar Value="@((double)goal.Progress / goal.Target)" Class="thin" Label="@(T("{0} progress", T(goal.Season.Name)))" />
+                            }
+                        </div>
+                    </div>
+                </section>
+            }
             @if (ready.Count > 0)
             {
                 <section aria-labelledby="ready-title">
@@ -91,11 +117,16 @@ else
     private IReadOnlyList<BossView> bosses = [];
     private IReadOnlyList<RegionWorldView> world = [];
     private bool busy;
+    private SeasonView? season;
+
+    /// <summary>Lint wearing only what this season gives, whatever they have on today.</summary>
+    private static HeroLook Reward(Season season) => CodeQuest.Core.Game.Wardrobe.Default(HeroClass.None).With(season.Slot, season.Look);
 
     protected override async Task OnInitializedAsync()
     {
         bosses = await Game.GetBossesAsync();
         world = await World.GetRegionsAsync();
+        season = await Game.GetSeasonAsync();
         quests = await Game.GetQuestBoardAsync();
     }
 

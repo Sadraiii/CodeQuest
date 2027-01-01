@@ -47,7 +47,7 @@ public static class Lint
 
     public static string Diagnose(SubmissionResult? last, CodeLanguage language)
     {
-        var print = language == CodeLanguage.Python ? "print" : "Console.WriteLine";
+        var print = language.PrintCall();
         if (last is null)
         {
             return T("What should your program print for the first example? Press Run and compare its output with the example, line by line.");
@@ -131,8 +131,32 @@ public static class Lint
         _ => T("The compiler says: {0}. What does it expect at that spot?", error.Message),
     };
 
-    private static string RuntimeQuestion(string stderr, CodeLanguage language) =>
-        language == CodeLanguage.Python ? PythonQuestion(stderr) : CSharpQuestion(stderr);
+    private static string RuntimeQuestion(string stderr, CodeLanguage language) => language switch
+    {
+        CodeLanguage.Python => PythonQuestion(stderr),
+        CodeLanguage.CSharp => CSharpQuestion(stderr),
+        _ => ScriptQuestion(stderr),
+    };
+
+    private static readonly Regex ScriptError = new(@"^(?<kind>\w*Error): (?<message>.*?)\r?$", RegexOptions.Multiline | RegexOptions.ExplicitCapture);
+
+    private static string ScriptQuestion(string stderr)
+    {
+        var error = ScriptError.Match(stderr);
+        var message = error.Groups["message"].Value;
+        bool Says(string part) => message.Contains(part, StringComparison.OrdinalIgnoreCase);
+
+        return error.Groups["kind"].Value switch
+        {
+            "ReferenceError" => T("JavaScript doesn't know one of your names (ReferenceError). Is it spelled the same everywhere, capitals included, and declared before this line?"),
+            "TypeError" when Says("undefined") || Says("null") => T("Something was `undefined` or `null` when you used it (TypeError). Which value was it, and where should it have been set?"),
+            "TypeError" when Says("not a function") => T("You put `()` after something that isn't a function (TypeError). Is the method name right for that type of value?"),
+            "TypeError" when Says("constant") => T("You assigned to a `const` a second time (TypeError). Should it be `let`, or do you need a new name?"),
+            "SyntaxError" => T("JavaScript can't read part of your code (SyntaxError). Does every bracket and quote have its partner?"),
+            "RangeError" when Says("call stack") => T("A function kept calling itself (RangeError). Which case should stop it, and does every call get closer to that case?"),
+            _ => Unknown(),
+        };
+    }
 
     /// <summary>The last "SomethingError: message" line of a traceback is the error that ended the program.</summary>
     private static readonly Regex PythonError = new(@"^(?<kind>\w+(Error|Exception))(: (?<message>.*?))?\r?$", RegexOptions.Multiline | RegexOptions.ExplicitCapture);
@@ -207,7 +231,7 @@ public static class Lint
 
     private static string OutputQuestion(string expected, string actual, int number, CodeLanguage language)
     {
-        var print = language == CodeLanguage.Python ? "print" : "Console.WriteLine";
+        var print = language.PrintCall();
         var want = Lines(expected);
         var got = Lines(actual);
 
@@ -232,7 +256,7 @@ public static class Lint
             var before = got[0][..^want[0].Length];
             if (before.Any(char.IsLetter) && !char.IsLetterOrDigit(before[^1]))
             {
-                var question = language == CodeLanguage.Python ? "input(\"...\")" : "Console.Write(\"...\")";
+                var question = language == CodeLanguage.Python ? "input(\"...\")" : language == CodeLanguage.CSharp ? "Console.Write(\"...\")" : "console.log(\"...\")";
                 return T("Your answer is there, but `{0}` comes before it. Does your code print a question, like `{1}`? The tests read everything you print, so what should be left out?", before.Trim(), question);
             }
         }

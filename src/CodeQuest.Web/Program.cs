@@ -25,6 +25,10 @@ builder.Services.AddCodeQuestInfrastructure(
 // Learner code runs in separate, limited processes. See CodeQuest.Sandbox.ProcessSandbox.
 builder.Services.AddCodeQuestSandbox(options => builder.Configuration.GetSection(SandboxOptions.Section).Bind(options));
 
+// The web languages run in the browser, so this runner belongs to the learner's connection.
+builder.Services.AddScoped<CodeQuest.Web.Game.WebLanguageRunner>();
+builder.Services.AddScoped<CodeQuest.Core.Coding.ICodeRunner, WebCodeRunner>();
+
 builder.Services.AddScoped<CodeQuest.Web.Game.ToastService>();
 builder.Services.AddScoped<CodeQuest.Web.Game.PlayerState>();
 builder.Services.AddScoped<CodeQuest.Web.Game.IFileSaver, CodeQuest.Web.Game.BrowserFileSaver>();

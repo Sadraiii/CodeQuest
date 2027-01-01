@@ -121,7 +121,7 @@ async function importOldDrafts(dotnet) {
 
 /**
  * Creates an editor inside `host`.
- * options: { language: 'python' | 'csharp', value, draftKey, stored: { content, at } | null, readOnly }
+ * options: { language: 'python' | 'csharp' | 'javascript' | 'typescript' | 'html' | 'css', value, draftKey, stored: { content, at } | null, readOnly }
  * dotnet: a DotNetObjectReference with a JSInvokable "RunFromEditor" method (Ctrl/Cmd+Enter).
  */
 export async function create(host, options, dotnet) {
@@ -325,6 +325,10 @@ function createPlain(host, options, dotnet, { initial, stopSaving, cancelSave, s
 // '|' is where the cursor ends up.
 const keysFor = {
     python: ['(|)', '"|"', ':', '=', '[|]', '{|}', '_', '#', '<', '>', '+', '-', '*', '/', '%', "'|'"],
+    javascript: ['(|)', '{|}', ';', '"|"', '=', '=>', '[|]', '.', '`|`', '$', '<', '>', '+', '-', '*', '/', '!', '&&', '||', "'|'"],
+    typescript: ['(|)', '{|}', ';', ':', '"|"', '=', '=>', '[|]', '.', '`|`', '$', '<', '>', '+', '-', '*', '/', '!', '&&', '||', "'|'"],
+    html: ['<', '>', '/', '"|"', '=', '<|>', '!', '-', '#', '.'],
+    css: ['{|}', ':', ';', '.', '#', '-', '%', '(|)', ',', '"|"', '@'],
     csharp: ['(|)', '{|}', ';', '"|"', '=', '[|]', '<', '>', '.', '=>', '_', '+', '-', '*', '/', '%', '!', '&&', '||', "'|'", '$"|"'],
 };
 
