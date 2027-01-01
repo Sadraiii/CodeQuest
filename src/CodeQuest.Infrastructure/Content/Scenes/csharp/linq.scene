@@ -1,0 +1,57 @@
+step 3
+code
+var levels = new List<int> { 1, 2 };
+var big = levels.Where(l => l > 1);
+levels.Add(5);
+Console.WriteLine(big.Count());
+end
+zone levels 210 84 300 130 levels
+card one 1
+card two 2
+card five 5
+gate where 330 l > 1
+tag big big: not run yet || big: ikke kørt endnu
+card two2 2
+card five2 5
+card one2 1
+sign out 530 330 140 90 Output || Udskrift
+start
+  show out
+line 1
+en A list with two numbers.
+da En liste med to tal.
+  show levels
+  show one 268 156
+  & show two 356 156
+line 2
+en This only writes down the question. No number has been looked at.
+da Det her skriver kun spørgsmålet ned. Intet tal er blevet undersøgt.
+  show where
+  & show big 545 262
+  quiet big
+line 3
+en The list gets a 5 after the query was written.
+da Listen får et 5-tal, efter at forespørgslen blev skrevet.
+  show five 444 156
+line 4
+en Counting needs an answer, so the query runs now, on the list as it is now.
+da For at tælle skal der bruges et svar, så forespørgslen kører nu på listen, som den ser ud nu.
+  lint point
+  plain big
+  & text big big: running || big: kører
+  show one2 268 156
+  move one2 240 350
+  shake one2
+  hide one2
+line 4
+en Both the 2 and the late 5 get through. `Count` finds two.
+da Både 2-tallet og det sene 5-tal slipper igennem. `Count` finder to.
+  show two2 356 156
+  & show five2 444 156
+  move two2 330 350
+  & open where
+  move two2 420 350
+  move five2 330 350
+  move five2 480 350
+  text out 2
+  lint cheer

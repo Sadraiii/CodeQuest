@@ -1,0 +1,41 @@
+step 1
+code
+GET /api/quests?kind=daily HTTP/1.1
+Host: localhost:5275
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+end
+zone client 200 84 180 190 Client || Klient
+zone server 500 84 180 190 Server
+card ask GET\n/api/quests
+card answer 200 OK
+card body [ ... ]
+tag memory who? || hvem?
+card again GET\n/api/quests
+line 1
+en The client speaks first: what to do, and with what.
+da Klienten taler først: hvad der skal gøres, og med hvad.
+  show client server
+  show ask 290 180
+line 2-3
+en The headers say which server it is for and what kind of answer it would like.
+da Headerne siger, hvilken server det er til, og hvilken slags svar den gerne vil have.
+  move ask 590 180
+line 5-6
+en One request, exactly one response: a status, some headers and the data.
+da Én request, præcis ét svar: en status, nogle headere og data.
+  hide ask
+  show answer 590 150
+  & show body 590 226
+  move answer 290 150
+  & move body 290 226
+line 1
+en Ask again a second later, and the server treats you as a stranger. HTTP remembers nothing.
+da Spørg igen et sekund senere, og serveren behandler dig som en fremmed. HTTP husker intet.
+  lint think
+  hide answer body
+  show again 290 180
+  move again 590 180
+  show memory 590 320

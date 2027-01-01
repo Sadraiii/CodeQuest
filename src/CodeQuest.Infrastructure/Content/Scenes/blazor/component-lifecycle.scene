@@ -1,0 +1,49 @@
+step 2
+code
+@if (quests is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>@quests.Count quests</p>
+}
+@code {
+    private List<Quest>? quests;
+    protected override async Task OnInitializedAsync() =>
+        quests = await QuestService.GetActiveAsync();
+}
+end
+sign screen 210 100 210 120 Screen || Skærm
+zone service 510 90 170 150 QuestService
+box quests 330 150 quests
+card none null
+card ask active? || aktive?
+card list 3 quests
+start
+  show screen service quests
+  & show none 330 320
+line 11-12
+en The component starts, and asks for the quests. The answer takes a while.
+da Komponenten starter og beder om questene. Svaret tager lidt tid.
+  show ask 330 260
+  move ask 595 170
+line 1-3
+en Blazor doesn't wait. It renders now, while `quests` is still `null`.
+da Blazor venter ikke. Den renderer nu, mens `quests` stadig er `null`.
+  lint think
+  nod none
+  text screen Loading...
+line 12
+en The answer arrives and goes into the field.
+da Svaret kommer og bliver lagt i feltet.
+  hide ask
+  show list 595 170
+  move list 330 226
+  hide none
+  drop list quests
+line 5-7
+en The task is finished, so Blazor renders a second time, now with the data.
+da Opgaven er færdig, så Blazor renderer en gang til, nu med data.
+  text screen 3 quests
+  lint cheer

@@ -1,0 +1,62 @@
+step 2
+code
+a = [1, 2]
+b = a
+b.append(3)
+c = a.copy()
+c.append(4)
+end
+zone list1 330 90 336 96 
+zone list2 330 250 336 96 
+card one 1
+card two 2
+card three 3
+card c1 1
+card c2 2
+card c3 3
+card c4 4
+tag a a
+tag b b
+tag c c
+thread la 252 104 326 128
+thread lb 252 170 326 146
+thread lc 252 298 326 298
+start
+line 1
+en One list, and the name `a` points at it.
+da Én liste, og navnet `a` peger på den.
+  show list1
+  show one 376 138
+  & show two 457 138
+  show a 226 104
+  & show la
+line 2
+en No new list. `b` is a second name for the same one.
+da Ingen ny liste. `b` er endnu et navn til den samme.
+  lint point
+  show b 226 170
+  & show lb
+line 3
+en The list grows through `b`, and `a` sees it too, because there is only one list.
+da Listen vokser gennem `b`, og `a` ser det også, for der er kun én liste.
+  nod b
+  show three 538 138
+  nod a
+line 4
+en `copy()` makes a second list with the same items.
+da `copy()` laver liste nummer to med de samme elementer.
+  show list2
+  show c1 376 138
+  & show c2 457 138
+  & show c3 538 138
+  move c1 376 298
+  & move c2 457 298
+  & move c3 538 298
+  show c 226 298
+  & show lc
+line 5
+en Now a change to `c` stays in `c`. The first list still has three items.
+da Nu bliver en ændring i `c` i `c`. Den første liste har stadig tre elementer.
+  nod c
+  show c4 619 298
+  lint cheer

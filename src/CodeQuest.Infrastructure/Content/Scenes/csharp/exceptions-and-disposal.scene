@@ -1,0 +1,42 @@
+step 4
+code
+using var map = new Resource("map");
+using var torch = new Resource("torch");
+throw new InvalidOperationException("ambush");
+end
+gate map 290 map
+gate torch 420 torch
+chip boom ambush
+sign out 490 120 180 190 Output || Udskrift
+start
+  show out
+line 1
+en The map is opened. `using` promises that it will be closed again.
+da Kortet bliver åbnet. `using` lover, at det bliver lukket igen.
+  show map
+  open map
+line 2
+en The torch comes after it, with the same promise.
+da Faklen kommer bagefter med det samme løfte.
+  show torch
+  open torch
+line 3
+en Something goes wrong, and the exception is on its way out of the method.
+da Noget går galt, og exceptionen er på vej ud af metoden.
+  show boom 300 150
+  shake boom
+  lint think
+line 3
+en Before it gets out, the last thing opened is closed first.
+da Før den slipper ud, bliver det sidst åbnede lukket først.
+  shut torch
+  print out closed torch
+line 3
+en Then the one before it. Only now does the exception reach whoever catches it.
+da Så det før den. Først nu når exceptionen frem til den, der griber den.
+  shut map
+  print out closed map
+  move boom 580 90 0.8
+  hide boom
+  & print out ambush
+  lint cheer

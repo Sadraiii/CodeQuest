@@ -105,22 +105,37 @@ else if (view is not null)
                 </div>
 
                 <div class="lesson-side">
-                    @if (step.Check is { } check)
+                    @if (step.Scene is { } scene && SceneOpen(current))
                     {
+                        <ScenePlayer @key="@((TrackSlug, LessonSlug, current))" Scene="scene" />
+                    }
+                    else if (step.Check is { } check)
+                    {
+                        @if (step.Scene is not null)
+                        {
+                            <button class="link scene-back" @onclick="() => OpenScene(true)">@T("Watch it again")</button>
+                        }
                         <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)"
                             OnAnswered="correct => Learning.RecordQuickCheckAsync(view.Trial.Lesson.Id, current, correct)" />
                     }
                     <div class="lesson-nav">
                         <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>
-                        <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
-                            <span>@NextLabel</span> <Icon Name="arrow-right" Size="16" />
-                        </button>
+                        @if (step.Scene is not null && SceneOpen(current))
+                        {
+                            <button class="btn btn-primary" @onclick="() => OpenScene(false)">@T("Go to the question") <Icon Name="arrow-right" Size="16" /></button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary" disabled="@(step.Check is not null && !CheckDone(current))" @onclick="NextAsync">
+                                <span>@NextLabel</span> <Icon Name="arrow-right" Size="16" />
+                            </button>
+                        }
                     </div>
                 </div>
                 <div class="dock">
                     @if (step.Check is not null && !CheckDone(current))
                     {
-                        <button class="btn btn-ghost" @onclick="() => ShowCheckAsync()">@T("Answer the question to continue")</button>
+                        <button class="btn btn-ghost" @onclick="ShowCheck">@T("Answer the question to continue")</button>
                     }
                     else
                     {
@@ -272,6 +287,10 @@ else if (view is not null)
     private int reached;
     private readonly HashSet<int> solvedChecks = [];
 
+    /// <summary>Steps where the learner opened (true) or left (false) the moving picture.</summary>
+    private readonly Dictionary<int, bool> scenes = [];
+    private bool toCheck;
+
     private AnswerResult? result;
     private readonly HashSet<int> wrong = [];
     private int misses;
@@ -299,6 +318,7 @@ else if (view is not null)
         result = null;
         wrong.Clear();
         solvedChecks.Clear();
+        scenes.Clear();
         solved = false;
 
         view = await Learning.GetLessonAsync(TrackSlug, LessonSlug);
@@ -334,7 +354,16 @@ else if (view is not null)
     private string NextLabel => current + 1 == view!.TrialStep ? T("Start the trial")
         : view.CodeTask is not null && current + 1 == view.CodeStep ? T("Write the code") : T("Continue");
 
-    private Task ShowCheckAsync() => JS.InvokeVoidAsync("player.showCheck").AsTask();
+    private void ShowCheck()
+    {
+        OpenScene(false);
+        toCheck = true;
+    }
+
+    /// <summary>A step's moving picture comes before its question, until the question has been answered.</summary>
+    private bool SceneOpen(int step) => scenes.TryGetValue(step, out var open) ? open : !CheckDone(step);
+
+    private void OpenScene(bool open) => scenes[current] = open;
 
     private (int Xp, int Gold) Reward
     {
@@ -352,6 +381,12 @@ else if (view is not null)
         {
             moved = false;
             await stepHeading.FocusAsync();
+        }
+
+        if (toCheck)
+        {
+            toCheck = false;
+            await JS.InvokeVoidAsync("player.showCheck");
         }
 
         if (celebrate)

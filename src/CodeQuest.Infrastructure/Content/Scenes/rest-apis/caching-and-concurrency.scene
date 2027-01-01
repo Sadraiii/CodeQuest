@@ -1,0 +1,48 @@
+step 2
+code
+GET /heroes/1
+
+HTTP/1.1 200 OK
+ETag: "3"
+
+GET /heroes/1
+If-None-Match: "3"
+end
+zone client 200 84 190 200 Client || Klient
+zone server 490 84 190 200 Server
+card ask GET
+card hero Ada, lvl 5
+card etag "3"
+card again "3"?
+card yes 304
+tag version version 3
+start
+  show client server
+  & show version 585 262
+line 1
+en The first time, the client simply asks.
+da Første gang spørger klienten bare.
+  show ask 295 180
+  move ask 585 180
+  hide ask
+line 3-4
+en The whole hero comes back, with a label for this version.
+da Hele helten kommer tilbage med en mærkat for netop denne version.
+  show hero 585 150
+  & show etag 585 220
+  move hero 295 150
+  & move etag 295 226
+line 6-7
+en Next time, it sends the label along: has it changed since this one?
+da Næste gang sender den mærkaten med: er den ændret siden denne?
+  show again 295 226
+  move again 585 180
+line 6-7
+en The labels match, so the answer is tiny: use the one you have.
+da Mærkaterne passer, så svaret er bittelille: brug den, du har.
+  hide again
+  nod version
+  show yes 585 180
+  move yes 295 330
+  good hero
+  lint cheer

@@ -1,0 +1,48 @@
+step 1
+code
+hero = "Ada"
+level = 3
+level = level + 1
+print(hero, level)
+end
+box hero 300 hero
+box level 470 level
+card ada "Ada"
+card number 3
+chip plus +1
+card copy1 "Ada"
+card copy2 4
+sign out 420 66 190 84 Output || Udskrift
+start
+  show out
+line 1
+en The name `hero` now refers to the text `"Ada"`.
+da Navnet `hero` henviser nu til teksten `"Ada"`.
+  show hero
+  drop ada hero
+line 2
+en The name `level` refers to the number 3.
+da Navnet `level` henviser til tallet 3.
+  show level
+  drop number level
+line 3
+en The right side goes first: take 3, add 1. Only then does `level` get the 4.
+da Højre side kommer først: tag 3, og læg 1 til. Først derefter får `level` de 4.
+  lint think
+  lift number
+  show plus 590 226
+  move plus 500 226 0.7
+  hide plus
+  & text number 4
+  wait 500
+  drop number level
+line 4
+en `print` reads both values. The names keep them.
+da `print` læser begge værdier. Navnene beholder dem.
+  show copy1 300 320
+  & show copy2 470 320
+  move copy1 490 130 0.6
+  & move copy2 530 130 0.6
+  hide copy1 copy2
+  & text out Ada 4
+  lint cheer

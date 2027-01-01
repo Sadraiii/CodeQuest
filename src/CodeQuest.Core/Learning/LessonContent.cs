@@ -9,8 +9,8 @@ namespace CodeQuest.Core.Learning;
 public sealed record QuickCheck(
     string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null, int? LookAt = null);
 
-/// <summary>One screen of a lesson: a short explanation (rendered HTML) and an optional check.</summary>
-public sealed record LessonStep(string Title, string Html, QuickCheck? Check);
+/// <summary>One screen of a lesson: a short explanation (rendered HTML), an optional check and an optional moving picture.</summary>
+public sealed record LessonStep(string Title, string Html, QuickCheck? Check, LessonScene? Scene = null);
 
 /// <summary>The teaching part of a lesson. The lesson's trial follows the last step.</summary>
 public sealed record LessonContent(IReadOnlyList<LessonStep> Steps);

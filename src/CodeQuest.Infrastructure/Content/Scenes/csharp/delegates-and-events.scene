@@ -1,0 +1,44 @@
+step 3
+code
+Action<string> announce = s => Console.WriteLine($"Scribe: {s}");
+announce += s => Console.WriteLine($"Bard: {s}");
+announce("dragon!");
+end
+tag announce announce
+tag scribe Scribe
+tag bard Bard
+thread l1 316 150 400 118
+thread l2 316 176 400 208
+card m1 "dragon!"
+card m2 "dragon!"
+sign out 250 300 320 110 Output || Udskrift
+start
+  show out
+line 1
+en A delegate holds a method you can call later. Right now it holds one.
+da En delegate holder på en metode, du kan kalde senere. Lige nu holder den på én.
+  show announce 244 163
+  show scribe 450 118
+  & show l1
+line 2
+en `+=` doesn't replace it. Now two methods are waiting.
+da `+=` erstatter den ikke. Nu venter der to metoder.
+  show bard 438 208
+  & show l2
+line 3
+en One call goes to the first method in the list.
+da Ét kald går til den første metode på listen.
+  lint point
+  nod announce
+  show m1 330 118
+  move m1 590 118
+  nod scribe
+  print out Scribe: dragon!
+line 3
+en When it is done, the same call goes on to the next.
+da Når den er færdig, går det samme kald videre til den næste.
+  show m2 330 208
+  move m2 590 208
+  nod bard
+  print out Bard: dragon!
+  lint cheer
