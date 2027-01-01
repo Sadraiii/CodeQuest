@@ -94,11 +94,18 @@
 
     function openFrame(kind) {
         if (!frames.has(kind)) {
-            frames.set(kind, new Promise((resolve) => {
+            frames.set(kind, new Promise((resolve, reject) => {
+                // A web view can refuse to load a frame without saying so.
+                const timer = setTimeout(() => {
+                    frames.delete(kind);
+                    window.removeEventListener('message', element.listen);
+                    element.remove();
+                    reject(new Error("The runner's frame didn't load."));
+                }, 10000);
                 const element = sandbox(`<!doctype html><meta http-equiv="Content-Security-Policy" content="${HOST_POLICY}"><script>${HOST}<\/script>`, 10);
                 element.listen = (event) => {
                     if (event.source !== element.contentWindow) return;
-                    if (event.data?.hello) resolve(element);
+                    if (event.data?.hello) { clearTimeout(timer); resolve(element); }
                     else listeners.get(event.data?.worker)?.(event.data.message);
                 };
                 window.addEventListener('message', element.listen);
