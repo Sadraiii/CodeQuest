@@ -162,7 +162,7 @@ function run(message) {
     send({ type: 'started', id: message.id });
     const started = performance.now();
     try {
-        exitCode = runner(message.code, message.fresh);
+        exitCode = runner(JSON.stringify(message.files), message.fresh);
     } catch (error) {
         // The interpreter itself gave up (stack overflow, os._exit, abort). This worker is done for.
         const exit = /Program terminated with exit\((\d+)\)/.exec(String(error && error.message || error));

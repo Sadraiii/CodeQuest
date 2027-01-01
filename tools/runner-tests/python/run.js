@@ -59,6 +59,21 @@ async function main() {
         console.log('     ' + s.description);
     });
 
+    await test('several files', async () => {
+        const files = [
+            { name: 'main.py', content: 'import greeter\nprint(greeter.hi(open("name.txt").read()))' },
+            { name: 'greeter.py', content: 'def hi(n):\n    return f"Hi {n}!"' },
+            { name: 'name.txt', content: 'Ada' },
+        ];
+        assert.equal((await one(files)).stdout, 'Hi Ada!\n');
+        // The next program's module of the same name is the one that runs.
+        files[1].content = 'def hi(n):\n    return f"Yo {n}?"';
+        assert.equal((await one(files)).stdout, 'Yo Ada?\n');
+        files[1].content = 'def hi(n):\n    raise ValueError(n)';
+        const failed = await one(files);
+        assert.deepEqual([failed.diagnostics[0].file, failed.diagnostics[0].line], ['greeter.py', 2]);
+    });
+
     await test('stop ends the program and the runner is ready again', async () => {
         const r = await page.evaluate(async () => {
             const { python } = window.codeQuestRunners;

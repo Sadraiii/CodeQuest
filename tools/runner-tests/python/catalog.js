@@ -60,13 +60,33 @@ function parser(source) {
 
     function expression() {
         skip();
-        if (source[i] === '"' || source.startsWith('@"', i)) return string();
+        if (source[i] === '"' || source.startsWith('@"', i)) {
+            const text = string();
+            eat('.ReplaceLineEndings("\\n")');
+            return text;
+        }
         if (eat('[')) return list(']');
         const word = /^[A-Za-z_][\w.]*|^-?\d[\d_]*/.exec(source.slice(i));
         if (!word) fail('Unexpected token');
         i += word[0].length;
-        if (eat('(')) return { call: word[0], args: list(')') };
+        // `new(...)` and `new Name(...)` read the same.
+        if (eat('(')) return { call: word[0], args: list(')'), ...initializer() };
         return word[0];
+    }
+
+    // An object initializer, `{ Name = value, ... }`, as a task of several files has.
+    function initializer() {
+        if (!eat('{')) return {};
+        const set = {};
+        while (!eat('}')) {
+            const name = /^[A-Za-z_]\w*/.exec((skip(), source.slice(i)));
+            if (!name) fail('Expected a property name');
+            i += name[0].length;
+            if (!eat('=')) fail('Expected =');
+            set[name[0]] = expression();
+            if (!eat(',')) { if (!eat('}')) fail('Expected }'); break; }
+        }
+        return { set };
     }
 
     return { at(index) { i = index; return expression(); } };
@@ -100,7 +120,20 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Networking${part}.cs`, /\bTask\(\s*"networking"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
-    read('Challenges/ChallengeCatalog.cs', /\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g,
-        (a) => ({ slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) }));
+    const source = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
+    const forge = parser(source);
+    for (const match of source.matchAll(/\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g)) {
+        const { args: a, set } = forge.at(match.index);
+        const task = { slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) };
+        if (set?.Files) {
+            // Every file, as Challenge.Program puts them together.
+            const main = set.FileName ?? 'main.py';
+            const program = (code, finished) => [{ name: main, content: code },
+                ...set.Files.map((f) => ({ name: f.args[0], content: (finished && f.set?.Solution) || f.args[1] }))];
+            task.starter = program(task.starter, false);
+            task.solution = program(task.solution, true);
+        }
+        tasks.push(task);
+    }
     return tasks;
 };
