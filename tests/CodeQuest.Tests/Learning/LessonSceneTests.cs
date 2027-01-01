@@ -84,7 +84,7 @@ public class LessonSceneTests
     {
         var files = typeof(EmbeddedLessonContentProvider).Assembly.GetManifestResourceNames()
             .Where(name => name.EndsWith(".scene", StringComparison.Ordinal))
-            .Select(name => name["scenes/".Length..^".scene".Length]).Order();
+            .Select(name => name["scenes/".Length..^".scene".Length].Replace('\\', '/')).Order();
 
         Assert.Equal(files, Scenes().Select(s => s.Key).Order());
     }
