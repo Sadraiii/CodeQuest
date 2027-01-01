@@ -198,5 +198,24 @@ public static partial class WorldMap
                 new("wedge", "Wedge", "TEMP, it says. It was put in for a day, and now the whole floor rests on it."),
             ],
             "the-distributed-monolith"),
+
+        new("sql", "Null", "Null's shaft",
+            "I'm Null. Please don't write 0. Zero is a number, and I'm just not filled in yet.",
+            [
+                new("at-least-at-most", "Not every chest has been counted. Say what can be said anyway.", 5),
+                new("who-walked-friday", "The list of who walked is easy. The list of who didn't is what matters.", 8),
+                new("below-zero", "Some accounts are in trouble. Find the day it began.", 12),
+            ],
+            "The old books are kept in here. Some of them are thinner than they should be.",
+            ["tmp", "tmp2", "old", "bak"], ["SELECT *", "???"],
+            [
+                new("number", "Cloakroom number", "A primary key. There is only one number 7, and your coat hangs on it."),
+                new("colander", "Colander", "WHERE. It decides who stays and who goes down the drain."),
+                new("frame", "Empty frame", "NULL. It isn't a picture of nothing. Nobody has put one in."),
+                new("zipper", "Zip", "A join. It works when every tooth finds the one that belongs to it."),
+                new("drawer", "Card index", "An index. Slower to put things in, and much faster to find them again."),
+                new("eraser", "Eraser", "DELETE. It didn't ask which row, and nobody told it."),
+            ],
+            "the-whereless-moth"),
     ];
 }
