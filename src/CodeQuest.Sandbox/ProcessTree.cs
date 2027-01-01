@@ -58,6 +58,8 @@ internal sealed partial class ProcessTree : IDisposable
         try { process.Kill(entireProcessTree: true); }
         catch (InvalidOperationException) { }
         catch (Win32Exception) { }
+        // Some of the tree couldn't be killed: on Windows, a child that is already on its way out.
+        catch (AggregateException e) when (e.InnerExceptions.All(inner => inner is Win32Exception)) { }
     }
 
     public void Dispose() => job?.Dispose();

@@ -45,6 +45,9 @@ public interface IGameService
     Task<IReadOnlyList<QuestStatusView>> GetQuestBoardAsync(CancellationToken cancellationToken = default);
     Task<GameResult> ClaimQuestAsync(int questId, CancellationToken cancellationToken = default);
 
+    /// <summary>The goal of the season that today's local date is in.</summary>
+    Task<SeasonView> GetSeasonAsync(CancellationToken cancellationToken = default);
+
     /// <summary>Every chapter chest in every region, in track and chapter order.</summary>
     Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default);
 
