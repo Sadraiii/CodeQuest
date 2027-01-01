@@ -113,7 +113,9 @@ public sealed class InsightsService(IDbContextFactory<CodeQuestDbContext> dbFact
             mistakes.Add(new Mistake(
                 at.Track.Slug, T(at.Track.Name), at.Lesson.Slug, T(at.Lesson.Title), check.Prompt, check.CodeHtml,
                 answer.Choice is { } choice && choice >= 0 && choice < check.Options.Count ? check.Options[choice] : null,
-                check.Options[check.CorrectIndex], step, answer.AtUtc));
+                check.Pieces is { } pieces
+                    ? $"<code class=\"mistake-program\">{System.Net.WebUtility.HtmlEncode(pieces.Compose(pieces.Answers))}</code>"
+                    : check.Options[check.CorrectIndex], step, answer.AtUtc));
         }
 
         return mistakes;

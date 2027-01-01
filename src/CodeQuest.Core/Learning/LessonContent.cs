@@ -1,3 +1,5 @@
+using CodeQuest.Core.Coding;
+
 namespace CodeQuest.Core.Learning;
 
 /// <summary>
@@ -7,7 +9,11 @@ namespace CodeQuest.Core.Learning;
 /// <param name="CodeHtml">An optional code snippet shown under the prompt, already rendered to HTML.</param>
 /// <param name="LookAt">The line of that snippet (from 1) that Lint points at after a wrong answer.</param>
 public sealed record QuickCheck(
-    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null, int? LookAt = null);
+    string Prompt, IReadOnlyList<string> Options, int CorrectIndex, string Hint, string Explanation, string? CodeHtml = null, int? LookAt = null)
+{
+    /// <summary>Set on a check answered by building a program, by filling gaps or ordering lines. It has no options.</summary>
+    public CodePieces? Pieces { get; init; }
+}
 
 /// <summary>One screen of a lesson: a short explanation (rendered HTML), an optional check and an optional moving picture.</summary>
 public sealed record LessonStep(string Title, string Html, QuickCheck? Check, LessonScene? Scene = null);

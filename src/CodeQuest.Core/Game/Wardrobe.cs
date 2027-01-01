@@ -4,7 +4,7 @@ namespace CodeQuest.Core.Game;
 
 /// <summary>What a dressed hero is drawn from. The ids are the ones in tools/art/wardrobe.py.</summary>
 public sealed record HeroLook(
-    HeroClass Class, string Hair, string Clothes, string Armour, string Cloth, string Skin, bool Lamp = false, bool Scarf = false)
+    HeroClass Class, string Hair, string Clothes, string Armour, string Cloth, string Skin, string LintHead = "none", string LintNeck = "none")
 {
     public HeroLook With(EquipmentSlot slot, string id) => slot switch
     {
@@ -13,8 +13,8 @@ public sealed record HeroLook(
         EquipmentSlot.Armour => this with { Armour = id },
         EquipmentSlot.Cloth => this with { Cloth = id },
         EquipmentSlot.Skin => this with { Skin = id },
-        EquipmentSlot.LintHead => this with { Lamp = id != Wardrobe.Nothing },
-        EquipmentSlot.LintNeck => this with { Scarf = id != Wardrobe.Nothing },
+        EquipmentSlot.LintHead => this with { LintHead = id },
+        EquipmentSlot.LintNeck => this with { LintNeck = id },
         _ => this,
     };
 
@@ -25,8 +25,8 @@ public sealed record HeroLook(
         EquipmentSlot.Armour => Armour,
         EquipmentSlot.Cloth => Cloth,
         EquipmentSlot.Skin => Skin,
-        EquipmentSlot.LintHead => Lamp ? Wardrobe.Lamp : Wardrobe.Nothing,
-        EquipmentSlot.LintNeck => Scarf ? Wardrobe.Scarf : Wardrobe.Nothing,
+        EquipmentSlot.LintHead => LintHead,
+        EquipmentSlot.LintNeck => LintNeck,
         _ => Wardrobe.Nothing,
     };
 }
@@ -38,6 +38,8 @@ public abstract record Unlock
     public sealed record Gold(int Price) : Unlock;
     public sealed record Achievement(string Slug) : Unlock;
     public sealed record Boss(string Slug) : Unlock;
+    /// <summary>A seasonal goal reached, in any year. The id is one of <see cref="Seasons.All"/>.</summary>
+    public sealed record Season(string Id) : Unlock;
 }
 
 public sealed record WardrobePart(EquipmentSlot Slot, string Id, string Name, Unlock Unlock);
@@ -48,6 +50,10 @@ public static class Wardrobe
     public const string Nothing = "none";
     public const string Lamp = "lamp";
     public const string Scarf = "scarf";
+    public const string Flower = "flower";
+    public const string SunHat = "sunhat";
+    public const string Leaves = "leaves";
+    public const string Bobble = "bobble";
 
     private static readonly Unlock Free = new Unlock.Free();
     private const int SecondClothes = 250;
@@ -109,10 +115,14 @@ public static class Wardrobe
             new(EquipmentSlot.Armour, "covers", "Book covers", new Unlock.Achievement("sage")),
             new(EquipmentSlot.Armour, "scales", "Snake scales", new Unlock.Boss("indentation-hydra")),
             .. "abcd".Select((s, i) => new WardrobePart(EquipmentSlot.Skin, s.ToString(), SkinNames[i], Free)),
-            new(EquipmentSlot.LintHead, Nothing, "No headlamp", Free),
+            new(EquipmentSlot.LintHead, Nothing, "Bare head", Free),
             new(EquipmentSlot.LintHead, Lamp, "Headlamp", new Unlock.Achievement("apprentice-scholar")),
-            new(EquipmentSlot.LintNeck, Nothing, "No scarf", Free),
+            new(EquipmentSlot.LintHead, Flower, "Flower", new Unlock.Season("spring")),
+            new(EquipmentSlot.LintHead, SunHat, "Sun hat", new Unlock.Season("summer")),
+            new(EquipmentSlot.LintHead, Bobble, "Bobble hat", new Unlock.Season("winter")),
+            new(EquipmentSlot.LintNeck, Nothing, "Bare neck", Free),
             new(EquipmentSlot.LintNeck, Scarf, "Scarf", new Unlock.Achievement("unbroken")),
+            new(EquipmentSlot.LintNeck, Leaves, "Leaf collar", new Unlock.Season("autumn")),
         ];
     }
 

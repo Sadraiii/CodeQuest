@@ -1,4 +1,5 @@
 using System.Globalization;
+using CodeQuest.Core.Coding;
 using CodeQuest.Core.Learning;
 using Markdig;
 
@@ -11,6 +12,9 @@ namespace CodeQuest.Infrastructure.Content;
 /// <item>A step may end with a quick check: a line starting <c>?&gt;</c> with the prompt, then options
 /// starting <c>-</c> (wrong) or <c>+</c> (right, exactly one), then <c>hint:</c> and <c>why:</c> lines.
 /// If the check shows code, <c>look: 2</c> names the line Lint points at after a wrong answer.</item>
+/// <item>Instead of options, a check may be built from pieces: a fenced block marked <c>fill</c> has gaps
+/// written as <c>«answer»</c>, with extra wrong pieces on <c>decoy:</c> lines, and a block marked
+/// <c>order</c> lists the lines of a program in their right order.</item>
 /// </list>
 /// See <c>Content/Lessons/README.md</c> for an example. Raw HTML in the notes is escaped, not rendered.
 /// </summary>
@@ -97,6 +101,9 @@ public static class LessonContentParser
         string? code = null;
         var codeLines = 0;
         int? look = null;
+        CodePieces? pieces = null;
+        string? template = null;
+        var decoys = new List<string>();
 
         // An optional fenced code block may follow the prompt, before the options.
         var rest = lines.Skip(1).SkipWhile(l => l.Trim().Length == 0).ToList();
@@ -104,8 +111,16 @@ public static class LessonContentParser
         {
             var close = rest.FindIndex(1, l => l.Trim() == "```");
             if (close < 0) { throw Error(source, "The quick check's code block is never closed."); }
-            code = RenderBlock(string.Join('\n', rest[..(close + 1)])).Trim();
-            codeLines = close - 1;
+            var kind = rest[0].Trim()[3..];
+            if (kind is "fill" or "order")
+            {
+                template = string.Join('\n', kind == "fill" ? rest[1..close] : rest[1..close].Select(Whole));
+            }
+            else
+            {
+                code = RenderBlock(string.Join('\n', rest[..(close + 1)])).Trim();
+                codeLines = close - 1;
+            }
             rest = rest[(close + 1)..];
         }
 
@@ -118,6 +133,10 @@ public static class LessonContentParser
             {
                 if (line[0] == '+') { correct.Add(options.Count); }
                 options.Add(Inline(line[2..]));
+            }
+            else if (line.StartsWith("decoy:", StringComparison.Ordinal))
+            {
+                decoys.Add(line[6..].Trim());
             }
             else if (line.StartsWith("hint:", StringComparison.Ordinal))
             {
@@ -141,11 +160,28 @@ public static class LessonContentParser
             }
         }
 
+        if (template is not null)
+        {
+            if (options.Count > 0 || look is not null) { throw Error(source, "A check built from pieces has no options or 'look:'."); }
+            if (hint is null || why is null) { throw Error(source, "A quick check needs 'hint:' and 'why:' lines."); }
+            pieces = new CodePieces(template, [.. decoys]);
+            if (pieces.Answers.Count < 2) { throw Error(source, "A check built from pieces needs at least two gaps or lines."); }
+            return new QuickCheck(Inline(prompt), [], -1, hint, why) { Pieces = pieces };
+        }
+
+        if (decoys.Count > 0) { throw Error(source, "'decoy:' belongs to a check built from pieces."); }
         if (options.Count < 2) { throw Error(source, "A quick check needs at least two options."); }
         if (correct.Count != 1) { throw Error(source, "A quick check needs exactly one '+' (correct) option."); }
         if (hint is null || why is null) { throw Error(source, "A quick check needs 'hint:' and 'why:' lines."); }
 
         return new QuickCheck(Inline(prompt), options, correct[0], hint, why, code, look);
+    }
+
+    /// <summary>A line to be put in order: one gap for all of it, after its indentation.</summary>
+    private static string Whole(string line)
+    {
+        var text = line.TrimStart();
+        return text.Length == 0 ? "" : $"{line[..^text.Length]}«{text.TrimEnd()}»";
     }
 
     /// <summary>Renders a Markdown block (paragraphs, code, tables) to HTML, with raw HTML escaped.</summary>

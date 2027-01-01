@@ -576,7 +576,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .folk-quests .locked strong { color: var(--text-muted); }
 .folk-end { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-display); font-weight: 700; text-align: right; }
 .folk-end .muted { max-width: 8rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.95rem; line-height: 1.3; }
-.find-shelf { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 1.5rem; margin-top: 0.75rem; }
+.find-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1.5rem; margin-top: 0.75rem; }
 .find-shelf li { display: grid; align-content: start; line-height: 1.35; }
 .find-shelf strong { margin-top: 0.5rem; padding-right: 0.6rem; }
 .find-shelf li > span:last-child:not(.find-thing) { padding-right: 0.75rem; font-size: 0.95rem; color: var(--text-muted); }
@@ -612,7 +612,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .nook-dome .sprite { width: 128px; max-height: 100px; }
     .nook-text h3 { font-size: 1.3rem; }
     .folk-says { margin-bottom: 0; }
-    .find-shelf { grid-template-columns: repeat(3, 1fr); }
+    .find-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .secret-text { grid-template-columns: 1fr; margin-top: 1.25rem; }
 }
 
@@ -623,6 +623,9 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .quest-title .quest-news { flex-basis: 100%; display: flex; align-items: flex-end; gap: 0.75rem; }
 .quest-news .sprite { flex: none; }
 .quest-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 4.5vw, 4rem); align-items: start; }
+.season-body { display: flex; align-items: center; gap: 1.25rem; }
+.season-body > div { flex: 1; min-width: 0; display: grid; gap: .5rem; }
+.season-look { flex: none; }
 .quest-board { --accent: var(--green); display: grid; gap: 2.25rem; }
 .quest-board .quest, .quest-region .quest { align-items: start; }
 .quest-board .quest-body > strong, .quest-region .quest-body > strong { font-size: 1.12rem; line-height: 1.3; }
@@ -1396,6 +1399,12 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .gap.filled, .piece { color: var(--ink); background: #fffdf7; }
 /* In a long program the tray stays in reach while the gaps scroll past */
 .pieces-slot { background-color: inherit; }
+/* A lesson check built from pieces */
+.check-bench { margin-bottom: 0.5rem; }
+.check-bench .pieces-tray { position: static; max-height: none; }
+.check-answer { margin: 0; padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.95rem; white-space: pre; }
+.mistake-program { display: inline-block; white-space: pre-wrap; vertical-align: top; }
+.check-pieces { align-self: start; margin-bottom: 0.5rem; }
 .pieces-tray { max-height: 34vh; overflow-y: auto; position: sticky; bottom: var(--bar, 0px); z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); background-color: inherit; }
 .piece:active { background: var(--yellow); }
 .piece[aria-disabled] { opacity: 0.55; cursor: default; }

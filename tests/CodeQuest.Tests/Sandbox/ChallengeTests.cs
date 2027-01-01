@@ -2,6 +2,7 @@ using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content.Challenges;
+using CodeQuest.Infrastructure.Content.Exercises;
 using CodeQuest.Tests.TestSupport;
 
 namespace CodeQuest.Tests.Sandbox;
@@ -17,7 +18,8 @@ public class ChallengeTests
         return db;
     }
 
-    public static TheoryData<string> AllChallenges() => [.. ChallengeCatalog.All.Select(c => c.Slug)];
+    // The web languages run in a browser: tools/runner-tests/web checks those.
+    public static TheoryData<string> AllChallenges() => [.. ChallengeCatalog.All.Where(c => !c.Language.IsWeb()).Select(c => c.Slug)];
 
     private static async Task RequireRuntimeAsync(TestDatabase db, CodeLanguage language)
     {
@@ -35,8 +37,19 @@ public class ChallengeTests
             Assert.Contains(c.Tests, t => !t.Hidden);
             Assert.Contains(c.Tests, t => t.Hidden);
             Assert.NotEmpty(c.Hints);
-            Assert.Contains(c.TrackSlug, (string[])["python", "csharp", "algorithms"]);
+            Assert.Contains(c.TrackSlug, (string[])["python", "csharp", "algorithms", "architecture", "blazor", "rest-apis",
+                "cybersecurity", "machine-learning", "networking", "sql", "javascript", "html-css", "react"]);
         });
+    }
+
+    [Fact]
+    public void Every_region_with_code_tasks_has_at_least_two_bug_hunts()
+    {
+        var hunts = ChallengeCatalog.All.Where(c => c.Slug.StartsWith(ChallengeSummaryView.BugHuntPrefix, StringComparison.Ordinal))
+            .CountBy(c => c.TrackSlug).ToDictionary();
+
+        Assert.All(LessonExerciseCatalog.All.Select(c => c.TrackSlug).Distinct(), track =>
+            Assert.True(hunts.GetValueOrDefault(track) >= 2, $"{track} has fewer than two bug hunts."));
     }
 
     [Theory]

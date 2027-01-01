@@ -322,6 +322,141 @@ def wedge():
     return P("#7f7a90", poly("30,2 78,2 78,26 30,20")) + P("#a7a2b4", poly("30,2 78,2 78,10 30,10")) + P("#c4824f", poly("2,70 78,28 78,70")) + P("#8a4f2c", poly("2,70 78,70 78,78 2,78")) + P("#a5643a", poly("14,66 78,31 78,35 22,66")) + text(56, 64, "TEMP", 15, CREAM, -6)
 
 
+def number():
+    """A primary key. There is only one number 7, and it is on your coat."""
+    g = dot(40, 44, 30).difference(dot(40, 22, 5.5))
+    return P("#8a5f3c", tube("40,20 30,8 42,3 52,10", [3, 3, 3], 18, caps=True)) + P(GOLD_DARK, move(g, 2, 3)) + P(GOLD, g) + P(GOLD_DARK, dot(40, 44, 25).difference(dot(40, 44, 23)).difference(dot(40, 22, 9))) + text(40, 60, "7", 34, INK)
+
+
+def colander():
+    """WHERE. What doesn't fit the holes stays up here."""
+    bowl = shape("8,30! 72,30! 68,54 52,66 28,66 12,54!")
+    holes = join(*[dot(x, y, 2.5) for y, xs in ((40, (20, 30, 40, 50, 60)), (48, (25, 35, 45, 55)), (56, (31, 40, 49))) for x in xs])
+    return P("#8494b8", tube("8,32 0,30 2,40 11,42", [3.4, 3.4, 3.4], 14), tube("72,32 80,30 78,40 69,42", [3.4, 3.4, 3.4], 14), box(28, 64, 52, 69)) + P("#aebbd6", bowl) + P("#8494b8", box(6, 27, 74, 33)) + P(INK, holes) + P("#8fd6e0", *[tube(f"{x},68 {x},{y}", [2.6, 3.6], 6, caps=True) for x, y in ((32, 74), (40, 77), (48, 73))]) + P(TONGUE, dot(26, 20, 8)) + P("#6f9a3a", dot(42, 17, 9)) + P(GOLD, dot(57, 21, 7))
+
+
+def frame_():
+    """NULL. It isn't a picture of nothing. Nobody has hung one up."""
+    return P("#8a5f3c", tube("26,16 40,3 54,16", [2, 2, 2], 12)) + P("#a5643a", box(8, 14, 72, 74)) + P("#c4824f", poly("8,14 72,14 64,22 16,22"), poly("8,14 16,22 16,66 8,74")) + P(CREAM, box(17, 23, 63, 65)) + P("#e2bf8d", box(17, 23, 63, 26), box(17, 23, 20, 65)) + P("#b98f5d", *[turn(box(x, 42, x + 7, 45), n) for x, n in ((25, 0), (37, 0), (49, 0))])
+
+
+def zipper():
+    """A join. It only works if every tooth on one side finds its own on the other."""
+    teeth = [box(33, y, 41, y + 3.4) for y in range(38, 72, 8)] + [box(39, y, 47, y + 3.4) for y in range(42, 72, 8)]
+    return P("#5a6fc4", shape("4,4! 20,4! 30,22 38,36! 38,78! 14,78! 14,40")) + P("#43549c", shape("76,4! 60,4! 50,22 42,36! 42,78! 66,78! 66,40")) + P("#d8d2e0", *teeth, *[turn(box(x, y, x + 8, y + 3.4), n) for x, y, n in ((20, 8, 62), (24, 17, 60), (29, 26, 58), (52, 8, -62), (48, 17, -60), (43, 26, -58))]) + P(GOLD, shape("32,30! 48,30! 50,42 40,46 30,42!")) + P(GOLD_DARK, tube("40,42 40,60", [5, 7], 8, caps=True)) + P("#43549c", dot(40, 58, 1.8))
+
+
+def drawer():
+    """An index. It is slower to put things in, and you find them again."""
+    cards = P(CREAM, *[poly(f"{18 + k * 2},{22 + k * 6} {58 + k * 2},{22 + k * 6} {58 + k * 2},52 {18 + k * 2},52") for k in range(3)])
+    tabs = P(TONGUE, box(22, 17, 34, 23)) + P("#2f8f83", box(38, 23, 50, 29)) + P(GOLD, box(52, 29, 62, 35))
+    return P("#6f4a2d", poly("10,28 66,28 74,44 74,50 6,50 6,44")) + tabs + cards + P("#b98f5d", box(26, 39, 54, 41), box(26, 44, 48, 46)) + P("#a5643a", box(4, 48, 76, 76)) + P("#c4824f", box(4, 48, 76, 53)) + P(CREAM, box(26, 56, 54, 65)) + text(40, 64, "A-F", 9, INK) + P(GOLD, dot(40, 70, 3.4))
+
+
+def eraser():
+    """DELETE without WHERE. It didn't ask which line."""
+    g = lambda s: turn(s, -32, origin=(44, 34))
+    return P("#dcc194", box(4, 66, 76, 78)) + P("#b98f5d", box(8, 70, 20, 73), box(66, 70, 73, 73)) + P("#5a6fc4", g(box(40, 20, 78, 48))) + P("#43549c", g(box(40, 40, 78, 48))) + P("#f2a6c0", g(shape("42,20! 20,20 14,28 14,42 22,48 42,48!"))) + P("#d98aa5", g(shape("42,40! 42,48! 22,48 15,42 20,40!"))) + P(CREAM, g(box(48, 20, 53, 48))) + P("#d98aa5", *[turn(box(x, y, x + 6, y + 3), n) for x, y, n in ((44, 63, 20), (54, 58, -30), (12, 60, 40), (60, 64, 10))])
+
+
+def banana():
+    """"b" + "a" + +"a" + "a". JavaScript spells it baNaNa."""
+    return P(GOLD, shape("62,6! 72,10! 72,24 68,48 48,68 18,74 6,68! 8,62! 30,56 48,40 56,20")) + P(GOLD_DARK, shape("72,24! 68,48 48,68 18,74 6,68! 28,66 52,54 64,36!")) + P("#6f4a2d", poly("60,4 73,7 71,13 60,10"), poly("5,62 11,62 9,70 4,69")) + text(50, 54, "NaN", 12, INK, -42)
+
+
+def arrow():
+    """=>. A function that couldn't be bothered with a name."""
+    g = lambda s: turn(s, -24, origin=(40, 40))
+    return P("#8a5f3c", g(box(2, 32, 56, 37)), g(box(2, 45, 56, 50))) + P("#6f4a2d", g(box(2, 35.4, 56, 37)), g(box(2, 48.4, 56, 50))) + P(TONGUE, g(poly("52,20 80,41 52,62 57,41"))) + P("#c94c42", g(poly("57,41 80,41 52,62"))) + P("#2f8f83", g(poly("-4,24 8,24 14,34 2,34")), g(poly("-4,58 8,58 14,48 2,48")))
+
+
+def backpack():
+    """A closure. It went home with everything that was in the room when it was made."""
+    return P("#22736a", tube("30,14 32,3 48,3 50,14", [5, 5, 5], 20), shape("8,40! 12,34 20,36! 20,68! 10,66")) + P("#22736a", shape("72,40! 68,34 60,36! 60,68! 70,66")) + P("#2f8f83", shape("16,76! 14,34 22,14 40,10 58,14 66,34 64,76!")) + P("#22736a", shape("16,40! 15,28 22,14 40,10 58,14 65,28 64,40! 40,46")) + P("#e2bf8d", turn(box(50, -2, 57, 20), 18)) + P(GOLD, box(36, 38, 44, 50)) + P("#1b5d56", box(24, 52, 56, 72)) + P("#2f8f83", box(24, 52, 56, 57)) + text(40, 69, "x=1", 11, CREAM)
+
+
+def pager():
+    """A promise. It will buzz. It doesn't say with what."""
+    ring = lambda r, a0: LineString([(40 + r * math.cos(math.radians(a)), 42 + r * math.sin(math.radians(a))) for a in range(a0, a0 + 44, 4)]).buffer(1.9)
+    return P(VEST, turn(shape("16,24! 64,24! 68,30 68,56 64,62! 16,62! 12,56 12,30"), -8)) + P("#8fd6c9", turn(box(20, 30, 60, 46), -8, origin=(40, 43))) + text(40, 42, "...", 18, INK, -8) + P(TONGUE, turn(dot(25, 54, 3.6), -8, origin=(40, 43))) + P(GOLD, turn(dot(55, 54, 3.6), -8, origin=(40, 43)), turn(box(36, 51, 46, 57), -8, origin=(40, 43))) + P(GOLD, ring(36, -50), ring(36, 142))
+
+
+def knife():
+    """Spread. Three dots, and it is all over the place."""
+    bread = shape("12,44! 8,34 18,26 34,26 46,32 50,44! 50,76! 12,76!")
+    return P("#a5643a", bread) + P(CREAM, affinity.scale(bread, .84, .86)) + P(GOLD, shape("16,46! 22,36 38,36 44,46! 46,58 38,62 34,72 28,62 18,62")) + P("#aebbd6", turn(shape("38,20! 74,18 82,24 76,30! 38,30!"), -38, origin=(50, 26))) + P(TONGUE, turn(box(8, 20, 40, 30), -38, origin=(50, 26))) + P(INK, dot(24, 50, 2), dot(31, 50, 2), dot(38, 50, 2))
+
+
+def jar():
+    """any. TypeScript stopped asking what is in it."""
+    return P("#bfe0dd", shape("16,22! 64,22! 70,32 70,76! 10,76! 10,32")) + P("#8d8798", shape("14,72! 14,46 24,40 34,48 46,38 58,44 66,50 66,72!")) + P("#6c667a", shape("36,72! 40,54 54,50 66,56! 66,72!")) + eye(26, 56, "open", (2, -1), 5) + P("#a83222", box(12, 8, 68, 22)) + P("#d2452f", box(12, 8, 68, 15)) + P(CREAM, turn(box(20, 58, 62, 73), -4)) + text(41, 70, "any", 15, INK, -4)
+
+
+def bubblewrap():
+    """Padding. Inside the border, so it counts when you are being measured."""
+    return P("#8fd6e0", turn(box(8, 10, 72, 72), -5)) + P("#64b3c4", turn(poly("72,54 72,72 52,72"), -5, origin=(40, 41))) + P("#dff3f4", *[turn(dot(18 + 15 * i + (7 if j % 2 else 0), 20 + 14 * j, 6), -5, origin=(40, 41)) for j in range(4) for i in range(4) if not (j % 2 and i == 3)]) + P(WHITE, *[turn(dot(16 + 15 * i + (7 if j % 2 else 0), 18 + 14 * j, 1.7), -5, origin=(40, 41)) for j in range(4) for i in range(4) if not (j % 2 and i == 3)]) + P("#dff3f4", turn(poly("72,54 52,72 54,56"), -5, origin=(40, 41)))
+
+
+def postcard():
+    """alt. The picture is gone, but somebody wrote on the back what it was."""
+    o = (40, 40); g = lambda s: turn(s, -7, origin=o)
+    return P(CREAM, g(box(3, 16, 77, 66))) + P("#e2bf8d", g(box(3, 62, 77, 66)), g(box(41, 22, 43, 58))) + P("#b98f5d", *[g(box(9, y, x, y + 2.6)) for y, x in ((26, 36), (33, 33), (40, 37), (47, 24))], *[g(box(48, y, 71, y + 2.2)) for y in (46, 53)]) + P(TONGUE, g(box(57, 21, 71, 38))) + P("#f6d9b0", g(poly("59,35 64,27 67,31 69,29 69,36 59,36"))) + P("#5a3447", *[g(LineString([(44, 24 + k * 4), (56, 22 + k * 4)]).buffer(.7)) for k in range(3)])
+
+
+def hexnut():
+    """#b98f5d. Ask it what colour it is, and that is what it says."""
+    hexa = Polygon([(40 + 34 * math.cos(math.radians(a)), 38 + 34 * math.sin(math.radians(a))) for a in range(0, 360, 60)])
+    return P("#8a6a42", join(move(hexa, 0, 8), box(6, 38, 74, 46)).difference(dot(40, 38, 15))) + P("#b98f5d", hexa.difference(dot(40, 38, 15))) + P("#d9b384", poly("23,8.6 57,8.6 50,24 30,24")) + P("#6f5433", dot(40, 38, 15).difference(dot(40, 42, 14))) + text(40, 66, "#", 16, INK)
+
+
+def rubberband():
+    """flex. It grows when there is room, and shrinks when there isn't."""
+    ring = shape("6,40 14,22 34,16 48,24 66,16 76,34 70,54 52,60 36,54 18,62")
+    return P("#a83222", move(ring.difference(ring.buffer(-6)), 1, 4)) + P(TONGUE, ring.difference(ring.buffer(-6))) + P("#f7a49d", tube("14,30 22,22 32,20", [1.4, 2.4, 1.4], 10)) + P(GOLD, poly("32,34 20,40 32,46"), box(30, 38.4, 50, 41.6), poly("48,34 60,40 48,46"))
+
+
+def tapemeasure():
+    """A breakpoint. At 600 pixels it suddenly changes its mind."""
+    return P(GOLD, poly("36,58 78,58 78,70 36,70")) + P("#a83222", box(74, 55, 78, 75)) + P(INK, *[box(x, 58, x + 1.6, 58 + (7 if k % 2 else 4.5)) for k, x in enumerate(range(50, 74, 5))]) + P("#2f8f83", shape("4,70! 4,36 14,16 34,10 52,20 58,40 58,70!")) + P("#22736a", box(4, 62, 58, 70)) + P(CREAM, dot(31, 38, 17)) + text(31, 43, "600", 14, INK)
+
+
+def seedtray():
+    """grid. Every seed has its own place, and the tall one got two."""
+    cells = [(x, y) for y in (30, 48) for x in (8, 30, 52)]
+    return P("#6f4a2d", poly("2,24 78,24 74,74 6,74")) + P("#3f2a1c", *[box(x, y, x + 20, y + 15) for x, y in cells[:2] + cells[3:5]], box(52, 30, 72, 63)) + P("#8a5f3c", box(2, 22, 78, 28)) + P("#5f8a4a", *[tube(f"{x},{y} {x},{y - 9}", [2.4, 2.4], 6) for x, y in ((18, 44), (40, 44), (18, 62), (40, 62))], *[shape(f"{x},{y - 7}! {x - 9},{y - 14} {x - 3},{y - 15}! {x},{y - 8}! {x + 3},{y - 15}! {x + 9},{y - 14}") for x, y in ((18, 44), (40, 44), (18, 62), (40, 62))], tube("62,60 61,30 63,12", [3.4, 3, 2.6], 16), shape("62,40! 50,32 48,24! 60,28"), shape("62,34! 74,28 76,18! 64,22")) + P(TONGUE, *[dot(63 + 6 * math.cos(k * 1.257), 9 + 6 * math.sin(k * 1.257), 4.4) for k in range(5)]) + P(GOLD, dot(63, 9, 3.6))
+
+
+def paperboat():
+    """Props. They only sail one way, and that is down."""
+    return P(TONGUE, poly("40,8 58,42 22,42")) + P("#c94c42", poly("40,8 58,42 40,42")) + P(CREAM, poly("4,36 24,44 56,44 76,36 62,64 18,64")) + P("#e2bf8d", poly("4,36 24,44 40,44 40,64 18,64")) + P("#5fb3c9", shape("0,66! 12,58 24,64 38,58 52,64 66,58 80,64! 80,78! 0,78!")) + P("#8fd6e0", tube("6,70 18,67 30,71", [1.4, 2.6, 1.4], 10), tube("44,72 56,69 70,72", [1.4, 2.6, 1.4], 10))
+
+
+def thermos():
+    """useMemo. Still warm from last time, so nobody put the kettle on."""
+    return P("#a83222", shape("24,24! 56,24! 58,30 58,76! 22,76! 22,30")) + P("#d2452f", shape("24,24! 46,24! 46,76! 22,76! 22,30")) + P("#aebbd6", box(24, 14, 56, 25)) + P("#8494b8", box(46, 14, 56, 25), box(22, 70, 58, 76)) + P("#d8d2e0", box(28, 3, 52, 15)) + P("#b9b2c4", box(44, 3, 52, 15), tube("52,5 62,6 52,12", [3, 3, 3], 10)) + P(CREAM, turn(box(26, 38, 54, 56), -4)) + text(40, 52, "42", 16, INK, -4)
+
+
+def ducks():
+    """StrictMode. In development, everything is said twice. Everything is said twice."""
+    duck = lambda x, y, k, t, t2: P(t, move(shape("4,26! 18,30 26,24 22,12 30,2 42,4 46,14 42,24 54,32 52,46 36,52 16,48 6,38"), x, y, k)) + P(t2, move(shape("14,34! 26,30 36,36! 30,44 18,42"), x, y, k)) + P("#e08b3a", move(shape("44,10! 56,13 54,18 44,19!"), x, y, k)) + P(INK, move(dot(37, 11, 2.4), x, y, k))
+    return duck(-2, 0, .86, "#e0b04f", "#c08f32") + duck(18, 20, 1.08, "#ffd166", GOLD)
+
+
+def periscope():
+    """Context. You see the roof from the cellar, and nobody on the floors between had to pass it on."""
+    return P("#22736a", box(30, 18, 46, 66)) + P("#2f8f83", box(30, 18, 40, 66)) + P("#2f8f83", shape("30,26! 30,10 38,4 50,4! 62,4! 62,20! 46,20! 46,26!")) + P(INK, shape("60,3! 67,3! 67,21! 60,21!")) + P("#8fd6e0", box(62, 6, 67, 18)) + P("#2f8f83", shape("46,58! 46,76! 24,76! 14,76! 14,60! 30,60! 30,54!")) + P(INK, box(9, 59, 15, 77)) + P(GOLD, tube("40,44 58,44", [5, 5], 6, caps=True), tube("36,44 20,44", [5, 5], 6, caps=True), box(28, 32, 48, 36))
+
+
+def stopper():
+    """Cleanup. Pull it on your way out, or the water keeps running."""
+    return P("#b9b2c4", *[dot(x, y, 3.4).difference(dot(x, y, 1.5)) for x, y in ((40, 34), (42, 28), (46, 23), (52, 19), (58, 15), (62, 9), (64, 3))]) + P("#8494b8", dot(40, 40, 5.4).difference(dot(40, 40, 2.6))) + P(VEST, shape("14,50! 20,42 60,42 66,50! 66,56! 14,56!")) + P("#5a4a6e", shape("18,56! 62,56! 56,74! 24,74!")) + P("#3f3358", shape("44,56! 62,56! 56,74! 42,74!"))
+
+
+def bag():
+    """<>. It keeps things together, and afterwards nobody knows it was there."""
+    return P(TONGUE, dot(30, 48, 12)) + P(GOLD, star(52, 42, 13)) + P("#5a6fc4", turn(box(32, 54, 54, 70), 12)) + P("#dff3f4", shape("14,22! 66,22! 70,50 66,76! 14,76! 10,50"), extra=' opacity=".45"') + P("#bfe0dd", shape("14,22! 30,18 50,18 66,22! 58,14 62,4! 48,9 40,4 32,9 18,4! 22,14"), tube("18,30 15,50 18,70", [2, 3, 2], 14)) + P(GOLD_DARK, tube("20,17 40,21 60,17", [4, 4, 4], 14, caps=True)) + P(CREAM, turn(box(44, 19, 70, 33), 8)) + text(57, 31, "<>", 13, INK, 8)
+
+
 # region: its six things, in the order they can be found
 THINGS = {
     "python": {"egg": egg, "comma": comma, "skin": skin, "wheel": wheel, "pickle": pickle, "tusk": tusk},
@@ -334,5 +469,9 @@ THINGS = {
     "networking": {"can": can, "bottle": bottle, "glove": glove, "candle": candle, "phonebook": phonebook, "doorplate": doorplate},
     "git-docker-cloud": {"cherry": cherry, "blame": blame, "sock": sock, "shipbottle": shipbottle, "cloudjar": cloudjar, "tag": tag},
     "architecture": {"menhir": menhir, "napkin": napkin, "onion": onion, "fuse": fuse, "adapter": adapter, "wedge": wedge},
+    "sql": {"number": number, "colander": colander, "frame": frame_, "zipper": zipper, "drawer": drawer, "eraser": eraser},
+    "javascript": {"banana": banana, "arrow": arrow, "backpack": backpack, "pager": pager, "knife": knife, "jar": jar},
+    "html-css": {"bubblewrap": bubblewrap, "postcard": postcard, "hexnut": hexnut, "rubberband": rubberband, "tapemeasure": tapemeasure, "seedtray": seedtray},
+    "react": {"paperboat": paperboat, "thermos": thermos, "ducks": ducks, "periscope": periscope, "stopper": stopper, "bag": bag},
 }
 

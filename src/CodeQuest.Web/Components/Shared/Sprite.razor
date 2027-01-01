@@ -28,8 +28,9 @@
         get
         {
             if (Wearing is null || !Name.StartsWith("lint", StringComparison.Ordinal)) { yield break; }
-            if (Wearing.Scarf && Name != "lint-head") { yield return CodeQuest.Core.Game.Wardrobe.Scarf; }
-            if (Wearing.Lamp) { yield return CodeQuest.Core.Game.Wardrobe.Lamp; }
+            // Nothing goes round the neck of a head on its own.
+            if (Wearing.LintNeck != CodeQuest.Core.Game.Wardrobe.Nothing && Name != "lint-head") { yield return Wearing.LintNeck; }
+            if (Wearing.LintHead != CodeQuest.Core.Game.Wardrobe.Nothing) { yield return Wearing.LintHead; }
         }
     }
 
@@ -79,6 +80,7 @@
         ["boss-networking-2"] = new("fig-networking-2", 304, 256, 16),
         ["boss-git-docker-cloud-2"] = new("fig-git-docker-cloud-2", 354, 202, 16),
         ["boss-architecture-2"] = new("fig-architecture-2", 246, 258, 16),
+        ["boss-sql-2"] = new("fig-sql-2", 348, 250, 16),
         ["folk-python"] = new("folk-python", 326, 214, 16),
         ["folk-csharp"] = new("folk-csharp", 252, 244, 16),
         ["folk-blazor"] = new("folk-blazor", 300, 236, 16),
@@ -88,6 +90,7 @@
         ["folk-algorithms"] = new("folk-algorithms", 280, 230, 16),
         ["folk-networking"] = new("folk-networking", 296, 270, 16),
         ["folk-git-docker-cloud"] = new("folk-git-docker-cloud", 272, 224, 16),
+        ["folk-sql"] = new("folk-sql", 304, 218, 16),
         ["folk-architecture"] = new("folk-architecture", 312, 220, 16),
         ["crest"] = new("logo", 48, 48, 9),
         ["chest"] = new("prop-chest", 64, 56, 12),

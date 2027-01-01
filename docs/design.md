@@ -113,6 +113,7 @@ A step can have a scene: the code on one side, and a stage where each line does 
 - Colours come from `data-cloth` and `data-skin` (`a` to `d`) on the `<svg>` or around it. Skin is a choice, never a reward.
 - A few hair and clothes choices have no back or front layer, so that symbol is missing. A `<use>` without a target draws nothing.
 - Lint wears `lint-…-lamp` and `lint-…-scarf`, laid over the pose of the same name in the same box. `lint-head` has no scarf. The lamp sticks out of the box, so its `<svg>` needs `overflow: visible`.
+- The seasonal looks work the same way: `-bobble` (winter), `-flower` (spring) and `-sunhat` (summer) for every pose, and `-leaves` (autumn) for every pose but `lint-head`. The three on the head stick out of the box too.
 
 ## Code built from pieces
 

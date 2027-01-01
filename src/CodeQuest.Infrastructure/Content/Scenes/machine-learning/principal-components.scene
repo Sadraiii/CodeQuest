@@ -1,0 +1,27 @@
+step 2
+words
+Points in two features, and the direction where they spread most || Punkter med to features og retningen med mest spredning
+end
+dot p1 280 360
+dot p2 360 300
+dot p3 440 270
+dot p4 520 200
+dot p5 600 160
+thread line 260 380 640 380
+start
+  show p1 p2 p3 p4 p5
+line 1
+en The points are spread mostly from the lower left to the upper right.
+da Punkterne er mest spredt fra nederst til venstre til øverst til højre.
+  nod p1 p5
+line 1
+en A flat line would lose much of that spread.
+da En flad linje ville miste meget af spredningen.
+  show line
+  shake line
+line 1
+en Tilted along the points, one number for the place on the line keeps nearly everything.
+da Drejet langs punkterne beholder ét tal for pladsen på linjen næsten det hele.
+  bend line 260 377 640 138
+  good line
+  lint cheer

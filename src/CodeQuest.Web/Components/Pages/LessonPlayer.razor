@@ -116,7 +116,7 @@ else if (view is not null)
                             <button class="link scene-back" @onclick="() => OpenScene(true)">@T("Watch it again")</button>
                         }
                         <QuickCheckPanel @key="current" Check="check" Done="@CheckDone(current)" OnSolved="() => solvedChecks.Add(current)"
-                            OnAnswered="choice => Learning.RecordQuickCheckAsync(view.Trial.Lesson.Id, current, choice == check.CorrectIndex, choice)" />
+                            OnAnswered="answer => Learning.RecordQuickCheckAsync(view.Trial.Lesson.Id, current, answer.Correct, answer.Choice)" />
                     }
                     <div class="lesson-nav">
                         <button class="btn btn-ghost" disabled="@(current == 0)" @onclick="() => GoTo(current - 1)"><Icon Name="arrow-left" Size="16" /> @T("Back")</button>

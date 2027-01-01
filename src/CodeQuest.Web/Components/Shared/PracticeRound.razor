@@ -59,9 +59,9 @@ else
     private bool moved = true;
     private bool reveal;
 
-    private async Task AnsweredAsync(int choice)
+    private async Task AnsweredAsync((bool Correct, int? Choice) answer)
     {
-        var correct = choice == Items[position].Check.CorrectIndex;
+        var (correct, choice) = answer;
         tries++;
         if (!correct && tries == 1) { missed.Add(Items[position]); }
         await Learning.RecordPracticeAsync(Items[position].ContentKey, correct, choice);

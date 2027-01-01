@@ -292,6 +292,19 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return GameResult.Ok(outcome);
     }
 
+    // ---------- Seasonal goals ----------
+
+    public async Task<SeasonView> GetSeasonAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var today = LearnerClock.Today(time);
+        var season = Seasons.For(today);
+        var counts = await SeasonProgress.LoadAsync(db, learner.Id, time, cancellationToken);
+        var done = counts.GetValueOrDefault((season.Id, season.Start(today)!.Value));
+        return new SeasonView(season, Math.Min(done, Seasons.Target), Seasons.Target, SeasonProgress.IsEarned(counts, season.Id));
+    }
+
     // ---------- Chests and supplies ----------
 
     public async Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default)
@@ -346,9 +359,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var opened = (await db.ChestClaims.Where(c => c.LearnerId == learnerId).Select(c => new { c.TrackId, c.Chapter }).ToListAsync(ct))
             .Select(c => (c.TrackId, c.Chapter)).ToHashSet();
 
-        return [.. tracks.SelectMany(track => track.Lessons
-            .OrderBy(l => l.Order)
-            .Chunk(GemRules.ChapterSize)
+        return [.. tracks.SelectMany(track => MapAreas.Chapters(track.Slug, [.. track.Lessons.OrderBy(l => l.Order)], l => l.Slug, GemRules.ChapterSize)
             .Select((lessons, i) => new ChestView(
                 track.Slug, T(track.Name), track.AccentColor, i + 1,
                 [.. lessons.Select(l => T(l.Title))],

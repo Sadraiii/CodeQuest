@@ -41,7 +41,7 @@ def razor(body):
     return re.sub(r"<text.*?</text>", lambda m: '@((MarkupString)"' + m[0].replace('"', '\\"') + '")', body)
 
 
-(WEB / "Components/Shared/ArtSheet.razor").write_text(HEAD + "\n".join(symbol(n, v, razor(b)) for n, v, b in symbols).replace('-lamp" viewBox', '-lamp" overflow="visible" viewBox') + "\n</svg>\n")
+(WEB / "Components/Shared/ArtSheet.razor").write_text(HEAD + re.sub(r'-(lamp|bobble|flower|sunhat)" viewBox', r'-\1" overflow="visible" viewBox', "\n".join(symbol(n, v, razor(b)) for n, v, b in symbols)) + "\n</svg>\n")
 logo = PROPS["logo"][1]().replace("var(--vest)", "#2b2140")
 (WEB / "wwwroot/favicon.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">{logo}</svg>\n')
 for name, viewbox, _ in symbols:

@@ -13,8 +13,8 @@ namespace CodeQuest.Infrastructure.Content.Exercises;
 public static partial class LessonExerciseCatalog
 {
     // Lazy: the per-track lists live in other partial files, whose static initialisers may run later.
-    private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() => [.. Python, .. CSharp, .. Blazor, .. RestApis, .. SecurityFoundations, .. SecurityWeb, .. SecurityWeb2, .. SecurityPro,
-        .. MachineLearning1, .. MachineLearning2, .. MachineLearning3, .. MachineLearning4,
+    private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() => [.. Python, .. CSharp, .. Blazor, .. RestApis, .. SecurityFoundations, .. SecurityWeb, .. SecurityWeb2, .. SecurityPro, .. SecurityDeep,
+        .. MachineLearning1, .. MachineLearning2, .. MachineLearning3, .. MachineLearning4, .. MachineLearningDeep,
         .. Algorithms1, .. Algorithms2, .. Algorithms3,
         .. Architecture1, .. Architecture2,
         .. Networking1, .. Networking2, .. Networking3, .. Sql1, .. Sql2,

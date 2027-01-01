@@ -13,13 +13,19 @@ Console.WriteLine(Damage(5, 3));   // 13
 
 The return type comes first (`int`). A method that returns nothing uses `void`. The compiler checks every call: passing a `string` where an `int` is expected is a compile error, not a runtime surprise.
 
-?> Which declaration matches a method that takes a name and returns nothing?
-- `string Greet(void name)`
-- `Greet(string name): void`
-+ `void Greet(string name)`
-- `void Greet(name: string)`
-hint: In C#, the return type comes before the method name, and each parameter is `Type name`.
-why: `void` says the method returns nothing, and `string name` declares a parameter called `name` of type `string`.
+?> Declare a method that takes a name and returns nothing.
+```fill
+«void» Greet(«string» name)
+{
+    Console.WriteLine($"Hello, {name}!");
+}
+
+Greet("Ada");
+```
+decoy: return
+decoy: int
+hint: The return type comes first, and each parameter is `Type name`.
+why: `void` says the method returns nothing, and `string name` is a parameter of type `string`.
 
 ## Optional and named arguments
 

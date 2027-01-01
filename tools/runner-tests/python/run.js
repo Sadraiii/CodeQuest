@@ -369,8 +369,8 @@ print(len(found) > 0, sorted(ran))
     await test(`catalog has the expected Python tasks (${tasks.length})`, async () => {
         const lessons = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/python'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'python.' + f.slice(0, -3));
-        const challenges = fs.readFileSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Challenges/ChallengeCatalog.cs'), 'utf8')
-            .match(/CodeLanguage\.Python/g).length;
+        const challenges = ['ChallengeCatalog.cs', 'ChallengeCatalog.BugHunts.cs'].reduce((sum, file) =>
+            sum + fs.readFileSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Challenges', file), 'utf8').match(/CodeLanguage\.Python/g).length, 0);
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('python.')).map((t) => t.slug).sort(), lessons.sort());
         const security = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/cybersecurity'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'cybersecurity.' + f.slice(0, -3));

@@ -16,12 +16,12 @@ public static partial class TaskTranslations
     private static readonly Lazy<Dictionary<string, TaskText>> danish = new(Merge);
 
     private static Dictionary<string, TaskText> Merge() =>
-        Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
+        Forge.Concat(BugHunts).Concat(WebBugHunts).Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
             .Concat(WorldPython).Concat(WorldCSharp).Concat(WorldBlazor).Concat(WorldRestApis)
             .Concat(WorldCybersecurity).Concat(WorldMachineLearning).Concat(WorldAlgorithms)
-            .Concat(WorldNetworking).Concat(WorldGitDockerCloud).Concat(WorldArchitecture)
-            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
-            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
+            .Concat(WorldNetworking).Concat(WorldGitDockerCloud).Concat(WorldArchitecture).Concat(WorldSql)
+            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro).Concat(SecurityDeep)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4).Concat(MachineLearningDeep)
             .Concat(Algorithms1).Concat(Algorithms2).Concat(Algorithms3)
             .Concat(Architecture1).Concat(Architecture2)
             .Concat(Networking1).Concat(Networking2).Concat(Networking3)

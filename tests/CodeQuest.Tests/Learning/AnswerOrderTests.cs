@@ -24,7 +24,7 @@ public class AnswerOrderTests
     [Fact]
     public void Quick_checks_cannot_be_passed_by_always_picking_the_same_letter()
     {
-        var places = new EmbeddedLessonContentProvider().All.Values.SelectMany(l => l.Steps).Select(s => s.Check).OfType<QuickCheck>().Select(c => c.CorrectIndex).ToList();
+        var places = new EmbeddedLessonContentProvider().All.Values.SelectMany(l => l.Steps).Select(s => s.Check).OfType<QuickCheck>().Where(c => c.Pieces is null).Select(c => c.CorrectIndex).ToList();
 
         AssertSpread(places);
     }

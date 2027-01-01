@@ -1,4 +1,5 @@
 """The people of the regions. Each one is named after a word in the code, and does what that word does. They face right."""
+from props import star
 from shapes import *
 
 
@@ -232,9 +233,100 @@ def seam():
     return out
 
 
+def null():
+    """Null, the mole: nobody has filled it in yet. That isn't the same as nothing."""
+    fur, dark, skin = "#5d5573", "#453e5a", "#f0a8a0"
+    out = shade(150, 236, 128, 7)
+    # the heap it came up through, with a few coins nobody has counted
+    out += P("#8a5f3c", shape("10,238! 30,208 66,190 110,186 150,194 190,212 214,238!")) + P("#6f4a2d", shape("110,186! 150,194 190,212 214,238! 150,238! 146,212"))
+    out += P(GOLD, dot(36, 216, 11, 5), dot(58, 229, 11, 5)) + P(GOLD_DARK, poly("25,217 47,217 47,221 25,221"), poly("47,230 69,230 69,234 47,234"))
+    # a mole is a sack with hands
+    out += P(fur, shape("92,236! 74,186 82,122 112,78 152,66 192,84 214,130 220,190 206,236!")) + P(dark, shape("92,236! 74,186 82,122 112,78 134,68! 108,122 106,186 122,236!"))
+    out += P(dark, shape("196,238! 200,224 222,222 236,238!"), shape("128,238! 132,224 154,222 168,238!"))
+    # the nose knows more than the eyes do
+    out += P(fur, shape("150,80! 190,78 226,96 250,112! 246,128! 212,136 166,136")) + P(skin, dot(250, 116, 13, 11)) + P("#d9857c", dot(254, 120, 4, 3)) + P(INK, tube("196,134 214,136 230,130", [2.4, 3.4, 2.4], 12))
+    out += P("#d8d2e0", *[tube(t, [2, 1.2], 8) for t in ("222,122 240,138 252,144", "216,126 228,144 238,152")])
+    out += eye(178, 100, "shut", r=8) + eye(208, 100, "shut", r=7)
+    # helmet and lamp: it's for the others
+    out += P(GOLD, shape("108,84! 114,48 146,30 182,38 202,66 206,84! 156,76")) + P(GOLD_DARK, shape("108,84! 114,48 134,34! 130,58 134,78!"), poly("98,82 212,72 214,82 100,92")) + P(VEST, dot(188, 54, 14)) + P("#fff1bd", dot(191, 54, 9.5))
+    # the ledger, and the one row that isn't filled in
+    out += P("#a83222", turn(box(196, 146, 302, 222), -6)) + P(CREAM, turn(box(202, 150, 297, 216), -6, origin=(249, 184)))
+    rows = ((160, 62), (176, 48), (208, 56))
+    out += P("#b98f5d", *[turn(box(210, y - 2.5, 210 + w, y + 2.5), -6, origin=(249, 184)) for y, w in rows]) + P(INK, *[turn(box(279, y - 3, 290, y + 3), -6, origin=(249, 184)) for y, _ in rows])
+    out += P("#fffdf7", turn(box(206, 184, 294, 200), -6, origin=(249, 184))) + text(252, 197, "NULL", 14, "#d2452f", -6)
+    hand = lambda x, y, n: P(skin, turn(shape(f"{x - 17},{y - 12}! {x + 8},{y - 17} {x + 18},{y} {x + 8},{y + 17} {x - 17},{y + 12}!"), n, origin=(x, y)), *[turn(tube(f"{x + 8},{y + d} {x + 27},{y + d * 1.35}", [8, 4], 8, caps=True), n, origin=(x, y)) for d in (-12, -4, 4, 12)])
+    return out + P(fur, tube("120,128 138,176 178,196", [40, 34, 24], 24, caps=True)) + hand(196, 198, 4) + P(dark, tube("150,176 166,186 180,190", [3, 3.4, 2], 10))
+
+
+def await_():
+    """Await, the heron: on one leg until the answer comes. It has a number."""
+    grey, dark, white, leg = "#8fa3c4", "#5f7299", "#f4efe6", "#e08b3a"
+    out = shade(118, 236, 82, 6)
+    # one leg on the ground, the other put away for now
+    out += P(leg, tube("118,160 120,196 116,232", [8, 7, 7], 20), *[tube(f"116,232 {x},{y}", [6, 3], 8, caps=True) for x, y in ((146, 235), (134, 238), (96, 236))], dot(119, 196, 6))
+    out += P("#c2722a", tube("136,158 160,178 130,190", [8, 7, 6], 24, caps=True), tube("130,190 118,188 108,192", [5, 4, 2], 10))
+    # body: a coat with the collar up
+    out += P(dark, shape("20,172! 46,136 84,110 122,104! 120,170! 78,182 44,182!")) + P(grey, shape("36,162! 62,118 104,96 146,100 164,122 158,148 132,168 88,172 56,170!"))
+    out += P(dark, shape("30,178! 62,146 104,134 134,140! 110,166 70,182!"), shape("22,164! 54,128 96,114! 76,140 44,166!")) + P(white, shape("134,108! 158,104 170,126 158,154 140,160! 146,134"), dot(152, 120, 16))
+    # the neck is most of the patience
+    out += P(white, tube("146,126 176,108 158,78 148,52 168,30", [34, 24, 18, 17, 20], 40, caps=True)) + P(grey, tube("138,110 160,98 146,74 138,52 152,30", [10, 8, 7, 6, 5], 40))
+    out += P(INK, *[dot(x, y, 2.3, 3.2) for x, y in ((168, 100), (164, 88), (158, 74), (168, 114), (160, 126))])
+    out += P(white, shape("146,34 158,14 182,10 200,20 204,34! 188,44 162,46")) + P(INK, shape("196,17! 178,8 156,14 138,8 112,12! 138,20 156,26 176,20!")) + P(leg, poly("198,20 270,33 200,38")) + P("#c2722a", poly("199,31 270,33 200,38"))
+    out += eye(184, 25, "lid", (3, 1), 8, "#d9d2c4")
+    # the number in its beak
+    out += P(CREAM, turn(box(232, 34, 282, 92), 7)) + P("#d2452f", turn(box(232, 34, 282, 48), 7, origin=(257, 63))) + text(254, 78, "404", 20, INK, 7)
+    # and a clock on the post beside it, which doesn't help
+    out += P(VEST, box(28, 74, 36, 236), box(18, 230, 46, 238)) + P(VEST, dot(32, 54, 27)) + P(WHITE, dot(32, 54, 21)) + P(INK, tube("32,54 32,39", [3.4, 3.4], 6, caps=True), tube("32,54 43,60", [3.4, 3.4], 6, caps=True))
+    return out
+
+
+def div():
+    """Div, the silkworm: wraps things, and then wraps the wrapping."""
+    a, b, c = "#f3ead8", "#d8c7a6", "#e9a79a"
+    out = shade(160, 236, 140, 7)
+    # what is inside all that? Nobody has asked
+    out += P("#5a6fc4", turn(box(206, 128, 302, 234), 0)) + P("#8fa0e0", box(216, 140, 292, 234)) + P("#5a6fc4", box(226, 152, 282, 234)) + P("#8fa0e0", box(235, 163, 273, 234)) + P(GOLD, star(254, 198, 14))
+    out += P("#43549c", poly("292,128 302,128 302,234 292,234"))
+    # one segment for every level
+    segs = [(40, 204, 27), (70, 212, 28), (102, 207, 30), (130, 186, 32), (148, 152, 33), (150, 114, 34)]
+    for i, (x, y, r) in enumerate(segs):
+        out += P(b, dot(x, y, r)) + P(a, dot(x - 1 if i < 3 else x + 3, y - 4, r - 5))
+    out += P("#8a5f3c", *[tube(f"{x},{y + r - 6} {x + 2},{y + r + 4}", [8, 5], 6, caps=True) for x, y, r in segs[:3]])
+    out += P(b, dot(20, 178, 6), tube("26,186 20,178", [9, 7], 6))
+    # head up, thread out
+    out += P(b, dot(168, 70, 42)) + P(a, dot(172, 66, 38)) + P(c, dot(150, 84, 7, 5), dot(200, 82, 7, 5)) + P(VEST, tube("152,32 142,12 126,8", [5, 4, 3], 14, caps=True), tube("180,30 184,8 200,2", [5, 4, 3], 14, caps=True), dot(124, 8, 6), dot(202, 2, 6))
+    out += eye(166, 62, "open", (4, 2), 12) + eye(194, 60, "open", (3.5, 2), 10) + P(INK, shape("176,86! 186,92 198,84! 196,98 182,98"))
+    out += P(GOLD, LineString(curve(pts("190,96 214,116 236,106 254,118 282,106 300,124"))).buffer(1.9), LineString([(206, 140), (302, 132)]).buffer(1.9), LineString([(206, 222), (302, 176)]).buffer(1.9), LineString([(206, 180), (302, 214)]).buffer(1.9))
+    # the arms it types with
+    out += P(b, tube("168,124 192,132 206,126", [14, 12, 10], 14, caps=True), tube("172,150 194,160 210,156", [14, 12, 10], 14, caps=True)) + P("#8a5f3c", dot(208, 125, 6), dot(212, 156, 6))
+    return out + P(VEST, turn(box(52, 190, 120, 214), 5)) + text(86, 207, "&lt;div>".replace("&lt;", "<"), 16, GOLD, 5)
+
+
+def memo():
+    """Memo, the elephant: remembers what it said last time, and says it again without working it out."""
+    a, b, c = "#8b93b5", "#686f93", "#e9a79a"
+    out = shade(150, 236, 136, 7)
+    # standing in the shallow end
+    out += P(b, tube("60,150 44,172 40,200", [7, 5, 4], 16)) + P(VEST, dot(40, 204, 7, 9))
+    out += P(b, box(82, 178, 116, 234), box(160, 184, 192, 234)) + P(a, shape("54,196! 54,140 88,106 140,102 186,116 204,150 200,196! 150,206 96,206")) + P(b, shape("54,196! 54,140 76,114! 74,150 84,178 104,206! 76,204"))
+    out += P(a, box(58, 176, 94, 234), shape("168,234! 168,180 176,150! 204,150! 206,190 204,234!")) + P(CREAM, *[dot(x, 233, 5, 4) for x in (64, 75, 86, 176, 186, 196)])
+    # ear, head, trunk
+    out += P(a, shape("150,120 142,76 166,42 204,36 236,56 244,92 230,124 196,138 168,136")) + P(b, tube("232,92 262,122 262,164 288,178", [40, 30, 22, 16], 40, caps=True)) + P(a, tube("228,88 256,118 256,160 284,172", [38, 28, 19, 13], 40, caps=True))
+    out += f'<path d="M240 124L262 116M245 138L266 132M246 152L266 148" stroke="{b}" stroke-width="3" stroke-linecap="round"/>'
+    out += P(CREAM, shape("222,116! 236,118! 250,140 266,142! 246,150 230,138")) + P(b, shape("176,54! 142,34 108,44 96,78 104,114 128,132 160,124! 178,96")) + P(c, shape("168,62! 144,48 118,56 110,80 116,106 134,118 156,112! 168,90"))
+    out += eye(212, 78, "open", (4, 2), 11.5) + P(b, turn(box(198, 60, 226, 66), -10)) + P(INK, tube("206,120 214,126 222,124", [2.4, 3.4, 2.4], 10))
+    # the answers so far, where it can find them
+    note = lambda x, y, n, s, f=GOLD: P(f, turn(box(x - 19, y - 16, x + 19, y + 16), n)) + P(GOLD_DARK if f == GOLD else "#d9a7b6", turn(box(x - 19, y - 16, x + 19, y - 9), n, origin=(x, y))) + text(x, y + 9, s, 14, INK, n)
+    out += note(104, 148, -7, "42") + note(150, 166, 6, "42", "#f2c6d1") + note(96, 186, 5, "42", "#f2c6d1") + note(208, 48, 12, "42")
+    # the water it stands in
+    out += P("#8fd6e0", shape("4,238! 30,222 62,228 96,218 130,228 168,219 204,228 240,220 272,228 296,238!"), *[dot(x, y, r, r * 1.3) for x, y, r in ((296, 158, 4), (304, 172, 3), (298, 190, 3.4))])
+    return out
+
+
 FOLK = {
     "folk-python": ("0 30 326 214", del_), "folk-csharp": ("8 0 252 244", linq), "folk-blazor": ("0 8 300 236", bind),
     "folk-rest-apis": ("14 18 288 226", patch), "folk-cybersecurity": ("14 44 292 200", salt), "folk-machine-learning": ("12 40 290 204", epoch),
     "folk-algorithms": ("14 14 280 230", mid),
     "folk-networking": ("-6 -4 296 270", ping), "folk-git-docker-cloud": ("14 20 272 224", stash), "folk-architecture": ("4 24 312 220", seam),
+    "folk-sql": ("4 22 304 218", null), "folk-javascript": ("0 2 288 238", await_), "folk-html-css": ("8 -8 300 248", div), "folk-react": ("0 24 312 216", memo),
 }
