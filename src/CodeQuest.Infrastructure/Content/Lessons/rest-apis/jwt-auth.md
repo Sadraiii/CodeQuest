@@ -43,13 +43,19 @@ app.Run();
 
 `AddJwtBearer()` validates the token's signature, issuer, audience and expiry. `.RequireAuthorization()` rejects requests without a valid token. The handler can take a `ClaimsPrincipal` to read the user's claims. For local testing, `dotnet user-jwts create` issues a development token and writes the matching settings to your configuration.
 
-?> A request to `/heroes/me` has no `Authorization` header. What's the response?
-- `200 OK` with "Hello, "
-+ `401 Unauthorized`
-- `403 Forbidden`
-- `404 Not Found`
-hint: Has the server been told who the caller is?
-why: No token means the caller isn't authenticated, so the endpoint answers 401 Unauthorized.
+?> Finish the code so that only signed-in users reach `/heroes/me`.
+```fill
+builder.Services.«AddAuthentication»().AddJwtBearer();
+builder.Services.«AddAuthorization»();
+
+app.MapGet("/heroes/me", (ClaimsPrincipal user) => $"Hello, {user.Identity?.Name}")
+    .«RequireAuthorization»();
+```
+decoy: AllowAnonymous
+decoy: AddCors
+decoy: RequireHost
+hint: One service finds out who the caller is, another decides what they may do, and the endpoint has to ask for it.
+why: Authentication reads the token, authorization applies the rules, and `RequireAuthorization` turns the rule on for this endpoint.
 
 ## 401 versus 403, and policies
 

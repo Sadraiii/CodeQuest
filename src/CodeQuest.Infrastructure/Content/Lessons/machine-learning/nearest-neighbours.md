@@ -76,12 +76,18 @@ print(knn((2.8, 2.2), 3))   # dwarf
 
 A small k follows every bump in the data. A large k smooths them out, and with k equal to all the data you just get the most common label. Try several values of k on validation data. With two classes, an odd k avoids a tied vote.
 
-?> The three nearest neighbours are labelled `"cat"`, `"dog"`, `"dog"`, with `"cat"` closest. What does a plain majority vote predict for k = 3?
-- `"cat"`
-+ `"dog"`
-- A tie
-hint: Count the labels. In a plain vote, closeness does not add weight.
-why: Two votes beat one. With k = 1 the answer would have been `"cat"`.
+?> Finish `knn`: take the `k` closest points and let them vote.
+```fill
+def knn(point, k):
+    closest = «sorted»(known, key=lambda item: math.dist(point, item[0]))[:«k»]
+    votes = Counter(label for _, label in closest)
+    return votes.«most_common»(1)[0][0]
+```
+decoy: max
+decoy: 1
+decoy: sort
+hint: Order by distance, cut the list, count the labels.
+why: `sorted` puts the closest first, `[:k]` keeps k of them and `most_common(1)` picks the winning label.
 
 ## Scale your features
 

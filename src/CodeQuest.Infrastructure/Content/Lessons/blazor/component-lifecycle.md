@@ -12,13 +12,15 @@ If `OnInitializedAsync` returns an unfinished task, Blazor renders (and in an in
 
 Later updates from the parent skip step 1 and 3. That matters with routing. With an interactive router (global interactivity or a standalone WebAssembly app), going from `/hero/1` to `/hero/2` reuses the component instance, so data loaded only in `OnInitializedAsync` stays stuck on hero 1. With per-page interactivity you get a new instance, but load in a way that works in both setups.
 
-?> The user navigates from `/hero/1` to `/hero/2`, both handled by the same page component. Which method is the right place to load the hero?
-- `OnInitializedAsync`
-+ `OnParametersSetAsync`
-- The component's constructor
-- `OnAfterRenderAsync`
-hint: Only one of these runs again when a parameter changes on an existing instance.
-why: A reused instance doesn't initialize again. `OnParametersSetAsync` runs for a new instance and each time new parameters arrive.
+?> A component is created. Put its lifecycle methods in the order Blazor calls them.
+```order
+SetParametersAsync
+OnInitialized
+OnParametersSet
+OnAfterRender
+```
+hint: Values arrive first, and nothing can happen after rendering until there has been a render.
+why: `SetParametersAsync` hands over the parameters, then the component initializes, reacts to the parameters, and only after rendering runs `OnAfterRender`.
 
 ## Rendering while you wait
 

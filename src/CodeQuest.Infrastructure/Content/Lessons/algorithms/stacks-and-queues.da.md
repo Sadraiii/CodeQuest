@@ -71,9 +71,16 @@ line.Enqueue("Cy");
 Console.WriteLine(line.Dequeue());   // Ada
 ```
 
-?> Hvilken struktur passer til udskrifter i den rækkefølge, de kom?
-- En stak
-+ En kø
-- Et set
-hint: Først til mølle.
-why: En kø tager det ældste job først.
+?> Gør koden færdig, så folk bliver betjent i den rækkefølge, de kom.
+```fill
+from collections import «deque»
+
+line = deque(["Ada", "Bo"])
+line.«append»("Cy")
+print(line.«popleft»())
+```
+decoy: pop
+decoy: list
+decoy: appendleft
+hint: Nye stiller sig bagerst, og den, der har ventet længst, går fra den anden ende.
+why: En kø tilføjer bagerst med `append` og tager forfra med `popleft`.

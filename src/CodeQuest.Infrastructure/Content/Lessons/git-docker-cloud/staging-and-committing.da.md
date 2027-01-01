@@ -13,12 +13,15 @@ git commit -m "Add notes"
 
 `add` kopierer ændringen til staging area. `commit` gemmer det, der er staged.
 
-?> Du retter to filer og kører `git add` på den ene. Hvad indeholder næste commit?
-+ Kun ændringen i den tilføjede fil
-- Begge ændringer
-- Ingenting, før begge er tilføjet
-hint: Et commit tager det, der er staged.
-why: Staging area lader dig vælge. Den anden ændring bliver i dit working tree.
+?> Du har rettet `notes.txt`. Sæt kommandoerne i rækkefølge, så du tjekker, stager og committer den.
+```order
+git status
+git add notes.txt
+git commit -m "Add notes"
+git log --oneline
+```
+hint: En ændring skal stages, før den kan committes, og loggen viser den først bagefter.
+why: Kig først, stage filen, commit det stagede, og så viser historikken den nye commit.
 
 ## Læs status og diff
 

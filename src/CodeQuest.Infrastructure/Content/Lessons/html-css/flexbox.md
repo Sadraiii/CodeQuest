@@ -41,12 +41,19 @@ The **main axis** runs in the direction of `flex-direction`, and the **cross axi
 
 In a row, this pushes the first and last item to the ends, shares the space between the items and centres them vertically.
 
-?> In a flex row, which property moves the items to the horizontal centre?
-+ `justify-content: center`
-- `align-items: center`
-- `flex-direction: center`
-hint: In a row, the main axis is horizontal.
-why: `justify-content` places items along the main axis.
+?> Finish the bar: items spread out across it and centred from top to bottom.
+```fill
+.bar {
+  display: «flex»;
+  «justify-content»: space-between;
+  «align-items»: center;
+}
+```
+decoy: block
+decoy: text-align
+decoy: float
+hint: One property works along the row, the other across it.
+why: `justify-content` spaces items along the main axis and `align-items` places them on the cross axis.
 
 ## Growing and wrapping
 

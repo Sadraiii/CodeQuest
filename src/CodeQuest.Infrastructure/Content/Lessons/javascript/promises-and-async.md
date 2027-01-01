@@ -39,12 +39,17 @@ main();
 
 A rejected promise makes `await` throw, so you can use `try` and `catch`.
 
-?> What does an `async` function always return?
-+ A promise
-- A string
-- `undefined`
-hint: The caller may have to wait for it.
-why: An `async` function wraps whatever it returns in a promise.
+?> Put `main` in order so it says it is loading, waits for the hero and then greets them.
+```order
+async function main() {
+  console.log("Loading");
+  const hero = await wait(20, "Ada");
+  console.log("Got", hero);
+}
+main();
+```
+hint: The message has to come before the wait, and the hero can only be used after it.
+why: `await` pauses `main` until the promise has its value, so the line after it can use `hero`.
 
 ## Waiting for many
 

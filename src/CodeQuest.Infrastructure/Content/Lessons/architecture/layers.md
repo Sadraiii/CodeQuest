@@ -8,12 +8,15 @@ presentation  →  domain  →  data
 
 This is the classic version. The next two lessons turn the arrow between domain and data around.
 
-?> Where does "a hero gets 10 XP per lesson" belong?
-- In the screen code
-+ In the domain layer
-- In the database table
-hint: It is a rule of the game.
-why: Rules live in the domain, so every screen and API uses the same one.
+?> A hero finishes a lesson. Put the journey through the three layers in order.
+```order
+The screen takes the click
+The domain decides the XP
+The data layer saves it
+The screen shows the new total
+```
+hint: The click starts at the top, and nothing can be shown before it has been worked out and saved.
+why: Presentation takes input, the domain applies the rule, data stores the result, and presentation shows it.
 
 ## Keep the screen thin
 

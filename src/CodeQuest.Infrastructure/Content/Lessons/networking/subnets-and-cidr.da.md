@@ -21,12 +21,16 @@ network = address & mask
 print(network & 255)   # 0
 ```
 
-?> Hvad er netværksadressen for `10.1.2.200/24`?
-+ 10.1.2.0
-- 10.1.2.255
-- 10.1.0.0
-hint: Behold 24 bit, og sæt resten til 0.
-why: Den sidste oktet er værtsdelen, så den bliver til 0.
+?> Gør koden færdig, der finder netværksdelen af en adresse.
+```fill
+mask = (0xFFFFFFFF «<<» (32 - prefix)) & 0xFFFFFFFF
+network = address «&» «mask»
+```
+decoy: >>
+decoy: |
+decoy: prefix
+hint: Masken har et-taller over netværksbittene og nuller over værtsbittene.
+why: Et skift til venstre efterlader nuller i værtsbittene, og `&` med masken beholder kun netværksbittene.
 
 ## Blokkens to ender
 

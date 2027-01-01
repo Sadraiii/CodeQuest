@@ -25,13 +25,18 @@ Blazor forms start with an `EditForm` bound to a **model** object. Input compone
 
 Input components do more than plain `<input>` tags: they track which fields changed, show validation state with CSS classes, and convert text to the property's type. `FormName` and `[SupplyParameterFromForm]` are what make the form work when the page is statically rendered on the server; in an interactive component they're harmless.
 
-?> Which attribute binds an `InputText` to `hero.Name`?
-- `bind="hero.Name"`
-- `@bind="hero.Name"`
-+ `@bind-Value="hero.Name"`
-- `Value="hero.Name"`
-hint: Input components expose a parameter called `Value`, and you bind to that parameter.
-why: Blazor's input components take a `Value` parameter, so two-way binding is written `@bind-Value`. Plain `Value=` would only set it one way.
+?> Finish the form so it keeps `hero` up to date and calls `Save` when the input is valid.
+```fill
+<EditForm «Model»="hero" «OnValidSubmit»="Save" FormName="new-hero">
+    <InputText «@bind-Value»="hero.Name" />
+    <button type="submit">Create</button>
+</EditForm>
+```
+decoy: @onclick
+decoy: value
+decoy: Context
+hint: One attribute says which object the form edits, one what to do when it is valid, and one binds the field.
+why: `Model` is the object, `OnValidSubmit` runs only when validation passes, and `@bind-Value` keeps the property and the field in step.
 
 ## Validation with data annotations
 

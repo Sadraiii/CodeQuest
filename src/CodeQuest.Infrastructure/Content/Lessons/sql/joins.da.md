@@ -10,12 +10,17 @@ JOIN guilds ON guilds.id = heroes.guild_id;
 
 `id` er **primærnøglen**, som identificerer en række. `guild_id` er en **fremmednøgle**, som henviser til den.
 
-?> Hvad fortæller delen `ON`?
-+ Hvilke rækker fra de to tabeller der hører sammen
-- Hvilke kolonner der skal vises
-- Rækkefølgen i resultatet
-hint: Det er en betingelse mellem de to tabeller.
-why: `ON` er reglen for, hvad der passer sammen.
+?> Gør forespørgslen færdig, der viser hver helt ved siden af sit laug.
+```fill
+SELECT heroes.name, guilds.name
+FROM heroes
+«JOIN» guilds «ON» guilds.id = heroes.«guild_id»;
+```
+decoy: WHERE
+decoy: UNION
+decoy: name
+hint: Nævn den anden tabel, og sig så, hvilke rækker der hører sammen.
+why: `JOIN` henter den anden tabel, og `ON` matcher dens `id` med heltens `guild_id`.
 
 ## Korte navne
 

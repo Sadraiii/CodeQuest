@@ -43,12 +43,21 @@ print(binary_search([1, 3, 7, 9, 12], 2))   # -1
 
 `+ 1` og `- 1` er vigtige: uden dem kan søgningen blive ved med at se på det samme sted.
 
-?> Hvorfor skal listen være sorteret til binær søgning?
-+ Så et kig på midten afgør, hvilken halvdel der skal beholdes
-- Så den bruger mindre hukommelse
-- Det behøver den ikke
-hint: Hvad kan du slutte ud fra det midterste element?
-why: Kun i en sorteret liste er alt til venstre for midten mindre.
+?> Sæt kroppen af binær søgning i rækkefølge.
+```order
+low, high = 0, len(items) - 1
+while low <= high:
+    mid = (low + high) // 2
+    if items[mid] == wanted:
+        return mid
+    if items[mid] < wanted:
+        low = mid + 1
+    else:
+        high = mid - 1
+return -1
+```
+hint: Find midten, før du kigger på den, og giv først op, når området er tomt.
+why: Hver runde vælger midten, stopper, hvis det er den rigtige, og smider ellers den halvdel væk, der ikke kan indeholde den.
 
 ## Lige til at bruge
 

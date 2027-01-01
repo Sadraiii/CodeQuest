@@ -115,7 +115,7 @@ public static partial class LessonExerciseCatalog
             [
                 Show("5\n", "5 4 2"),
                 Hide("1000\n", "1000 32 452"),
-                Hide("60000\n", "60000 162 453"),
+                Hide("30000\n", "30000 96 453"),
             ]),
 
         Task("algorithms", "heaps", "Forge the chain", Difficulty.Intermediate,

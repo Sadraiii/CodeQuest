@@ -25,12 +25,15 @@ SELECT name, gold FROM heroes ORDER BY gold DESC LIMIT 3 OFFSET 3;
 
 Brug `LIMIT` sammen med `ORDER BY`. Uden en rækkefølge betyder "de første 3" ingenting.
 
-?> Hvad returnerer `LIMIT 2 OFFSET 2`?
-+ Tredje og fjerde række
-- De første to rækker
-- Anden og tredje række
-hint: Først springes der over, så tages der.
-why: To rækker springes over, og de næste to returneres.
+?> Sæt forespørgslen i rækkefølge: de tre rigeste helte.
+```order
+SELECT name, gold
+FROM heroes
+ORDER BY gold DESC
+LIMIT 3;
+```
+hint: SQL-leddene har en fast rækkefølge, og du kan først skære listen til, når den er sorteret.
+why: `SELECT`, så `FROM`, så `ORDER BY` og `LIMIT` til sidst, så den beholder toppen af de sorterede rækker.
 
 ## Fjern gentagelser
 

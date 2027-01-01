@@ -32,12 +32,15 @@ why: Mixed local times make a later event look earlier.
 
 **Containment** stops the damage from growing: disable the account, end its sessions, cut the machine off the network. Keep the logs and, when you can, a copy of the machine before you rebuild it. Then remove the cause, restore and watch closely.
 
-?> An account is being used by an intruder right now. What comes first?
-- Write the final report
-- Reinstall every server
-+ Disable the account and end its sessions
-hint: What stops the damage from growing?
-why: Containment comes first. Changing only the password can leave old sessions working.
+?> An intruder is using an account. Put the response in order.
+```order
+Contain: block the account and end its sessions
+Keep evidence: save logs and copies of what was touched
+Remove the way in
+Recover and watch closely
+```
+hint: First stop the harm, and don't destroy what explains it.
+why: Containing stops the damage, evidence is saved before cleaning up, the hole is closed, and only then is it safe to restore.
 
 ## Learn without blame
 

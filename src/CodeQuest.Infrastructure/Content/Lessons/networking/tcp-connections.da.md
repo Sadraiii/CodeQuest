@@ -2,12 +2,15 @@
 
 **TCP** giver to programmer en pålidelig strøm af byte. Før der sendes data, aftaler de at tale sammen med et **three-way handshake**: klienten sender `SYN`, serveren svarer `SYN-ACK`, og klienten sender `ACK`.
 
-?> Hvem sender den første besked i et TCP-handshake?
-+ Klienten, med SYN
-- Serveren, med SYN-ACK
-- Klienten, med ACK
-hint: Nogen må bede om at få forbindelse.
-why: Serveren lytter allerede; klienten starter med SYN.
+?> Sæt TCP-håndtrykket i rækkefølge, og slut med de første data.
+```order
+Klienten sender SYN
+Serveren svarer SYN-ACK
+Klienten sender ACK
+Data løber
+```
+hint: Nogen skal spørge, før den anden kan sige ja.
+why: SYN beder om forbindelse, SYN-ACK siger ja og spørger tilbage, ACK bekræfter, og så kan data løbe.
 
 ## Tilstande
 

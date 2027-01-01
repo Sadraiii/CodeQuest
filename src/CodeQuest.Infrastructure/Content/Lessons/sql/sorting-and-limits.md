@@ -25,12 +25,15 @@ SELECT name, gold FROM heroes ORDER BY gold DESC LIMIT 3 OFFSET 3;
 
 Use `LIMIT` together with `ORDER BY`. Without an order, "the first 3" means nothing.
 
-?> What does `LIMIT 2 OFFSET 2` return?
-+ The third and fourth rows
-- The first two rows
-- The second and third rows
-hint: Skip first, then take.
-why: Two rows are skipped and the next two are returned.
+?> Put the query in order: the three richest heroes.
+```order
+SELECT name, gold
+FROM heroes
+ORDER BY gold DESC
+LIMIT 3;
+```
+hint: SQL clauses have a fixed order, and you can only cut the list after sorting it.
+why: `SELECT`, then `FROM`, then `ORDER BY`, and `LIMIT` last, so it keeps the top of the sorted rows.
 
 ## Remove repeats
 

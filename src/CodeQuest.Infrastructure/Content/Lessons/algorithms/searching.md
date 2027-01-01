@@ -43,12 +43,21 @@ print(binary_search([1, 3, 7, 9, 12], 2))   # -1
 
 The `+ 1` and `- 1` matter: without them the search can look at the same spot for ever.
 
-?> Why must the list be sorted for binary search?
-+ So that looking at the middle tells which half to keep
-- So that it uses less memory
-- It doesn't have to be
-hint: What can you conclude from the middle item?
-why: Only in a sorted list is everything to the left of the middle smaller.
+?> Put the body of binary search in order.
+```order
+low, high = 0, len(items) - 1
+while low <= high:
+    mid = (low + high) // 2
+    if items[mid] == wanted:
+        return mid
+    if items[mid] < wanted:
+        low = mid + 1
+    else:
+        high = mid - 1
+return -1
+```
+hint: Find the middle before looking at it, and give up only when the range is empty.
+why: Each round picks the middle, stops if it is the one, and otherwise throws away the half that can't hold it.
 
 ## Ready-made
 

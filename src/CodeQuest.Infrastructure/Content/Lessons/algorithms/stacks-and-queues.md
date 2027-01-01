@@ -71,9 +71,16 @@ line.Enqueue("Cy");
 Console.WriteLine(line.Dequeue());   // Ada
 ```
 
-?> Which structure fits printing jobs in the order they arrived?
-- A stack
-+ A queue
-- A set
-hint: First come, first served.
-why: A queue serves the oldest job first.
+?> Finish the code so that people are served in the order they arrived.
+```fill
+from collections import «deque»
+
+line = deque(["Ada", "Bo"])
+line.«append»("Cy")
+print(line.«popleft»())
+```
+decoy: pop
+decoy: list
+decoy: appendleft
+hint: New people join at one end, and the one who has waited longest leaves from the other.
+why: A queue adds at the back with `append` and takes from the front with `popleft`.

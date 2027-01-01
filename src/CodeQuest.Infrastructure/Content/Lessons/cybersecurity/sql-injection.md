@@ -42,13 +42,17 @@ Now `admin' --` is only a strange name that no user has. It also means O'Brien c
 
 An ORM such as Entity Framework parameterizes its LINQ queries. `FromSql` with an interpolated string does too, but `FromSqlRaw` with a string you concatenated yourself does not. Stored procedures are only safe if they do not build SQL from strings inside.
 
-?> Why is a parameterized query safe against quotes in the input?
-- It removes all quotes from the input
-- It encrypts the values before sending them
-+ The value is never read as part of the SQL statement
-- It only accepts letters and digits
-hint: O'Brien's name arrives in the database unchanged.
-why: The structure of the query is fixed before the value is applied. Nothing in the value can add a condition or a comment.
+?> Finish the query so that the name can never become code.
+```fill
+row = con.execute(
+    "SELECT id, pw_hash FROM users WHERE name = «?»", («name,»)
+).«fetchone»()
+```
+decoy: '{name}'
+decoy: name
+decoy: commit
+hint: The text of the query and the value travel separately.
+why: `?` marks the place, and the value goes in a tuple beside the query, so the database only ever treats it as data.
 
 ## What parameters cannot do
 

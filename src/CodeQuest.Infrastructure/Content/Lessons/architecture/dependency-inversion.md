@@ -28,12 +28,20 @@ class Reminder:
 Reminder(ConsoleSender()).remind("Ada")
 ```
 
-?> Why can a test use a fake sender here?
-+ `Reminder` only calls `send`, on whatever it is given
-- Python skips `send` in tests
-- Fakes are faster than classes
-hint: Who creates the sender?
-why: The caller chooses the sender, so a test passes one that records the messages.
+?> Finish `Reminder` so that any sender can be handed to it.
+```fill
+class Reminder:
+    def __init__(self, «sender»):
+        self.sender = «sender»
+
+    def remind(self, name):
+        «self.sender».send(f"{name}, your streak is waiting")
+```
+decoy: ConsoleSender()
+decoy: print
+decoy: Reminder
+hint: The class should never create the sender itself.
+why: The sender comes in through `__init__` and is used through `self.sender`, so a test can pass a fake.
 
 ## One place that wires it up
 

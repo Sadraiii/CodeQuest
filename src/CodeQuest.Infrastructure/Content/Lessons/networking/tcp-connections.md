@@ -2,12 +2,15 @@
 
 **TCP** gives two programs a reliable stream of bytes. Before any data, they agree to talk with a **three-way handshake**: the client sends `SYN`, the server answers `SYN-ACK`, and the client sends `ACK`.
 
-?> Who sends the first message of a TCP handshake?
-+ The client, with SYN
-- The server, with SYN-ACK
-- The client, with ACK
-hint: Someone has to ask to connect.
-why: The server is already listening; the client starts with SYN.
+?> Put the TCP handshake in order, ending with the first data.
+```order
+Client sends SYN
+Server answers SYN-ACK
+Client sends ACK
+Data flows
+```
+hint: Someone has to ask before the other can agree.
+why: SYN asks to connect, SYN-ACK agrees and asks back, ACK confirms, and then data can flow.
 
 ## States
 

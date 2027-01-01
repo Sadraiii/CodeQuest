@@ -76,12 +76,18 @@ print(knn((2.8, 2.2), 3))   # dwarf
 
 Et lille k følger hvert lille bump i dataene. Et stort k glatter dem ud, og hvis k er lig med alle eksemplerne, får du bare den mest almindelige label. Prøv flere værdier af k på valideringsdata. Med to klasser undgår et ulige k, at afstemningen ender uafgjort.
 
-?> De tre nærmeste naboer har labels `"cat"`, `"dog"`, `"dog"`, og `"cat"` er tættest på. Hvad forudsiger en almindelig flertalsafstemning for k = 3?
-- `"cat"`
-+ `"dog"`
-- Uafgjort
-hint: Tæl labels. I en almindelig afstemning giver det ikke ekstra vægt at være tæt på.
-why: To stemmer slår én. Med k = 1 havde svaret været `"cat"`.
+?> Gør `knn` færdig: tag de `k` nærmeste punkter, og lad dem stemme.
+```fill
+def knn(point, k):
+    closest = «sorted»(known, key=lambda item: math.dist(point, item[0]))[:«k»]
+    votes = Counter(label for _, label in closest)
+    return votes.«most_common»(1)[0][0]
+```
+decoy: max
+decoy: 1
+decoy: sort
+hint: Sortér efter afstand, skær listen til, og tæl etiketterne.
+why: `sorted` sætter de nærmeste først, `[:k]` beholder k af dem, og `most_common(1)` vælger vinderetiketten.
 
 ## Skalér dine features
 

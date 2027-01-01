@@ -37,12 +37,21 @@ Every page has the same frame. `<!DOCTYPE html>` asks the browser to follow the 
 
 `lang="en"` says which language the page is in. `<meta charset="utf-8">` makes letters such as æ and é come out right.
 
-?> Where does the text that the visitor reads on the page belong?
-+ In `<body>`
-- In `<head>`
-- Before `<!DOCTYPE html>`
-hint: One part is about the page, the other is the page.
-why: Everything shown in the window goes in `<body>`.
+?> Put the page in order.
+```order
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>My garden</title>
+  </head>
+  <body>
+    <h1>The garden</h1>
+    <p>Tomatoes are ready.</p>
+  </body>
+</html>
+```
+hint: The head is about the page, the body is the page, and a heading comes before its text.
+why: The doctype comes first, then `html` holds the `head` and after it the `body` with what the visitor reads.
 
 ## The title
 

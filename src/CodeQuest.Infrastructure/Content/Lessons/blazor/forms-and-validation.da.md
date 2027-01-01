@@ -25,13 +25,18 @@ Formularer i Blazor starter med en `EditForm`, der er bundet til et **modelobjek
 
 Inputkomponenter kan mere end almindelige `<input>`-tags: de holder styr på, hvilke felter der er ændret, viser valideringsstatus med CSS-klasser og konverterer tekst til propertyens type. `FormName` og `[SupplyParameterFromForm]` får formularen til at virke, når siden renderes statisk på serveren. I en interaktiv komponent gør de ingen skade.
 
-?> Hvilken attribut binder en `InputText` til `hero.Name`?
-- `bind="hero.Name"`
-- `@bind="hero.Name"`
-+ `@bind-Value="hero.Name"`
-- `Value="hero.Name"`
-hint: Inputkomponenter har en parameter, der hedder `Value`, og det er den, du binder til.
-why: Blazors inputkomponenter har en `Value`-parameter, så tovejsbinding skrives `@bind-Value`. `Value=` alene ville kun sætte værdien den ene vej.
+?> Gør formularen færdig, så den holder `hero` opdateret og kalder `Save`, når indtastningen er gyldig.
+```fill
+<EditForm «Model»="hero" «OnValidSubmit»="Save" FormName="new-hero">
+    <InputText «@bind-Value»="hero.Name" />
+    <button type="submit">Create</button>
+</EditForm>
+```
+decoy: @onclick
+decoy: value
+decoy: Context
+hint: Én attribut siger, hvilket objekt formularen redigerer, én hvad der skal ske, når den er gyldig, og én binder feltet.
+why: `Model` er objektet, `OnValidSubmit` kører kun, når valideringen lykkes, og `@bind-Value` holder egenskaben og feltet i takt.
 
 ## Validering med data annotations
 

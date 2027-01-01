@@ -43,13 +43,19 @@ app.Run();
 
 `AddJwtBearer()` validerer tokenets signatur, udsteder (*issuer*), modtager (*audience*) og udløbstid. `.RequireAuthorization()` afviser requests uden et gyldigt token. Handleren kan tage en `ClaimsPrincipal` som parameter for at læse brugerens claims. Når du tester lokalt, kan `dotnet user-jwts create` udstede et token til udvikling og skrive de tilhørende indstillinger i din konfiguration.
 
-?> En request til `/heroes/me` har ingen `Authorization`-header. Hvad er svaret?
-- `200 OK` med "Hej, "
-+ `401 Unauthorized`
-- `403 Forbidden`
-- `404 Not Found`
-hint: Har serveren fået at vide, hvem der kalder?
-why: Uden et token er den, der kalder, ikke autentificeret, så endpointet svarer 401 Unauthorized.
+?> Gør koden færdig, så kun brugere, der er logget ind, når `/heroes/me`.
+```fill
+builder.Services.«AddAuthentication»().AddJwtBearer();
+builder.Services.«AddAuthorization»();
+
+app.MapGet("/heroes/me", (ClaimsPrincipal user) => $"Hello, {user.Identity?.Name}")
+    .«RequireAuthorization»();
+```
+decoy: AllowAnonymous
+decoy: AddCors
+decoy: RequireHost
+hint: Én tjeneste finder ud af, hvem der kalder, en anden afgør, hvad de må, og endpointet skal bede om det.
+why: Authentication læser tokenet, authorization håndhæver reglerne, og `RequireAuthorization` slår reglen til for dette endpoint.
 
 ## 401 eller 403, og policies
 

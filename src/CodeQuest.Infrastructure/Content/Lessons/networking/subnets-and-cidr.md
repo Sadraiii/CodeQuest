@@ -21,12 +21,16 @@ network = address & mask
 print(network & 255)   # 0
 ```
 
-?> What is the network address of `10.1.2.200/24`?
-+ 10.1.2.0
-- 10.1.2.255
-- 10.1.0.0
-hint: Keep 24 bits, set the rest to 0.
-why: The last octet is the host part, so it becomes 0.
+?> Finish the code that finds the network part of an address.
+```fill
+mask = (0xFFFFFFFF «<<» (32 - prefix)) & 0xFFFFFFFF
+network = address «&» «mask»
+```
+decoy: >>
+decoy: |
+decoy: prefix
+hint: The mask has ones over the network bits and zeros over the host bits.
+why: Shifting left leaves zeros in the host bits, and `&` with the mask keeps only the network bits.
 
 ## Ends of the block
 
