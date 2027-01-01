@@ -3,7 +3,7 @@ namespace CodeQuest.Core.Localization;
 /// <summary>
 /// The Danish texts, keyed by the English ones. Split over partial files by subject:
 /// <c>Interface</c> (pages and messages), <c>Game</c> (quests, bosses, loot, curriculum),
-/// <c>Questions</c> (lesson trials), <c>Lint</c>, <c>Mobile</c> (the iPhone app), <c>FindingLessons</c>, <c>Practice</c>, <c>Backup</c>,
+/// <c>Questions</c> (lesson trials), <c>Lint</c>, <c>Mobile</c> (the iPhone app), <c>FindingLessons</c>, <c>Practice</c>, <c>Insights</c>, <c>Backup</c>,
 /// <c>Data</c> (saving, upgrades, certificates), <c>Quests</c> (weekly and monthly quests, newer achievements),
 /// <c>Editor</c> (the code editor) <c>Security*</c> (the cybersecurity track) <c>Algorithms*</c>, <c>Architecture*</c>, <c>Networking*</c> and <c>GitDockerCloud*</c> (those regions).
 /// </summary>
@@ -39,7 +39,7 @@ public static partial class Danish
         foreach (var (english, danish) in Interface.Concat(Game).Concat(Questions).Concat(Lint).Concat(Mobile).Concat(Sandbox).Concat(Editor).Concat(FindingLessons)
             .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
-            .Concat(MachineLearningGame).Concat(Data).Concat(Quests).Concat(Practice).Concat(Backup)
+            .Concat(MachineLearningGame).Concat(Data).Concat(Quests).Concat(Practice).Concat(Insights).Concat(Backup)
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
             .Concat(ArchitectureQuestions).Concat(ArchitectureGame)
             .Concat(NetworkingQuestions).Concat(NetworkingGame)

@@ -6,6 +6,7 @@
 @inject PlayerState Player
 @inject ToastService Toasts
 @inject TimeProvider Time
+@inject IInsightsService Insights
 
 <PageTitle>@T("Home") · CodeQuest</PageTitle>
 
@@ -88,6 +89,16 @@ else
                         }
                     </div>
                     <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="170" Class="boss-sprite" />
+                </section>
+            }
+            @if (weak.Count > 0)
+            {
+                <section class="home-weak" aria-labelledby="weak-title">
+                    <header class="section-head">
+                        <h2 id="weak-title">@T("Work on these")</h2>
+                        <a class="link" href="/review#know">@T("See what you know")</a>
+                    </header>
+                    <WeakLessons Lessons="weak" />
                 </section>
             }
         </div>
@@ -182,6 +193,7 @@ else
     private TrackDetail? currentTrack;
     private BossView? trackBoss;
     private IReadOnlyList<ChestView> chests = [];
+    private IReadOnlyList<LessonInsight> weak = [];
     private bool busy;
 
     protected override async Task OnInitializedAsync()
@@ -198,6 +210,8 @@ else
         currentTrack = tracks.FirstOrDefault(t => t.Progress.Slug == slug) ?? tracks.FirstOrDefault();
         var bosses = await Game.GetBossesAsync();
         trackBoss = bosses.FirstOrDefault(b => b.TrackSlug == currentTrack?.Progress.Slug);
+
+        weak = [.. (await Insights.GetAsync()).Weak.Take(2)];
 
         // Chests ready to open anywhere, then the current region's chapters.
         var all = await Game.GetChestsAsync();

@@ -173,10 +173,25 @@ else
                     </li>
                 }
             </ol>
-            <p class="small muted">@T("Right answers move a card up one box: back in 1, 3, 7, 14 or 30 days. Each due card you get right first time earns +{0} XP.", ReviewRules.XpPerCorrectReview)</p>
+            <p class="small muted">@T("Right answers move a card up one box: back in {0}, {1}, {2}, {3} or {4} days. Each due card you get right first time earns +{5} XP.",
+                ReviewRules.Days(1, session.Pace), ReviewRules.Days(2, session.Pace), ReviewRules.Days(3, session.Pace),
+                ReviewRules.Days(4, session.Pace), ReviewRules.Days(5, session.Pace), ReviewRules.XpPerCorrectReview)</p>
+            @if (session.Pace > 1)
+            {
+                <p class="small muted">@T("You remember nearly everything, so cards come back a little later.")</p>
+            }
+            else if (session.Pace < 1)
+            {
+                <p class="small muted">@T("Several cards have slipped lately, so they come back a little sooner.")</p>
+            }
         </aside>
         </div>
     </div>
+
+    @if (round is null)
+    {
+        <KnowledgePanel @key="visit" OnPractise="PractiseLesson" />
+    }
 }
 
 @code {
@@ -196,6 +211,7 @@ else
         session = await Learning.GetReviewAsync();
         card = session.Due.FirstOrDefault();
         pool = await Learning.GetPracticeAsync();
+        if (Practised is not null) { PractiseKey(Practised); }
     }
 
     // ---------- Extra practice ----------
@@ -214,8 +230,25 @@ else
 
     private void Practise(IReadOnlyList<PracticeItem> items) => round = items;
 
+    /// <summary>"track/lesson" to practise at once, from a link on Home.</summary>
+    [SupplyParameterFromQuery(Name = "practise")] public string? Practised { get; set; }
+
+    /// <summary>Changes after each round or card, so that the panel reads the history again.</summary>
+    private int visit;
+
+    private void PractiseLesson(LessonInsight lesson) => PractiseKey($"{lesson.TrackSlug}/{lesson.LessonSlug}");
+
+    private void PractiseKey(string key)
+    {
+        var items = pool.Where(i => $"{i.TrackSlug}/{i.LessonSlug}" == key).ToList();
+        if (items.Count == 0) { return; }
+
+        Practise([.. items.Take(PracticeRules.RoundLength)]);
+    }
+
     private async Task EndPracticeAsync()
     {
+        visit++;
         round = null;
         moved = true;
         await LoadPracticeAsync();
@@ -284,6 +317,7 @@ else
         if (!solved) { return; }
 
         position++;
+        visit++;
         result = null;
         wrong.Clear();
         solved = false;

@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<IGameService, GameService>();
         services.AddScoped<IHeroService, HeroService>();
         services.AddScoped<ILearningService, LearningService>();
+        services.AddScoped<IInsightsService, InsightsService>();
         services.AddScoped<IChallengeService, ChallengeService>();
         services.AddScoped<IRecordsService, RecordsService>();
         services.AddScoped<IBackupService, BackupService>();

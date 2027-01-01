@@ -30,7 +30,8 @@ public sealed record BackupFile(
     IReadOnlyList<BackupDraft> Drafts,
     IReadOnlyList<BackupSnippet> Snippets,
     BrowserState Browser,
-    IReadOnlyList<BackupLook>? Looks = null)
+    IReadOnlyList<BackupLook>? Looks = null,
+    IReadOnlyList<BackupPlacement>? Placements = null)
 {
     public const string FormatName = "codequest-backup";
     public const int CurrentVersion = 1;
@@ -74,7 +75,9 @@ public sealed record BackupCertificate(
     string Id, string Track, string LearnerName, DateOnly EarnedOn, DateTime IssuedAtUtc, IReadOnlyList<string> Lessons,
     int CodeTasksPassed, string Boss, int Xp);
 
-public sealed record BackupAnswer(AttemptKind Kind, string Key, bool Correct, string? Code, DateTime AtUtc);
+public sealed record BackupAnswer(AttemptKind Kind, string Key, bool Correct, string? Code, DateTime AtUtc, int? Choice = null);
+
+public sealed record BackupPlacement(string Track, string Lesson, DateTime TakenAtUtc);
 
 /// <summary>Unfinished code. The time decides between this and the copy the browser keeps.</summary>
 public sealed record BackupDraft(string Key, string Content, DateTime? UpdatedAtUtc);

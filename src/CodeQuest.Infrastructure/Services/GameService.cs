@@ -1,3 +1,4 @@
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
@@ -35,7 +36,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             T(track.Region),
             ToQuestionView(lesson.Question),
             completed.Contains(lesson.Id),
-            IsLocked(lesson, ordered, completed),
+            IsLocked(lesson, ordered, completed, (await Placements.StartOrdersAsync(db, learner.Id, cancellationToken)).GetValueOrDefault(track.Id)),
             next is null ? null : DashboardService.ToLessonView(next, track),
             HeroClasses.IsHomeTrack(learner.Class, track.Slug),
             misses);
@@ -79,7 +80,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var correct = choice == question.CorrectIndex;
         var misses = correct ? previousMisses : previousMisses + 1;
         var revealed = misses >= RewardRules.MissesBeforeReveal;
-        AttemptLog.Add(db, learner.Id, AttemptKind.Trial, AttemptLog.TrialKey($"{lesson.Track!.Slug}/{lesson.Slug}"), correct, time);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Trial, AttemptLog.TrialKey($"{lesson.Track!.Slug}/{lesson.Slug}"), correct, time, choice: choice);
 
         if (!correct)
         {
@@ -101,8 +102,10 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         var siblings = await db.Lessons.Where(l => l.TrackId == lesson.TrackId).OrderBy(l => l.Order).ToListAsync(cancellationToken);
         var completedIds = (await db.LessonCompletions.Where(c => c.LearnerId == learner.Id).Select(c => c.LessonId).ToListAsync(cancellationToken)).ToHashSet();
 
+        var startOrder = (await Placements.StartOrdersAsync(db, learner.Id, cancellationToken)).GetValueOrDefault(lesson.TrackId);
+
         // Replays and locked lessons are practice: you see the explanation but earn nothing.
-        if (!alreadyDone && !IsLocked(lesson, siblings, completedIds))
+        if (!alreadyDone && !IsLocked(lesson, siblings, completedIds, startOrder))
         {
             var now = time.GetUtcNow().UtcDateTime;
             var today = LearnerClock.Today(time);
@@ -128,9 +131,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return new AnswerResult(true, misses, null, question.CorrectIndex, T(question.Explanation), LessonCleared: false, outcome);
     }
 
-    /// <summary>Lessons unlock in order: a lesson is open once every earlier lesson in its track is cleared.</summary>
-    private static bool IsLocked(Lesson lesson, IEnumerable<Lesson> trackLessons, HashSet<int> completed) =>
-        trackLessons.Any(l => l.Order < lesson.Order && !completed.Contains(l.Id));
+    private static bool IsLocked(Lesson lesson, IEnumerable<Lesson> trackLessons, HashSet<int> completed, int startOrder) =>
+        UnlockRules.IsLocked(lesson.Order, trackLessons.Select(l => (l.Order, completed.Contains(l.Id))), startOrder);
 
     // ---------- Boss battles ----------
 
@@ -196,7 +198,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             ?? throw new KeyNotFoundException($"Question {questionId} does not exist.");
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
         var key = AttemptLog.TrialKey(await AttemptLog.LessonKeyAsync(db, question.LessonId, cancellationToken));
-        AttemptLog.Add(db, learner.Id, AttemptKind.Boss, key, choice == question.CorrectIndex, time);
+        AttemptLog.Add(db, learner.Id, AttemptKind.Boss, key, choice == question.CorrectIndex, time, choice: choice);
         await db.SaveChangesAsync(cancellationToken);
         return new AnswerCheck(choice == question.CorrectIndex, question.CorrectIndex, T(question.Explanation));
     }
