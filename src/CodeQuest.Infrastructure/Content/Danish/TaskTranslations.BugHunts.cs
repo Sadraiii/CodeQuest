@@ -187,5 +187,29 @@ public static partial class TaskTranslations
                 "Hvor mange varer kommer før side 1?",
                 "Siderne tælles fra 1, men `Skip` tæller, hvor mange der skal udelades.",
             ]),
+        ["fix-missing-heroes"] = new(
+            "Fejljagt: De forsvundne helte",
+            """
+            Forespørgslen skal vise alle helte med deres antal opgaver, sorteret efter navn. Helte uden en opgave
+            mangler på listen.
+
+            Tabellerne er `heroes (name)` og `quests (hero, title)`.
+            """,
+            [
+                "Hvilke rækker beholder `JOIN`, når en helt ikke har nogen opgave?",
+                "`LEFT JOIN` beholder alle helte. Tæl derefter en kolonne fra `quests`, så et tomt match tæller som 0.",
+            ]),
+        ["fix-no-guild"] = new(
+            "Fejljagt: Ingen uden laug",
+            """
+            Forespørgslen skal vise navnene på de helte, der ikke har noget laug, sorteret efter navn. Den viser
+            ingen, selvom nogle helte ikke har et.
+
+            Tabellen er `heroes (name, guild)`.
+            """,
+            [
+                "Hvad svarer SQL, når du sammenligner noget med `NULL` ved hjælp af `=`?",
+                "En manglende værdi tester man med `IS NULL`.",
+            ]),
     };
 }

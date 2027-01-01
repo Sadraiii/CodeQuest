@@ -1399,7 +1399,7 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 /* A lesson check built from pieces */
 .check-bench { margin-bottom: 0.5rem; }
 .check-bench .pieces-tray { position: static; max-height: none; }
-.check-answer { margin: 0; padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.95rem; white-space: pre-wrap; }
+.check-answer { margin: 0; padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 0.95rem; white-space: pre; }
 .mistake-program { display: inline-block; white-space: pre-wrap; vertical-align: top; }
 .check-pieces { align-self: start; margin-bottom: 0.5rem; }
 .pieces-tray { max-height: 34vh; overflow-y: auto; position: sticky; bottom: var(--bar, 0px); z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--rule); background-color: inherit; }

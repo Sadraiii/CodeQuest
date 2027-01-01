@@ -19,6 +19,7 @@
 @inject ITrackService Tracks
 @inject IBackupService Backups
 @inject SelfTest Test
+@inject IPhoneSystem PhoneSystem
 
 @* What App.razor is on the web: the art sheet and the router, once the database is ready. *@
 @if (ready)
@@ -81,7 +82,7 @@ else
             Test.Start();
             if (ready)
             {
-                await Test.RunAsync(Runner, Tracks, Backups);
+                await Test.RunAsync(Runner, Tracks, Backups, Sync, PhoneSystem);
             }
             else
             {

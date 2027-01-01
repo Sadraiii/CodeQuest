@@ -37,7 +37,7 @@ public class ChallengeTests
             Assert.Contains(c.Tests, t => t.Hidden);
             Assert.NotEmpty(c.Hints);
             Assert.Contains(c.TrackSlug, (string[])["python", "csharp", "algorithms", "architecture", "blazor", "rest-apis",
-                "cybersecurity", "machine-learning", "networking"]);
+                "cybersecurity", "machine-learning", "networking", "sql"]);
         });
     }
 

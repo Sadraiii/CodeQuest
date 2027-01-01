@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# macOS only: builds the widget extension into src/CodeQuest.Widgets/build/Release-<sdk>, where CodeQuest.Mobile.csproj picks them up.
+# macOS only: builds the widget extension into src/CodeQuest.Widgets/build/Release-<sdk>, and the Siri shortcuts
+# into build/Shortcuts-<sdk>. CodeQuest.Mobile.csproj picks both up.
 # Usage: build-widgets.sh <iphonesimulator|iphoneos> [extra target, e.g. WidgetSnapshots]
 # Environment: BUNDLE_ID, APP_VERSION and BUILD_NUMBER must match the app's (defaults match the project).
 set -euo pipefail
@@ -46,3 +47,35 @@ xcodebuild -project CodeQuestWidgets.xcodeproj "${targets[@]}" -configuration Re
   MARKETING_VERSION="${APP_VERSION:-1.0}" \
   CURRENT_PROJECT_VERSION="${BUILD_NUMBER:-1}" \
   "${signing[@]}" build
+
+# The shortcuts are built on their own: both targets make a module called CodeQuestShortcuts, which would
+# collide in one products folder.
+out=$PWD/build/Shortcuts-$sdk
+rm -rf "$out" build/shortcuts
+mkdir -p "$out"
+for target in CodeQuestShortcuts ShortcutsHost; do
+  xcodebuild -project CodeQuestWidgets.xcodeproj -target "$target" -configuration Release -sdk "$sdk" \
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO SYMROOT="$PWD/build/shortcuts/$target" OBJROOT="$PWD/build/shortcuts/obj" \
+    HOST_BUNDLE_ID="${BUNDLE_ID:-com.sadraiii.codequest}" CODE_SIGNING_ALLOWED=NO build
+done
+cp "build/shortcuts/CodeQuestShortcuts/Release-$sdk/libCodeQuestShortcuts.a" "$out/"
+host=build/shortcuts/ShortcutsHost/Release-$sdk/ShortcutsHost.app
+[ -f "$host/Metadata.appintents/extract.actionsdata" ] || {
+  echo "::error::Xcode wrote no description of the shortcuts (Metadata.appintents)."
+  exit 1
+}
+# Everything iOS reads: the description, the phrases in both languages and what Siri trains on.
+mkdir -p "$out/bundle"
+cp -R "$host/Metadata.appintents" "$host"/*.lproj "$out/bundle/"
+find "$out/bundle" -type f
+
+# The .NET linker is not told where Swift's libraries are; a Swift static library needs to be.
+sdk_path=$(xcrun --sdk "$sdk" --show-sdk-path)
+toolchain=$(dirname "$(dirname "$(xcrun --find swiftc)")")
+cat > "$out/Swift.props" <<PROPS
+<Project>
+  <PropertyGroup>
+    <SwiftLinkerFlags>-L$sdk_path/usr/lib/swift -L$toolchain/lib/swift/$sdk -Wl,-rpath,/usr/lib/swift</SwiftLinkerFlags>
+  </PropertyGroup>
+</Project>
+PROPS

@@ -24,6 +24,14 @@ for name in CFBundleShortVersionString CFBundleVersion; do
   [ "$(key "$appex" "$name")" = "$(key "$app" "$name")" ] || fail "The widget's $name differs from the app's."
 done
 
+# The Siri shortcuts: iOS reads their description from the app, and the self-test runs them.
+actions=$app/Metadata.appintents/extract.actionsdata
+[ -f "$actions" ] || fail "The app has no description of its Siri shortcuts."
+for intent in StartReviewIntent ContinueLessonIntent; do
+  grep -q "$intent" "$actions" || fail "$intent is missing from the description of the Siri shortcuts."
+done
+[ -f "$app/da.lproj/AppShortcuts.strings" ] || fail "The Danish Siri phrases are missing."
+
 # Registration can lag a little behind the install.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   if ! xcrun simctl spawn "$udid" pluginkit -m -v -i "$bundle.widgets" > "$out/pluginkit.txt" 2>&1; then

@@ -1,5 +1,6 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
+using CodeQuest.Infrastructure.Content.Exercises;
 
 namespace CodeQuest.Infrastructure.Content.Challenges;
 
@@ -566,5 +567,106 @@ public static partial class ChallengeCatalog
                 "Pages are counted from 1, but `Skip` counts how many to leave out.",
             ],
             [new("a b c d e\n1 2\n", "a b"), new("a b c d e\n3 2\n", "e"), new("a b\n2 2\n", "(empty)", Hidden: true)]),
+        new("fix-missing-heroes", "Bug hunt: The missing heroes", CodeLanguage.Python, "sql", Difficulty.Intermediate, 50,
+            """
+            The query should list every hero with their number of quests, in name order. Heroes without a quest are
+            missing from the list.
+
+            The tables are `heroes (name)` and `quests (hero, title)`.
+            """,
+            """
+            SELECT h.name, COUNT(*)
+            FROM heroes h
+            JOIN quests q ON q.hero = h.name
+            GROUP BY h.name
+            ORDER BY h.name;
+            """,
+            """
+            SELECT h.name, COUNT(q.title)
+            FROM heroes h
+            LEFT JOIN quests q ON q.hero = h.name
+            GROUP BY h.name
+            ORDER BY h.name;
+            """,
+            [
+                "Which rows does `JOIN` keep when a hero has no matching quest?",
+                "`LEFT JOIN` keeps every hero. Then count a column from `quests`, so an empty match counts as 0.",
+            ],
+            [
+                new(
+                    """
+                    CREATE TABLE heroes (name TEXT);
+                    CREATE TABLE quests (hero TEXT, title TEXT);
+                    INSERT INTO heroes VALUES ('Ada'), ('Bo'), ('Cy');
+                    INSERT INTO quests VALUES ('Ada', 'Rats'), ('Ada', 'Bridge'), ('Cy', 'Map');
+
+                    """,
+                    """
+                    Ada | 2
+                    Bo | 0
+                    Cy | 1
+                    """),
+                new(
+                    """
+                    CREATE TABLE heroes (name TEXT);
+                    CREATE TABLE quests (hero TEXT, title TEXT);
+                    INSERT INTO heroes VALUES ('Ike'), ('Eli'), ('Fay'), ('Gus');
+                    INSERT INTO quests VALUES ('Fay', 'Well');
+
+                    """,
+                    """
+                    Eli | 0
+                    Fay | 1
+                    Gus | 0
+                    Ike | 0
+                    """, Hidden: true),
+            ])
+        {
+            FileName = "query.sql",
+            Files = [new("main.py", LessonExerciseCatalog.SqlRunner, Hidden: true)],
+        },
+        new("fix-no-guild", "Bug hunt: Nobody without a guild", CodeLanguage.Python, "sql", Difficulty.Beginner, 40,
+            """
+            The query should show the names of the heroes who have no guild, in name order. It shows nobody, although
+            some heroes have none.
+
+            The table is `heroes (name, guild)`.
+            """,
+            """
+            SELECT name FROM heroes WHERE guild = NULL ORDER BY name;
+            """,
+            """
+            SELECT name FROM heroes WHERE guild IS NULL ORDER BY name;
+            """,
+            [
+                "What does SQL answer when you compare anything with `NULL` using `=`?",
+                "A missing value is tested with `IS NULL`.",
+            ],
+            [
+                new(
+                    """
+                    CREATE TABLE heroes (name TEXT, guild TEXT);
+                    INSERT INTO heroes VALUES ('Ada', 'Owls'), ('Bo', NULL), ('Cy', NULL), ('Dee', 'Foxes');
+
+                    """,
+                    """
+                    Bo
+                    Cy
+                    """),
+                new(
+                    """
+                    CREATE TABLE heroes (name TEXT, guild TEXT);
+                    INSERT INTO heroes VALUES ('Gus', NULL), ('Eli', 'Owls'), ('Fay', NULL), ('Ike', 'NULL');
+
+                    """,
+                    """
+                    Fay
+                    Gus
+                    """, Hidden: true),
+            ])
+        {
+            FileName = "query.sql",
+            Files = [new("main.py", LessonExerciseCatalog.SqlRunner, Hidden: true)],
+        },
     ];
 }
