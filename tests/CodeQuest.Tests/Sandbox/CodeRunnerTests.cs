@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CodeQuest.Core.Coding;
 using CodeQuest.Sandbox;
 using Microsoft.Extensions.Options;
@@ -10,11 +11,18 @@ namespace CodeQuest.Tests.Sandbox;
 /// </summary>
 public sealed class CodeRunnerTests : IDisposable
 {
-    private readonly CodeRunner runner = new(Options.Create(new SandboxOptions { TimeoutSeconds = 3, MemoryLimitMb = 200, MaxOutputChars = 2_000 }));
+    // Room for a busy machine, which can spend seconds just starting Python. Programs that are meant to run
+    // out of time use the brief runner.
+    private readonly CodeRunner runner = new(Options.Create(new SandboxOptions { TimeoutSeconds = 10, MemoryLimitMb = 200, MaxOutputChars = 2_000 }));
+    private readonly CodeRunner brief = new(Options.Create(new SandboxOptions { TimeoutSeconds = 3, MemoryLimitMb = 200, MaxOutputChars = 2_000 }));
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public void Dispose() => runner.Dispose();
+    public void Dispose()
+    {
+        runner.Dispose();
+        brief.Dispose();
+    }
 
     private async Task RequirePythonAsync()
     {
@@ -22,9 +30,9 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.SkipUnless(python.Available, python.Description);
     }
 
-    private async Task<ExecutionResult> RunOnceAsync(CodeLanguage language, string code, string input = "")
+    private async Task<ExecutionResult> RunOnceAsync(CodeLanguage language, string code, string input = "", CodeRunner? on = null)
     {
-        var outcome = await runner.RunAsync(language, code, [input], Ct);
+        var outcome = await (on ?? runner).RunAsync(language, code, [input], Ct);
         return Assert.Single(outcome.Runs);
     }
 
@@ -143,7 +151,7 @@ public sealed class CodeRunnerTests : IDisposable
     {
         await RequirePythonAsync();
 
-        var run = await RunOnceAsync(CodeLanguage.Python, "while True:\n    pass");
+        var run = await RunOnceAsync(CodeLanguage.Python, "while True:\n    pass", on: brief);
 
         Assert.Equal(RunStatus.TimedOut, run.Status);
         Assert.InRange(run.Duration, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10));
@@ -220,7 +228,7 @@ public sealed class CodeRunnerTests : IDisposable
     [Fact]
     public async Task CSharp_infinite_loops_time_out()
     {
-        var run = await RunOnceAsync(CodeLanguage.CSharp, "while (true) { }");
+        var run = await RunOnceAsync(CodeLanguage.CSharp, "while (true) { }", on: brief);
 
         Assert.Equal(RunStatus.TimedOut, run.Status);
     }
@@ -247,7 +255,7 @@ public sealed class CodeRunnerTests : IDisposable
     {
         await RequirePythonAsync();
 
-        var outcome = await runner.RunAsync(CodeLanguage.Python, "while True:\n    pass", ["", "", ""], Ct);
+        var outcome = await brief.RunAsync(CodeLanguage.Python, "while True:\n    pass", ["", "", ""], Ct);
 
         Assert.Equal(RunStatus.TimedOut, outcome.Status);
         Assert.Single(outcome.Runs);
@@ -277,11 +285,11 @@ public sealed class CodeRunnerTests : IDisposable
         await RequirePythonAsync();
 
         var run = await RunOnceAsync(CodeLanguage.Python, StartChild("import time; time.sleep(20)", options) + "print('done')")
-            .WaitAsync(TimeSpan.FromSeconds(15), Ct);
+            .WaitAsync(TimeSpan.FromSeconds(25), Ct);
 
         Assert.Equal(RunStatus.Success, run.Status);
         Assert.Equal("done", run.Stdout.Trim());
-        Assert.InRange(run.Duration, TimeSpan.Zero, TimeSpan.FromSeconds(8));
+        Assert.InRange(run.Duration, TimeSpan.Zero, TimeSpan.FromSeconds(15)); // well before the child's 20 s
     }
 
     [Theory]
@@ -297,7 +305,8 @@ public sealed class CodeRunnerTests : IDisposable
 
         try
         {
-            var run = await RunOnceAsync(CodeLanguage.Python, StartChild(child) + rest).WaitAsync(TimeSpan.FromSeconds(15), Ct);
+            var on = expected == RunStatus.TimedOut ? brief : runner;
+            var run = await RunOnceAsync(CodeLanguage.Python, StartChild(child) + rest, on: on).WaitAsync(TimeSpan.FromSeconds(25), Ct);
             await Task.Delay(TimeSpan.FromSeconds(1), Ct); // room for a kill that is still taking effect
             var written = Length();
             await Task.Delay(TimeSpan.FromSeconds(2), Ct);
@@ -313,6 +322,46 @@ public sealed class CodeRunnerTests : IDisposable
         }
 
         long Length() => File.Exists(marker) ? new FileInfo(marker).Length : 0;
+    }
+
+    // A slow machine can let the program start a child before the tree is put around it.
+    [Theory]
+    [InlineData("time.sleep(30)")] // the program is still running when the tree takes it over
+    [InlineData("pass")] // it has already exited
+    public async Task A_child_started_before_the_tree_is_ended_too(string rest)
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has no setsid, so a child outlives a program that exits.");
+        var python = (await runner.GetRuntimesAsync(Ct)).Single(r => r.Language == CodeLanguage.Python);
+        Assert.SkipUnless(python.Available, python.Description);
+        var marker = Path.Combine(Path.GetTempPath(), "codequest-child-" + Guid.NewGuid().ToString("N"));
+        var child = $"import time\nfor i in range(150):\n    with open({PythonString(marker)}, 'a') as f:\n        f.write('.')\n    time.sleep(0.2)";
+        var start = new ProcessStartInfo(ProcessSandbox.FindOnPath(OperatingSystem.IsWindows() ? "python.exe" : "python3")!) { UseShellExecute = false };
+        start.ArgumentList.Add("-c");
+        start.ArgumentList.Add("import time\n" + StartChild(child) + rest);
+        ProcessTree.Wrap(start);
+
+        try
+        {
+            using var program = Process.Start(start)!;
+            for (var i = 0; i < 100 && !File.Exists(marker); i++) { await Task.Delay(100, Ct); }
+            Assert.True(File.Exists(marker), "The child never started.");
+            if (rest == "pass") { await program.WaitForExitAsync(Ct); }
+
+            using (var tree = new ProcessTree(program))
+            {
+                tree.Kill();
+                await Task.Delay(TimeSpan.FromSeconds(1), Ct);
+                var written = new FileInfo(marker).Length;
+                await Task.Delay(TimeSpan.FromSeconds(2), Ct);
+
+                Assert.True(new FileInfo(marker).Length == written, "The child was still running after the kill.");
+            }
+        }
+        finally
+        {
+            try { File.Delete(marker); }
+            catch (IOException) { } // A child that survived still has it open.
+        }
     }
 
     /// <summary>A few lines that take practically forever to compile: two overloads tried at every depth.</summary>
