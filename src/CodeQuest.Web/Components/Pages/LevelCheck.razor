@@ -1,0 +1,112 @@
+@page "/level/{TrackSlug}"
+@inject IInsightsService Insights
+@inject NavigationManager Navigation
+
+<PageTitle>@T("Find your level") · CodeQuest</PageTitle>
+
+<header class="review-head">
+    <h1 tabindex="-1">@T("Find your level")</h1>
+    <p class="muted">@T("A few questions to suggest where to start. It pays no XP and marks nothing as finished, and you don't have to take it.")</p>
+</header>
+
+@if (!loaded)
+{
+    <div class="loading">@T("Loading tracks…")</div>
+}
+else if (view is null)
+{
+    <p>@T("There's nothing to skip to here.")</p>
+    <a class="btn btn-primary" href="/learn">@T("Back to learning")</a>
+}
+else if (!LevelCheckRules.IsOver(answers, view.Questions.Count))
+{
+    var question = view.Questions[answers.Count];
+    <section class="level-check" data-region="@view.TrackSlug" aria-labelledby="level-title">
+        <p class="eyebrow">@view.TrackName · @T("Question {0} of {1}", answers.Count + 1, view.Questions.Count)</p>
+        <h2 id="level-title" tabindex="-1" @ref="heading">@question.LessonTitle</h2>
+        <p class="question-prompt">@((MarkupString)question.Check.Prompt)</p>
+        @if (question.Check.CodeHtml is not null)
+        {
+            <div class="level-code">@((MarkupString)question.Check.CodeHtml)</div>
+        }
+        <div class="options" role="group" aria-label="@T("Answers")">
+            @for (var i = 0; i < question.Check.Options.Count; i++)
+            {
+                var index = i;
+                <button type="button" class="option" @key="(answers.Count, index)" @onclick="e => Answer(e, index == question.Check.CorrectIndex)">
+                    <span class="option-key">@((char)('A' + index))</span>
+                    <span>@((MarkupString)question.Check.Options[index])</span>
+                </button>
+            }
+        </div>
+        <div class="practice-end">
+            <button type="button" class="btn btn-ghost" @onclick="e => Answer(e, false)">@T("I don't know this yet")</button>
+            <a class="btn btn-ghost" href="/learn#@view.TrackSlug">@T("Stop")</a>
+        </div>
+    </section>
+}
+else
+{
+    var start = view.Lessons[LevelCheckRules.StartAt(answers, view.Lessons.Count)];
+    var skips = start.Slug != view.Lessons[0].Slug;
+    <section class="level-check" data-region="@view.TrackSlug" aria-labelledby="level-title">
+        <h2 id="level-title" tabindex="-1" @ref="heading">@T("Start with {0}", start.Title)</h2>
+        <p>@(skips ? T("Every lesson up to this one opens. You can still take the earlier ones whenever you like.") : T("The beginning is the right place for you."))</p>
+        <div class="practice-end">
+            @if (skips)
+            {
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="() => OpenAsync(start.Slug)">@T("Open the lessons and start")</button>
+                <a class="btn btn-ghost" href="/learn/@view.TrackSlug/@view.Lessons[0].Slug">@T("Start from the beginning")</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" href="/learn/@view.TrackSlug/@start.Slug">@T("Start")</a>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public string TrackSlug { get; set; } = "";
+
+    private LevelCheckView? view;
+    private readonly List<bool> answers = [];
+    private ElementReference heading;
+    private bool loaded;
+    private bool moved;
+    private bool busy;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        answers.Clear();
+        view = await Insights.GetLevelCheckAsync(TrackSlug);
+        loaded = true;
+    }
+
+    private void Answer(MouseEventArgs click, bool right)
+    {
+        // The second half of a double click would answer the next question unseen.
+        if (click.Detail > 1 || view is null || LevelCheckRules.IsOver(answers, view.Questions.Count)) { return; }
+
+        answers.Add(right);
+        moved = true;
+    }
+
+    private async Task OpenAsync(string lessonSlug)
+    {
+        if (busy) { return; }
+
+        busy = true;
+        await Insights.OpenUpToAsync(TrackSlug, lessonSlug);
+        Navigation.NavigateTo($"/learn/{TrackSlug}/{lessonSlug}");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (moved)
+        {
+            moved = false;
+            await heading.FocusAsync();
+        }
+    }
+}

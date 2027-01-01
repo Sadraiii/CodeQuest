@@ -66,7 +66,7 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
             currentTrack is null ? null : trackViews.Single(v => v.Id == currentTrack.Id),
             recent,
             trackViews,
-            RecommendNext(currentTrack, tracks, completedIds),
+            RecommendNext(currentTrack, tracks, completedIds, await Placements.StartOrdersAsync(db, learner.Id, cancellationToken)),
             nextBoss,
             reviewsDue,
             LintMood.AtHome(
@@ -78,12 +78,12 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
     /// The next lesson to take: the first unfinished lesson on the current path, or failing that,
     /// the first unfinished lesson in any track.
     /// </summary>
-    internal static LessonView? RecommendNext(Track? currentTrack, IEnumerable<Track> tracks, IReadOnlySet<int> completedIds)
+    internal static LessonView? RecommendNext(Track? currentTrack, IEnumerable<Track> tracks, IReadOnlySet<int> completedIds, IReadOnlyDictionary<int, int> starts)
     {
         var candidates = currentTrack is null ? tracks : tracks.OrderBy(t => t.Id == currentTrack.Id ? 0 : 1).ThenBy(t => t.SortOrder);
         foreach (var track in candidates)
         {
-            var next = track.Lessons.OrderBy(l => l.Order).FirstOrDefault(l => !completedIds.Contains(l.Id));
+            var next = NextIn([.. track.Lessons.OrderBy(l => l.Order)], completedIds, starts.GetValueOrDefault(track.Id));
             if (next is not null)
             {
                 return ToLessonView(next, track);
@@ -92,6 +92,11 @@ public sealed class DashboardService(IDbContextFactory<CodeQuestDbContext> dbFac
 
         return null;
     }
+
+    /// <summary>The first unfinished lesson from where the level check started, or else the first one left.</summary>
+    internal static Lesson? NextIn(IReadOnlyList<Lesson> ordered, IReadOnlySet<int> completedIds, int startOrder) =>
+        ordered.FirstOrDefault(l => l.Order >= startOrder && !completedIds.Contains(l.Id))
+        ?? ordered.FirstOrDefault(l => !completedIds.Contains(l.Id));
 
     internal static LessonView ToLessonView(Lesson lesson, Track track) => new(
         lesson.Id, lesson.Slug, T(lesson.Title), T(lesson.Summary), T(track.Name), track.Slug, track.AccentColor, track.Icon,

@@ -381,13 +381,16 @@ print(len(found) > 0, sorted(ran))
         const algorithms = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/algorithms'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'algorithms.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('algorithms.')).map((t) => t.slug).sort(), algorithms.sort());
+        const architecture = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/architecture'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'architecture.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('architecture.')).map((t) => t.slug).sort(), architecture.sort());
         const sql = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/sql'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'sql.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('sql.')).map((t) => t.slug).sort(), sql.sort());
         const networking = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/networking'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'networking.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('networking.')).map((t) => t.slug).sort(), networking.sort());
-        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + networking.length + sql.length + challenges);
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + architecture.length + networking.length + sql.length + challenges);
     });
     // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
     const BUDGET_MS = 5000 / 3;

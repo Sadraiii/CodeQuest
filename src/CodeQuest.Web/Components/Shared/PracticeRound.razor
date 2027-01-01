@@ -59,11 +59,12 @@ else
     private bool moved = true;
     private bool reveal;
 
-    private async Task AnsweredAsync(bool correct)
+    private async Task AnsweredAsync(int choice)
     {
+        var correct = choice == Items[position].Check.CorrectIndex;
         tries++;
         if (!correct && tries == 1) { missed.Add(Items[position]); }
-        await Learning.RecordPracticeAsync(Items[position].ContentKey, correct);
+        await Learning.RecordPracticeAsync(Items[position].ContentKey, correct, choice);
     }
 
     private void Solved() => solved = reveal = true;
