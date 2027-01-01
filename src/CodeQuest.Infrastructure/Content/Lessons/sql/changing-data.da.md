@@ -6,7 +6,7 @@
 INSERT INTO heroes (name, class, level) VALUES ('Nia', 'Bard', 1);
 ```
 
-En kolonne, du udelader, får sin standardværdi eller `NULL`, hvis den ingen har.
+En kolonne, du udelader, får sin standardværdi eller `NULL`, hvis den ingen har. En `INTEGER PRIMARY KEY` som `id` får selv det næste nummer.
 
 ?> Hvad sker der med en kolonne, du ikke nævner?
 + Den får sin standardværdi eller `NULL`

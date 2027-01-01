@@ -16,7 +16,7 @@ why: Samme klasse, så niveauet afgør det, højest først.
 
 ## Kun de øverste
 
-`LIMIT` begrænser, hvor mange rækker du får. `OFFSET` springer rækker over først, hvilket er praktisk til sider:
+`LIMIT` begrænser, hvor mange rækker du får. `OFFSET` springer rækker over først, hvilket er praktisk til sideinddeling:
 
 ```sql
 SELECT name, gold FROM heroes ORDER BY gold DESC LIMIT 3;

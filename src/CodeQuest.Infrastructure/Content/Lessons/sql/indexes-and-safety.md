@@ -6,7 +6,7 @@ Without help, the database reads every row to find a match. An **index** is a so
 CREATE INDEX idx_heroes_name ON heroes (name);
 ```
 
-Indexes speed up searching and sorting, but take space and make inserts and updates a little slower. Primary keys and `UNIQUE` columns are indexed already.
+With several columns, put the column you search on first, then the one you sort by. Indexes speed up searching and sorting, but take space and make inserts and updates a little slower. Primary keys and `UNIQUE` columns are indexed already.
 
 ?> Why not index every column?
 + Each index costs space and slows writes

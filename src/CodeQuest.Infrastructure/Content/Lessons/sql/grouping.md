@@ -9,7 +9,7 @@ GROUP BY class
 ORDER BY class;
 ```
 
-Select the grouped columns and aggregates. SQLite also lets you select other columns, but their value comes from an arbitrary row of the group, and most databases refuse it.
+Select the grouped columns and aggregates. SQLite also lets you select other columns, but their value comes from a row you usually can't rely on (SQLite makes an exception for a single `MIN` or `MAX`), and most databases refuse it.
 
 ?> Heroes of three classes. How many rows does a `GROUP BY class` query give?
 + Three

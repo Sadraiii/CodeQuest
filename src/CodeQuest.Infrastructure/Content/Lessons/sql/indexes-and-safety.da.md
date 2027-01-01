@@ -6,7 +6,7 @@ Uden hjælp læser databasen alle rækker for at finde et match. Et **indeks** e
 CREATE INDEX idx_heroes_name ON heroes (name);
 ```
 
-Indekser gør søgning og sortering hurtigere, men fylder og gør indsættelser og opdateringer lidt langsommere. Primærnøgler og `UNIQUE`-kolonner har allerede et indeks.
+Med flere kolonner sætter du den kolonne, du søger på, først, og derefter den, du sorterer efter. Indekser gør søgning og sortering hurtigere, men fylder og gør indsættelser og opdateringer lidt langsommere. Primærnøgler og `UNIQUE`-kolonner har allerede et indeks.
 
 ?> Hvorfor ikke indeksere alle kolonner?
 + Hvert indeks koster plads og gør skrivninger langsommere

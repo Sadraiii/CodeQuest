@@ -6,7 +6,7 @@
 INSERT INTO heroes (name, class, level) VALUES ('Nia', 'Bard', 1);
 ```
 
-A column you leave out gets its default, or `NULL` when it has none.
+A column you leave out gets its default, or `NULL` when it has none. An `INTEGER PRIMARY KEY` such as `id` gets the next number by itself.
 
 ?> What happens to a column you don't list?
 + It gets its default, or `NULL`

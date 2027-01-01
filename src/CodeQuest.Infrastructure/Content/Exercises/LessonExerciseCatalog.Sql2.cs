@@ -61,11 +61,11 @@ public static partial class LessonExerciseCatalog
                       (4, 'Gears', 'Horsens');
                     CREATE TABLE heroes (id INTEGER PRIMARY KEY, name TEXT, guild_id INTEGER, level INTEGER);
                     INSERT INTO heroes VALUES
-                      (1, 'Eli', 3, 15),
-                      (2, 'Fay', 3, 9),
-                      (3, 'Gus', 1, 1),
-                      (4, 'Hope', NULL, 11),
-                      (5, 'Ike', 3, 2);
+                      (1, 'Hope', NULL, 11),
+                      (2, 'Ike', 3, 2),
+                      (3, 'Fay', 3, 9),
+                      (4, 'Eli', 3, 15),
+                      (5, 'Gus', 1, 1);
 
                     """,
                     """
@@ -133,11 +133,11 @@ public static partial class LessonExerciseCatalog
                       (4, 'Gears', 'Horsens');
                     CREATE TABLE heroes (id INTEGER PRIMARY KEY, name TEXT, guild_id INTEGER, level INTEGER);
                     INSERT INTO heroes VALUES
-                      (1, 'Eli', 3, 15),
-                      (2, 'Fay', 3, 9),
-                      (3, 'Gus', 1, 1),
-                      (4, 'Hope', NULL, 11),
-                      (5, 'Ike', 3, 2);
+                      (1, 'Hope', NULL, 11),
+                      (2, 'Ike', 3, 2),
+                      (3, 'Fay', 3, 9),
+                      (4, 'Eli', 3, 15),
+                      (5, 'Gus', 1, 1);
 
                     """,
                     """
@@ -199,11 +199,11 @@ public static partial class LessonExerciseCatalog
                       (4, 'Gears', 'Horsens');
                     CREATE TABLE heroes (id INTEGER PRIMARY KEY, name TEXT, guild_id INTEGER, level INTEGER);
                     INSERT INTO heroes VALUES
-                      (1, 'Eli', 3, 15),
-                      (2, 'Fay', 3, 9),
-                      (3, 'Gus', 1, 1),
-                      (4, 'Hope', NULL, 11),
-                      (5, 'Ike', 3, 2);
+                      (1, 'Hope', NULL, 11),
+                      (2, 'Ike', 3, 2),
+                      (3, 'Fay', 3, 9),
+                      (4, 'Eli', 3, 15),
+                      (5, 'Gus', 1, 1);
 
                     """,
                     """
@@ -233,7 +233,7 @@ public static partial class LessonExerciseCatalog
             """,
             [
                 "`UPDATE items SET price = price + 2 WHERE ...`.",
-                "Do the update before adding the lantern, and leave `id` out of the insert.",
+                "Leave `id` out of the insert.",
             ],
             [
                 Show(
@@ -257,7 +257,7 @@ public static partial class LessonExerciseCatalog
                     CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER);
                     INSERT INTO items VALUES
                       (1, 'Apple', 1, 10),
-                      (2, 'Map', 10, 0),
+                      (2, 'Map', 10, 4),
                       (3, 'Boots', 30, 0),
                       (4, 'Chalk', 9, 7),
                       (5, 'Key', 12, 1);
@@ -267,6 +267,7 @@ public static partial class LessonExerciseCatalog
                     """,
                     """
                     1 | Apple | 3 | 10
+                    2 | Map | 10 | 4
                     4 | Chalk | 11 | 7
                     5 | Key | 12 | 1
                     6 | Lantern | 25 | 3
@@ -327,6 +328,7 @@ public static partial class LessonExerciseCatalog
                     INSERT OR IGNORE INTO beasts (name, danger) VALUES ('Bat', 4);
                     INSERT OR IGNORE INTO beasts (name, danger) VALUES ('Drake', 4);
                     INSERT OR IGNORE INTO beasts (name) VALUES ('Eel');
+                    INSERT OR IGNORE INTO beasts (name, danger) VALUES ('Yeti', NULL);
                     SELECT id, name, danger FROM beasts ORDER BY id;
 
                     """,

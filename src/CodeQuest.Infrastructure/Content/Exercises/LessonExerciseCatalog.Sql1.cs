@@ -47,11 +47,11 @@ public static partial class LessonExerciseCatalog
                     """
                     CREATE TABLE heroes (name TEXT, class TEXT, level INTEGER, gold INTEGER);
                     INSERT INTO heroes VALUES
-                      ('Eli', 'Bard', 15, 200),
-                      ('Fay', 'Rogue', 9, 55),
-                      ('Gus', 'Mage', 1, 5),
                       ('Hope', 'Rogue', 11, 75),
-                      ('Ike', 'Bard', 5, 30);
+                      ('Eli', 'Bard', 15, 200),
+                      ('Ike', 'Bard', 5, 30),
+                      ('Gus', 'Mage', 1, 5),
+                      ('Fay', 'Rogue', 9, 55);
 
                     """,
                     """
@@ -111,11 +111,11 @@ public static partial class LessonExerciseCatalog
                     """
                     CREATE TABLE heroes (name TEXT, class TEXT, level INTEGER, gold INTEGER);
                     INSERT INTO heroes VALUES
-                      ('Eli', 'Bard', 15, 200),
-                      ('Fay', 'Rogue', 9, 55),
-                      ('Gus', 'Mage', 1, 5),
                       ('Hope', 'Rogue', 11, 75),
-                      ('Ike', 'Bard', 5, 30);
+                      ('Eli', 'Bard', 15, 200),
+                      ('Ike', 'Bard', 5, 30),
+                      ('Gus', 'Mage', 1, 5),
+                      ('Fay', 'Rogue', 9, 55);
 
                     """,
                     """
@@ -291,11 +291,11 @@ public static partial class LessonExerciseCatalog
                     """
                     CREATE TABLE heroes (name TEXT, class TEXT, level INTEGER, gold INTEGER);
                     INSERT INTO heroes VALUES
-                      ('Eli', 'Bard', 15, 200),
-                      ('Fay', 'Rogue', 9, 55),
-                      ('Gus', 'Mage', 1, 5),
                       ('Hope', 'Rogue', 11, 75),
-                      ('Ike', 'Bard', 5, 30);
+                      ('Eli', 'Bard', 15, 200),
+                      ('Ike', 'Bard', 5, 30),
+                      ('Gus', 'Mage', 1, 5),
+                      ('Fay', 'Rogue', 9, 55);
 
                     """,
                     """
@@ -347,11 +347,11 @@ public static partial class LessonExerciseCatalog
                     """
                     CREATE TABLE heroes (name TEXT, class TEXT, level INTEGER, gold INTEGER);
                     INSERT INTO heroes VALUES
-                      ('Eli', 'Bard', 15, 200),
-                      ('Fay', 'Rogue', 9, 55),
-                      ('Gus', 'Mage', 1, 5),
                       ('Hope', 'Rogue', 11, 75),
+                      ('Eli', 'Bard', 15, 200),
                       ('Ike', 'Bard', 5, 30),
+                      ('Gus', 'Mage', 1, 5),
+                      ('Fay', 'Rogue', 9, 55),
                       ('Jo', 'Monk', 2, 1000);
 
                     """,

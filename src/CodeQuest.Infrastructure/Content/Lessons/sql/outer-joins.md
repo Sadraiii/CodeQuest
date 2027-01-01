@@ -44,7 +44,7 @@ LEFT JOIN heroes AS h ON h.guild_id = g.id
 GROUP BY g.id;
 ```
 
-Conditions on the right table belong in `ON`. In `WHERE` they would throw away the `NULL` rows.
+A filter such as `h.level > 5` belongs in `ON`. In `WHERE` it would throw away the `NULL` rows.
 
 ?> Which gives 0 for an empty guild?
 + `COUNT(h.id)`

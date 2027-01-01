@@ -44,7 +44,7 @@ LEFT JOIN heroes AS h ON h.guild_id = g.id
 GROUP BY g.id;
 ```
 
-Betingelser på den højre tabel hører til i `ON`. I `WHERE` ville de smide `NULL`-rækkerne væk.
+Et filter som `h.level > 5` hører til i `ON`. I `WHERE` ville det smide `NULL`-rækkerne væk.
 
 ?> Hvad giver 0 for et tomt laug?
 + `COUNT(h.id)`

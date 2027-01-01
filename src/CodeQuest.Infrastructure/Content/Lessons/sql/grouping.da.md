@@ -9,7 +9,7 @@ GROUP BY class
 ORDER BY class;
 ```
 
-Vælg de grupperede kolonner og aggregater. SQLite lader dig også vælge andre kolonner, men deres værdi kommer fra en tilfældig række i gruppen, og de fleste databaser afviser det.
+Vælg de grupperede kolonner og aggregater. SQLite lader dig også vælge andre kolonner, men deres værdi kommer fra en række, du som regel ikke kan regne med (SQLite gør en undtagelse ved et enkelt `MIN` eller `MAX`), og de fleste databaser afviser det.
 
 ?> Helte fra tre klasser. Hvor mange rækker giver en forespørgsel med `GROUP BY class`?
 + Tre

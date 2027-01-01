@@ -143,7 +143,7 @@ public static partial class TaskTranslations
             """,
             [
                 "`UPDATE items SET price = price + 2 WHERE ...`.",
-                "Opdatér, før du tilføjer lanternen, og udelad `id` i indsættelsen.",
+                "Udelad `id` i indsættelsen.",
             ]),
 
         ["sql.designing-tables"] = new(
