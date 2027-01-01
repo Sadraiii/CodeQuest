@@ -456,6 +456,82 @@ def phoenix():
     return out + P(CREAM, shape("84,236! 88,218 100,210! 104,218! 112,212! 120,222 122,236!")) + P("#e3c193", shape("112,212! 120,222 122,236! 108,236! 112,224"))
 
 
+def storm():
+    """A broadcast in a loop of cables: everybody passes it on, until nobody hears anything else."""
+    a, b, c, cable = "#7a7f9e", "#5b5f7d", "#a9adc6", "#f2a93b"
+    out = shade(162, 240, 128)
+    # the loop, its back half
+    out += f'<path d="M38 176C60 138 264 132 288 172" fill="none" stroke="{GOLD_DARK}" stroke-width="7"/>'
+    out += P(b, shape("58,148! 34,136 34,104 62,98! 58,62 92,42 118,56! 134,14 190,10 208,44! 244,34 272,60 262,92! 294,100 296,138 268,148!"))
+    out += P(a, shape("58,148! 34,136 34,104 62,98! 58,62 92,42 118,56! 130,22 168,12 190,24! 172,40 176,66! 206,62 224,88 212,110! 236,118 240,140 226,148!"))
+    out += P(c, shape("70,92! 72,68 94,58 110,64! 92,70 84,92!"), shape("134,42! 142,28 160,24! 148,34 146,46!"))
+    # what comes out of it
+    bolt = lambda x, y, k, n=0: P(GOLD, move(poly("0,0 22,0 12,28 28,28 -6,78 2,42 -14,42"), x, y, k, n))
+    out += bolt(104, 146, .98, 6) + bolt(214, 146, 1.06, -6)
+    horn = lambda x, y, k, n, t, t2: P(t, move(poly("0,-7 34,-24 34,24 0,7"), x, y, k, n)) + P(t2, move(dot(34, 0, 7, 24), x, y, k, n)) + P(INK, move(dot(35, 0, 4, 16), x, y, k, n))
+    out += horn(56, 76, 1, 208, TONGUE, "#c94c42") + horn(228, 44, 1, -52, "#2f8f83", "#22736a") + horn(272, 110, .95, 12, "#5a6fc4", "#43549c") + horn(106, 40, .85, 246, "#7d62b5", "#5f4894")
+    # the face
+    out += eye(104, 96, "open", (-5, 2), 17) + eye(154, 90, "open", (-5, 2), 14)
+    out += P(b, turn(box(84, 72, 120, 80), 14), turn(box(140, 68, 170, 75), -12)) + P(INK, shape("88,120! 126,128 168,116! 172,138 130,148 94,140")) + P(WHITE, poly("100,122 114,125 108,133"), poly("142,125 156,121 152,131")) + P(TONGUE, shape("112,143! 128,134 150,138! 134,147"))
+    # the front half, with the switches that keep passing it on
+    out += f'<path d="M38 176C40 216 282 222 288 172" fill="none" stroke="{cable}" stroke-width="8" stroke-linecap="round"/>'
+    def switch(x, y, n):
+        return P(VEST, turn(box(x - 24, y - 11, x + 24, y + 11), n)) + P("#8fd6c9", *[turn(box(x - 18 + i * 10, y - 4, x - 12 + i * 10, y + 4), n, origin=(x, y)) for i in range(3)]) + P(TONGUE, turn(dot(x + 16, y, 3.4), n, origin=(x, y)))
+    return out + switch(52, 194, 24) + switch(160, 210, 0) + switch(270, 196, -22)
+
+
+def ram():
+    """A forced push: head down, straight at the branch everybody else is on."""
+    wool, wool2, skin, horn, horn2 = "#4f4668", "#3b3350", "#c9a98a", "#e3c193", "#b98f5d"
+    out = shade(186, 240, 130)
+    # the fence it has already been through
+    out += P("#8a5f3c", turn(box(-2, 118, 12, 190), -34), turn(box(-20, 196, 54, 208), 20), turn(box(20, 60, 60, 70), -52)) + P("#c4824f", turn(box(-14, 212, 60, 222), -7))
+    leg = lambda s, t: P(t, tube(s, [24, 15, 12], 24)) + P(INK, dot(float(s.split()[-1].split(",")[0]), 232, 9, 6))
+    out += leg("262,178 290,202 296,230", wool2) + leg("166,186 142,206 120,228", wool2) + leg("240,186 252,210 244,232", skin) + leg("186,190 178,212 158,232", skin)
+    out += P(wool, tube("292,126 312,118 318,132", [16, 14, 10], 14, caps=True))
+    bumps = [(146, 116, 30), (170, 92, 31), (204, 82, 32), (240, 88, 32), (270, 110, 31), (280, 146, 29), (262, 176, 28), (226, 188, 28), (188, 186, 28), (156, 168, 29)]
+    out += P(wool2, *[dot(x + 5, y + 4, r) for x, y, r in bumps]) + P(wool, *[dot(x, y, r) for x, y, r in bumps[:-4]], dot(160, 160, 27), shape("140,110 210,80 270,110 262,150 200,172 146,160"))
+    out += f'<path d="M196 104a13 13 0 1 1 13 15M236 112a13 13 0 1 1 11 16M178 138a12 12 0 1 1 12 13" fill="none" stroke="{wool2}" stroke-width="5" stroke-linecap="round"/>'
+    out += P(VEST, turn(box(202, 128, 276, 160), -5)) + text(239, 152, "--force", 15, GOLD, -5)
+    # the head, as low as it goes
+    out += P(skin, shape("132,112! 104,116 72,146 52,178 60,198 84,202 112,186 144,160!")) + P("#a8866a", shape("144,160! 112,186 84,202 64,199! 92,186 118,160 134,132!"))
+    out += P(INK, dot(62, 184, 4, 5), tube("66,200 80,194 92,186", [2.5, 3.6, 2.5], 12)) + P("#d8d2e0", dot(38, 196, 9), dot(24, 188, 6), dot(32, 210, 5))
+    out += P(wool, dot(128, 100, 18), dot(110, 110, 13)) + eye(98, 150, "lid", (-4, 2.5), 11, "#a8866a") + P(wool2, turn(box(86, 132, 116, 139), -24))
+    # a horn is a spiral, and so is the argument
+    spiral = "118,104 142,76 178,84 190,116 172,146 142,148 128,126 144,110 160,120"
+    out += P(horn2, tube(spiral, [30, 30, 28, 25, 22, 18, 14, 10, 6], 90, caps=True)) + P(horn, tube("116,101 141,73 176,80 187,114 170,143 142,145 129,126 144,111 159,119", [22, 22, 20, 18, 15, 12, 9, 7, 4], 90, caps=True))
+    line = path(spiral)
+    for i in range(1, 13):
+        x, y, tx, ty = frame(line, .03 + i * .052)
+        w = 13 - i * .62
+        out += P(horn2, LineString([(x - ty * w, y + tx * w), (x + ty * w, y - tx * w)]).buffer(1.5))
+    return out
+
+
+def monolith():
+    """A distributed monolith: cut into nine services, and not one of them can move alone."""
+    a, b, c, rope = "#a7a2b4", "#7f7a90", "#c9c5d3", "#d2452f"
+    out = shade(156, 240, 118)
+    block = lambda p, q, n=0: P(a, turn(poly(p), n)) + P(b, turn(poly(q), n, origin=turn_at(p)))
+    turn_at = lambda p: affinity.rotate(poly(p), 0).envelope.centroid.coords[0]
+    feet = lambda x: P(b, tube(f"{x},214 {x - 2},226 {x - 4},233", [13, 11, 11], 10), shape(f"{x - 24},240! {x - 20},229 {x},227 {x + 10},240!"))
+    out += feet(112) + feet(160) + feet(212)
+    # bottom row, chin row, nose row, brow row, top: each a little out of place
+    out += block("78,182 142,178 146,216 84,218", "130,179 142,178 146,216 134,216", -2) + block("150,182 198,180 200,216 152,216", "188,180 198,180 200,216 190,216", 1) + block("206,178 246,182 244,218 208,216", "234,181 246,182 244,218 232,217", 4)
+    out += block("62,136 150,132 152,172 74,176", "138,133 150,132 152,172 140,173", 1) + block("160,130 240,134 244,172 162,170", "226,133 240,134 244,172 230,171", -3)
+    out += block("46,122 76,74 130,74 134,126 56,130", "120,74 130,74 134,126 122,127", -2) + block("140,72 236,78 236,124 142,122", "222,77 236,78 236,124 222,124", 2)
+    out += block("72,30 148,24 148,66 62,70", "136,25 148,24 148,66 136,67", -3) + block("156,18 226,28 234,68 158,64", "214,26 226,28 234,68 222,67", 3)
+    out += P(c, poly("84,8 186,-4 196,10 82,22")) + P(b, poly("186,-4 196,10 188,11 178,-3"))
+    # every one of them tied to every other one
+    for p in ("104,46 196,44 190,98 98,98 104,154 200,150 224,198 174,198 112,198", "196,44 98,98 200,150 112,198", "104,46 190,98 104,154 174,198"):
+        out += P(rope, LineString([tuple(map(float, q.split(","))) for q in p.split()]).buffer(1.9))
+    knots = ((104, 46), (196, 44), (190, 98), (104, 154), (200, 150), (224, 198), (174, 198), (112, 198))
+    out += P(rope, *[dot(x, y, 6.5) for x, y in knots]) + P("#a83222", *[dot(x + 1.5, y + 1.5, 3) for x, y in knots])
+    # the face is spread over four services
+    out += P(b, poly("58,70 140,60 142,72 60,82")) + eye(92, 92, "lid", (-4, 2), 12, b) + eye(128, 88, "open", (-4, 2), 10)
+    return out + P(INK, shape("70,150! 96,144 138,146! 136,156 104,158 76,162!")) + P(c, dot(212, 110, 4), dot(222, 50, 5), dot(222, 160, 4))
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
@@ -466,4 +542,5 @@ BOSSES = {
     "fig-python-2": ("-20 50 340 196", toad), "fig-csharp-2": ("0 2 326 244", deadlock), "fig-blazor-2": ("0 -18 290 264", boiler),
     "fig-rest-apis-2": ("2 -8 360 254", centipede), "fig-cybersecurity-2": ("-14 -6 362 252", mosquito), "fig-machine-learning-2": ("6 0 326 246", peeker),
     "fig-algorithms-2": ("0 20 322 226", rabbits),
+    "fig-networking-2": ("10 -8 304 256", storm), "fig-git-docker-cloud-2": ("-26 44 354 202", ram), "fig-architecture-2": ("32 -10 246 258", monolith),
 }

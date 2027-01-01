@@ -43,7 +43,9 @@ public class WorldTests
             context.LessonCompletions.Add(new LessonCompletion { LearnerId = learner.Id, LessonId = lesson.Id, CompletedAtUtc = at = at.AddMinutes(1), XpEarned = 1 });
         }
 
-        foreach (var task in LessonExerciseCatalog.All.Where(c => c.TrackSlug == track).Take(tasks))
+        // A theory region has no code tasks but the character's.
+        var solved = TheoryRegions.Contains(track) ? WorldTasks.All : LessonExerciseCatalog.All;
+        foreach (var task in solved.Where(c => c.TrackSlug == track).Take(Math.Min(tasks, WorldMap.TasksFor(track))))
         {
             context.ChallengeProgress.Add(new ChallengeProgress { LearnerId = learner.Id, ChallengeSlug = task.Slug, CompletedAtUtc = at = at.AddMinutes(1), XpEarned = xp });
         }
@@ -71,7 +73,7 @@ public class WorldTests
             Assert.Equal(2, region.Scrap.Count);
             var lessons = CurriculumSeed.CreateTracks().Single(t => t.Slug == region.TrackSlug).Lessons.Count;
             Assert.All(region.Quests, q => Assert.InRange(q.AfterLessons, 1, lessons));
-            Assert.True(LessonExerciseCatalog.All.Count(c => c.TrackSlug == region.TrackSlug) >= WorldMap.TasksForSecret);
+            Assert.True((TheoryRegions.Contains(region.TrackSlug) ? region.Quests.Count : LessonExerciseCatalog.All.Count(c => c.TrackSlug == region.TrackSlug)) > WorldMap.TasksFor(region.TrackSlug));
 
             var second = bosses.Single(b => b.Boss.Slug == region.DeepBossSlug);
             Assert.Equal(region.TrackSlug, second.TrackSlug);
@@ -110,6 +112,13 @@ public class WorldTests
     [InlineData("cybersecurity", "pinch-of-salt", "authentication")]
     [InlineData("machine-learning", "one-lap", "gradient-descent")]
     [InlineData("machine-learning", "stop-in-time", "overfitting")]
+    [InlineData("networking", "round-and-round", "routing")]
+    [InlineData("networking", "yesterdays-page", "dns")]
+    [InlineData("git-docker-cloud", "both-changed", "merging-and-conflicts")]
+    [InlineData("git-docker-cloud", "start-from-where", "dockerfiles")]
+    [InlineData("architecture", "leaning-rooms", "coupling-and-cohesion")]
+    [InlineData("architecture", "wrong-way-up", "layers")]
+    [InlineData("architecture", "when-one-falls", "designing-for-failure")]
     [InlineData("algorithms", "left-or-right", "searching")]
     [InlineData("algorithms", "write-it-down", "recursion")]
     public void A_side_quest_waits_for_the_lesson_that_teaches_it(string track, string quest, string lesson)
@@ -128,7 +137,7 @@ public class WorldTests
         var task = WorldTasks.Find(slug)!;
         var runtime = (await db.Get<ICodeRunner>().GetRuntimesAsync(Ct)).Single(r => r.Language == task.Language);
         Assert.SkipUnless(runtime.Available, runtime.Description);
-        await PastAsync(db, task.TrackSlug, lessons: 99, tasks: WorldMap.TasksForSecret);
+        await PastAsync(db, task.TrackSlug, lessons: 99, tasks: slug.EndsWith(WorldMap.Secret, StringComparison.Ordinal) ? WorldMap.TasksForSecret : 0);
         var service = db.Get<IChallengeService>();
 
         Assert.False((await service.SubmitAsync(slug, task.StarterCode, Ct)).Passed);
@@ -153,9 +162,10 @@ public class WorldTests
         await PastAsync(db, track, lessons: 99, tasks: 5, beaten: bosses);
 
         var after = await RegionAsync(db, track);
-        Assert.Equal([true, true, true, true, false, true], after.Finds.Select(f => f.IsFound)); // the fifth needs a side quest
+        var theory = TheoryRegions.Contains(track); // its code tasks are side quests, and the fifth find needs one
+        Assert.Equal([true, true, true, true, theory, true], after.Finds.Select(f => f.IsFound));
         Assert.True(after.Secret.IsFound);
-        Assert.All(after.Quests, q => Assert.Equal(WorldTaskStatus.Open, q.Status));
+        Assert.Equal(theory ? 1 : 3, after.Quests.Count(q => q.Status == WorldTaskStatus.Open));
     }
 
     [Fact]

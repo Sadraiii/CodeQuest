@@ -160,7 +160,7 @@ internal static class CurriculumSeed
             ("indexes-and-safety", "Indexes & Safety", "Make searches fast and keep input out of your SQL.", Difficulty.Advanced)),
         Track(11, "git-docker-cloud", "Git, Docker & Cloud", "var(--git-docker-cloud)", "layers", "Cloud Harbour", "Every crate is labelled, so any ship can carry it.",
             "Keep history, pack programs and run them somewhere else.",
-            "The theory of version control with Git, containers with Docker and running software in the cloud: lessons, questions and a boss, with no code tasks.",
+            "The theory of version control with Git, containers with Docker and running software in the cloud: lessons, questions and a boss. The lessons have no code tasks.",
             ("what-git-remembers", "What Git Remembers", "Commits, the repository and the history.", Difficulty.Beginner),
             ("staging-and-committing", "Staging & Committing", "Choose what goes into a commit, and what stays out.", Difficulty.Beginner),
             ("branches", "Branches", "Try things without disturbing what works.", Difficulty.Beginner),

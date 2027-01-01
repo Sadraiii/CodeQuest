@@ -1,3 +1,5 @@
+using CodeQuest.Core.Learning;
+
 namespace CodeQuest.Core.World;
 
 /// <summary>A code task from the region's character. Its title and text are in <c>WorldTasks</c>.</summary>
@@ -26,6 +28,9 @@ public static partial class WorldMap
 
     /// <summary>Code tasks passed in a region, without being shown the solution, before the wall of its secret room gives way.</summary>
     public const int TasksForSecret = 5;
+
+    /// <summary>The same in a region: one taught as theory only has its three side quests to solve.</summary>
+    public static int TasksFor(string trackSlug) => TheoryRegions.Contains(trackSlug) ? 2 : TasksForSecret;
 
     public static RegionExtras? For(string trackSlug) => All.FirstOrDefault(r => r.TrackSlug == trackSlug);
 

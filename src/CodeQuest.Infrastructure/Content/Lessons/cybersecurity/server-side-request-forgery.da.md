@@ -58,7 +58,7 @@ why: Tjekket gjaldt kun den første URL. En omdirigering sender forespørgslen e
 
 ## Lag
 
-Placér hente-programmet, så den ikke kan nå interne tjenester: firewallregler for udgående trafik og ingen adgangsoplysninger, den ikke har brug for. Send ikke det rå svar tilbage til brugeren.
+Placér hente-programmet, så det ikke kan nå interne tjenester: firewallregler for udgående trafik og ingen adgangsoplysninger, det ikke har brug for. Send ikke det rå svar tilbage til brugeren.
 
 ?> Hvad er et godt ekstra lag?
 - En længere timeout
