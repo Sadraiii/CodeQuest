@@ -28,7 +28,6 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
     public DbSet<SavedLesson> SavedLessons => Set<SavedLesson>();
     public DbSet<CodeDraft> CodeDrafts => Set<CodeDraft>();
     public DbSet<CodeSnippet> CodeSnippets => Set<CodeSnippet>();
-    public DbSet<Equipment> Equipment => Set<Equipment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -201,14 +200,6 @@ public class CodeQuestDbContext(DbContextOptions<CodeQuestDbContext> options) : 
             snippet.HasIndex(s => new { s.LearnerId, s.Language, s.Name }).IsUnique();
             snippet.Property(s => s.Name).HasMaxLength(60);
             snippet.HasOne<Learner>().WithMany().HasForeignKey(s => s.LearnerId);
-        });
-
-        modelBuilder.Entity<Equipment>(worn =>
-        {
-            worn.HasIndex(e => new { e.LearnerId, e.HeroClass, e.Slot }).IsUnique();
-            worn.Property(e => e.Key).HasMaxLength(64);
-            worn.HasOne<Learner>().WithMany(l => l.Equipment).HasForeignKey(e => e.LearnerId);
-            worn.HasOne(e => e.Item).WithMany().HasForeignKey(e => e.ItemId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ChestClaim>(chest =>

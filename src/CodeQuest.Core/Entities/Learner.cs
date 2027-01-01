@@ -30,11 +30,6 @@ public class Learner : IChangeTracked
     /// <summary>Streak freezes held. Each one covers a single missed day, used up automatically.</summary>
     public int StreakFreezes { get; set; }
 
-    /// <summary>What the hero wears, title and frame included.</summary>
-    public ICollection<Equipment> Equipment { get; } = [];
-
-    // The two columns below are how title and frame were stored before <see cref="Equipment"/>.
-    // Nothing reads them; they stay so that upgrading never loses anything.
     public int? EquippedTitleId { get; set; }
     public Item? EquippedTitle { get; set; }
 

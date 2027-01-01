@@ -7,6 +7,7 @@ using CodeQuest.Core.Progression;
 using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
+using CodeQuest.Infrastructure.Content.World;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Tests.TestSupport;
 using Microsoft.CodeAnalysis.CSharp;
@@ -85,7 +86,7 @@ public partial class DanishTextTests
     [Fact]
     public void Every_code_task_is_translated_with_the_same_hints_and_output()
     {
-        Challenge[] tasks = [.. ChallengeCatalog.All, .. LessonExerciseCatalog.All];
+        Challenge[] tasks = [.. ChallengeCatalog.All, .. LessonExerciseCatalog.All, .. WorldTasks.All];
 
         Assert.Equal(tasks.Select(t => t.Slug).Order(), TaskTranslations.Danish.Keys.Order());
         Assert.All(tasks, task =>

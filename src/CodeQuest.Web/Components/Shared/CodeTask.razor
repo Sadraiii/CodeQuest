@@ -159,7 +159,7 @@
                     {
                         <strong>@(result.FirstClear ? ClearedText ?? T("Task cleared!") : T("All tests pass."))</strong>
                         <span> @T("Every test produced the right output.")</span>
-                        @if (mood is not null) { <span class="lint-says"> @mood</span> }
+                        @if (mood is not null) { <span class="lint-says">@(" " + mood)</span> }
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {

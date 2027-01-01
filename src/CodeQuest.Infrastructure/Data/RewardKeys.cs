@@ -15,8 +15,6 @@ internal static class RewardKeys
     public static string Challenge(string slug) => $"challenge:{slug}";
     public static string Peek(string slug) => $"peek:{slug}";
     public static string Item(string slug) => $"item:{slug}";
-    /// <summary>A wardrobe part bought with gold. The ledger line is also the proof of owning it.</summary>
-    public static string Look(HeroClass heroClass, EquipmentSlot slot, string id) => $"look:{heroClass}/{slot}/{id}";
     public static string Achievement(string slug) => $"achievement:{slug}";
     public static string Chest(string track, int chapter) => $"chest:{track}:{chapter}";
 

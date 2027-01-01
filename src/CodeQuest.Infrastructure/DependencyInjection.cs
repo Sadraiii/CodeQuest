@@ -5,6 +5,7 @@ using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
 using CodeQuest.Core.Phone;
 using CodeQuest.Core.Tracks;
+using CodeQuest.Core.World;
 using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Data;
 using CodeQuest.Infrastructure.Services;
@@ -36,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<ITrackService, TrackService>();
         services.AddScoped<IGameService, GameService>();
         services.AddScoped<IHeroService, HeroService>();
+        services.AddScoped<IWorldService, WorldService>();
         services.AddScoped<ILearningService, LearningService>();
         services.AddScoped<IChallengeService, ChallengeService>();
         services.AddScoped<IRecordsService, RecordsService>();

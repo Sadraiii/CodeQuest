@@ -27,7 +27,7 @@
 @if (Boss is { } boss)
 {
     var locked = boss.Status == BossStatus.Locked;
-    var art = Sprite.Find(Sprite.ForBoss(boss.TrackSlug));
+    var art = Sprite.Find(Sprite.ForBoss(boss));
     var width = Math.Min(154, 118.0 * art.Width / art.Height);
     var height = width * art.Height / art.Width;
     var name = locked ? T("Boss: {0}. Locked", boss.Name) : T("Boss: {0}", boss.Name);

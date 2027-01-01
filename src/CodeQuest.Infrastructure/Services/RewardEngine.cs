@@ -4,6 +4,8 @@ using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Learning;
 using CodeQuest.Core.Progression;
+using CodeQuest.Core.World;
+using CodeQuest.Infrastructure.Content.World;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -106,10 +108,10 @@ internal static class RewardEngine
             return region.Count > 0 && region.All(l => cleared.Contains(l.Id));
         });
         var victories = await db.BossVictories.Where(v => v.LearnerId == learner.Id)
-            .Select(v => new { v.BossId, v.HeartsLeft, TrackSlug = v.Boss!.Track!.Slug })
+            .Select(v => new { v.BossId, v.HeartsLeft, v.Boss!.Slug, TrackSlug = v.Boss.Track!.Slug })
             .ToListAsync(ct);
         var bosses = victories.Select(v => v.BossId).Distinct().Count();
-        var beaten = victories.Select(v => v.TrackSlug).ToHashSet();
+        var beaten = victories.Where(v => !WorldMap.IsDeepBoss(v.Slug)).Select(v => v.TrackSlug).ToHashSet();
         var maps = lessons.GroupBy(l => l.TrackSlug)
             .Select(t => (Track: t.Key, Split: MapAreas.Split(t.Key, [.. t], l => l.Slug)))
             .ToList();
@@ -144,19 +146,14 @@ internal static class RewardEngine
         learner.TotalXp,
         learner.Gold,
         StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes),
-        Worn(learner, EquipmentSlot.Title) is { } title ? T(title.Value) : null,
-        Worn(learner, EquipmentSlot.Frame)?.Value,
+        learner.EquippedTitle is null ? null : T(learner.EquippedTitle.Value),
+        learner.EquippedFrame?.Value,
         learner.Gems,
-        learner.StreakFreezes,
-        Wardrobe.Look(learner.Class, learner.Equipment));
-
-    /// <summary>The item in a slot, on a learner from <see cref="LoadLearnerAsync"/>.</summary>
-    public static Item? Worn(Learner learner, EquipmentSlot slot) =>
-        learner.Equipment.FirstOrDefault(e => e.Slot == slot)?.Item;
+        learner.StreakFreezes);
 
     public static Task<Learner> LoadLearnerAsync(CodeQuestDbContext db, CancellationToken ct, bool tracking = true)
     {
-        var query = db.Learners.Include(l => l.Equipment).ThenInclude(e => e.Item).OrderBy(l => l.Id);
+        var query = db.Learners.Include(l => l.EquippedTitle).Include(l => l.EquippedFrame).OrderBy(l => l.Id);
         return (tracking ? query : query.AsNoTracking()).FirstAsync(ct);
     }
 
@@ -170,7 +167,7 @@ internal static class RewardEngine
             .ToListAsync(ct);
         var xpToday = await db.Rewards.Where(r => r.LearnerId == learner.Id && r.AtUtc >= startOfToday).SumAsync(r => r.Xp, ct);
         var bosses = await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learner.Id)
-            .Select(v => new { v.BossId, v.Boss!.TrackId })
+            .Select(v => new { v.BossId, v.Boss!.TrackId, v.Boss.Slug })
             .Distinct()
             .ToListAsync(ct);
         var today = LearnerClock.Today(time);
@@ -183,7 +180,8 @@ internal static class RewardEngine
             xpToday,
             streak.Days,
             completions.GroupBy(c => c.TrackId).ToDictionary(g => g.Key, g => g.Count()),
-            bosses.GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
+            // A region's quest is about the boss that guards it, not the second one.
+            bosses.Where(b => !WorldMap.IsDeepBoss(b.Slug)).GroupBy(b => b.TrackId).ToDictionary(g => g.Key, g => g.Count()),
             reviewedToday,
             challenges,
             learner.LongestStreak)
@@ -222,7 +220,7 @@ internal static class RewardEngine
 
         // Weekly and monthly quests that too little new content is left to finish stay off the board.
         var lessonsLeft = await db.Lessons.CountAsync(ct) - context.TotalLessons;
-        var tasksLeft = ChallengeCatalog.All.Count - context.ChallengesCompleted;
+        var tasksLeft = ChallengeCatalog.All.Count + WorldTasks.All.Count - context.ChallengesCompleted;
         bool CanFinish(Quest q) => q.Kind is not (QuestKind.Weekly or QuestKind.Monthly) || q.Metric switch
         {
             QuestMetric.LessonsCompleted => QuestEvaluator.Progress(q, context) + lessonsLeft >= q.Target,

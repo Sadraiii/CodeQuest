@@ -232,14 +232,44 @@ def git_docker_cloud():
     return out + crates(884, 164, ((0,),), 54, 28) + earth(g, 5)
 
 
+def sql():
+    """Ledger Vaults: a hill that is one big index cabinet. Somebody opened the right drawer first, so it took no time."""
+    g = lambda x: 334 + 6 * sin(x / 140 + 1)
+    out = P("var(--sun)", dot(300, 92, 32)) + cloud(520, 84, .9) + hill("-20,340! 150,290 340,316 520,262 700,206 900,96 1060,66 1220,104!")
+    steps = ((640, 262, 760), (760, 188, 888), (888, 114, 1172))  # left, top, right of each cabinet
+    for l, t, r in steps:
+        out += P("var(--b)", poly(f"{l - 10},{t - 14} {r + 10},{t - 14} {r + 6},{t} {l - 6},{t}"), box(l, t, r, 342))
+    drawer, label, knob = [], [], []
+    for l, t, r in steps:
+        n = round((r - l) / 64)
+        w = (r - l - 8) / n
+        for i in range(n):
+            for j in range(5):
+                x, y = l + 8 + i * w, t + 10 + j * 46
+                if y > 300 or (x > 950 and x < 1110 and y > 180): continue
+                drawer.append(box(x, y, x + w - 8, y + 38)); label.append(box(x + 12, y + 8, x + w - 20, y + 19)); knob.append(dot(x + (w - 8) / 2, y + 28, 3.6))
+    out += P("var(--a)", *drawer) + P("var(--lit)", *label) + P("var(--accent2)", *knob)
+    # the drawer that was asked for
+    out += P("var(--dug)", box(768, 244, 820, 282)) + P("var(--lit)", *[turn(box(x, 212 - k, x + 30, 250), a) for x, k, a in ((640, 4, -5), (668, 12, 3), (700, 2, -2), (728, 9, 4))]) + P("var(--accent2)", *[turn(box(x, 212 - k, x + 30, 219 - k), a, origin=(x + 15, 231 - k / 2)) for x, k, a in ((668, 12, 3),)])
+    out += P("var(--a)", poly("612,238 800,238 800,284 612,284")) + P("var(--b)", poly("612,274 800,274 800,284 612,284"), box(600, 232, 618, 288)) + P("var(--accent2)", dot(600, 260, 7))
+    # the vault itself: primary key only
+    out += P("var(--b)", dot(1030, 268, 84)) + P("var(--dug)", dot(1030, 268, 74)) + P("var(--a)", dot(1030, 268, 64)) + P("var(--b)", dot(1030, 268, 46)) + P("var(--accent2)", *[turn(box(1026, 234, 1034, 302), a, origin=(1030, 268)) for a in (20, 80, 140)], *[dot(1030 + 34 * cos(pi * (a + 20) / 180), 268 + 34 * sin(pi * (a + 20) / 180), 6) for a in range(30, 390, 60)]) + P("var(--lit)", dot(1030, 268, 13)) + P("var(--dug)", dot(1030, 265, 4.5), poly("1028,266 1032,266 1034,276 1026,276"))
+    # a ladder that runs along the whole archive, as far as you let it
+    out += P("var(--dug)", poly("858,342 864,342 902,104 896,104"), poly("894,342 900,342 938,104 932,104"), *[box(861 + k * 4.8, 318 - k * 30, 902 + k * 4.8, 323 - k * 30) for k in range(7)])
+    # ledgers waiting to be filed
+    out += P("var(--accent2)", box(470, 316, 550, 332)) + P("var(--lit)", box(476, 312, 550, 316), box(484, 292, 556, 297)) + P("var(--b)", box(480, 297, 556, 312)) + P("var(--a)", turn(box(488, 277, 548, 292), -4))
+    return out + earth(g)
+
+
 LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest_apis, "cybersecurity": cybersecurity, "machine-learning": machine_learning, "algorithms": algorithms, "networking": networking,
-         "architecture": architecture, "git-docker-cloud": git_docker_cloud}
+         "architecture": architecture, "git-docker-cloud": git_docker_cloud, "sql": sql}
 
 # What is buried in each region's soil
 GLYPHS = {
     "python": ("[ ]", "def", "#"), "csharp": ("{ }", "=>", "??"), "blazor": ("</>", "@", "{ }"),
     "rest-apis": ("{ }", "404", "?"), "cybersecurity": ("0x", "key", "!="), "machine-learning": ("0.7", "x", "sum"), "algorithms": ("O(n)", "i++", "mid"),
     "networking": ("ping", "TTL", ":443"), "architecture": ("new", "I", "-->"), "git-docker-cloud": ("git", ">>>>", "FROM"),
+    "sql": ("NULL", "*", "ON ?"),
 }
 
 

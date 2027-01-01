@@ -1,6 +1,7 @@
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Progression;
+using CodeQuest.Core.World;
 
 namespace CodeQuest.Core.Dashboard;
 
@@ -29,8 +30,7 @@ public sealed record HeroView(
     string? Title,
     string? Frame,
     int Gems = 0,
-    int StreakFreezes = 0,
-    HeroLook? Look = null)
+    int StreakFreezes = 0)
 {
     public bool IsCreated => Class != HeroClass.None;
     public HeroClassInfo? ClassInfo => IsCreated ? HeroClasses.Get(Class) : null;
@@ -76,6 +76,9 @@ public sealed record BossView(
     /// <summary>What the next win pays, before any class bonus: rematches pay less than the first win.</summary>
     public int NextXpReward => RematchPaidToday ? 0 : Victories > 0 ? XpReward / RewardRules.RematchDivisor : XpReward;
     public int NextGoldReward => RematchPaidToday ? 0 : Victories > 0 ? GoldReward / RewardRules.RematchDivisor : GoldReward;
+
+    /// <summary>The second boss of a region. The first one guards the region itself and its certificate.</summary>
+    public bool IsDeep => WorldMap.IsDeepBoss(Slug);
 
     public double UnlockFraction => UnlockAfterLessons == 0 ? 1 : Math.Min(1, (double)LessonsCleared / UnlockAfterLessons);
 }

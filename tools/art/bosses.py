@@ -355,11 +355,39 @@ def crab():
     return out
 
 
+def colossus():
+    """A join without a condition: every row stands next to every other row, and it has no idea why it got so big."""
+    a, b, c, teal = "#c98b4e", "#9a6234", "#f6e7c8", "#2f8f83"
+    out = shade(160, 246, 140)
+
+    def rows(x, y, w, n, angle=0, h=17, at=0, origin=None):
+        """n copies of the same two columns. Only the first number changes, and it isn't trying."""
+        o = origin or (x + w / 2, y)
+        cells = lambda l, r: [turn(box(x + l, y + i * h + 2, x + r, y + (i + 1) * h - 1), angle, origin=o) for i in range(n)]
+        return P(b, turn(box(x - 3, y - 1, x + w + 3, y + n * h + 2), angle, origin=o)) + P(c, *cells(0, w * .3 - 2)) + P(a, *[q for i, q in enumerate(cells(w * .3 + 1, w)) if (i + at) % 2 == 0]) + P(teal, *[q for i, q in enumerate(cells(w * .3 + 1, w)) if (i + at) % 2])
+
+    # legs, then the arm behind, the body, and the arm in front that is already picking up the next table
+    out += rows(96, 176, 50, 4) + rows(170, 176, 50, 4, at=1) + P(b, box(84, 236, 150, 246), box(164, 236, 230, 246))
+    out += rows(226, 92, 42, 7, -24, origin=(247, 92))
+    out += rows(82, 78, 150, 6, h=17)
+    out += rows(44, 96, 42, 6, 26, origin=(65, 96))
+    # where the condition belongs
+    plate = turn(box(116, 104, 204, 148), -3)
+    out += P(INK, plate) + text(160, 132, "ON ?", 24, GOLD, -3)
+    # the head is the table header, the only part that isn't repeated
+    out += P(b, poly("98,20 216,14 220,84 102,86")) + P(VEST, poly("94,12 222,4 223,24 95,31")) + P(c, turn(box(104, 14, 134, 21), -4), turn(box(142, 11, 172, 18), -4), turn(box(180, 8, 212, 15), -4))
+    out += eye(132, 50, "open", (-4, 2), 13) + eye(176, 47, "lid", (-4, 2), 13, a) + P(INK, shape("126,72! 150,68 186,69! 184,76 150,76 128,79!"))
+    # its hands, and a table in the near one
+    out += P(b, dot(20, 196, 17), dot(300, 188, 17))
+    out += P(c, turn(box(-26, 196, 26, 236), -10)) + P(TONGUE, turn(box(-26, 196, 26, 206), -10, origin=(0, 216))) + P(b, *[turn(box(-22, 211 + 8 * i, 20, 214 + 8 * i), -10, origin=(0, 216)) for i in range(3)], dot(14, 200, 9))
+    return out
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
     "fig-minotaur": ("0 -12 306 258", minotaur), "fig-kraken": ("-26 -8 354 254", kraken),
-    "fig-mudball": ("-10 -12 338 258", mudball), "fig-crab": ("10 4 302 242", crab),
+    "fig-mudball": ("-10 -12 338 258", mudball), "fig-crab": ("10 4 302 242", crab), "fig-colossus": ("-34 -2 356 256", colossus),
     # The second boss of each region, under the deeper map
     "fig-python-2": ("-20 50 340 196", toad), "fig-csharp-2": ("0 2 326 244", deadlock), "fig-blazor-2": ("0 -18 290 264", boiler),
     "fig-rest-apis-2": ("2 -8 360 254", centipede), "fig-cybersecurity-2": ("-14 -6 362 252", mosquito), "fig-machine-learning-2": ("6 0 326 246", peeker),

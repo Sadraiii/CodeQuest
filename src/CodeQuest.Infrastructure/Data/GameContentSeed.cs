@@ -4,7 +4,7 @@ using CodeQuest.Core.Game;
 namespace CodeQuest.Infrastructure.Data;
 
 /// <summary>The RPG layer: story quests, region bosses, cosmetic loot and achievements.</summary>
-internal static class GameContentSeed
+internal static partial class GameContentSeed
 {
     /// <summary>The track each region quest belongs to, by quest slug. Track row ids differ between databases.</summary>
     public static IReadOnlyDictionary<string, string> QuestTracks { get; } = new Dictionary<string, string>
@@ -75,6 +75,7 @@ internal static class GameContentSeed
         Title("star-reader", "Star Reader", "Proof you can tell learning from memorising.", Rarity.Epic, null),
         Title("shortcut-finder", "Shortcut Finder", "Proof you found a better way than trying everything.", Rarity.Epic, null),
         Title("signal-keeper", "Signal Keeper", "Proof your messages get through.", Rarity.Epic, null),
+        .. SecondBossTitles(),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
@@ -132,6 +133,7 @@ internal static class GameContentSeed
             Lore = "It grabs messages off the cables and swallows them. Answer correctly to get them back.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        .. SecondBosses(),
     ];
 
     public static IReadOnlyList<Achievement> CreateAchievements() =>

@@ -27,7 +27,7 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
             BackupFile.FormatName, BackupFile.CurrentVersion, time.GetUtcNow().UtcDateTime, Current,
             new BackupHero(
                 me.DisplayName, me.Class, me.TotalXp, me.Gold, me.Gems, me.StreakFreezes, me.CurrentStreak, me.LongestStreak,
-                me.LastActiveOn, me.CreatedAtUtc, me.ResetAtUtc, RewardEngine.Worn(me, EquipmentSlot.Title)?.Slug, RewardEngine.Worn(me, EquipmentSlot.Frame)?.Slug),
+                me.LastActiveOn, me.CreatedAtUtc, me.ResetAtUtc, me.EquippedTitle?.Slug, me.EquippedFrame?.Slug),
             await db.LessonCompletions.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
                 .Select(x => new BackupLesson(x.Lesson!.Track!.Slug, x.Lesson.Slug, x.CompletedAtUtc, x.XpEarned, x.FirstTry)).ToListAsync(ct),
             await db.LessonProgress.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
@@ -61,9 +61,7 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
                 .Select(x => new BackupDraft(x.Key, x.Content, x.UpdatedAtUtc)).ToListAsync(ct),
             await db.CodeSnippets.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
                 .Select(x => new BackupSnippet(x.Name, x.Language, x.Code)).ToListAsync(ct),
-            browser,
-            await db.Equipment.Where(x => x.LearnerId == id && x.Key != null).OrderBy(x => x.HeroClass).ThenBy(x => x.Slot)
-                .Select(x => new BackupLook(x.HeroClass, x.Slot, x.Key!)).ToListAsync(ct));
+            browser);
     }
 
     public async Task<BackupSummary> SummariseAsync(BackupFile file, CancellationToken cancellationToken = default)
@@ -102,7 +100,6 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
         await db.Attempts.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.CodeDrafts.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.CodeSnippets.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
-        await db.Equipment.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
 
         var hero = file.Hero;
         me.DisplayName = hero.Name;
@@ -116,16 +113,8 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
         me.LastActiveOn = hero.LastActiveOn;
         me.CreatedAtUtc = hero.CreatedAtUtc;
         me.ResetAtUtc = hero.ResetAtUtc;
-        // The rows were just deleted; forget the loaded copies so that new ones can take their places.
-        foreach (var worn in me.Equipment.ToList()) { db.Entry(worn).State = EntityState.Detached; }
-        me.Equipment.Clear();
-        me.EquippedTitleId = null;
-        me.EquippedFrameId = null;
-        Put(EquipmentSlot.Title, Equipped(hero.Title, ItemKind.Title));
-        Put(EquipmentSlot.Frame, Equipped(hero.Frame, ItemKind.Frame));
-        db.Equipment.AddRange((file.Looks ?? []).DistinctBy(x => (x.Class, x.Slot))
-            .Where(x => x.Slot is not (EquipmentSlot.Title or EquipmentSlot.Frame))
-            .Select(x => new Equipment { LearnerId = id, HeroClass = x.Class, Slot = x.Slot, Key = x.Id }));
+        me.EquippedTitleId = Equipped(hero.Title, ItemKind.Title);
+        me.EquippedFrameId = Equipped(hero.Frame, ItemKind.Frame);
 
         // DistinctBy: the database takes each of these once, and a file that was edited by hand can repeat them.
         foreach (var x in file.Lessons.DistinctBy(x => (x.Track, x.Lesson)))
@@ -233,11 +222,6 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
         }
 
         await transaction.CommitAsync(cancellationToken);
-
-        void Put(EquipmentSlot slot, int? item)
-        {
-            if (item is not null) { db.Equipment.Add(new Equipment { LearnerId = id, Slot = slot, ItemId = item }); }
-        }
 
         // Only what is owned can be worn.
         int? Equipped(string? slug, ItemKind kind) =>

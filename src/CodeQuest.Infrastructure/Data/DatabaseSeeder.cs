@@ -312,7 +312,7 @@ public static class DatabaseSeeder
         db.BossVictories.Add(new BossVictory { LearnerId = learner.Id, BossId = hydra.Id, DefeatedAtUtc = yesterday, HeartsLeft = 2 });
         db.Rewards.Add(Entry(learner, bossReward.Xp, bossReward.Gold, RewardSource.Boss, $"Defeated {hydra.Name}", yesterday, RewardKeys.Boss(hydra.Slug)));
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = hydra.LootItemId!.Value, AcquiredAtUtc = yesterday });
-        db.Equipment.Add(new Equipment { LearnerId = learner.Id, Slot = EquipmentSlot.Title, ItemId = hydra.LootItemId });
+        learner.EquippedTitleId = hydra.LootItemId;
 
         var hunt = await db.Quests.SingleAsync(q => q.Slug == "hydra-hunt", ct);
         db.QuestClaims.Add(new QuestClaim { LearnerId = learner.Id, QuestId = hunt.Id, ClaimedOn = today.AddDays(-1), ClaimedAtUtc = yesterday });
@@ -322,7 +322,7 @@ public static class DatabaseSeeder
         var frame = await db.Items.SingleAsync(i => i.Slug == "arcane-frame", ct);
         db.Inventory.Add(new InventoryItem { LearnerId = learner.Id, ItemId = frame.Id, AcquiredAtUtc = yesterday.AddMinutes(5) });
         db.Rewards.Add(Entry(learner, 0, -frame.Price!.Value, RewardSource.Shop, $"Bought {frame.Name}", yesterday.AddMinutes(5), RewardKeys.Item(frame.Slug)));
-        db.Equipment.Add(new Equipment { LearnerId = learner.Id, Slot = EquipmentSlot.Frame, ItemId = frame.Id });
+        learner.EquippedFrameId = frame.Id;
 
         learner.CurrentStreak = days;
         learner.LongestStreak = 12;

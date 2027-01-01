@@ -2,6 +2,7 @@ using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
 using CodeQuest.Core.Progression;
+using CodeQuest.Core.World;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -121,6 +122,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             RewardEngine.RecordActivity(learner, today, outcome);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
             await CertificateIssuer.IssueMissingAsync(db, time, cancellationToken);
+            await WorldService.AddDiscoveriesAsync(db, learner.Id, lesson.Track.Slug, now, outcome, cancellationToken);
             return new AnswerResult(true, misses, null, question.CorrectIndex, T(question.Explanation), LessonCleared: true, outcome);
         }
 
@@ -134,6 +136,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
 
     // ---------- Boss battles ----------
 
+    private const int DeepBossQuestions = 9;
+
     public async Task<IReadOnlyList<BossView>> GetBossesAsync(CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
@@ -144,8 +148,8 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
     internal static async Task<IReadOnlyList<BossView>> LoadBossViewsAsync(
         CodeQuestDbContext db, int learnerId, TimeProvider time, CancellationToken ct)
     {
-        var bosses = await db.Bosses.AsNoTracking().Include(b => b.Track).Include(b => b.LootItem)
-            .OrderBy(b => b.Track!.SortOrder).ToListAsync(ct);
+        var bosses = (await db.Bosses.AsNoTracking().Include(b => b.Track).Include(b => b.LootItem).ToListAsync(ct))
+            .OrderBy(b => b.Track!.SortOrder).ThenBy(b => WorldMap.IsDeepBoss(b.Slug)).ToList();
         var cleared = await db.LessonCompletions.AsNoTracking().Where(c => c.LearnerId == learnerId)
             .GroupBy(c => c.Lesson!.TrackId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
         var victories = (await db.BossVictories.AsNoTracking().Where(v => v.LearnerId == learnerId)
@@ -177,8 +181,11 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         }
 
         // The boss fights with questions from lessons you've already cleared: a review, not a surprise.
+        // The second boss of a region keeps to the latest of them.
         var pool = await db.LessonCompletions.AsNoTracking()
             .Where(c => c.LearnerId == learner.Id && c.Lesson!.Track!.Slug == boss.TrackSlug)
+            .OrderByDescending(c => c.Lesson!.Order)
+            .Take(boss.IsDeep ? DeepBossQuestions : int.MaxValue)
             .Select(c => c.Lesson!.Question!)
             .ToListAsync(cancellationToken);
 
@@ -246,6 +253,7 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
             RewardEngine.RecordActivity(learner, today, outcome);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, outcome, cancellationToken);
             await CertificateIssuer.IssueMissingAsync(db, time, cancellationToken);
+            await WorldService.AddDiscoveriesAsync(db, learner.Id, boss.Track!.Slug, now, outcome, cancellationToken);
         }
 
         return new BattleOutcome(result, hits, hearts, outcome);

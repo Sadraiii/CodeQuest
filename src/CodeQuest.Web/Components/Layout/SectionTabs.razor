@@ -32,12 +32,13 @@
         new("Learn", "book-open", false, [("Learn", "learn"), ("Review", "review"), ("Forge", "playground")] /* Projects comes back here once there is something in it */),
         new("Map", "map", false, [("Map", "skill-trees"), ("Bosses", "bosses")]),
         new("Quests", "scroll", false, [("Quests", "quests"), ("League", "league")]),
-        new("Hero", "user", true, [("Character", "character"), ("Wardrobe", "wardrobe"), ("Armory", "armory"), ("Achievements", "achievements"), ("Certificates", "certificates"), ("Settings", "settings")]),
+        new("Hero", "user", true, [("Character", "character"), ("Armory", "armory"), ("Achievements", "achievements"), ("Certificates", "certificates"), ("Settings", "settings")]),
     ];
 
     /// <summary>The place a page belongs to, also for pages further in, such as a lesson.</summary>
     public static Group? For(string path) => path.Length == 0 ? Groups[0]
         : path.StartsWith("profile", StringComparison.OrdinalIgnoreCase) ? Groups[^1]
         : path.StartsWith("challenge", StringComparison.OrdinalIgnoreCase) || path.StartsWith("projects", StringComparison.OrdinalIgnoreCase) ? Groups[1]
+        : path.StartsWith("world", StringComparison.OrdinalIgnoreCase) ? Groups[2]
         : Groups.FirstOrDefault(g => g.Items.Any(i => i.Href.Length > 0 && path.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase)));
 }

@@ -3,7 +3,6 @@
 @inject NavigationManager Navigation
 @inject PlayerState Player
 
-<CascadingValue Value="hero?.Look">
 <div class="shell">
     <a class="skip-link" href="@SkipTarget" onclick="document.getElementById('main').focus(); return false">@T("Skip to content")</a>
 
@@ -36,7 +35,7 @@
                 </span>
                 <a class="hud-hero" href="/character" title="@T("{0}, level {1} {2}. Open the character sheet", hero.Name, hero.Level.Level, hero.Level.Title)">
                     <span class="hud-level">@T("Lv {0}", hero.Level.Level)<ProgressBar Value="hero.Level.Progress" Label="@T("Level progress")" Class="hud-bar" /></span>
-                    <HeroEmblem HeroClass="hero.Class" Look="hero.Look" Frame="@hero.Frame" Size="42" />
+                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="42" />
                 </a>
             }
             <LanguageSwitch Compact />
@@ -75,7 +74,6 @@
 }
 
 <Toasts />
-</CascadingValue>
 
 <div id="blazor-error-ui" data-nosnippet>
     @T("Something went wrong.")

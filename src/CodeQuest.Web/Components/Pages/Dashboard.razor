@@ -87,7 +87,7 @@ else
                             <a class="btn btn-ghost" href="/bosses/@boss.Slug">@T("Fight")</a>
                         }
                     </div>
-                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="170" Class="boss-sprite" />
+                    <Sprite Name="@Sprite.ForBoss(boss)" Height="170" Class="boss-sprite" />
                 </section>
             }
         </div>
@@ -197,7 +197,7 @@ else
         var tracks = await TrackService.GetTracksAsync();
         currentTrack = tracks.FirstOrDefault(t => t.Progress.Slug == slug) ?? tracks.FirstOrDefault();
         var bosses = await Game.GetBossesAsync();
-        trackBoss = bosses.FirstOrDefault(b => b.TrackSlug == currentTrack?.Progress.Slug);
+        trackBoss = bosses.FirstOrDefault(b => b.TrackSlug == currentTrack?.Progress.Slug && !b.IsDeep);
 
         // Chests ready to open anywhere, then the current region's chapters.
         var all = await Game.GetChestsAsync();

@@ -84,14 +84,6 @@ public sealed record AchievementView(
     public bool IsUnlocked => UnlockedAtUtc is not null;
 }
 
-/// <param name="Unlocked">The learner may wear it.</param>
-/// <param name="Requirement">What it takes, for one that isn't unlocked.</param>
-/// <param name="Price">Set for things bought with gold.</param>
-public sealed record WardrobeOption(
-    EquipmentSlot Slot, string Id, string Name, bool Unlocked, bool Wearing, string? Requirement, int? Price);
-
-public sealed record WardrobeView(HeroLook Look, IReadOnlyList<WardrobeOption> Options);
-
 /// <summary>The hero: creation, character sheet, gear, achievements and settings.</summary>
 public interface IHeroService
 {
@@ -105,11 +97,5 @@ public interface IHeroService
     Task<GameResult> BuyItemAsync(int itemId, CancellationToken cancellationToken = default);
     Task<GameResult> EquipItemAsync(int itemId, CancellationToken cancellationToken = default);
     Task<GameResult> UnequipAsync(ItemKind kind, CancellationToken cancellationToken = default);
-    Task<WardrobeView> GetWardrobeAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>Puts something unlocked in a slot. The class's own default takes the slot back to how it began.</summary>
-    Task<GameResult> WearAsync(EquipmentSlot slot, string id, CancellationToken cancellationToken = default);
-
-    Task<GameResult> BuyLookAsync(EquipmentSlot slot, string id, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<AchievementView>> GetAchievementsAsync(CancellationToken cancellationToken = default);
 }
