@@ -97,7 +97,7 @@ public static partial class TaskTranslations
             """,
             [
                 "Start `i` ved `n`, fortsæt så længe `i >= 1`, og brug `i--` til at tælle ned.",
-                "`Lift off!` står efter loopen, så den kun udskrives én gang.",
+                "`Lift off!` står efter loopet, så den kun udskrives én gang.",
             ]),
 
         ["javascript.functions"] = new(
@@ -161,7 +161,7 @@ public static partial class TaskTranslations
             """,
             [
                 "Et navn, du ikke har set før, giver `undefined`. `counts[item] ?? 0` gør det til 0.",
-                "`Object.entries(counts)` giver par af navn og antal, og `Object.keys(counts).length` tæller slagsene.",
+                "`Object.entries(counts)` giver par af navn og antal, og `Object.keys(counts).length` tæller, hvor mange forskellige der er.",
             ]),
 
         ["javascript.array-methods"] = new(
@@ -203,7 +203,7 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Sæt `try` og `catch` inde i loopen, så én dårlig linje ikke stopper resten.",
+                "Sæt `try` og `catch` inde i loopet, så én dårlig linje ikke stopper resten.",
                 "`JSON.parse` kaster en `SyntaxError`. Kast din egen `Error`, når `typeof hero.hp !== \"number\"`.",
             ]),
 
@@ -226,7 +226,7 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Kald først `load` for hver helt, så timerne kører side om side. Brug ikke `await` inde i en loop.",
+                "Kald først `load` for hver helt, så timerne kører side om side. Brug ikke `await` inde i et loop.",
                 "`await Promise.all(promises)` giver navnene i samme rækkefølge som promises.",
             ]),
 
@@ -267,13 +267,13 @@ public static partial class TaskTranslations
             """,
             [
                 "Tilføj `| { kind: \"square\"; s: number }` til `Shape`, og lad `parse` lave en.",
-                "I `area` indsnævrer `switch (shape.kind)` med en `case` pr. slags typen, så hver case ser sine egne properties.",
+                "I `area` indsnævrer `switch (shape.kind)` typen med en `case` for hver slags, så hver `case` ser sine egne properties.",
             ]),
 
         ["javascript.generics-and-modules"] = new(
             "Parentestjekker",
             """
-            Tjek, om parenteserne i hver linje passer sammen. Slagsene er `()`, `[]` og `{}`, og andre tegn ignoreres. For hver linje udskriver du `ok` og den største dybde af parenteser inden i hinanden, eller `broken`.
+            Tjek, om parenteserne i hver linje passer sammen. Parenteserne er `()`, `[]` og `{}`, og andre tegn ignoreres. For hver linje udskriver du `ok` og den største dybde af parenteser inden i hinanden, eller `broken`.
 
             Gør begge filer færdige: den generiske klasse `Stack<T>` i `stack.ts` og `check` i `main.ts`, som bruger den.
 

@@ -255,7 +255,7 @@ public static partial class LessonExerciseCatalog
             ],
             [
                 Show("count ol li\ntext ol li:last-child\ncount table tr\ncount th", "3\nStir slowly\n3\n2"),
-                Hide("text ol li\ntext ol li:nth-child(2)\ntext th + th\ncount td\ntext tr:nth-child(2) td\ntext tr:last-child td + td", "Boil water\nAdd mint\nAmount\n4\nMint\n1"),
+                Hide("text ol li\ntext ol li:nth-child(2)\ntext th + th\ncount td\ntext td\ntext tr:last-child td + td", "Boil water\nAdd mint\nAmount\n4\nMint\n1"),
             ]) with
             {
                 Pieces = new(

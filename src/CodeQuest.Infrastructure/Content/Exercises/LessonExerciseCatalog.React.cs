@@ -452,7 +452,7 @@ public static partial class LessonExerciseCatalog
             - The button `#add` is `disabled` while the name is empty or only spaces.
             - A click on it adds the trimmed name as an `li` and empties the field.
 
-            Use the button's `onClick`: the test runner clicks buttons but does not submit forms.
+            You can use the button's `onClick`, or a `form` with `onSubmit` where you call `e.preventDefault()`.
             """,
             """
             import { useState } from "react";

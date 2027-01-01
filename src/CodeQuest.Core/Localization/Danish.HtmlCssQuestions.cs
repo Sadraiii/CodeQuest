@@ -27,7 +27,7 @@ public static partial class Danish
         ["A class attribute"] = "En class-attribut",
         ["A label element"] = "Et label-element",
         ["Which attribute becomes the key?"] = "Hvilken attribut bliver til nøglen?",
-        ["The name is the key the value is sent under. A field without one is left out."] = "name er nøglen, værdien sendes under. Et felt uden kommer ikke med.",
+        ["The name is the key the value is sent under. A field without one is left out."] = "name er nøglen, værdien sendes under. Et felt uden name kommer ikke med.",
         ["Which element is meant for the main sets of links of a site?"] = "Hvilket element er beregnet til et websteds vigtigste grupper af links?",
         ["It is short for \"navigation\"."] = "Det er en forkortelse af \"navigation\".",
         ["<nav> marks a section of navigation links, so screen reader users can jump to it."] = "<nav> markerer et område med navigationslinks, så brugere af skærmlæsere kan hoppe dertil.",

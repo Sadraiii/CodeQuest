@@ -137,7 +137,7 @@
             }
             @if (!tapping)
             {
-                <div hidden="@(shownFile is not null && shownFile != view.FileName)" @key="Slug">
+                <div hidden="@(shownFile is not null && shownFile != view.FileName)" @key="@($"{Slug}/{view.FileName}")">
                     <CodeEditor @ref="editor" Language="summary.Language" FileName="@view.FileName" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
                                 Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
                 </div>

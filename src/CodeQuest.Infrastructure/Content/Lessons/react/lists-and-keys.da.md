@@ -37,7 +37,7 @@ export default function App() {
 ```
 
 ?> Hvad er den bedste key til en liste af brugere, der kan sorteres?
-- Indekset i dit array
+- Indekset i arrayet
 - `Math.random()`
 + Brugerens id
 hint: Din key skal følge brugeren, når rækkefølgen ændres.

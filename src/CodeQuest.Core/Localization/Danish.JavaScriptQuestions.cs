@@ -15,7 +15,7 @@ public static partial class Danish
         ["Is this string empty?"] = "Er den streng tom?",
         ["Only the empty string is falsy. \"0\" has one character, so it counts as true."] = "Kun den tomme streng er falsy. \"0\" har ét tegn, så den tæller som sand.",
         ["The condition uses <=, so the last number is included."] = "Betingelsen bruger <=, så det sidste tal er med.",
-        ["The loop adds 1, 2, 3 and 4, which makes 10."] = "Loopen lægger 1, 2, 3 og 4 sammen, og det giver 10.",
+        ["The loop adds 1, 2, 3 and 4, which makes 10."] = "Loopet lægger 1, 2, 3 og 4 sammen, og det giver 10.",
         ["Look at the braces and look for return."] = "Se på klammerne, og led efter return.",
         ["With braces an arrow function only returns what follows return. There is none here."] = "Med klammer returnerer en arrow function kun det, der står efter return. Her er der intet.",
         ["Does const b = a copy the array?"] = "Kopierer const b = a arrayet?",

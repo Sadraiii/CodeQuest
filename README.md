@@ -5,7 +5,7 @@
 # CodeQuest
 
 **A gamified programming academy that runs on your own machine.**
-Pick a hero class, journey through ten regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor, REST APIs, cybersecurity, machine learning, algorithms, software architecture and networking for real, plus the theory of Git, Docker and cloud.
+Pick a hero class, journey through thirteen regions, clear lesson trials, forge real Python, C# and web programs, defeat bosses and collect loot, all while learning Python, C#, Blazor, REST APIs, cybersecurity, machine learning, algorithms, software architecture, networking, JavaScript, TypeScript, HTML, CSS and React for real, plus the theory of Git, Docker and cloud.
 
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
@@ -28,7 +28,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Ten regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), Clockwork Labyrinth (algorithms and data structures, in Python with a C# version of every task), Keystone Halls (software architecture), Signal Isles (networking, simulated in Python), Cloud Harbour (Git, Docker and cloud, theory only: no code tasks), each with a tunnel of lessons under it. The first four have a harder second map (22 advanced lessons) |
+| 🗺️ **Thirteen regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), Clockwork Labyrinth (algorithms and data structures, in Python with a C# version of every task), Keystone Halls (software architecture), Signal Isles (networking, simulated in Python), Cloud Harbour (Git, Docker and cloud, theory only: no code tasks), Sparkwire Bazaar (JavaScript and TypeScript), Loomlight Gardens (HTML and CSS), Mirrorpool Springs (React), each with a tunnel of lessons under it. The first four have a harder second map (22 advanced lessons) |
 | 🎨 **Its own look** | Lint the anteater helps you find bugs, and every region has a tunnel of lessons under it. Light and dark theme |
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |

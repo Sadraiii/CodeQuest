@@ -25,7 +25,7 @@ public static partial class TaskTranslations
         ["react.props"] = new(
             "Rækker til en pointtavle",
             """
-            Gør componenten `Player` færdig. Den får dine props `name` og `xp` og returnerer en `li` med teksten `name: xp XP`. Udelades `xp`, er den `0`.
+            Gør componenten `Player` færdig. Den får `name` og `xp` som props og returnerer en `li` med teksten `name: xp XP`. Udelades `xp`, er den `0`.
 
             `App` viser Ada med 120, Bo med 45 og Cy uden prop'en `xp`:
 
@@ -36,7 +36,7 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Pak dine props ud i parameterlisten med en standardværdi: `{ name, xp = 0 }`.",
+                "Pak props ud i parameterlisten med en standardværdi: `{ name, xp = 0 }`.",
                 "Et tal sendes i tuborgklammer: `xp={120}`.",
             ]),
 
@@ -72,7 +72,7 @@ public static partial class TaskTranslations
             ```
             """,
             [
-                "Din prop hedder `onClick` med stort C.",
+                "Proppen hedder `onClick` med stort C.",
                 "Vil du sende et argument med, så pak kaldet ind: `onClick={() => order(\"tea\")}`.",
             ]),
 
@@ -117,10 +117,10 @@ public static partial class TaskTranslations
             - Knappen `#add` er `disabled`, mens navnet er tomt eller kun består af mellemrum.
             - Et klik på den tilføjer det trimmede navn som en `li` og tømmer feltet.
 
-            Brug knappens `onClick`: Testværktøjet klikker på knapper, men indsender ikke formularer.
+            Du kan bruge knappens `onClick` eller en `form` med `onSubmit`, hvor du kalder `e.preventDefault()`.
             """,
             [
-                "Giv feltet `value={name}`, og sæt din state ud fra `e.target.value`.",
+                "Giv feltet `value={name}`, og opdatér state ud fra `e.target.value`.",
                 "Regn `name.trim()` ud under renderingen. Den afgør både hilsenen og `disabled`.",
             ]),
 
@@ -143,7 +143,7 @@ public static partial class TaskTranslations
         ["react.sharing-state"] = new(
             "Kun ét panel åbent",
             """
-            Hver `Panel` har lige nu sin egen state, så begge svar kan være åbne på én gang. Løft din state op i `App`, så **højst ét** panel er åbent.
+            Hver `Panel` har lige nu sin egen state, så begge svar kan være åbne på én gang. Løft state op i `App`, så **højst ét** panel er åbent.
 
             - Fra start er intet panel åbent.
             - Et klik på et panels knap åbner det og lukker det andet.
@@ -183,7 +183,7 @@ public static partial class TaskTranslations
         ["react.reducers"] = new(
             "En reducer til kurven",
             """
-            Skriv `reducer` til en indkøbskurv. Din state er et array af `{ name, qty }`, og der er disse actions:
+            Skriv `reducer` til en indkøbskurv. State er et array af `{ name, qty }`, og der er disse actions:
 
             - `{ type: "add", name }`: tilføjer varen med `qty` 1 eller øger dens `qty` med 1, hvis den allerede er der.
             - `{ type: "remove", name }`: trækker 1 fra `qty` og fjerner varen ved 0.

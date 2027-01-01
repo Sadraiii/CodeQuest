@@ -10,7 +10,7 @@ for (let i = 1; i <= 3; i++) {
 
 Det udskriver `Round 1`, `Round 2` og `Round 3`. `i++` lægger 1 til `i`, og `i--` trækker 1 fra.
 
-?> Hvor mange gange kører denne loop?
+?> Hvor mange gange kører dette loop?
 ```js
 for (let i = 0; i < 4; i++) {
   console.log(i);
@@ -35,9 +35,9 @@ while (hp > 0) {
 console.log("Defeated");         // Defeated
 ```
 
-Noget i loopen skal gøre betingelsen falsk, ellers stopper den aldrig.
+Noget i loopet skal gøre betingelsen falsk, ellers stopper den aldrig.
 
-?> Hvad er `n` efter denne loop?
+?> Hvad er `n` efter dette loop?
 ```js
 let n = 1;
 while (n < 10) {
@@ -48,11 +48,11 @@ while (n < 10) {
 - 9
 - 10
 hint: Følg `n`: 1, 3, 9, og tjek betingelsen igen.
-why: 9 er stadig mindre end 10, så loopen kører en gang til, og `n` bliver 27.
+why: 9 er stadig mindre end 10, så loopet kører en gang til, og `n` bliver 27.
 
 ## for...of og break
 
-`for...of` besøger hvert element i en streng eller et array. `break` forlader loopen, og `continue` springer til næste runde:
+`for...of` besøger hvert element i en streng eller et array. `break` forlader loopet, og `continue` springer til næste runde:
 
 ```js
 for (const letter of "abcd") {
@@ -62,9 +62,9 @@ for (const letter of "abcd") {
 }
 ```
 
-?> Hvilken sætning stopper en loop helt?
+?> Hvilken sætning stopper et loop helt?
 + `break`
 - `continue`
 - `stop`
-hint: Den ene springer en runde over, den anden afslutter loopen.
-why: `break` forlader loopen. `continue` hopper kun til næste runde.
+hint: Den ene springer en runde over, den anden afslutter loopet.
+why: `break` forlader loopet. `continue` hopper kun til næste runde.

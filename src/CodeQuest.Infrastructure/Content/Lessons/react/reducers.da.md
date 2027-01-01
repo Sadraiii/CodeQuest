@@ -16,9 +16,9 @@ console.log(reducer(5, { type: "reset" }));           // 0
 ```
 
 ?> Hvad returnerer en reducer?
-- Ingenting, for den ændrer din state direkte
+- Ingenting, for den ændrer state direkte
 + Den næste state
-- Din action
+- Actionen
 hint: Resultatet er det, du ser næste gang.
 why: En reducer får state og action og returnerer den nye state.
 
@@ -43,7 +43,7 @@ export default function App() {
 ?> Hvad får `dispatch` med?
 + En action, der beskriver, hvad der skete
 - Den nye state
-- Din reducer-funktion
+- Reducer-funktionen
 hint: Det er din reducer, der bestemmer, hvad den nye state er.
 why: Du sender en action af sted, og React giver den til din reducer sammen med den nuværende state.
 
@@ -70,4 +70,4 @@ console.log(before, after);  // [ 'a' ] [ 'a', 'b' ]
 - Bruge en `switch`
 + Kalde `todos.push(item)` på den nuværende state
 hint: Den gamle state skal forblive, som den var.
-why: `push` ændrer din state, og så opdager React måske ikke ændringen.
+why: `push` ændrer state, og så opdager React måske ikke ændringen.

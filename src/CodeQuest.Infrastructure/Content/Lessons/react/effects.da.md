@@ -59,7 +59,7 @@ useEffect(() => {
 Skifter `room` fra `a` til `b`, udskrives `Leave a` og derefter `Join b`. Oprydningen ser stadig den gamle værdi.
 
 ?> `room` skifter fra `"a"` til `"b"`. Hvad sker der først?
-- Din effect for `b` kører
+- Effecten for `b` kører
 + Oprydningen for `a` kører
 - Ingenting, før din component fjernes
 hint: Ryd op efter det gamle, før du begynder på det nye.
