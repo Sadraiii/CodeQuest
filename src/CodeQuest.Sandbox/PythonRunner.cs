@@ -43,7 +43,7 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
             // -E -s: ignores PYTHON* variables and user site-packages; -B: no .pyc files. Not -I, which would
             // also stop the program importing its own other files.
             var result = await sandbox.RunAsync(
-                new SandboxProcess(command, ["-E", "-s", "-B", FileName], workspace.Path, input)
+                new SandboxProcess(command, ["-E", "-s", "-B", "-X", "utf8", FileName], workspace.Path, input)
                 {
                     Environment = new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" },
                 },

@@ -56,14 +56,16 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
                 .Select(x => new BackupCertificate(
                     x.CertificateId, x.TrackSlug, x.LearnerName, x.EarnedOn, x.IssuedAtUtc, x.LessonSlugs, x.CodeTasksPassed, x.BossSlug, x.XpEarned)).ToListAsync(ct),
             await db.Attempts.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
-                .Select(x => new BackupAnswer(x.Kind, x.ContentKey, x.Correct, x.Code, x.AtUtc)).ToListAsync(ct),
+                .Select(x => new BackupAnswer(x.Kind, x.ContentKey, x.Correct, x.Code, x.AtUtc, x.Choice)).ToListAsync(ct),
             await db.CodeDrafts.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
                 .Select(x => new BackupDraft(x.Key, x.Content, x.UpdatedAtUtc)).ToListAsync(ct),
             await db.CodeSnippets.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
                 .Select(x => new BackupSnippet(x.Name, x.Language, x.Code)).ToListAsync(ct),
             browser,
             await db.Equipment.Where(x => x.LearnerId == id && x.Key != null).OrderBy(x => x.HeroClass).ThenBy(x => x.Slot)
-                .Select(x => new BackupLook(x.HeroClass, x.Slot, x.Key!)).ToListAsync(ct));
+                .Select(x => new BackupLook(x.HeroClass, x.Slot, x.Key!)).ToListAsync(ct),
+            await db.Placements.Where(x => x.LearnerId == id).OrderBy(x => x.Id)
+                .Select(x => new BackupPlacement(x.TrackSlug, x.LessonSlug, x.TakenAtUtc)).ToListAsync(ct));
     }
 
     public async Task<BackupSummary> SummariseAsync(BackupFile file, CancellationToken cancellationToken = default)
@@ -99,6 +101,7 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
         await db.ChestClaims.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.Rewards.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.Certificates.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
+        await db.Placements.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.Attempts.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.CodeDrafts.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
         await db.CodeSnippets.Where(x => x.LearnerId == id).ExecuteDeleteAsync(cancellationToken);
@@ -216,8 +219,11 @@ public sealed class BackupService(IDbContextFactory<CodeQuestDbContext> dbFactor
         }));
         db.Attempts.AddRange(file.Answers.Select(x => new AnswerAttempt
         {
-            LearnerId = id, Kind = x.Kind, ContentKey = x.Key, Correct = x.Correct, Code = x.Code, AtUtc = x.AtUtc,
+            LearnerId = id, Kind = x.Kind, ContentKey = x.Key, Correct = x.Correct, Choice = x.Choice, Code = x.Code, AtUtc = x.AtUtc,
         }));
+
+        db.Placements.AddRange((file.Placements ?? []).DistinctBy(x => x.Track)
+            .Select(x => new Placement { LearnerId = id, TrackSlug = x.Track, LessonSlug = x.Lesson, TakenAtUtc = x.TakenAtUtc }));
 
         var drafts = file.Drafts.DistinctBy(x => x.Key).ToList();
         db.CodeDrafts.AddRange(drafts.Select(x => new CodeDraft { LearnerId = id, Key = x.Key, Content = x.Content }));

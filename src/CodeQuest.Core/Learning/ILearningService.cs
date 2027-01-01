@@ -29,7 +29,8 @@ public sealed record PracticeItem(
 
 /// <param name="Due">Cards due today, oldest due date first.</param>
 /// <param name="BoxCounts">How many cards sit in each box, index 0 = box 1.</param>
-public sealed record ReviewSessionView(IReadOnlyList<ReviewCardView> Due, int TotalCards, IReadOnlyList<int> BoxCounts, DateOnly? NextDueOn);
+public sealed record ReviewSessionView(
+    IReadOnlyList<ReviewCardView> Due, int TotalCards, IReadOnlyList<int> BoxCounts, DateOnly? NextDueOn, double Pace = 1);
 
 /// <param name="Scheduled">True when this answer set the card's next review (the first answer to a due card today).</param>
 public sealed record ReviewAnswerResult(
@@ -45,7 +46,7 @@ public interface ILearningService
     Task SaveStepAsync(int lessonId, int stepIndex, CancellationToken cancellationToken = default);
 
     /// <summary>Adds a quick check answer to the history. <paramref name="stepIndex"/> counts the lesson's notes from 0.</summary>
-    Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, CancellationToken cancellationToken = default);
+    Task RecordQuickCheckAsync(int lessonId, int stepIndex, bool correct, int? choice = null, CancellationToken cancellationToken = default);
 
     Task<ReviewSessionView> GetReviewAsync(CancellationToken cancellationToken = default);
 
@@ -63,5 +64,5 @@ public interface ILearningService
     Task<IReadOnlyList<PracticeItem>> GetPracticeAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Adds an answer given in practice to the history. It earns nothing and moves no review card.</summary>
-    Task RecordPracticeAsync(string contentKey, bool correct, CancellationToken cancellationToken = default);
+    Task RecordPracticeAsync(string contentKey, bool correct, int? choice = null, CancellationToken cancellationToken = default);
 }

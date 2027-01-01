@@ -37,7 +37,7 @@ public sealed class AttemptHistoryTests
         }
 
         var wrong = right == 0 ? 1 : 0;
-        await learning.RecordQuickCheckAsync(trial.Lesson.Id, 1, correct: false, Ct);
+        await learning.RecordQuickCheckAsync(trial.Lesson.Id, 1, correct: false, null, Ct);
         await game.AnswerLessonAsync(trial.Lesson.Id, wrong, 0, Ct);
         await game.AnswerLessonAsync(trial.Lesson.Id, right, 1, Ct);
         await game.CheckAnswerAsync(trial.Question.Id, right, Ct);

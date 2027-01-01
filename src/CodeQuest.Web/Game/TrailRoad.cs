@@ -86,6 +86,7 @@ public sealed class TrailRoad
         var (order, title) = (lesson.Lesson.Order, lesson.Lesson.Title);
         return lesson.IsCompleted ? T("Lesson {0}: {1}. Cleared", order, title)
             : lesson.IsNext ? T("Lesson {0}: {1}. You are here", order, title)
+            : lesson.IsSkipped ? T("Lesson {0}: {1}. Open", order, title)
             : T("Lesson {0}: {1}. Locked", order, title);
     }
 }
