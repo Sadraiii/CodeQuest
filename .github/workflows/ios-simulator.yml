@@ -59,13 +59,6 @@ jobs:
       - name: Draw the widgets
         if: ${{ !cancelled() && steps.widgets.outcome == 'success' }}
         run: bash tools/mobile/widget-screenshots.sh artifacts/ios-widgets
-      - name: TEMPORARY - print the large widgets
-        if: ${{ !cancelled() }}
-        run: |
-          for name in regions-en-light regions-da-dark week-en-light week-da-dark; do
-            sips -Z 354 artifacts/ios-widgets/$name.png --out /tmp/$name.png >/dev/null
-            echo "PNG $name $(base64 -i /tmp/$name.png | tr -d '\n')"
-          done
       - name: Upload widget screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

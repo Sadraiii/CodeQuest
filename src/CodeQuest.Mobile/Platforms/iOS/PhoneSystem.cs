@@ -67,8 +67,7 @@ public sealed class PhoneSystem : IPhoneSystem
         var probe = ObjCRuntime.Class.GetHandle("CQShortcutProbe");
         if (probe == IntPtr.Zero) { throw new InvalidOperationException("The Siri shortcuts are not in the app."); }
         using var argument = new NSString(name);
-        using var selector = new ObjCRuntime.Selector("run:");
-        Send(probe, selector.Handle, argument.Handle);
+        Send(probe, ObjCRuntime.Selector.GetHandle("run:"), argument.Handle);
     }
 
     [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
