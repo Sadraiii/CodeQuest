@@ -1,0 +1,43 @@
+step 1
+code
+hp = 30
+if hp <= 0:
+    print("Defeated")
+elif hp < 50:
+    print("Wounded")
+else:
+    print("Healthy")
+end
+card hp 30
+gate one 320 hp <= 0
+gate two 460 hp < 50
+gate three 600 else
+sign out 280 66 170 84 Output || Udskrift
+start
+  show one two three
+  & show out
+line 1
+en `hp` is 30. Python tries the conditions from the top.
+da `hp` er 30. Python prøver betingelserne oppefra.
+  show hp 220 210
+line 2
+en Is 30 at most 0? No, so this door stays shut and its block is skipped.
+da Er 30 højst 0? Nej, så døren forbliver lukket, og blokken springes over.
+  move hp 320 210
+  shake one
+line 4
+en Is 30 less than 50? Yes, this door opens.
+da Er 30 mindre end 50? Ja, døren åbner.
+  move hp 460 210
+  open two
+  lint cheer
+line 5
+en Its block runs, and Python prints `Wounded`.
+da Dens blok kører, og Python udskriver `Wounded`.
+  move hp 460 350 0.8
+  text out Wounded
+line 6-7
+en One door was enough. Python doesn't even look at the rest.
+da Én dør var nok. Python kigger slet ikke på resten.
+  quiet hp
+  lint point

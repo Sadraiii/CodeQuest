@@ -1,0 +1,55 @@
+step 2
+code
+try:
+    count = int("lots")
+    print("Got it.")
+except ValueError:
+    print("Not a number.")
+    count = 0
+print("Shop closed.")
+end
+zone try 200 96 210 200 try
+zone except 440 96 220 200 except ValueError
+card text "lots"
+chip error ValueError
+box count 560 count
+card zero 0
+tag skipped print("Got it.")
+sign out 200 316 270 104 Output || Udskrift
+start
+  show try except
+  & show skipped 305 256
+  & show out
+line 1
+en Python goes into the `try` block and hopes for the best.
+da Python går ind i `try`-blokken og håber det bedste.
+  nod try
+line 2
+en `int` can't read `"lots"` as a number, so it raises a `ValueError`.
+da `int` kan ikke læse `"lots"` som et tal, så den udløser en `ValueError`.
+  show text 305 180
+  shake text
+  bad text
+  lint think
+line 3
+en The rest of the block is skipped. This line never runs.
+da Resten af blokken springes over. Denne linje kører aldrig.
+  quiet skipped
+line 4
+en The error looks for an `except` with its name, and finds one.
+da Fejlen leder efter en `except` med sit navn og finder en.
+  show error 305 180
+  & hide text
+  move error 550 180
+line 5-6
+en It has been caught, so the program can give a sensible answer.
+da Den er grebet, så programmet kan give et fornuftigt svar.
+  print out Not a number.
+  hide error
+  show count
+  drop zero count
+line 7
+en And it carries on after the block, as if nothing had happened.
+da Og det fortsætter efter blokken, som om intet var hændt.
+  print out Shop closed.
+  lint cheer

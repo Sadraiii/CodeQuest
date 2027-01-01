@@ -867,6 +867,58 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 .lesson-prose th { border-bottom: 2px solid var(--text); }
 
 
+/* ---------- Moving pictures in lessons: js/scenes.js draws them ---------- */
+
+.scene { --box: var(--soil); --rim: color-mix(in srgb, var(--soil), var(--lit) 22%); display: grid; gap: 1rem; min-width: 0; }
+[data-region="python"] .scene, [data-region="csharp"] .scene, [data-region="blazor"] .scene { --box: var(--b); --rim: var(--a); }
+/* The stage, the code and the button fit one laptop screen together, or you would press and miss it. */
+.scene-stage { display: block; width: min(100%, 60vh); aspect-ratio: 3 / 2; background: var(--soil); border-radius: var(--leaf); }
+.scene-stage text { font-family: var(--font-mono); text-anchor: middle; }
+.scene-stage .seam { fill: var(--soil2); }
+.scene-stage .room { fill: var(--lit); }
+.scene-stage .dark { fill: var(--dug); }
+.scene-stage .box { fill: var(--box); }
+.scene-stage .rim, .scene-stage .door { fill: var(--rim); }
+.scene-stage :is(.on-label, .on-board) { fill: #fffdf7; }
+.scene-stage .label { fill: var(--box); }
+.scene-stage .paper { fill: #fffdf7; }
+.scene-stage :is(.on-paper, .on-spot, .field-name) { fill: var(--ink); }
+.scene-stage :is(.field-name, .board-name) { font-family: var(--font-sans); font-weight: 700; }
+.scene-stage .board { fill: var(--ink); }
+.scene-stage .board-name { fill: #d8cfe6; }
+.scene-stage .field { fill: var(--soil); fill-opacity: 0.17; }
+.scene-stage .spot { fill: var(--yellow); }
+.scene-stage .thread { fill: none; stroke: var(--soil); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.scene-stage [data-tint="good"] :is(.paper, .spot) { fill: #a9d8c4; }
+.scene-stage [data-tint="bad"] :is(.paper, .spot) { fill: #f3a99b; }
+.scene-stage [data-tint="one"] .spot { fill: #2f8f83; }
+.scene-stage [data-tint="two"] .spot { fill: #c2452f; }
+.scene-stage :is([data-tint="one"], [data-tint="two"]) .on-spot { fill: #fffdf7; }
+.scene-stage [data-tint="quiet"] :is(.paper, .spot, .label) { fill: color-mix(in srgb, var(--lit), var(--soil) 30%); }
+.scene-stage [data-tint="quiet"] :is(.on-label, .on-spot) { fill: var(--ink); }
+.scene-stage [data-tint="good"] .label { fill: #1d6f66; }
+.scene-stage [data-tint="bad"] .label { fill: #a8321f; }
+.scene-stage [data-tint="good"].thread { stroke: #1d6f66; }
+.scene-stage [data-tint="bad"].thread { stroke: #bf3b2f; }
+.scene-code { max-height: 13.5rem; overflow-y: auto; padding-block: 0.5rem; background: var(--bg); border-radius: var(--leaf); counter-reset: line; font: 0.95rem/1.5 var(--font-mono); }
+.scene-code li { padding: 0.1rem 1rem 0.1rem 3rem; min-height: 1.7em; border-left: 6px solid transparent; white-space: pre-wrap; overflow-wrap: anywhere; counter-increment: line; }
+.scene-code li::before { content: counter(line); float: left; margin-left: -2rem; color: var(--text-faint); }
+.scene-code li.on { background: var(--hint-field); border-color: var(--yellow); }
+.scene-code.in-words { font: 1rem/1.5 var(--font-sans); }
+.scene-say { min-height: 3.1em; font-size: 1.1rem; }
+.scene-say code { font: 0.92em var(--font-mono); padding: 0.1em 0.35em; background: var(--bg); border-radius: 6px; }
+.scene-go { display: flex; gap: 0.6rem; }
+.scene-next { min-width: 12rem; }
+.scene-back { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline; }
+@media (max-width: 820px) {
+    .scene { gap: 0.75rem; scroll-margin-top: 0.75rem; }
+    .scene-stage { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 2; width: calc(100% + 2 * var(--gutter)); margin: -1.75rem calc(-1 * var(--gutter)) 0; border-radius: 0; }
+    .scene-code { font-size: 0.86rem; max-height: clamp(6.5rem, 100dvh - 66.7vw - 300px, 13rem); }
+    .scene-code li { padding-left: 2.6rem; }
+    .scene-go .btn { flex: 1; min-width: 0; padding-inline: 0.8rem; }
+    .scene-next { flex: 2; }
+}
+
 /* ---------- Hero creation, character, armory, achievements, settings ---------- */
 
 /* Forms, also used by the playground */

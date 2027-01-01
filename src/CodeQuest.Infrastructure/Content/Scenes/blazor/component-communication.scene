@@ -1,0 +1,43 @@
+step 1
+code
+<QuestRow Quest="quest" OnDone="Complete" />
+
+@* in QuestRow.razor *@
+<button @onclick="() => OnDone.InvokeAsync(Quest)">
+    @Quest.Title
+</button>
+end
+zone parent 210 76 450 160 Parent || Forælder
+zone child 310 270 250 146 QuestRow
+card quest "Find\nthe key"
+chip done OnDone
+tag count 0 done || 0 klaret
+thread way 435 236 435 270
+start
+  show parent
+  & show count 560 160
+line 1
+en The parent hands its quest down as a parameter.
+da Forælderen giver sin quest ned som parameter.
+  show child
+  & show way
+  show quest 330 156
+  move quest 435 352
+line 4-6
+en The child shows it as a button. It doesn't know what the parent will do.
+da Barnet viser den som en knap. Det ved ikke, hvad forælderen vil gøre.
+  nod quest
+line 4
+en A click calls the callback, and the message goes up with the quest in it.
+da Et klik kalder callbacken, og beskeden går op med questen i.
+  lint point
+  nod quest
+  show done 435 352
+  move done 435 170
+line 1
+en The parent's `Complete` runs, and then the parent renders again with the new number.
+da Forælderens `Complete` kører, og så renderes forælderen igen med det nye tal.
+  hide done
+  text count 1 done || 1 klaret
+  good count
+  lint cheer

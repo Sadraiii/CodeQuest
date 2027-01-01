@@ -1,0 +1,46 @@
+step 2
+code
+async with asyncio.TaskGroup() as tg:
+    slow = tg.create_task(fetch("map", 0.02))
+    fast = tg.create_task(fetch("key", 0.01))
+print(slow.result(), fast.result())
+end
+tag slow slow
+tag fast fast
+bar slowbar 270 126 44
+bar fastbar 270 190 44
+thread now 270 86 270 230
+sign out 330 262 260 130 Output || Udskrift
+start
+  show out
+line 1-3
+en Two tasks are lined up. There is still only one thread.
+da To opgaver er sat i kø. Der er stadig kun én tråd.
+  show slow 220 126
+  & show fast 220 190
+  & show slowbar fastbar
+line 1
+en Both start, and both only wait. While one waits, the other gets its turn.
+da Begge starter, og begge venter bare. Mens den ene venter, får den anden sin tur.
+  lint think
+  show now
+  grow slowbar 170
+  & grow fastbar 170
+  & bend now 440 86 440 230
+line 1
+en The short wait is over first, although it was started last.
+da Den korte ventetid er først forbi, selv om den blev startet sidst.
+  good fastbar
+  print out got key
+line 1
+en The long one ends. The time in total is the longest wait, not the two added together.
+da Den lange slutter. Den samlede tid er den længste ventetid, ikke de to lagt sammen.
+  grow slowbar 340
+  & bend now 610 86 610 230
+  good slowbar
+  print out got map
+line 4
+en The group is done, so both results are ready.
+da Gruppen er færdig, så begge resultater er klar.
+  print out map key
+  lint cheer
