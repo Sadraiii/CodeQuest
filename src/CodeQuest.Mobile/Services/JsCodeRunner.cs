@@ -22,12 +22,17 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
 
     private readonly Dictionary<CodeLanguage, Task<RuntimeStatus>> statuses = [];
 
-    public async Task<RunOutcome> RunAsync(CodeLanguage language, string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
+    public async Task<RunOutcome> RunAsync(CodeLanguage language, IReadOnlyList<SourceFile> files, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(code);
+        ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(inputs);
 
-        if (code.Length > MaxCodeChars)
+        if (!SourceFiles.AreValid(files))
+        {
+            return new RunOutcome(RunStatus.CompileError, [], [], T("Those files can't be run."));
+        }
+
+        if (files.Sum(f => (long)f.Content.Length) > MaxCodeChars)
         {
             return new RunOutcome(RunStatus.CompileError, [], [], T("That's a lot of code! The limit is {0:N0} characters.", MaxCodeChars));
         }
@@ -47,7 +52,7 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
         limit.CancelAfter(StartAllowance + TimeSpan.FromSeconds((TimeoutSeconds + 5) * stdin.Length));
         try
         {
-            var reply = await js.InvokeAsync<JsonElement>($"codeQuestRunners.{script}.run", limit.Token, code, stdin, options);
+            var reply = await js.InvokeAsync<JsonElement>($"codeQuestRunners.{script}.run", limit.Token, files, stdin, options);
             cancellationToken.ThrowIfCancellationRequested();
             using var parsed = reply.ValueKind == JsonValueKind.String ? JsonDocument.Parse(reply.GetString()!) : null;
             return Read(language, parsed?.RootElement ?? reply);
@@ -164,7 +169,8 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
             Text(d, "message") ?? "",
             (int)Number(d, "line"),
             (int)Number(d, "column"),
-            Text(d, "code")))];
+            Text(d, "code"),
+            Text(d, "file")))];
 
     private static List<JsonElement> Items(JsonElement element, string name) =>
         element.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? [.. list.EnumerateArray()] : [];

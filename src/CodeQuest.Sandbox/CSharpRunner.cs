@@ -27,7 +27,7 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
             : new RuntimeStatus(CodeLanguage.CSharp, true, T("C# {0} on .NET {1}", LanguageVersionFacts.ToDisplayString(LanguageVersion.Latest.MapSpecifiedToEffectiveVersion()), Environment.Version));
     }
 
-    public async Task<RunOutcome> RunAsync(string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
+    public async Task<RunOutcome> RunAsync(IReadOnlyList<SourceFile> files, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
     {
         var dotnet = DotnetHost();
         if (dotnet is null)
@@ -36,7 +36,7 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
         }
 
         using var workspace = new ProcessSandbox.Workspace();
-        var compiled = await compiler.CompileAsync(dotnet, new CompileRequest(code, workspace.File(AssemblyName + ".dll")), cancellationToken);
+        var compiled = await compiler.CompileAsync(dotnet, new CompileRequest([.. files.Where(IsSource)], workspace.File(AssemblyName + ".dll")), cancellationToken);
         if (compiled is null)
         {
             return new RunOutcome(RunStatus.CompileError, [], [], T("Compiling took more than {0} seconds or too much memory, so it was stopped. Try breaking long expressions into smaller steps.", options.CompileTimeoutSeconds));
@@ -46,6 +46,12 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
         if (!compiled.Success)
         {
             return new RunOutcome(RunStatus.CompileError, diagnostics, []);
+        }
+
+        // Files that aren't code are for the program to read.
+        foreach (var file in files.Where(f => !IsSource(f)))
+        {
+            await File.WriteAllTextAsync(workspace.File(file.Name), file.Content, cancellationToken);
         }
 
         await File.WriteAllTextAsync(workspace.File(AssemblyName + ".runtimeconfig.json"), RuntimeConfig(), cancellationToken);
@@ -65,13 +71,15 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
                     },
                 },
                 cancellationToken);
-            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseException(result.Stderr) });
+            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseException(workspace.Hide(result.Stderr)) });
             // A program stuck in a loop would use up the whole time limit again on every input.
             if (result.Status is RunStatus.Unavailable or RunStatus.TimedOut) { break; }
         }
 
         return new RunOutcome(PythonRunner.Worst(runs), diagnostics, runs);
     }
+
+    private static bool IsSource(SourceFile file) => file.Name.EndsWith(".cs", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Run on the same .NET runtime as this app, with a hard cap on the GC heap.</summary>
     private string RuntimeConfig() => JsonSerializer.Serialize(new
@@ -96,11 +104,12 @@ internal sealed class CSharpRunner(SandboxOptions options, ProcessSandbox sandbo
         if (string.IsNullOrWhiteSpace(stderr)) { return []; }
 
         var first = stderr.TrimStart().Split('\n')[0].Trim();
-        var match = System.Text.RegularExpressions.Regex.Match(stderr, @"Program\.cs:line (\d+)");
+        var match = System.Text.RegularExpressions.Regex.Match(stderr, @"(?<name>[A-Za-z0-9_.-]+\.cs):line (?<line>\d+)");
         if (!match.Success) { return []; }
 
-        var line = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        return [new CodeDiagnostic(Core.Coding.DiagnosticSeverity.Error, first.Replace("Unhandled exception. ", "", StringComparison.Ordinal), line, 1)];
+        var line = int.Parse(match.Groups["line"].Value, CultureInfo.InvariantCulture);
+        var name = match.Groups["name"].Value;
+        return [new CodeDiagnostic(Core.Coding.DiagnosticSeverity.Error, first.Replace("Unhandled exception. ", "", StringComparison.Ordinal), line, 1, File: name == "Program.cs" ? null : name)];
     }
 
     /// <summary>The <c>dotnet</c> muxer: configured, or found next to the runtime this app runs on.</summary>

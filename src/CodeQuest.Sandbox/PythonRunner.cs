@@ -18,7 +18,7 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
         return new RuntimeStatus(CodeLanguage.Python, command is not null, T(description));
     }
 
-    public async Task<RunOutcome> RunAsync(string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
+    public async Task<RunOutcome> RunAsync(IReadOnlyList<SourceFile> files, IReadOnlyList<string> inputs, CancellationToken cancellationToken)
     {
         var (command, description) = await interpreter.Value;
         if (command is null)
@@ -27,20 +27,28 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
         }
 
         using var workspace = new ProcessSandbox.Workspace();
-        await File.WriteAllTextAsync(workspace.File(FileName), code, cancellationToken);
+        if (files.All(f => f.Name != FileName))
+        {
+            return new RunOutcome(RunStatus.CompileError, [], [], T("Those files can't be run."));
+        }
+
+        foreach (var file in files)
+        {
+            await File.WriteAllTextAsync(workspace.File(file.Name), file.Content, cancellationToken);
+        }
 
         var runs = new List<ExecutionResult>();
         foreach (var input in inputs)
         {
-            // -I: isolated mode (ignores PYTHON* variables and user site-packages); -B: no .pyc files.
-            // -X utf8: æ, ø and å on Windows, where -I makes Python ignore PYTHONUTF8.
+            // -E -s: ignores PYTHON* variables and user site-packages; -B: no .pyc files. Not -I, which would
+            // also stop the program importing its own other files.
             var result = await sandbox.RunAsync(
-                new SandboxProcess(command, ["-I", "-B", "-X", "utf8", FileName], workspace.Path, input)
+                new SandboxProcess(command, ["-E", "-s", "-B", "-X", "utf8", FileName], workspace.Path, input)
                 {
                     Environment = new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" },
                 },
                 cancellationToken);
-            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseTraceback(result.Stderr) });
+            runs.Add(result with { Stderr = workspace.Hide(result.Stderr), Diagnostics = ParseTraceback(workspace.Hide(result.Stderr), [.. files.Select(f => f.Name)]) });
             // A program stuck in a loop would use up the whole time limit again on every input.
             if (result.Status is RunStatus.Unavailable or RunStatus.TimedOut) { break; }
         }
@@ -51,20 +59,21 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
     internal static RunStatus Worst(IReadOnlyList<ExecutionResult> runs) =>
         runs.FirstOrDefault(r => r.Status != RunStatus.Success)?.Status ?? RunStatus.Success;
 
-    /// <summary>Finds the line of the learner's file the error points at, from the last traceback frame in main.py.</summary>
-    internal static IReadOnlyList<CodeDiagnostic> ParseTraceback(string stderr)
+    /// <summary>Finds the line the error points at, from the last traceback frame in one of the program's files.</summary>
+    internal static IReadOnlyList<CodeDiagnostic> ParseTraceback(string stderr, IReadOnlyList<string> names)
     {
         if (string.IsNullOrWhiteSpace(stderr)) { return []; }
 
-        var frames = FrameRegex().Matches(stderr);
-        if (frames.Count == 0) { return []; }
+        var frame = FrameRegex().Matches(stderr).LastOrDefault(m => names.Contains(m.Groups["name"].Value));
+        if (frame is null) { return []; }
 
-        var line = int.Parse(frames[^1].Groups["line"].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var name = frame.Groups["name"].Value;
+        var line = int.Parse(frame.Groups["line"].Value, System.Globalization.CultureInfo.InvariantCulture);
         var message = stderr.TrimEnd().Split('\n')[^1].Trim();
-        return [new CodeDiagnostic(DiagnosticSeverity.Error, message, line, 1)];
+        return [new CodeDiagnostic(DiagnosticSeverity.Error, message, line, 1, File: name == FileName ? null : name)];
     }
 
-    [GeneratedRegex("""File "(?:.*[\\/])?main\.py", line (?<line>\d+)""")]
+    [GeneratedRegex("""File "(?:[^"\n]*[\\/])?(?<name>[^"\\/\n]+)", line (?<line>\d+)""")]
     private static partial Regex FrameRegex();
 
     private static async Task<(string?, string)> FindInterpreterAsync(SandboxOptions options)

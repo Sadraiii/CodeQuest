@@ -27,6 +27,10 @@ internal static partial class ProgramHost
         var program = Current ?? throw new InvalidOperationException("Nothing has been compiled.");
 
         ResetProcess();
+        foreach (var file in program.Data)
+        {
+            File.WriteAllText(Path.Combine(WorkFolder, file.Name), file.Content);
+        }
 
         // Assemblies are never unloaded, so whatever their static fields hold stays allocated.
         baselineBytes ??= GC.GetTotalMemory(forceFullCollection: true);
@@ -129,10 +133,10 @@ internal static partial class ProgramHost
         // Leave out the frames that only say how this app called the program.
         var text = string.Join('\n', ex.ToString().Split('\n').Where(l =>
             !l.Contains("at System.Reflection.", StringComparison.Ordinal) && !l.Contains("at CodeQuest.Runner.", StringComparison.Ordinal)));
-        if (text.Contains("Program.cs:line ", StringComparison.Ordinal)) { return text; }
+        if (LineRegex().IsMatch(text)) { return text; }
 
-        var line = Symbols.FindLine(ex, assembly, program.Symbols);
-        return line is null ? text : string.Create(CultureInfo.InvariantCulture, $"{text}\n   at Program in Program.cs:line {line}");
+        var place = Symbols.FindLine(ex, assembly, program.Symbols);
+        return place is not var (file, line) ? text : string.Create(CultureInfo.InvariantCulture, $"{text}\n   at Program in {file}:line {line}");
     }
 
     private static IReadOnlyList<CodeDiagnostic> ParseException(string trace)
@@ -140,11 +144,12 @@ internal static partial class ProgramHost
         var match = LineRegex().Match(trace);
         if (!match.Success) { return []; }
 
-        var line = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
-        return [new CodeDiagnostic(DiagnosticSeverity.Error, trace.Split('\n')[0].Trim(), line, 1)];
+        var line = int.Parse(match.Groups["line"].Value, CultureInfo.InvariantCulture);
+        var name = match.Groups["name"].Value;
+        return [new CodeDiagnostic(DiagnosticSeverity.Error, trace.Split('\n')[0].Trim(), line, 1, File: name == "Program.cs" ? null : name)];
     }
 
-    [GeneratedRegex(@"Program\.cs:line (\d+)")]
+    [GeneratedRegex(@"(?<name>[A-Za-z0-9_.-]+\.cs):line (?<line>\d+)")]
     private static partial Regex LineRegex();
 
     /// <summary>Hands every write to the page at once, so output survives the worker being stopped.</summary>

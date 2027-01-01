@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace CodeQuest.Sandbox;
 
-internal sealed record CompileRequest(string Code, string OutputPath);
+internal sealed record CompileRequest(IReadOnlyList<SourceFile> Sources, string OutputPath);
 
 internal sealed record CompileResponse(IReadOnlyList<CodeDiagnostic> Diagnostics, bool Success);
 
@@ -51,7 +51,7 @@ internal static class CompileWorker
         {
             watchdog.Change(TimeSpan.FromSeconds(limit + 5), Timeout.InfiniteTimeSpan);
             var request = JsonSerializer.Deserialize<CompileRequest>(line)!;
-            output.WriteLine(JsonSerializer.Serialize(Compile(request.Code, request.OutputPath)));
+            output.WriteLine(JsonSerializer.Serialize(Compile(request.Sources, request.OutputPath)));
             watchdog.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         }
 
@@ -68,14 +68,14 @@ internal static class CompileWorker
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))];
     });
 
-    private static CompileResponse Compile(string code, string outputPath)
+    private static CompileResponse Compile(IReadOnlyList<SourceFile> sources, string outputPath)
     {
         var parseOptions = new CSharpParseOptions(LanguageVersion.Latest);
         var usings = CSharpSyntaxTree.ParseText(GlobalUsings, parseOptions, path: "GlobalUsings.g.cs", encoding: Encoding.UTF8);
-        var tree = CSharpSyntaxTree.ParseText(code, parseOptions, path: "Program.cs", encoding: Encoding.UTF8);
+        var trees = sources.Select(s => CSharpSyntaxTree.ParseText(s.Content, parseOptions, path: s.Name, encoding: Encoding.UTF8)).ToList();
         var compilation = CSharpCompilation.Create(
             "main",
-            [usings, tree],
+            [usings, .. trees],
             References.Value,
             new CSharpCompilationOptions(
                 OutputKind.ConsoleApplication,
@@ -88,19 +88,22 @@ internal static class CompileWorker
 
         var diagnostics = emit.Diagnostics
             .Where(d => d.Severity is Microsoft.CodeAnalysis.DiagnosticSeverity.Error or Microsoft.CodeAnalysis.DiagnosticSeverity.Warning)
-            .Where(d => d.Location.SourceTree == tree || d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
+            .Where(d => trees.Contains(d.Location.SourceTree!) || d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)
             .Where(d => d.Id != "CS8019") // unnecessary using: noise for learners
-            .OrderBy(d => d.Location.SourceSpan.Start)
+            .OrderBy(d => trees.IndexOf(d.Location.SourceTree!))
+            .ThenBy(d => d.Location.SourceSpan.Start)
             .Select(d =>
             {
                 var span = d.Location.GetLineSpan();
-                var inUserCode = d.Location.SourceTree == tree;
+                var inUserCode = trees.Contains(d.Location.SourceTree!);
+                var name = inUserCode ? d.Location.SourceTree!.FilePath : null;
                 return new CodeDiagnostic(
                     d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error ? Core.Coding.DiagnosticSeverity.Error : Core.Coding.DiagnosticSeverity.Warning,
                     d.GetMessage(CultureInfo.InvariantCulture),
                     inUserCode ? span.StartLinePosition.Line + 1 : 1,
                     inUserCode ? span.StartLinePosition.Character + 1 : 1,
-                    d.Id);
+                    d.Id,
+                    name == "Program.cs" ? null : name);
             })
             .Take(20)
             .ToList();

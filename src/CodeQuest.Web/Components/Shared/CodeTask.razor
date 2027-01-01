@@ -1,7 +1,6 @@
 @* A code task: the brief (description, examples, hints, solution) beside an editor with Run and Submit.
    Used by forge challenges and by the code step of every lesson. *@
 @inject IChallengeService Challenges
-@inject ICodeRunner Runner
 @inject PlayerState Player
 @inject IJSRuntime JS
 @implements IDisposable
@@ -85,7 +84,13 @@
             @if (solution is not null)
             {
                 <h2 class="section-title small-title"><Icon Name="scroll" Size="16" /> @T("Solution")</h2>
+                @if (view.Files.Count > 0) { <h3 class="file-name">@view.FileName</h3> }
                 <pre class="code-block ink"><code>@solution</code></pre>
+                @foreach (var file in view.Files.Where(f => f.Editable))
+                {
+                    <h3 class="file-name">@file.Name</h3>
+                    <pre class="code-block ink"><code>@file.Solution</code></pre>
+                }
                 @if (!summary.IsCompleted) { <p class="small muted">@T("Type it out yourself to make it stick. Passing now earns no XP.")</p> }
             }
             else if (canRevealSolution)
@@ -107,7 +112,16 @@
         <div class="task-goal" aria-hidden="true">@((MarkupString)view.DescriptionHtml)</div>
         <div class="bench">
             <header class="bench-bar">
-                <h2 id="work-title">main.@(summary.Language == CodeLanguage.CSharp ? "cs" : "py")</h2>
+                <h2 id="work-title" class="@(view.Files.Count > 0 ? "visually-hidden" : null)">@(view.Files.Count > 0 ? T("Files") : view.FileName)</h2>
+                @if (view.Files.Count > 0)
+                {
+                    <div class="file-tabs" role="group" aria-label="@T("Files")">
+                        @foreach (var name in FileNames)
+                        {
+                            <button type="button" class="file-tab" aria-pressed="@(name == (shownFile ?? view.FileName) ? "true" : "false")" @onclick="() => shownFile = name">@name</button>
+                        }
+                    </div>
+                }
                 @if (view.Pieces is not null)
                 {
                     <button class="bench-tool" @onclick="SwitchMode" disabled="@busy">@(tapping ? T("Type it") : T("Use the pieces"))</button>
@@ -123,8 +137,25 @@
             }
             @if (!tapping)
             {
-                <CodeEditor @ref="editor" Language="summary.Language" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
-                            Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
+                <div hidden="@(shownFile is not null && shownFile != view.FileName)" @key="Slug">
+                    <CodeEditor @ref="editor" Language="summary.Language" FileName="@view.FileName" InitialCode="@view.StarterCode" DraftKey="@($"challenge-{summary.Slug}")"
+                                Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
+                </div>
+                @foreach (var file in view.Files)
+                {
+                    <div hidden="@(shownFile != file.Name)" @key="@($"{Slug}/{file.Name}")">
+                        @if (file.Editable)
+                        {
+                            <CodeEditor @ref="others[file.Name]" Language="summary.Language" FileName="@file.Name" InitialCode="@file.Content" DraftKey="@($"challenge-{summary.Slug}/{file.Name}")"
+                                        Height="EditorHeight" RunLabel="@T("Submit")" OnRunRequested="SubmitAsync" />
+                        }
+                        else
+                        {
+                            <p class="small muted file-note">@T("This file is only for reading.")</p>
+                            <pre class="code-block ink file-read"><code>@file.Content</code></pre>
+                        }
+                    </div>
+                }
                 <div class="resize resize-height" data-resize="height" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="@T("Editor height")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             }
             <p class="gaps-left" role="status">@(gapsLeft == 0 ? null : T(gapsLeft == 1 ? "There is still {0} empty gap." : "There are still {0} empty gaps.", gapsLeft))</p>
@@ -159,7 +190,7 @@
                     {
                         <strong>@(result.FirstClear ? ClearedText ?? T("Task cleared!") : T("All tests pass."))</strong>
                         <span> @T("Every test produced the right output.")</span>
-                        @if (mood is not null) { <span class="lint-says">@(" " + mood)</span> }
+                        @if (mood is not null) { @(" ") <span class="lint-says">@mood</span> }
                     }
                     else if (result.Status == RunStatus.CompileError)
                     {
@@ -271,6 +302,12 @@
     private ChallengeView view = default!;
     private string? shownSlug;
     private CodeEditor? editor;
+    private readonly Dictionary<string, CodeEditor> others = [];
+
+    /// <summary>The file whose tab is open; null for the main one.</summary>
+    private string? shownFile;
+
+    private IEnumerable<string> FileNames => view.Files.Select(f => f.Name).Prepend(view.FileName);
     private PieceBoard? board;
 
     /// <summary>True while the learner builds the program from pieces instead of typing it.</summary>
@@ -328,6 +365,8 @@
         if (shownSlug == View.Summary.Slug) { return; }
         shownSlug = View.Summary.Slug;
         view = View;
+        shownFile = null;
+        others.Clear();
         hints.Clear();
         hints.AddRange(view.RevealedHints);
         talk.Clear();
@@ -375,10 +414,10 @@
         StateHasChanged();
         try
         {
-            var code = await GetCodeAsync();
+            var files = await GetFilesAsync();
             tryOutcome = null;
             result = null;
-            result = await Challenges.SubmitAsync(Slug, code, stop.Token);
+            result = await Challenges.SubmitAsync(Slug, files, stop.Token);
             failed = result.FailedSubmissions;
             canRevealSolution = result.CanRevealSolution;
             // A machine that couldn't run the code says nothing about the learner.
@@ -416,9 +455,9 @@
         StateHasChanged();
         try
         {
-            var code = await GetCodeAsync();
+            var files = await GetFilesAsync();
             var input = view.VisibleTests.FirstOrDefault()?.Input ?? "";
-            tryOutcome = await Runner.RunAsync(view.Summary.Language, code, [input], stop.Token);
+            tryOutcome = await Challenges.TryAsync(Slug, files, input, stop.Token);
             await ShowDiagnosticsAsync(tryOutcome.Compilation.Concat(tryOutcome.Runs.SelectMany(r => r.Diagnostics)));
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
@@ -495,14 +534,30 @@
     private async Task<bool> HasWorkAsync()
     {
         if (tapping) { return board is not null && board.EmptyGaps < view.Pieces!.Answers.Count; }
-        return editor is not null && (await editor.GetCodeAsync()).ReplaceLineEndings("\n") != view.StarterCode.ReplaceLineEndings("\n");
+        if (editor is null) { return false; }
+        if (Changed(await editor.GetCodeAsync(), view.StarterCode)) { return true; }
+        foreach (var file in view.Files)
+        {
+            if (others.TryGetValue(file.Name, out var other) && Changed(await other.GetCodeAsync(), file.Content)) { return true; }
+        }
+
+        return false;
+
+        static bool Changed(string now, string start) => now.ReplaceLineEndings("\n") != start.ReplaceLineEndings("\n");
     }
 
     private async Task ResetAsync()
     {
         stopped = false;
         if (tapping) { board?.Clear(); }
-        else if (editor is not null) { await editor.SetCodeAsync(view.StarterCode); }
+        else if (editor is not null)
+        {
+            await editor.SetCodeAsync(view.StarterCode);
+            foreach (var file in view.Files)
+            {
+                if (others.TryGetValue(file.Name, out var other)) { await other.SetCodeAsync(file.Content); }
+            }
+        }
         await ShowDiagnosticsAsync([]);
         gapsLeft = 0;
         result = null;
@@ -517,14 +572,34 @@
         return gapsLeft == 0 && (tapping ? board is not null : editor is not null);
     }
 
-    private Task<string> GetCodeAsync() => tapping ? Task.FromResult(board!.Code) : editor!.GetCodeAsync();
-
-    private Task ShowDiagnosticsAsync(IEnumerable<CodeDiagnostic> diagnostics)
+    private async Task<Dictionary<string, string>> GetFilesAsync()
     {
-        if (!tapping) { return editor?.ShowDiagnosticsAsync(diagnostics) ?? Task.CompletedTask; }
-        board?.MarkLines(diagnostics.Select(d => d.Line));
-        return Task.CompletedTask;
+        var files = new Dictionary<string, string> { [view.FileName] = tapping ? board!.Code : await editor!.GetCodeAsync() };
+        foreach (var (name, other) in others)
+        {
+            files[name] = await other.GetCodeAsync();
+        }
+
+        return files;
     }
+
+    private async Task ShowDiagnosticsAsync(IEnumerable<CodeDiagnostic> diagnostics)
+    {
+        if (tapping)
+        {
+            board?.MarkLines(diagnostics.Select(d => d.Line));
+            return;
+        }
+
+        var all = diagnostics.ToList();
+        if (editor is not null) { await editor.ShowDiagnosticsAsync(all.Where(d => FileOf(d) == view.FileName)); }
+        foreach (var (name, other) in others)
+        {
+            await other.ShowDiagnosticsAsync(all.Where(d => FileOf(d) == name));
+        }
+    }
+
+    private string FileOf(CodeDiagnostic d) => d.File ?? SourceFiles.EntryName(view.Summary.Language);
 
     private void SwitchMode()
     {
@@ -536,5 +611,19 @@
         tryOutcome = null;
     }
 
-    private Task RevealAsync(CodeDiagnostic d) => tapping ? board?.RevealAsync(d.Line) ?? Task.CompletedTask : editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
+    private Task RevealAsync(CodeDiagnostic d)
+    {
+        if (tapping) { return board?.RevealAsync(d.Line) ?? Task.CompletedTask; }
+        var name = FileOf(d);
+        if (others.TryGetValue(name, out var other))
+        {
+            shownFile = name;
+            return other.RevealAsync(d.Line, d.Column);
+        }
+
+        // A file that isn't shown, such as the one that runs a query, has nowhere to point to.
+        if (name != view.FileName) { return Task.CompletedTask; }
+        shownFile = null;
+        return editor?.RevealAsync(d.Line, d.Column) ?? Task.CompletedTask;
+    }
 }

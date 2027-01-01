@@ -22,12 +22,17 @@ public sealed class CodeRunner : ICodeRunner, IDisposable
         slots = new SemaphoreSlim(Math.Max(1, this.options.MaxConcurrentRuns));
     }
 
-    public async Task<RunOutcome> RunAsync(CodeLanguage language, string code, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
+    public async Task<RunOutcome> RunAsync(CodeLanguage language, IReadOnlyList<SourceFile> files, IReadOnlyList<string> inputs, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(code);
+        ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(inputs);
 
-        if (code.Length > options.MaxCodeChars)
+        if (!SourceFiles.AreValid(files))
+        {
+            return new RunOutcome(RunStatus.CompileError, [], [], T("Those files can't be run."));
+        }
+
+        if (files.Sum(f => (long)f.Content.Length) > options.MaxCodeChars)
         {
             return new RunOutcome(RunStatus.CompileError, [], [], T("That's a lot of code! The limit is {0:N0} characters.", options.MaxCodeChars));
         }
@@ -42,8 +47,8 @@ public sealed class CodeRunner : ICodeRunner, IDisposable
         {
             var outcome = language switch
             {
-                CodeLanguage.Python => await python.RunAsync(code, inputs, cancellationToken),
-                CodeLanguage.CSharp => await csharp.RunAsync(code, inputs, cancellationToken),
+                CodeLanguage.Python => await python.RunAsync(files, inputs, cancellationToken),
+                CodeLanguage.CSharp => await csharp.RunAsync(files, inputs, cancellationToken),
                 _ => throw new ArgumentOutOfRangeException(nameof(language)),
             };
             // A program the caller stopped looks like a crash, which a submission would count as a failed try.
