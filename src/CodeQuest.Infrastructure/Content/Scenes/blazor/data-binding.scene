@@ -1,0 +1,49 @@
+step 2
+code
+<input @bind="heroName" />
+<p>Hello, @heroName!</p>
+@code {
+    private string heroName = "Ada";
+}
+end
+zone page 200 84 300 200 The page || Siden
+sign input 226 130 248 60 
+sign para 226 206 248 60 
+box field 590 150 heroName
+card value "Ada"
+card up "Grace"
+card down "Grace"
+line 4
+en The component has a field with a value.
+da Komponenten har et felt med en værdi.
+  show field
+  drop value field
+line 1-2
+en The input and the paragraph both show the field.
+da Inputfeltet og afsnittet viser begge feltet.
+  show page
+  show input para
+  text input Ada
+  & text para Hello, Ada!
+line 1
+en You type a new name and leave the input. That raises a `change` event.
+da Du skriver et nyt navn og forlader inputfeltet. Det udløser en `change`-hændelse.
+  lint point
+  text input Grace|
+  wait 500
+  text input Grace
+line 1
+en `@bind` carries the text up into the field.
+da `@bind` bærer teksten op i feltet.
+  show up 420 160
+  move up 590 226
+  hide value
+  drop up field
+line 2
+en The component renders again, and everything that shows the field follows.
+da Komponenten renderes igen, og alt, der viser feltet, følger med.
+  show down 590 320
+  move down 420 236
+  hide down
+  & text para Hello, Grace!
+  lint cheer

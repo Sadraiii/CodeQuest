@@ -1,0 +1,62 @@
+step 3
+code
+var guilds = await db.Guilds.ToListAsync();
+foreach (var guild in guilds)
+    count = await db.Heroes.CountAsync(h => h.GuildId == guild.Id);
+
+var rows = await db.Guilds
+    .Select(g => new { g.Name, Count = g.Heroes.Count })
+    .ToListAsync();
+end
+zone app 200 90 180 190 Your app || Din app
+zone db 500 90 180 190 Database
+card ask Guilds?
+card a1 3 guilds
+tag q1 Heroes?
+tag q2 Heroes?
+tag q3 Heroes?
+card all Guilds +\ncounts?
+card a2 3 rows
+sign n 350 316 180 100 Queries || Forespørgsler
+start
+  show app db n
+  & text n 0
+line 1
+en One trip to the database fetches the guilds. Say there are three.
+da Én tur til databasen henter guilderne. Lad os sige, der er tre.
+  show ask 290 180
+  move ask 590 180
+  hide ask
+  & text n 1
+  show a1 590 180
+  move a1 290 180
+line 2-3
+en Now the loop goes back and asks once for each guild.
+da Nu går loopet tilbage og spørger én gang for hver guild.
+  lint think
+  show q1 290 230
+  move q1 590 150
+  text n 2
+  show q2 290 230
+  move q2 590 196
+  text n 3
+  show q3 290 230
+  move q3 590 242
+  text n 4
+line 2-3
+en Four trips for three guilds. With 100 guilds it would be 101.
+da Fire ture for tre guilder. Med 100 guilder ville det være 101.
+  bad q1 q2 q3
+line 5-7
+en Ask for everything at once, and the database does the counting.
+da Spørg om det hele på én gang, så tæller databasen selv.
+  hide q1 q2 q3 a1
+  text n 0
+  show all 290 180
+  move all 590 180
+  hide all
+  & text n 1
+  show a2 590 180
+  good a2
+  move a2 290 180
+  lint cheer

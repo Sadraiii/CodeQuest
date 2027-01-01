@@ -1,0 +1,46 @@
+step 2
+words
+Give every point to its nearest centroid || Giv hvert punkt til den nærmeste centroide
+Move each centroid to the mean of its points || Flyt hver centroide til gennemsnittet af dens punkter
+Repeat until nothing changes || Gentag, til intet ændrer sig
+end
+dot p1 260 380
+dot p2 340 380
+dot p3 260 310
+dot p4 560 170
+dot p5 640 170
+dot p6 560 100
+dot a 290 366 A
+dot b 605 135 B
+start
+  show p1 p2 p3 p4 p5 p6
+  & quiet p1 p2 p3 p4 p5 p6
+  & show a 300 340
+  & show b 376 350
+line 1
+en Both centroids start in the same corner. So B gets one point here and all the faraway ones.
+da Begge centroider starter i samme hjørne. Så B får ét punkt her og alle dem langt væk.
+  one p1 p3 a
+  two p2 p4 p5 p6 b
+line 2
+en Each moves to the middle of its own points. B is pulled far away.
+da Hver flytter til midten af sine egne punkter. B bliver trukket langt væk.
+  move a 260 345
+  & move b 525 205
+line 1
+en Measure again. The point that used to belong to B is now closer to A, so it changes sides.
+da Mål igen. Det punkt, der før hørte til B, er nu tættere på A, så det skifter side.
+  lint point
+  one p2
+  nod p2
+line 2
+en The means move once more, and land in the middle of each clump.
+da Gennemsnittene flytter sig igen og lander midt i hver klynge.
+  move a 287 357
+  & move b 587 147
+line 3
+en No point wants to change sides any more, so it is finished.
+da Ingen punkter vil skifte side mere, så den er færdig.
+  nod a
+  & nod b
+  lint cheer

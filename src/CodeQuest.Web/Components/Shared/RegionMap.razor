@@ -48,7 +48,7 @@
             @if (deep) { @name }
             else { <button type="button" class="region-fold" aria-expanded="@(Open ? "true" : "false")" @onclick="OnToggle">@name</button> }
         </h2>
-        <p>@p.Name · @cleared</p>
+        <p>@p.Name · @cleared@(TheoryRegions.Contains(p.Slug) ? $" · {T("Theory")}" : null)</p>
         @if (HeroIsHere && next is not null)
         {
             <a class="btn btn-primary btn-lg" href="/learn/@p.Slug/@next.Lesson.Slug">@(p.LessonsCompleted == 0 ? T("Start") : T("Continue")) <Icon Name="arrow-right" Size="20" /></a>

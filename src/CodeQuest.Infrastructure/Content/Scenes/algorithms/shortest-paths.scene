@@ -1,0 +1,55 @@
+step 2
+words
+Take the cheapest town found so far || Tag den billigste by, der er fundet indtil nu
+Is the way through it cheaper for its neighbours? || Er vejen gennem den billigere for naboerne?
+Repeat || Gentag
+end
+thread ab 260 200 600 200
+thread ac 260 200 400 320
+thread cb 400 320 600 200
+dot a 260 200 A
+dot b 600 200 B
+dot c 400 320 C
+tag tab 7
+tag tac 2
+tag tcb 3
+sign best 330 76 240 84 Best price to B || Bedste pris til B
+chip me 0
+start
+  show ab ac cb a b c best
+  & show tab 430 200
+  & show tac 318 268
+  & show tcb 512 274
+  & text best ?
+line 1
+en The signs show what each road costs. We start in A and have paid nothing.
+da Skiltene viser, hvad hver vej koster. Vi starter i A og har intet betalt.
+  show me 260 140
+  good a
+line 2
+en From A we know two prices: C for 2, and B for 7. So 7 is the best so far.
+da Fra A kender vi to priser: C for 2 og B for 7. Så 7 er det bedste indtil nu.
+  nod tac
+  nod tab
+  text best 7
+line 1
+en Don't rush to B. C is the cheapest place we can go on from, so C is next.
+da Skynd dig ikke til B. C er det billigste sted at gå videre fra, så C er den næste.
+  lint think
+  good ac
+  move me 400 390
+  & text me 2
+  good c
+line 2
+en Through C the price to B is 2 + 3 = 5. That beats 7, so the old price is replaced.
+da Gennem C er prisen til B 2 + 3 = 5. Det slår 7, så den gamle pris bliver erstattet.
+  good cb
+  text best 5
+  quiet tab
+line 3
+en B is taken last, for 5. The direct road was not the cheap one.
+da B bliver taget til sidst for 5. Den direkte vej var ikke den billige.
+  move me 600 130
+  & text me 5
+  good b
+  lint cheer

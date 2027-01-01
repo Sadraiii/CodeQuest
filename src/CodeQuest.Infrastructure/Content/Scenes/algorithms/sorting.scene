@@ -1,0 +1,64 @@
+step 1
+code
+for i in range(len(items)):
+    smallest = i
+    for j in range(i + 1, len(items)):
+        if items[j] < items[smallest]:
+            smallest = j
+    items[i], items[smallest] = items[smallest], items[i]
+end
+card a 6
+card b 3
+card c 8
+card d 4
+tag i i
+chip s smallest
+start
+  show a 270 210
+  & show b 380 210
+  & show c 490 210
+  & show d 600 210
+line 1-2
+en Round one. Until we know better, the first card is the smallest.
+da Første runde. Indtil vi ved bedre, er det første kort det mindste.
+  show i 270 286
+  & show s 270 130
+line 3-5
+en Compare with every other card. 3 beats 6, and then nobody beats 3.
+da Sammenlign med alle de andre kort. 3 slår 6, og derefter slår ingen 3.
+  lint point
+  nod b
+  move s 380 130
+  nod c
+  nod d
+line 6
+en Swap. The 3 is where it belongs and never moves again.
+da Byt. 3 er nu på sin plads og flytter sig aldrig igen.
+  move a 380 210
+  & move b 270 210
+  good b
+line 1-5
+en Round two starts one place further on. The smallest of the rest is 4.
+da Anden runde starter en plads længere fremme. Det mindste af resten er 4.
+  move i 380 286
+  nod a
+  nod c
+  nod d
+  move s 600 130
+line 6
+en Swap again.
+da Byt igen.
+  move a 600 210
+  & move d 380 210
+  good d
+line 1-6
+en The same again for 8 and 6, and the row is sorted.
+da Det samme igen for 8 og 6, og rækken er sorteret.
+  move i 490 286
+  nod c
+  nod a
+  move a 490 210
+  & move c 600 210
+  good a c
+  hide s i
+  lint cheer

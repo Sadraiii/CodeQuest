@@ -1,0 +1,58 @@
+step 2
+code
+data = list(range(1, 11))
+random.Random(42).shuffle(data)
+cut = int(len(data) * 0.8)
+train, test = data[:cut], data[cut:]
+end
+zone train 198 190 352 110 train
+zone test 566 190 110 110 test
+dot n1 222 120 1
+dot n2 268 120 2
+dot n3 314 120 3
+dot n4 360 120 4
+dot n5 406 120 5
+dot n6 452 120 6
+dot n7 498 120 7
+dot n8 544 120 8
+dot n9 590 120 9
+dot n10 636 120 10
+line 1
+en Ten examples, in the order they were collected.
+da Ti eksempler i den rækkefølge, de blev samlet ind.
+  show n1 n2 n3 n4 n5 n6 n7 n8 n9 n10
+line 2
+en Shuffle first. The seed 42 only makes sure you get the same order next time.
+da Bland først. Seedet 42 sørger bare for, at du får samme rækkefølge næste gang.
+  lint think
+  move n8 222 120
+  & move n4 268 120
+  & move n3 314 120
+  & move n9 360 120
+  & move n6 406 120
+  & move n7 452 120
+  & move n10 498 120
+  & move n5 544 120
+  & move n1 590 120
+  & move n2 636 120
+line 3-4
+en The first eight are for learning.
+da De første otte er til at lære af.
+  show train
+  move n8 222 256
+  & move n4 266 256
+  & move n3 310 256
+  & move n9 354 256
+  & move n6 398 256
+  & move n7 442 256
+  & move n10 486 256
+  & move n5 530 256
+  one n8 n4 n3 n9 n6 n7 n10 n5
+line 4
+en The last two are put aside. The model never sees them while it learns, so they can test it honestly.
+da De sidste to bliver lagt til side. Modellen ser dem aldrig, mens den lærer, så de kan teste den ærligt.
+  show test
+  move n1 600 256
+  & move n2 644 256
+  two n1 n2
+  lint cheer

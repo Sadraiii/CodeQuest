@@ -1,0 +1,58 @@
+step 3
+code
+int a = 1;
+int b = a;
+b = 2;
+int[] first = [1, 2];
+int[] second = first;
+second[1] = 7;
+end
+box a 250 100 a
+box b 366 100 b
+card one 1
+card copy 1
+zone array 456 198 220 140 int[]
+card x 1
+card y 2
+tag first first
+tag second second
+thread lf 470 126 520 198
+thread ls 612 126 590 198
+line 1
+en An `int` holds its number directly. The 1 lies in `a` itself.
+da En `int` rummer selve tallet. 1-tallet ligger i `a`.
+  show a
+  drop one a
+line 2
+en Assigning it copies the number, so now there are two of them.
+da En tildeling kopierer tallet, så nu er der to.
+  show b
+  show copy 250 320
+  lift copy
+  drop copy b
+line 3
+en `b` changes and `a` doesn't notice.
+da `b` ændrer sig, og `a` mærker det ikke.
+  text copy 2
+  nod b
+line 4
+en An array is an object somewhere else. `first` only knows where it is.
+da Et array er et objekt et andet sted. `first` ved kun, hvor det er.
+  lint point
+  show array
+  show x 524 288
+  & show y 608 288
+  show first 470 104
+  & show lf
+line 5
+en This copies the way to the array, not the array itself.
+da Det her kopierer vejen til arrayet, ikke selve arrayet.
+  show second 612 104
+  & show ls
+line 6
+en Change it through `second`, and `first` sees the 7 too. There is only one array.
+da Ret i det gennem `second`, og `first` ser også 7-tallet. Der er kun ét array.
+  nod second
+  text y 7
+  nod first
+  lint cheer

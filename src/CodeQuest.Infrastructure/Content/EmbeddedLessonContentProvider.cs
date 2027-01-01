@@ -13,6 +13,10 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
 {
     private const string Prefix = "lessons/";
 
+    private const string ScenePrefix = "scenes/";
+
+    private const string SceneSuffix = ".scene";
+
     private const string DanishSuffix = "." + Lang.DanishCode;
 
     private readonly Lazy<(IReadOnlyDictionary<string, LessonContent> English, IReadOnlyDictionary<string, LessonContent> Danish)> lessons = new(Load);
@@ -57,7 +61,35 @@ public sealed class EmbeddedLessonContentProvider : ILessonContentProvider
             }
         }
 
+        AddScenes(assembly, english, danish);
         return (english, danish);
+    }
+
+    /// <summary>A scene file holds both languages. It belongs to one step of the lesson with the same name.</summary>
+    private static void AddScenes(Assembly assembly, Dictionary<string, LessonContent> english, Dictionary<string, LessonContent> danish)
+    {
+        foreach (var name in assembly.GetManifestResourceNames())
+        {
+            var key = name.Replace('\\', '/');
+            if (!key.StartsWith(ScenePrefix, StringComparison.Ordinal) || !key.EndsWith(SceneSuffix, StringComparison.Ordinal)) { continue; }
+
+            key = key[ScenePrefix.Length..^SceneSuffix.Length];
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            using var reader = new StreamReader(stream);
+            var text = reader.ReadToEnd();
+            foreach (var (lessons, inDanish) in new[] { (english, false), (danish, true) })
+            {
+                var (step, scene) = LessonSceneParser.Parse(text, key, inDanish);
+                if (!lessons.TryGetValue(key, out var lesson))
+                {
+                    if (inDanish) { continue; }
+                    throw new FormatException($"{key}.scene has no lesson.");
+                }
+
+                if (step > lesson.Steps.Count) { throw new FormatException($"{key}.scene is for step {step}, but the lesson has {lesson.Steps.Count}."); }
+                lessons[key] = new LessonContent([.. lesson.Steps.Select((s, i) => i == step - 1 ? s with { Scene = scene } : s)]);
+            }
+        }
     }
 
     private static LessonContent SpreadAnswers(LessonContent lesson, string key)
