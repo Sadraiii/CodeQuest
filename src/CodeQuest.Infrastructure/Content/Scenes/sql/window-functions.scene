@@ -1,0 +1,51 @@
+step 3
+code
+SELECT day, coins,
+  SUM(coins) OVER (ORDER BY day) AS running
+FROM takings;
+end
+card c1 4
+card c2 7
+card c3 3
+tag d1 day 1 || dag 1
+tag d2 day 2 || dag 2
+tag d3 day 3 || dag 3
+sign s1 240 210 110 84 running
+sign s2 380 210 110 84 running
+sign s3 520 210 110 84 running
+start
+line 3
+en Three days, and what came in on each.
+da Tre dage, og hvad der kom ind på hver af dem.
+  show d1 295 90
+  & show d2 435 90
+  & show d3 575 90
+  & show c1 295 154
+  & show c2 435 154
+  & show c3 575 154
+line 2
+en On day 1 there is only one row to add up.
+da På dag 1 er der kun én række at lægge sammen.
+  show s1
+  nod c1
+  text s1 4
+line 2
+en On day 2 the window has grown to both days: 4 + 7.
+da På dag 2 er vinduet vokset til begge dage: 4 + 7.
+  lint point
+  show s2
+  nod c1
+  nod c2
+  text s2 11
+line 2
+en On day 3 it covers all three.
+da På dag 3 dækker det alle tre.
+  show s3
+  nod c1
+  nod c2
+  nod c3
+  text s3 14
+line 1
+en All three rows are still in the answer. A window only looks at the others, it doesn't fold them together.
+da Alle tre rækker er stadig med i svaret. Et vindue kigger kun på de andre, det folder dem ikke sammen.
+  lint cheer

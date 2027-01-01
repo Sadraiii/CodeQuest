@@ -1,0 +1,55 @@
+step 1
+code
+SELECT name
+FROM heroes
+WHERE level >= 10;
+end
+gate g 440 level >= 10
+card a Ada\n12
+card b Bo\n4
+card c Cy\n10
+card d Di\n7
+sign out 560 250 116 150 Result || Resultat
+start
+line 2
+en The database starts with every row in `heroes`. Here each card is a name and a level.
+da Databasen starter med hver række i `heroes`. Her er hvert kort et navn og et level.
+  show a 270 110
+  & show b 380 110
+  & show c 490 110
+  & show d 600 110
+  show g
+  & show out
+line 3
+en Then each row meets the condition. Ada is at 12, so the row is kept.
+da Så møder hver række betingelsen. Ada er på 12, så rækken bliver beholdt.
+  lint point
+  move a 440 235
+  open g
+  good a
+  move a 270 110
+  shut g
+line 3
+en Bo is at 4. The condition isn't true, so the row is left out.
+da Bo er på 4. Betingelsen er ikke sand, så rækken bliver udeladt.
+  move b 440 235
+  shake b
+  move b 380 110
+  quiet b
+line 3
+en Cy is at exactly 10, and `>=` lets that through. Di is not there yet.
+da Cy er på præcis 10, og det lader `>=` komme med. Di er der ikke endnu.
+  move c 440 235
+  open g
+  good c
+  move c 490 110
+  shut g
+  move d 440 235
+  shake d
+  move d 600 110
+  quiet d
+line 1
+en Only now is the name picked from the rows that are left. The table itself is unchanged.
+da Først nu bliver navnet valgt ud fra de rækker, der er tilbage. Selve tabellen er uændret.
+  text out Ada\nCy
+  lint cheer
