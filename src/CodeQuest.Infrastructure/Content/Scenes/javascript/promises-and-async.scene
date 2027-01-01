@@ -1,0 +1,56 @@
+step 2
+code
+async function main() {
+  console.log("Loading");
+  const hero = await wait(20, "Ada");
+  console.log("Got", hero);
+}
+main();
+console.log("Elsewhere");
+end
+zone main 190 64 220 150 main
+tag run running || kører
+tag paused paused || på pause
+box hero 280 hero
+card val "Ada"
+chip timer 20 ms
+sign out 470 90 210 170 Console || Konsol
+start
+  show out
+line 6
+en `main` is called and begins at the top.
+da `main` bliver kaldt og begynder fra toppen.
+  show main
+  show run 300 140
+line 2
+en So far it runs like any other function.
+da Indtil videre kører den som enhver anden funktion.
+  print out Loading
+line 3
+en The value isn't ready. `await` puts `main` on pause and lets go.
+da Værdien er ikke klar. `await` sætter `main` på pause og giver slip.
+  lint think
+  hide run
+  & show paused 300 140
+  quiet paused
+  show timer 440 330
+line 7
+en Meanwhile the rest of the program goes on.
+da Imens fortsætter resten af programmet.
+  lint point
+  print out Elsewhere
+line 3
+en The time is up, and the promise has its value. `main` wakes up on the same line.
+da Tiden er gået, og løftet har sin værdi. `main` vågner på samme linje.
+  hide timer
+  & show val 440 330
+  show hero
+  drop val hero
+  hide paused
+  & show run 300 140
+  good run
+line 4
+en And carries on as if nothing had happened.
+da Og fortsætter, som om intet var hændt.
+  print out Got Ada
+  lint cheer

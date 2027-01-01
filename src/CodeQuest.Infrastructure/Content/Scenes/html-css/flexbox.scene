@@ -1,0 +1,46 @@
+step 3
+code
+.bar { display: flex; flex-wrap: wrap; }
+.search { flex: 1; }
+end
+zone two 190 80 394 216 .bar
+zone three 190 80 240 216 .bar
+zone page 190 80 490 216 .bar
+card logo Logo
+card menu Menu
+bar s 290 176 76
+tag name search
+start
+  show page
+line 1
+en Three things in a row, each as wide as its own content. To the right is free space.
+da Tre ting på række, hver så bred som sit eget indhold. Til højre er der fri plads.
+  show logo 240 176
+  show s
+  & grow s 104
+  & show name 342 176
+  show menu 442 176
+line 2
+en `flex: 1` lets the search field take the free space.
+da `flex: 1` lader søgefeltet tage den frie plads.
+  lint point
+  grow s 296
+  & move name 438 176
+  & move menu 634 176
+line 2
+en In a narrower window there is less of it, so the field gives some back.
+da I et smallere vindue er der mindre af den, så feltet giver noget tilbage.
+  hide page
+  & show two
+  & grow s 196
+  & move name 388 176
+  & move menu 534 176
+line 1
+en Too narrow for all three? Then `wrap` sends the last one down to a new line.
+da For smalt til alle tre? Så sender `wrap` den sidste ned på en ny linje.
+  lint think
+  hide two
+  & show three
+  & grow s 134
+  & move name 357 176
+  & move menu 238 256 0.9

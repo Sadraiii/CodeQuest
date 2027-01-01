@@ -1,0 +1,51 @@
+step 1
+code
+for (let i = 1; i <= 3; i++) {
+  console.log("Round", i);
+}
+end
+box i 260 i
+card n 1
+gate g 440 i <= 3
+sign out 510 100 170 150 Console || Konsol
+start
+  show i g out
+line 1
+en `i` starts at 1. Then the condition is checked: 1 is at most 3, so the door opens.
+da `i` starter på 1. Så bliver betingelsen tjekket: 1 er højst 3, så døren åbner.
+  show n 260 150
+  drop n i
+  open g
+line 2
+en The block runs once.
+da Blokken kører én gang.
+  print out Round 1
+line 1
+en `i++` makes it 2, and the condition is checked again.
+da `i++` gør den til 2, og betingelsen bliver tjekket igen.
+  lint point
+  shut g
+  lift n
+  text n 2
+  drop n i
+  open g
+line 2
+en Another round.
+da En runde til.
+  print out Round 2
+line 1-2
+en And one more, with 3.
+da Og en til med 3.
+  lift n
+  text n 3
+  drop n i
+  print out Round 3
+line 1
+en Now `i` is 4. The door stays shut, and the program goes on below the loop.
+da Nu er `i` 4. Døren forbliver lukket, og programmet fortsætter under løkken.
+  lift n
+  text n 4
+  drop n i
+  shut g
+  shake g
+  lint cheer

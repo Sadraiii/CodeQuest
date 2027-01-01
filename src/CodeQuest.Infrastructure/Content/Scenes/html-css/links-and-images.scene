@@ -1,0 +1,43 @@
+step 2
+code
+<!-- site/blog/first.html -->
+<a href="second.html">Next</a>
+<a href="../about.html">About us</a>
+<a href="https://example.com/">Example</a>
+end
+zone site 190 66 490 226 site/
+zone blog 430 150 236 130 blog/
+tag about about.html
+tag first first.html
+tag second second.html
+chip you you || dig
+tag out example.com
+start
+  show site blog
+  & show about 290 130
+  & show first 548 212
+  & show second 548 256
+line 1
+en You are reading `first.html`, which lies in the folder `blog`.
+da Du læser `first.html`, som ligger i mappen `blog`.
+  good first
+  show you 400 340
+  move you 452 212 0.7
+line 2
+en A bare file name means: look in the folder I am in.
+da Et filnavn alene betyder: kig i den mappe, jeg er i.
+  move you 450 256 0.7
+  nod second
+line 3
+en `..` goes one folder up first. From there it finds `about.html`.
+da `..` går først én mappe op. Derfra finder den `about.html`.
+  lint point
+  move you 452 212 0.7
+  move you 380 130 0.8
+  nod about
+line 4
+en An address with `https://` leaves the site. It means the same wherever it is written.
+da En adresse med `https://` forlader sitet. Den betyder det samme, uanset hvor den står.
+  show out 440 350
+  move you 330 350 0.8
+  nod out

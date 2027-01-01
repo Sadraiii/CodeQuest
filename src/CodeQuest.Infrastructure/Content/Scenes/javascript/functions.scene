@@ -1,0 +1,43 @@
+step 1
+code
+function double(n) {
+  return n * 2;
+}
+
+console.log(double(21));
+end
+zone fn 210 70 230 200 double
+tag p n
+card v 21
+sign out 490 110 180 90 Console || Konsol
+start
+  show out
+line 1-3
+en JavaScript learns what `double` is. Nothing inside it runs yet.
+da JavaScript lærer, hvad `double` er. Intet indeni kører endnu.
+  show fn
+  show p 325 133
+  quiet p
+line 5
+en The call sends 21 in. Inside, it is called `n`.
+da Kaldet sender 21 ind. Derinde hedder det `n`.
+  lint point
+  show v 325 340
+  plain p
+  move v 325 200
+line 2
+en `n * 2` is calculated.
+da `n * 2` bliver regnet ud.
+  nod v
+  text v 42
+line 2
+en `return` sends the answer back to the place that asked.
+da `return` sender svaret tilbage til det sted, der spurgte.
+  move v 325 340
+  & quiet p
+line 5
+en There it takes the place of the call, and is printed.
+da Der træder det i stedet for kaldet og bliver skrevet ud.
+  move v 580 270
+  text out 42
+  lint cheer

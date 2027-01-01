@@ -1,0 +1,48 @@
+step 1
+code
+const [user, setUser] = useState({ name: "Ada", xp: 10 });
+
+setUser({ ...user, xp: user.xp + 5 });
+end
+zone old 200 70 200 170 Object 1 || Objekt 1
+zone new 480 70 200 170 Object 2 || Objekt 2
+tag n1 name: "Ada"
+tag x1 xp: 10
+tag n2 name: "Ada"
+tag x2 xp: 10
+chip state user
+sign ui 330 310 220 90 On screen || På skærmen
+start
+line 1
+en The state is an object. `user` points at it, and the screen shows what it says.
+da Tilstanden er et objekt. `user` peger på det, og skærmen viser, hvad der står i det.
+  show old ui
+  show n1 300 135
+  & show x1 300 190
+  show state 300 272
+  text ui Ada: 10 XP
+line 3
+en The braces make a new object, and `...user` copies everything into it.
+da Klammerne laver et nyt objekt, og `...user` kopierer alt ind i det.
+  show new
+  show n2 300 135
+  & show x2 300 190
+  move n2 580 135
+  & move x2 580 190
+line 3
+en `xp` is written after the copy, so it replaces the old number.
+da `xp` står efter kopien, så det erstatter det gamle tal.
+  lint point
+  text x2 xp: 15
+  good x2
+line 3
+en React is handed the new object. It isn't the one from before, so something has changed.
+da React får det nye objekt. Det er ikke det samme som før, så noget er ændret.
+  move state 580 272
+  nod new
+line 3
+en The screen is drawn again. The old object was never touched.
+da Skærmen bliver tegnet igen. Det gamle objekt blev aldrig rørt.
+  text ui Ada: 15 XP
+  quiet n1 x1
+  lint cheer

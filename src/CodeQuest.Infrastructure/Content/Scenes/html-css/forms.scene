@@ -1,0 +1,37 @@
+step 3
+code
+<form action="/signup" method="post">
+  <label for="mail">Email</label>
+  <input id="mail" name="mail" type="email">
+  <button type="submit">Sign up</button>
+</form>
+end
+zone page 190 80 220 200 The page || Siden
+zone sv 490 80 190 200 Server
+sign field 206 126 188 76 Email
+tag btn Sign up
+card pair mail=\nada@home.test
+tag path POST /signup
+start
+  show page field
+  & show sv
+  & show btn 300 240
+line 3
+en Somebody types an address in the field.
+da Nogen skriver en adresse i feltet.
+  text field ada@home.test
+line 4
+en A press on the button sends the form.
+da Et tryk på knappen sender formularen.
+  nod btn
+line 3
+en The browser makes a pair: the field's `name`, and what was typed.
+da Browseren laver et par: feltets `name` og det, der blev skrevet.
+  lint point
+  show pair 300 330
+line 1
+en `action` says where to, and `method` says how. With `post` the pair travels inside the request.
+da `action` siger hvorhen, og `method` siger hvordan. Med `post` rejser parret inde i din request.
+  show path 585 140
+  move pair 585 215 0.95
+  lint cheer

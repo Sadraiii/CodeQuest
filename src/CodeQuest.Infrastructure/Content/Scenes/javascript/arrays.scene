@@ -1,0 +1,37 @@
+step 2
+code
+const bag = ["rope"];
+bag.push("torch", "map");
+const last = bag.pop();
+end
+zone bag 200 70 440 150 bag
+card r "rope"
+card t "torch"
+card m "map"
+box last 430 last
+start
+line 1
+en An array with one thing in it.
+da Et array med én ting i.
+  show bag
+  show r 275 155
+line 2
+en `push` puts new things at the end, in the order you wrote them.
+da `push` lægger nye ting bagerst i den rækkefølge, du skrev dem.
+  show t 430 300
+  move t 415 155
+  show m 430 300
+  move m 555 155
+line 3
+en `pop` takes the last one out again.
+da `pop` tager den sidste ud igen.
+  lint point
+  show last
+  nod m
+  move m 555 270
+line 3
+en It also hands it over to you, so you can keep it.
+da Den giver dig den også, så du kan gemme den.
+  drop m last
+  good m
+  lint cheer

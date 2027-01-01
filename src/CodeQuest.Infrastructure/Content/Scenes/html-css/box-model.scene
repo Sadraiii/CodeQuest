@@ -1,0 +1,45 @@
+step 2
+code
+.card {
+  width: 200px;
+  padding: 16px;
+  border: 2px solid black;
+}
+/* and then */
+* { box-sizing: border-box; }
+end
+zone border 200 120 480 180 border 2
+zone pad 224 146 432 128 padding 16
+zone content 288 172 304 76 width 200
+zone inner 288 172 304 76 164
+sign total 330 326 220 88 On screen || På skærmen
+start
+  show total
+line 2
+en The browser gives the text 200 pixels. That is what `width` means from the start.
+da Browseren giver teksten 200 pixels. Det er, hvad `width` betyder fra starten.
+  show content
+  text total 200
+line 3
+en Padding is laid around it: 16 on the left and 16 on the right.
+da Padding bliver lagt udenom: 16 til venstre og 16 til højre.
+  show pad
+  text total 232
+line 4
+en The border goes outside that again, 2 on each side.
+da Kanten lægger sig uden om igen, 2 på hver side.
+  show border
+  text total 236
+line 2
+en So the box takes up 36 more than you wrote. Two of them don't fit in 400.
+da Så boksen fylder 36 mere, end du skrev. To af dem kan ikke være på 400.
+  lint think
+  shake total
+line 7
+en With `border-box`, `width` is the whole box, and the content makes room instead.
+da Med `border-box` er `width` hele boksen, og indholdet gør plads i stedet.
+  hide content
+  & show inner
+  text total 200
+  nod border
+  lint cheer
