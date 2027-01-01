@@ -32,17 +32,24 @@ public sealed class PhoneSync(
 
     public async Task SyncAsync()
     {
+        var id = Environment.TickCount64 % 100000; // TEMPORARY trace
+        void Trace(string step) => Console.WriteLine($"SYNCTRACE {id} {step} thread={Environment.CurrentManagedThreadId} context={SynchronizationContext.Current?.GetType().Name}");
+        Trace("enter");
         using var awake = system.KeepAwake();
+        Trace("wait gate");
         await gate.WaitAsync();
+        Trace("got gate");
         try
         {
             await database.Ready;
+            Trace("database ready");
             var state = await Task.Run(async () =>
             {
                 await using var scope = scopes.CreateAsyncScope();
                 return await scope.ServiceProvider.GetRequiredService<IPhoneStateService>().GetAsync();
             });
 
+            Trace("state read");
             var now = time.GetLocalNow().DateTime;
             var json = WidgetSnapshot.ToJson(state, DateOnly.FromDateTime(now), Lang.Current);
             if (json != published)
@@ -51,7 +58,9 @@ public sealed class PhoneSync(
                 published = json;
             }
 
+            Trace("published");
             await system.ScheduleAsync(ReminderPlanner.Plan(state, Choices, now));
+            Trace("scheduled");
         }
 #pragma warning disable CA1031 // reminders and widgets are extras: failing to update them mustn't stop the app
         catch (Exception error)

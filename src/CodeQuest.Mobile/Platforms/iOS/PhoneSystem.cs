@@ -24,9 +24,12 @@ public sealed class PhoneSystem : IPhoneSystem
     public async Task ScheduleAsync(IReadOnlyList<Reminder> reminders)
     {
         var center = UNUserNotificationCenter.Current;
+        Console.WriteLine("SYNCTRACE schedule: removing");
         center.RemoveAllPendingNotificationRequests();
+        Console.WriteLine("SYNCTRACE schedule: reading settings");
         // Without permission every request fails.
         var settings = await center.GetNotificationSettingsAsync();
+        Console.WriteLine($"SYNCTRACE schedule: settings {settings.AuthorizationStatus}");
         if (settings.AuthorizationStatus != UNAuthorizationStatus.Authorized) { return; }
 
         foreach (var reminder in reminders)
