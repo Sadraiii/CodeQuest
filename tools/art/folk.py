@@ -162,8 +162,79 @@ def mid():
     return out
 
 
+def ping():
+    """Ping, the bat: shouts into the dark and counts until the echo comes back. Hangs from the cable it is testing."""
+    fur, dark, wing, skin = "#6d6190", "#50466f", "#3f3658", "#e9a79a"
+    # drawn the right way up, and then turned over
+    out = P(wing, shape("112,40! 74,60 40,112 30,178! 52,164 66,172 72,196! 92,176 110,180 122,206! 150,160 150,90!"))
+    out += P(wing, tube("108,206 106,222 112,232", [12, 9, 7], 12, caps=True), tube("146,206 148,222 142,232", [12, 9, 7], 12, caps=True))
+    out += P(fur, shape("128,216! 96,204 84,164 92,116 128,96 164,112 174,160 162,204!")) + P(dark, shape("128,216! 96,204 84,164 92,116 110,102! 106,150 112,190!"))
+    out += P("#a99cc8", shape("134,128 158,130 162,168 148,198 130,186 124,156"))
+    out += P(wing, shape("168,104! 196,112 214,134 222,166! 206,160 198,166 194,182! 182,172 170,178 160,194! 152,150!"))
+    # the ears are most of it
+    out += P(dark, shape("88,62! 62,24 66,-20! 96,-4 116,36!")) + P(skin, shape("90,52! 72,22 74,-6! 94,8 106,36!"))
+    out += P(fur, shape("138,38! 152,-6 184,-24! 190,18 168,62!")) + P(skin, shape("148,36! 158,4 178,-10! 180,18 164,48!"))
+    out += P(fur, shape("82,70 98,36 130,26 162,36 178,68 170,98 134,110 96,100"))
+    out += P(skin, shape("144,72! 154,58 166,62! 170,74! 158,80")) + P(INK, dot(156, 72, 2.4), dot(163, 72, 2.2))
+    out += P(INK, shape("134,86! 156,90 174,82! 172,100 154,106 140,100")) + P(WHITE, poly("143,88 149,89 145,95"), poly("164,87 170,85 168,92")) + P(TONGUE, shape("146,102! 156,96 168,98! 158,106"))
+    out += eye(118, 64, "open", (4, -1), 11) + eye(150, 52, "open", (3.5, -1), 9)
+    out = f'<g transform="matrix(1 0 0 -1 0 240)">{out}</g>'
+    # the cable, a shout on its way out, and the watch
+    line = P("#5a3447", tube("-6,2 120,14 290,0", [6, 6, 6], 30)) + P(dark, dot(112, 10, 7), dot(142, 10, 7))
+    for r, w in ((34, 6), (58, 5.4), (82, 4.8)):
+        line += P(GOLD, LineString([(176 + r * math.cos(a * math.pi / 180), 146 + r * math.sin(a * math.pi / 180)) for a in range(-34, 39, 4)]).buffer(w / 2))
+    out += P(INK, tube("84,148 58,170 46,192", [3, 3, 3], 14)) + P("#b9b2c4", dot(44, 208, 20), box(39, 182, 49, 190)) + P(WHITE, dot(44, 208, 15)) + P(INK, tube("44,208 44,198", [3, 3], 6, caps=True), tube("44,208 52,212", [3, 3], 6, caps=True))
+    return line + out
+
+
+def stash():
+    """Stash, the hamster: puts things away before anybody can ask whether they are finished."""
+    fur, dark, belly = "#d9a066", "#b97d43", "#fbeedb"
+    wood, wood2 = "#a5643a", "#8a4f2c"
+    out = shade(150, 236, 132, 7)
+    # everything it meant to come back to
+    out += P("#5a6fc4", turn(box(22, 176, 104, 234), -1)) + P("#43549c", turn(box(22, 176, 104, 188), -1, origin=(63, 205))) + P(CREAM, turn(box(40, 198, 82, 218), -1, origin=(63, 205))) + text(61, 213, "WIP", 15, INK, -1)
+    out += P(wood, turn(box(30, 122, 98, 176), 3)) + P(wood2, turn(box(30, 122, 98, 133), 3, origin=(64, 149)), turn(box(60, 133, 68, 176), 3, origin=(64, 149)))
+    out += P("#2f8f83", turn(box(36, 84, 86, 122), -6)) + P("#22736a", turn(box(36, 84, 86, 92), -6, origin=(61, 103))) + P(CREAM, turn(box(44, 62, 76, 86), 9)) + P(TONGUE, shape("78,92! 92,84 102,96 100,114! 110,124 104,134 92,126! 84,108!"))
+    # the hamster: one round thing with very full cheeks
+    out += P(dark, shape("126,234! 108,190 118,146 150,120! 158,234!")) + P(fur, shape("138,234! 124,186 138,140 176,118 222,132 242,180 232,234!"))
+    out += P(belly, shape("170,140 208,142 226,180 216,226! 168,226! 158,184"))
+    out += P("#e9a79a", shape("146,237! 148,225 166,220 182,228 184,237!"), shape("196,237! 198,225 216,220 230,228 232,237!"))
+    out += P(dark, dot(146, 48, 17)) + P("#e9a79a", dot(147, 49, 9)) + P(fur, dot(208, 42, 16)) + P("#e9a79a", dot(208, 43, 8.5))
+    out += P(fur, shape("128,92 140,56 178,40 218,52 236,86 236,112 214,132 168,138 134,122")) + P(belly, shape("118,104 138,92 164,104 168,126 148,144 124,136"), shape("196,108 220,94 250,98 260,118 244,138 214,138 198,126"))
+    out += P(belly, shape("164,104! 186,96 204,104! 200,122 182,128 168,122")) + P("#c9776c", shape("178,98! 190,98! 184,106!")) + P(INK, tube("184,106 184,112 176,117", [2.5, 2.8, 2], 10), tube("184,112 192,117", [2.8, 2], 8)) + P(WHITE, box(180.5, 115, 187.5, 123))
+    out += P("#e6cfae", dot(136, 122, 2), dot(144, 130, 2), dot(232, 122, 2), dot(242, 116, 2))
+    out += eye(162, 82, "open", (4, 1), 10.5) + eye(206, 78, "open", (4, 1), 10.5)
+    # one more thing, just for a minute
+    out += P(GOLD, turn(box(206, 164, 262, 204), -7)) + P(GOLD_DARK, turn(box(206, 164, 262, 173), -7, origin=(234, 184)), turn(box(230, 173, 238, 204), -7, origin=(234, 184)))
+    return out + P(fur, tube("148,158 172,186 208,190", [26, 22, 17], 24, caps=True), tube("234,154 256,166 260,184", [22, 18, 15], 20, caps=True)) + P(dark, *[tube(f"{206 + k},{184 + 6 * k} {214 + k},{184 + 6 * k}", [5, 4], 6, caps=True) for k in range(3)])
+
+
+def seam():
+    """Seam, the beaver: builds every wall with a place where you can take it apart."""
+    fur, dark, belly, tail = "#9a6444", "#774a31", "#e6c39a", "#5a4356"
+    out = shade(160, 236, 142, 7)
+    out += P(tail, shape("92,206! 62,186 26,188 10,208 24,230 62,236 98,230!")) + f'<path d="M26 196L74 232M42 190L88 226M20 218L50 190M36 230L72 196M60 234L88 208" stroke="#43314a" stroke-width="3.4" fill="none"/>'
+    out += P(dark, shape("88,234! 78,182 96,136 136,118! 142,234!")) + P(fur, shape("104,234! 96,180 112,138 150,118 190,134 206,182 198,234!"))
+    out += P(belly, shape("142,142 176,146 190,184 180,224! 138,224! 128,184"))
+    out += P(INK, shape("112,237! 114,225 132,219 150,227 152,237!"), shape("162,237! 164,225 182,219 198,227 200,237!"))
+    out += P(dark, dot(112, 62, 12), dot(168, 44, 11)) + P(belly, dot(113, 63, 6), dot(168, 45, 5.5))
+    out += P(fur, shape("102,92 112,60 146,44 184,52 206,80 204,110 176,130 132,128 108,114"))
+    out += P(belly, shape("158,96! 176,84 208,84 224,98 212,116 180,122 160,114")) + P(INK, dot(214, 90, 10, 8)) + P(INK, shape("170,106! 190,112 214,104! 210,122 190,126 176,118!")) + P(WHITE, poly("187,110 196,110 196,122 188,122"), poly("197,110 206,108 205,121 197,122"))
+    out += eye(146, 80, "open", (4, 3), 11) + eye(182, 72, "lid", (4, 3), 9.5, dark)
+    # pencil behind the ear
+    out += P(GOLD, turn(box(98, 44, 146, 51), 16)) + P(INK, turn(poly("146,44 158,47.5 146,51"), 16, origin=(122, 47.5)))
+    # two stones with a joint that comes apart, and a mallet to ask politely with
+    a, b = "#c9b196", "#a8917a"
+    out += P(a, poly("214,236 214,196 250,196 250,206 262,206 262,224 250,224 250,236")) + P(b, poly("214,236 214,228 250,228 250,236")) + P(a, poly("270,236 270,222 282,222 282,208 270,208 270,196 310,196 310,236")) + P(b, poly("270,236 270,228 310,228 310,236"))
+    out += P("#c4824f", turn(box(228, 126, 236, 190), 24)) + P("#8a5f3c", turn(box(206, 104, 258, 132), 24, origin=(232, 158))) + P("#6f4a2d", turn(box(206, 104, 216, 132), 24, origin=(232, 158)))
+    out += P(fur, tube("122,150 160,178 214,172", [30, 25, 20], 24, caps=True)) + P(dark, *[tube(f"{218 - 2 * k},{164 + 7 * k} {228 - 2 * k},{166 + 7 * k}", [7, 6], 8, caps=True) for k in range(3)])
+    return out
+
+
 FOLK = {
     "folk-python": ("0 30 326 214", del_), "folk-csharp": ("8 0 252 244", linq), "folk-blazor": ("0 8 300 236", bind),
     "folk-rest-apis": ("14 18 288 226", patch), "folk-cybersecurity": ("14 44 292 200", salt), "folk-machine-learning": ("12 40 290 204", epoch),
     "folk-algorithms": ("14 14 280 230", mid),
+    "folk-networking": ("-6 -4 296 270", ping), "folk-git-docker-cloud": ("14 20 272 224", stash), "folk-architecture": ("4 24 312 220", seam),
 }

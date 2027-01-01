@@ -12,7 +12,8 @@ public static partial class WorldTasks
 {
     // Lazy: the per-region lists live in other partial files.
     private static readonly Lazy<IReadOnlyList<Challenge>> all = new(() =>
-        [.. Python(), .. CSharp(), .. Blazor(), .. RestApis(), .. Cybersecurity(), .. MachineLearning(), .. Algorithms()]);
+        [.. Python(), .. CSharp(), .. Blazor(), .. RestApis(), .. Cybersecurity(), .. MachineLearning(), .. Algorithms(),
+         .. Networking(), .. GitDockerCloud(), .. Architecture()]);
 
     public static IReadOnlyList<Challenge> All => all.Value;
 

@@ -5,6 +5,7 @@ public static partial class WorldMap
     /// <summary>
     /// The six finds of a region are always found the same way, in this order: 3 lessons cleared, the first code task
     /// passed, the region cleared, its boss beaten, a side quest done, and the secret task or the second boss.
+    /// In a theory region every code task is a side quest, so the second find comes after 6 lessons instead.
     /// </summary>
     public static IReadOnlyList<RegionExtras> All { get; } =
     [
@@ -140,5 +141,62 @@ public static partial class WorldMap
                 new("hourglass", "Hourglass", "O(2ⁿ). You can turn it over as often as you like."),
             ],
             "the-fibonacci-rabbits"),
+
+        new("networking", "Ping", "Ping's cable",
+            "I'm Ping. I shout, and then I count until somebody answers. It's rude, but it's the only way to know who is home.",
+            [
+                new("anybody-there", "Shout four times, and count what comes back.", 3),
+                new("round-and-round", "Two routers send the same packet back and forth. It has to end somewhere.", 6),
+                new("yesterdays-page", "The answer was right when it was written down. How long is it good for?", 11),
+            ],
+            "Every switch in here is blinking. Somebody plugged in one cable extra, and now they are all telling each other the same thing.",
+            ["eth7", "usb?", "red2", "old"], ["who has", "?"],
+            [
+                new("can", "Tin can", "Layer 1. The string is the whole network."),
+                new("bottle", "Message in a bottle", "UDP. It was sent. That is all anybody can promise."),
+                new("glove", "Glove", "SYN, SYN-ACK, ACK. It shakes hands before it says anything."),
+                new("candle", "Short candle", "TTL. It burns one notch at every router, and then it is dark."),
+                new("phonebook", "Phone book", "DNS. Everybody looks you up in it, and half the pages are yesterday's."),
+                new("doorplate", "Door number 443", "HTTPS. The same house as number 80, but this door has a lock."),
+            ],
+            "the-broadcast-storm"),
+
+        new("git-docker-cloud", "Stash", "Stash's storeroom",
+            "I'm Stash. I put things away before anybody asks whether they are finished. Don't ask how much there is in here.",
+            [
+                new("both-changed", "Two copies of the same list, and both have been written in.", 4),
+                new("start-from-where", "You fixed a comma, and the image took four minutes to build. Why?", 8),
+                new("which-version", "The crate says latest. Find out latest what.", 12),
+            ],
+            "Two branches have grown in through the wall. They were the same tree once, but there is no sign to say where.",
+            ["fix", "fix2", "final", "WIP"], ["<<<<<<<", "??"],
+            [
+                new("cherry", "Cherries", "A cherry-pick. One commit, from somebody else's tree."),
+                new("blame", "Pointing hand", "git blame. It points at whoever touched the line last. Often that's you."),
+                new("sock", "One sock", "git stash. It was put away for a minute, in March."),
+                new("shipbottle", "Ship in a bottle", "A container. It runs on everybody's machine, and nobody knows how it got in."),
+                new("cloudjar", "Jar of cloud", "The cloud. It is somebody else's computer."),
+                new("tag", "Luggage tag", "latest. It doesn't say latest what."),
+            ],
+            "the-force-push-ram"),
+
+        new("architecture", "Seam", "Seam's workshop",
+            "I'm Seam. I build every wall with a place where you can take it apart. Ask the people who didn't.",
+            [
+                new("leaning-rooms", "Two rooms lean on each other. Neither can be rebuilt first.", 2),
+                new("wrong-way-up", "Somebody in the cellar is calling the roof. Find out who.", 4),
+                new("when-one-falls", "One service is down. Who goes with it, and who has a plan B?", 11),
+            ],
+            "A plan for the whole house hangs in here, with arrows between all the rooms. It has no date, no name and no beginning.",
+            ["Utils", "Misc", "New2", "Base"], ["TODO:", "map"],
+            [
+                new("menhir", "Standing stone", "A monolith. It has been in one piece for four thousand years."),
+                new("napkin", "Napkin", "The whole architecture. The coffee ring is a service now."),
+                new("onion", "Onion", "Layers. The rules are in the middle, and somebody always cries."),
+                new("fuse", "Fuse", "A circuit breaker. It gives up quickly, so the rest doesn't have to."),
+                new("adapter", "Travel adapter", "Ports and adapters. The lamp doesn't have to know what country it is in."),
+                new("wedge", "Wedge", "TEMP, it says. It was put in for a day, and now the whole floor rests on it."),
+            ],
+            "the-distributed-monolith"),
     ];
 }

@@ -225,6 +225,103 @@ def bubble():
     return P("#8fd6c9", dot(42, 30, 25)) + P("#bfe0dd", dot(40, 28, 21)) + P(WHITE, dot(31, 19, 4, 6)) + text(42, 37, "9", 24, "#22736a") + P("#8fd6c9", dot(20, 62, 11), dot(48, 70, 7)) + P("#bfe0dd", dot(19, 61, 8.5), dot(47.4, 69.4, 5)) + text(20, 66, "4", 13, "#22736a")
 
 
+def can():
+    """Layer 1. The string is the whole network."""
+    return P("#aebbd6", poly("8,30 40,20 48,56 18,66")) + P("#8494b8", poly("32,22 40,20 48,56 40,59")) + P("#d2452f", poly("11,40 42,31 45,46 15,55")) + P(INK, turn(dot(13, 48, 5, 18), -16)) + P("#8a5f3c", tube("44,38 58,44 62,26 78,20", [2.6, 2.6, 2.6, 2.6], 24))
+
+
+def bottle():
+    """UDP. It was sent. That is all anybody can promise."""
+    g = lambda *s: [turn(x, 24, origin=(40, 40)) for x in s]
+    return P("#8fd6c9", *g(shape("28,76! 24,70 24,38! 33,26 34,12! 46,12! 47,26 56,38! 56,70 52,76!"))) + P(CREAM, *g(box(32, 42, 48, 70))) + P("#e2bf8d", *g(box(44, 42, 48, 70))) + P("#a5643a", *g(box(34, 3, 46, 15))) + P("#3f6f8f", shape("0,70! 14,62 28,70 44,62 60,70 80,62! 80,80! 0,80!"))
+
+
+def glove():
+    """SYN, SYN-ACK, ACK. It shakes hands before it says anything."""
+    return P(TONGUE, tube("30,46 27,26 27,12", [12, 12, 11], 12, caps=True), tube("41,44 41,20 42,8", [12, 12, 11], 12, caps=True), tube("52,46 55,26 57,14", [12, 12, 11], 12, caps=True), tube("28,56 16,46 10,36", [14, 13, 11], 12, caps=True), shape("23,36! 58,36! 60,58 54,66! 28,66! 22,56")) + P("#c94c42", shape("50,38! 58,36! 60,58 54,66! 46,66!")) + P(CREAM, poly("24,64 58,64 59,78 23,78")) + P("#e2bf8d", poly("24,69 58,69 58.4,72 23.6,72")) + text(41, 57, "3", 20, WHITE)
+
+
+def phonebook():
+    """DNS. Everybody looks you up in it, and half the pages are yesterday's."""
+    return P("#c98b1e", poly("12,16 58,8 66,62 20,72")) + P(WHITE, poly("18,70 64,60 67,68 22,78")) + P(CLAW, poly("20,73 65,63 65.6,64.6 20.6,74.6")) + P(GOLD, poly("10,14 56,6 64,60 18,70")) + P(GOLD_DARK, poly("10,14 17,12.8 25,68.5 18,70")) + text(41, 34, "DNS", 16, INK, -10) + P(INK, *[poly(f"{27 + i},{44 + 6 * i} {53 + i},{39.5 + 6 * i} {53.4 + i},{42 + 6 * i} {27.4 + i},{46.5 + 6 * i}") for i in range(2)], extra=' opacity=".45"')
+
+
+def candle():
+    """TTL. It burns one notch at every router, and then it is dark."""
+    return P("#a5643a", shape("12,66! 68,66! 62,78! 18,78!")) + P("#8a4f2c", tube("64,68 76,64 72,54 62,58", [5, 5, 5, 5], 16, caps=True)) + P(CREAM, poly("28,34 52,34 52,68 28,68")) + P("#e2bf8d", poly("46,34 52,34 52,68 46,68")) + P(CREAM, shape("26,36! 30,30 42,32 54,30! 55,44 50,46 49,38!")) + P(TONGUE, *[box(28, y, 38, y + 2.6) for y in (44, 52, 60)]) + P(INK, box(38.8, 25, 41.2, 34)) + P(GOLD, shape("40,4! 50,16 48,26 40,29 32,26 31,16")) + P("#fff3cf", shape("40,14! 45,21 43,26 40,27 37,26 36,21"))
+
+
+def doorplate():
+    """Port 443. The same door as 80, with a lock on it."""
+    return P("#22736a", shape("10,20! 40,8 70,20! 72,62! 40,70 8,62!")) + P("#2f8f83", shape("13,22! 40,12 67,22! 68,59! 40,66 12,59!")) + text(40, 47, "443", 27, CREAM) + P(GOLD, dot(40, 20, 2.6), dot(40, 60, 2.6)) + P(GOLD, dot(62, 64, 11)) + P(INK, dot(62, 61.5, 3.4), poly("60.4,62 63.6,62 65,70 59,70"))
+
+
+def blame():
+    """git blame. It points at whoever touched the line last. Often that is you."""
+    return P("#8a5f3c", box(36, 40, 44, 80)) + P(CREAM, shape("6,26! 20,18 42,18! 46,46! 18,46 6,42!")) + P("#e2bf8d", tube("10,33 22,33", [2, 2], 6), tube("10,39 22,39", [2, 2], 6)) + P(CREAM, tube("38,25 58,25 76,25", [13, 12, 10], 12, caps=True)) + P("#3f6f8f", poly("0,16 10,16 10,48 0,48")) + P(CREAM, tube("28,20 32,10 40,8", [10, 9, 8], 10, caps=True))
+
+
+def cherry():
+    """A cherry-pick: one commit, from somebody else's tree."""
+    return P("#5f8a4a", tube("46,6 30,26 24,46", [4, 3.4, 3.4], 16), tube("46,6 54,28 56,48", [4, 3.4, 3.4], 16), shape("46,8! 60,0 76,8! 64,18 50,14!")) + P("#d2452f", dot(24, 58, 16), dot(57, 60, 15)) + P("#a83222", dot(24, 58, 16).difference(dot(20, 54, 16)), dot(57, 60, 15).difference(dot(53, 56, 15))) + P(WHITE, dot(18, 52, 3, 4.4), dot(51, 54, 3, 4.2))
+
+
+def sock():
+    """git stash. Put away for a minute, in March."""
+    s = shape("28,6! 54,6! 54,38 60,50! 74,58 72,74 54,76! 34,68 26,52! 30,30")
+    return P("#5a6fc4", s) + P(CREAM, *[s.intersection(box(0, y, 80, y + 6)) for y in (20, 32)]) + P("#43549c", s.intersection(shape("20,48! 38,50 40,66 30,74! 10,70!")), s.intersection(shape("62,48! 84,50! 84,80! 60,80! 58,64"))) + P("#43549c", poly("27,4 55,4 55,13 27,13"))
+
+
+def shipbottle():
+    """A container. It runs on everybody's machine, and nobody knows how it got in."""
+    return P("#a5643a", box(66, 34, 78, 46)) + P("#bfe0dd", shape("6,26! 14,20 44,20! 54,32 68,34! 68,46! 54,48 44,60! 14,60 6,54!")) + P("#3f6f8f", shape("7,48! 20,46 34,49 50,46! 50,54 44,60! 14,60 6,54!")) + P("#a83222", poly("14,42 42,42 37,50 19,50")) + P("#5a3447", box(27, 24, 29, 42)) + P(WHITE, shape("31,25! 41,32 41,39! 31,40!"), shape("25,27! 17,34 16,39! 25,40!")) + P("#8a5f3c", poly("14,60 20,60 17,68 10,68"), poly("40,60 46,60 50,68 43,68"))
+
+
+def cloudjar():
+    """The cloud. Somebody else's computer."""
+    return P("#bfe0dd", shape("14,20! 66,20! 70,32 70,76! 10,76! 10,32")) + P(WHITE, shape("18,62! 16,50 28,48! 30,36 46,34 50,44! 62,44 64,60!")) + P("#9fb3c9", shape("18,62! 64,60! 62,68 20,68!")) + P(GOLD, poly("40,64 46,64 43,69 47,69 39,76 41,70 37,70")) + P(TONGUE, poly("11,8 69,8 69,21 11,21")) + P("#c94c42", box(11, 16, 69, 21))
+
+
+def tag():
+    """latest. It doesn't say latest what."""
+    g = turn(Polygon([(4, 40), (20, 22), (76, 22), (76, 58), (20, 58)]).difference(dot(19, 40, 5)), -14)
+    return P("#8a5f3c", tube("20,46 8,58 14,74", [2.4, 2.4, 2.4], 16)) + P(CREAM, g) + P("#e2bf8d", turn(box(20, 52, 76, 58), -14, origin=(40, 40))) + text(49, 43, "latest", 14, "#a83222", -14)
+
+
+def menhir():
+    """A monolith. It has been in one piece for four thousand years."""
+    return P("#5f8a4a", shape("4,76! 14,66 24,72 40,68 58,72 68,64 76,76!")) + P("#a7a2b4", shape("20,72! 18,40 28,10 42,4 54,14 62,44 60,72!")) + P("#7f7a90", shape("42,4! 54,14 62,44 60,72! 48,72! 52,44 46,20")) + P("#c9c5d3", dot(30, 34, 3, 4), dot(36, 52, 2.4), dot(28, 56, 2))
+
+
+def napkin():
+    """The whole architecture. The coffee ring is a service now."""
+    ring = dot(54, 52, 15).difference(dot(54, 52, 12))
+    return P(CREAM, turn(box(8, 10, 70, 70), 6)) + P("#e2bf8d", turn(box(62, 10, 70, 70), 6, origin=(39, 40))) + P("#a5643a", ring) + P("#5a6fc4", turn(box(16, 20, 34, 32), 4), turn(box(44, 20, 60, 31), 8), turn(box(16, 48, 32, 59), 3)) + P(INK, *[LineString(s).buffer(1.1) for s in ([(34, 26), (44, 26)], [(25, 32), (24, 48)], [(32, 54), (40, 53)], [(52, 31), (53, 38)])])
+
+
+def onion():
+    """Layers. The rules are in the middle, and somebody always cries."""
+    o = shape("40,2! 46,18 68,30 72,52 58,72 40,76 22,72 8,52 12,30 34,18!")
+    k = lambda f: affinity.scale(shape("40,20! 60,32 64,52 54,68 40,72 26,68 16,52 20,32"), f, f, origin=(40, 50))
+    return P("#a8436b", o) + P("#f1dfe8", k(.98)) + P("#d98aa5", k(.8)) + P("#f1dfe8", k(.66)) + P("#d98aa5", k(.46)) + P(GOLD, k(.3)) + P("#8a5f3c", tube("32,75 30,79", [2, 1.4], 4), tube("40,76 40,80", [2, 1.4], 4), tube("48,75 50,79", [2, 1.4], 4))
+
+
+def fuse():
+    """A circuit breaker. It gives up quickly, so the rest doesn't have to."""
+    g = lambda s, n=-28: turn(s, n, origin=(40, 40))
+    return P("#bfe0dd", g(box(20, 28, 60, 52))) + P("#8fb9c0", g(box(20, 46, 60, 52))) + P("#8494b8", g(box(4, 26, 22, 54)), g(box(58, 26, 76, 54))) + P("#aebbd6", g(box(4, 26, 22, 44)), g(box(58, 26, 76, 44))) + P("#5a3447", g(tube("22,40 30,36 35,42", [2.6, 2.6, 2], 12)), g(tube("58,40 50,43 45,37", [2.6, 2.6, 2], 12))) + P(GOLD, g(star(40, 39, 5)))
+
+
+def adapter():
+    """Fits every socket, so nobody in the house has to know what country this is."""
+    return P("#aebbd6", box(4, 28, 20, 33), box(4, 46, 20, 51)) + P(VEST, shape("18,20! 52,14! 70,24 72,56 52,66! 18,60!")) + P("#5a4a6e", shape("18,20! 52,14! 52,66! 18,60!")) + P(CREAM, dot(35, 40, 13, 15)) + P(INK, dot(31, 35, 2.6), dot(39, 35, 2.6), box(33, 44, 37, 50)) + P(GOLD, dot(62, 40, 3.4))
+
+
+def wedge():
+    """It is temporary. It says so on the side, and a year, and the year is a long time ago."""
+    return P("#7f7a90", poly("30,2 78,2 78,26 30,20")) + P("#a7a2b4", poly("30,2 78,2 78,10 30,10")) + P("#c4824f", poly("2,70 78,28 78,70")) + P("#8a4f2c", poly("2,70 78,70 78,78 2,78")) + P("#a5643a", poly("14,66 78,31 78,35 22,66")) + text(56, 64, "TEMP", 15, CREAM, -6)
+
+
 # region: its six things, in the order they can be found
 THINGS = {
     "python": {"egg": egg, "comma": comma, "skin": skin, "wheel": wheel, "pickle": pickle, "tusk": tusk},
@@ -234,5 +331,8 @@ THINGS = {
     "cybersecurity": {"sticky": sticky, "hook": hook, "moustache": moustache, "worm": worm, "sandbox": sandbox, "honeypot": honeypot},
     "machine-learning": {"cat": cat, "seeds": seeds, "marble": marble, "weight": weight, "bulb": bulb, "cone": cone},
     "algorithms": {"plates": plates, "ticket": ticket, "bubble": bubble, "doll": doll, "tree": tree_, "hourglass": hourglass},
+    "networking": {"can": can, "bottle": bottle, "glove": glove, "candle": candle, "phonebook": phonebook, "doorplate": doorplate},
+    "git-docker-cloud": {"cherry": cherry, "blame": blame, "sock": sock, "shipbottle": shipbottle, "cloudjar": cloudjar, "tag": tag},
+    "architecture": {"menhir": menhir, "napkin": napkin, "onion": onion, "fuse": fuse, "adapter": adapter, "wedge": wedge},
 }
 
