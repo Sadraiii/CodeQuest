@@ -355,11 +355,113 @@ def crab():
     return out
 
 
+def colossus():
+    """A join without a condition: every row stands next to every other row, and it has no idea why it got so big."""
+    a, b, c, teal = "#c98b4e", "#9a6234", "#f6e7c8", "#2f8f83"
+    out = shade(160, 246, 140)
+
+    def rows(x, y, w, n, angle=0, h=17, at=0, origin=None):
+        """n copies of the same two columns. Only the first number changes, and it isn't trying."""
+        o = origin or (x + w / 2, y)
+        cells = lambda l, r: [turn(box(x + l, y + i * h + 2, x + r, y + (i + 1) * h - 1), angle, origin=o) for i in range(n)]
+        return P(b, turn(box(x - 3, y - 1, x + w + 3, y + n * h + 2), angle, origin=o)) + P(c, *cells(0, w * .3 - 2)) + P(a, *[q for i, q in enumerate(cells(w * .3 + 1, w)) if (i + at) % 2 == 0]) + P(teal, *[q for i, q in enumerate(cells(w * .3 + 1, w)) if (i + at) % 2])
+
+    # legs, then the arm behind, the body, and the arm in front that is already picking up the next table
+    out += rows(96, 176, 50, 4) + rows(170, 176, 50, 4, at=1) + P(b, box(84, 236, 150, 246), box(164, 236, 230, 246))
+    out += rows(226, 92, 42, 7, -24, origin=(247, 92))
+    out += rows(82, 78, 150, 6, h=17)
+    out += rows(44, 96, 42, 6, 26, origin=(65, 96))
+    # where the condition belongs
+    plate = turn(box(116, 104, 204, 148), -3)
+    out += P(INK, plate) + text(160, 132, "ON ?", 24, GOLD, -3)
+    # the head is the table header, the only part that isn't repeated
+    out += P(b, poly("98,20 216,14 220,84 102,86")) + P(VEST, poly("94,12 222,4 223,24 95,31")) + P(c, turn(box(104, 14, 134, 21), -4), turn(box(142, 11, 172, 18), -4), turn(box(180, 8, 212, 15), -4))
+    out += eye(132, 50, "open", (-4, 2), 13) + eye(176, 47, "lid", (-4, 2), 13, a) + P(INK, shape("126,72! 150,68 186,69! 184,76 150,76 128,79!"))
+    # its hands, and a table in the near one
+    out += P(b, dot(20, 196, 17), dot(300, 188, 17))
+    out += P(c, turn(box(-26, 196, 26, 236), -10)) + P(TONGUE, turn(box(-26, 196, 26, 206), -10, origin=(0, 216))) + P(b, *[turn(box(-22, 211 + 8 * i, 20, 214 + 8 * i), -10, origin=(0, 216)) for i in range(3)], dot(14, 200, 9))
+    return out
+
+
+def djinn():
+    """Undefined: three wishes, and every time a beautifully wrapped box with nothing in it."""
+    a, b, c, lamp, lamp2 = "#8a4fa3", "#683a80", "#c79ad6", GOLD, GOLD_DARK
+    out = shade(176, 240, 120)
+    # smoke, out of the lamp's spout
+    out += P(b, tube("70,206 70,178 112,182 168,196 214,172", [12, 22, 34, 56, 92], 50)) + P(c, *[dot(x, y, r) for x, y, r in ((44, 180, 6), (56, 160, 4), (262, 198, 7), (280, 182, 4))])
+    out += P(lamp, shape("104,210! 140,204 212,204 250,212! 238,232 208,238 148,238 120,230 92,222 58,206! 72,200 92,206")) + P(lamp2, shape("212,204! 250,212! 238,232 208,238! 176,238! 206,228 218,216"), box(150, 234, 210, 242))
+    out += P(lamp2, tube("240,212 276,196 286,220 250,232 226,230", [8, 9, 8, 6], 30))
+    # the body
+    out += P(a, shape("150,186! 120,150 112,116 134,96 180,90 226,96 250,118 242,156 220,184! 196,176 176,188")) + P(b, shape("226,96! 250,118 242,156 220,184! 206,178! 222,150 220,120 204,94!"))
+    out += P(b, tube("236,116 276,132 290,98 270,70", [34, 28, 20, 15], 40, caps=True)) + P(b, dot(268, 62, 14), tube("268,62 262,44", [8, 6], 8, caps=True), tube("274,62 276,42", [8, 6], 8, caps=True), tube("280,66 290,50", [8, 6], 8, caps=True))
+    out += P(lamp, turn(box(276, 96, 304, 106), 14))
+    # the head, under the lamp's own lid
+    out += P(a, shape("136,92! 124,60 142,30 182,24 218,36 226,66 212,96! 190,108 156,108")) + P(b, shape("208,30! 226,50 226,72 212,96! 196,106! 206,76 202,46"), shape("222,58! 250,40 246,66 222,76!"))
+    out += P(lamp, shape("128,40! 140,10 176,-2 210,8 228,36! 178,24")) + P(lamp2, shape("210,8! 228,36! 200,28! 194,6!"), shape("126,44! 176,26 230,40! 228,48! 178,36 130,52!")) + P(lamp, dot(174, -10, 10)) + P(lamp2, tube("174,-18 168,-30 176,-38", [8, 6, 2], 12))
+    out += eye(152, 62, "open", (-5, 1), 15) + eye(190, 60, "lid", (-4, 2), 13, b)
+    out += P(INK, shape("136,84! 160,90 198,82! 190,98 160,102 142,96")) + P(WHITE, poly("150,87 166,89 165,95 152,94")) + P(c, dot(212, 84, 5, 3.4))
+    # the wish, as delivered
+    out += P(a, tube("134,118 92,138 62,112", [32, 26, 18], 36, caps=True)) + P(lamp, turn(box(66, 112, 94, 122), 38)) + P(a, dot(50, 104, 15))
+    out += P(CREAM, poly("2,46 84,40 88,92 8,98")) + P("#d9b98d", poly("64,41.5 84,40 88,92 68,93.5")) + P(INK, poly("8,52 78,47 78,54 9,59")) + P(TONGUE, poly("32,57 44,56 48,95 36,96"))
+    out += P(CREAM, turn(poly("-4,10 84,4 86,20 -2,26"), -20, origin=(84, 20))) + P(TONGUE, turn(box(30, 7, 43, 24), -23, origin=(84, 20))) + P(a, tube("38,104 30,92", [11, 9], 8, caps=True), tube("50,102 46,88", [11, 9], 8, caps=True), tube("62,102 62,88", [11, 9], 8, caps=True))
+    return out + P(INK, turn(box(104, 128, 214, 156), -4, origin=(160, 142))) + text(159, 149, "undefined", 18, GOLD, -4)
+
+
+def ooze():
+    """Overflow: the box was 240 wide. What is in it was not asked."""
+    a, b, c, wood, wood2 = "#d65a8a", "#b03f6e", "#f2a6c0", "#5a6fc4", "#43549c"
+    out = shade(166, 240, 150)
+    # the box, seen from the front, with a corner already giving way
+    out += P(wood2, box(92, 54, 254, 232)) + P(VEST, box(106, 68, 240, 220))
+    # it comes over the top, through the side and out at the bottom
+    out += P(b, shape("228,90! 268,96 296,120 290,150 308,176 300,206 320,238! 210,238!")) + P(b, shape("120,70! 124,34 150,14 190,10 224,26 236,60! 236,90! 120,90!"))
+    body = shape("110,80! 116,48 140,24 172,20 204,32 220,58 232,76! 240,110 236,150 244,190 262,214 274,238! 24,238! 30,216 58,206 78,184 74,150 84,118")
+    out += P(a, body) + P(b, shape("204,32! 220,58 232,76! 240,110 236,150 244,190 262,214 274,238! 232,238! 214,196 206,150 212,100"))
+    # the front edge of the box is still pretending
+    out += P(wood, poly("88,226 88,128 102,132 104,226"), poly("240,222 244,52 258,52 258,238 92,238 92,224"), poly("88,92 88,48 128,46 126,60 102,62 102,96"), poly("206,58 206,45 258,44 258,58")) + P(wood2, turn(box(70, 96, 84, 128), -24))
+    out += P(a, shape("92,216! 130,206 190,214 224,210 236,220! 230,240! 214,228 200,240! 176,226 158,240! 128,232 110,240! 20,240! 40,222")) + P(b, shape("214,218! 236,218! 232,240! 214,230"))
+    # drips, and things that used to have a place of their own
+    out += P(a, shape("206,34! 232,30 262,36 282,50 288,72 284,98 276,106 268,98 268,76 260,66 254,70 252,88 245,94 239,86 238,66 226,60!"), dot(277, 124, 6, 9)) + P(c, dot(140, 48, 7, 5), dot(154, 40, 4), dot(96, 170, 5, 7), dot(70, 222, 8, 4))
+    out += P(GOLD, turn(box(180, 176, 232, 196), 14)) + text(206, 191, "OK", 13, INK, 14) + P(CREAM, turn(box(20, 196, 64, 228), -12)) + P("#2f8f83", turn(poly("25,223 38,206 47,216 52,210 60,223"), -12, origin=(42, 212))) + P(GOLD, dot(51, 203, 4))
+    out += P(a, shape("14,240! 22,222 44,224 62,218 78,240!"))
+    # the ruler somebody held up to it
+    out += eye(128, 96, "open", (-6, 2), 20) + eye(178, 84, "lid", (-5, 3), 16, b) + eye(158, 46, "open", (-2, -3), 8)
+    out += P(INK, shape("96,136! 130,148 176,142 204,124! 206,156 178,180 136,184 108,168")) + P(WHITE, poly("116,144 130,147 124,158"), poly("160,145 176,142 170,157"), poly("142,183 152,183 148,170")) + P(TONGUE, shape("132,182! 140,168 166,166 184,174! 160,184"))
+    return out
+
+
+def phoenix():
+    """Rerender: you changed one feather, so it burned down and came back whole. Twice, in development."""
+    a, b, c, d = "#f08a2c", "#c95a1e", "#ffd166", "#d2452f"
+    wing = shape("188,124! 206,84 246,48 300,18! 296,50! 322,46! 308,78! 328,84! 300,110! 312,124! 266,146 222,160!")
+    bird = join(shape("96,92! 92,62 112,42 138,44 156,62 158,92 182,116 214,134 226,166 208,198 168,208 134,196 118,164 122,130"), wing)
+    out = shade(170, 240, 130)
+    # the two before this one, not quite gone
+    out += P("#7c6fb0", move(bird, 40, -6), extra=' opacity=".3"') + P("#7c6fb0", move(bird, 20, -3), extra=' opacity=".45"')
+    # tail: flames, each with a cooler tip
+    tail = ("206,176 256,172 290,196 330,178", "204,188 250,200 282,226 322,216", "210,166 262,150 304,160 334,138")
+    out += P(d, *[tube(t, [34, 26, 18, 2], 30) for t in tail]) + P(c, *[tube(t, [14, 12, 8, 1], 30) for t in tail])
+    out += P(d, wing) + P(a, shape("188,124! 210,92 244,64 280,44! 276,68! 300,68! 284,92! 298,100! 270,122 226,148!")) + P(c, shape("196,126! 218,104 246,86! 244,102! 262,102! 240,126 216,140!"))
+    # the body
+    out += P(a, shape("96,92! 92,62 112,42 138,44 156,62 158,92 182,116 214,134 226,166 208,198 168,208 134,196 118,164 122,130")) + P(b, shape("182,116! 214,134 226,166 208,198 168,208! 190,186 196,156")) + P(CREAM, shape("124,134! 138,146 158,150 176,146! 178,178 156,196 134,186 122,162"))
+    out += P(d, shape("112,46! 96,22 104,-4! 116,12 124,20! 122,-2 138,-16! 138,10 146,22! 156,10 168,8! 158,26 152,48! 134,40"))+ P(c, shape("120,44! 114,26 118,16! 128,30! 132,10! 140,30! 148,26! 144,46!"))
+    out += P(VEST, shape("98,70! 72,74 54,90 52,104! 70,96 92,98 100,92!")) + P("#8474b0", shape("98,70! 72,74 54,90! 76,84 100,84!"))
+    out += eye(118, 68, "open", (-4, 1), 13) + P(b, turn(box(104, 50, 134, 57), 14))
+    # the counter goes up whether you look or not
+    out += P(VEST, turn(box(126, 152, 178, 180), 5)) + text(152, 173, "x 2", 18, GOLD, 5)
+    # legs in its own ashes
+    out += P(GOLD_DARK, *[tube(t, [7, 6, 6], 12, caps=True) for t in ("152,202 146,216 148,230", "178,204 178,216 182,230")])
+    out += P("#8d8798", shape("70,240! 92,226 124,230 146,218 176,226 200,218 224,230 252,228 270,240!")) + P("#6c667a", shape("146,240! 168,230 200,234 224,230! 252,228 270,240!"))
+    out += P(c, *[dot(x, y, r) for x, y, r in ((108, 234, 3), (160, 232, 3.4), (212, 231, 2.6), (74, 206, 3.4), (60, 182, 2.4), (90, 176, 2.6))])
+    return out + P(CREAM, shape("84,236! 88,218 100,210! 104,218! 112,212! 120,222 122,236!")) + P("#e3c193", shape("112,212! 120,222 122,236! 108,236! 112,224"))
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
     "fig-minotaur": ("0 -12 306 258", minotaur), "fig-kraken": ("-26 -8 354 254", kraken),
-    "fig-mudball": ("-10 -12 338 258", mudball), "fig-crab": ("10 4 302 242", crab),
+    "fig-mudball": ("-10 -12 338 258", mudball), "fig-crab": ("10 4 302 242", crab), "fig-colossus": ("-34 -2 356 256", colossus),
+    "fig-djinn": ("-10 -42 320 290", djinn), "fig-ooze": ("4 2 326 244", ooze), "fig-phoenix": ("44 -26 340 272", phoenix),
     # The second boss of each region, under the deeper map
     "fig-python-2": ("-20 50 340 196", toad), "fig-csharp-2": ("0 2 326 244", deadlock), "fig-blazor-2": ("0 -18 290 264", boiler),
     "fig-rest-apis-2": ("2 -8 360 254", centipede), "fig-cybersecurity-2": ("-14 -6 362 252", mosquito), "fig-machine-learning-2": ("6 0 326 246", peeker),

@@ -1,0 +1,73 @@
+@page "/world/{Region}"
+@inject IWorldService World
+@inject PlayerState Player
+
+<PageTitle>@(view?.Place ?? T("Map")) · CodeQuest</PageTitle>
+
+@if (loaded && view is null)
+{
+    <NothingThere Title="@T("Nobody lives here yet")" />
+}
+else if (view is not null)
+{
+    <div class="folk-place" data-region="@view.TrackSlug">
+        <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+            <a href="/skill-trees#@view.TrackSlug"><Icon Name="arrow-left" Size="14" /> @view.Region</a>
+        </nav>
+        <div class="folk-head">
+            <Sprite Name="@($"folk-{view.TrackSlug}")" Height="200" Class="folk-figure" Label="@view.Name" />
+            <p class="folk-says">@view.Greeting</p>
+        </div>
+        <h1 tabindex="-1">@view.Place</h1>
+        <ul class="folk-quests">
+            @foreach (var quest in view.Quests)
+            {
+                <li class="@quest.Status.ToString().ToLowerInvariant()">
+                    <div>
+                        @if (quest.Status == WorldTaskStatus.Locked) { <strong>@quest.Title</strong> }
+                        else { <a href="/world/@view.TrackSlug/tasks/@quest.Slug"><strong>@quest.Title</strong></a> }
+                        <span class="muted">@quest.Teaser</span>
+                    </div>
+                    <span class="folk-end">
+                        @switch (quest.Status)
+                        {
+                            case WorldTaskStatus.Done: <text><Icon Name="check" Size="16" /> @T("Done")</text> break;
+                            case WorldTaskStatus.Open: <text>+@Player.XpFor(quest.XpReward, view.TrackSlug) XP</text> break;
+                            default: <span class="muted">@(quest.LessonsLeft == 1 ? T("After 1 more lesson") : T("After {0} more lessons", quest.LessonsLeft))</span> break;
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+
+        <h2>@T("On the shelf")</h2>
+        <p class="muted">@T("You find each thing once, the first time you do something new. {0} of {1} found.", view.FindsFound, view.Finds.Count)</p>
+        <ul class="find-shelf">
+            @foreach (var find in view.Finds)
+            {
+                <li class="@(find.IsFound ? null : "missing")">
+                    <span class="find-thing"><Sprite Name="@($"thing-{find.Slug}")" Height="78" /></span>
+                    @if (find.IsFound)
+                    {
+                        <strong>@find.Name</strong>
+                        <span>@find.Text</span>
+                    }
+                    else { <strong>@T("Not found yet")</strong> }
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] public string Region { get; set; } = "";
+
+    private RegionWorldView? view;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        view = await World.GetRegionAsync(Region);
+        loaded = true;
+    }
+}

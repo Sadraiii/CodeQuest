@@ -103,6 +103,16 @@ public sealed class CodeRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task Python_reads_and_writes_Danish_letters_on_every_system()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "import sys\nword = input()\nprint(word, len(word), sys.flags.utf8_mode)", "blåbærgrød\n");
+
+        Assert.Equal("blåbærgrød 10 1", run.Stdout.Trim());
+    }
+
+    [Fact]
     public async Task Python_errors_point_at_the_learners_line()
     {
         await RequirePythonAsync();

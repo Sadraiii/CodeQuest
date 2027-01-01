@@ -69,6 +69,15 @@ python3 tools/art/build.py
 
 `shapes.py` has the tools, and there is one file each for Lint, the heroes, their wardrobe, the bosses, the lands, the people in them (`folk.py`), what you find there (`things.py`), the secret room (`rooms.py`) and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
 
+## The bigger world
+
+- `Burrow.razor` on the map page draws every region in the track list as a room, with the places worked out in `BurrowLayout.cs`. A new region shows up by itself. Give it a case in `BurrowLayout.View` if the standard crop of its landscape doesn't suit it.
+- What a region has besides lessons and a boss is in `WorldMap.Regions.cs`: a character (`folk-<slug>`), three side quests, six finds (`thing-<name>`), a secret room and a second boss (`fig-<slug>-2`). It is optional: a region that isn't listed has none of it, and nothing looks missing.
+- Nothing about it is stored. `WorldService` works it out from dated progress, so a find can't be lost or paid twice.
+- The code tasks are in `Content/World/WorldTasks.<Region>.cs`, and their Danish in `TaskTranslations.World<Region>.cs`.
+- A second boss is an ordinary row in `GameContentSeed.CreateBosses`. `BossView.IsDeep` tells them apart: certificates, region quests and region achievements always mean the first one.
+- The map shows that something is behind a wall, never how to get in.
+
 ## Moving pictures in lessons
 
 A step can have a scene: the code on one side, and a stage where each line does something you can see. It comes before the quick check, so you watch first and answer after.

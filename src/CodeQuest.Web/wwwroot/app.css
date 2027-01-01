@@ -55,6 +55,10 @@
     --algorithms: light-dark(#9c2f5c, #f7a3c2);
     --networking: light-dark(#17687a, #86d0de);
     --architecture: light-dark(#566070, #b9c4d4);
+    --sql: light-dark(#6b611c, #d9cb7a);
+    --javascript: light-dark(#8a2f80, #eda9e4);
+    --html-css: light-dark(#4d6a10, #c0d97c);
+    --react: light-dark(#245cb8, #9dc2ff);
     --git-docker-cloud: light-dark(#33692f, #a0d494);
 
     /* Tinted fields for feedback */
@@ -96,6 +100,10 @@
 [data-region="networking"] { --accent: var(--networking); --sky: light-dark(#dcd3f0, #241d42); --sky-ink: light-dark(#2b2140, #f4eefb); --sun: light-dark(#fff6e0, #f3dfb0); --sea: light-dark(#2b8a9c, #16495a); --foam: light-dark(#63b3c0, #26677a); --hills: light-dark(#8d86c2, #453c72); --a: light-dark(#7fb069, #4c7447); --b: light-dark(#5f9152, #395a38); --accent2: light-dark(#e8604f, #cf5142); --grass: light-dark(#e9c98f, #8d7350); --soil: light-dark(#3a4a73, #212a49); --soil2: light-dark(#324066, #1b233d); --dug: light-dark(#222c4c, #10162b); }
 [data-region="architecture"] { --accent: var(--architecture); --sky: light-dark(#cfe0b8, #1c2a2b); --sky-ink: light-dark(#2b2140, #f3f1e2); --sun: light-dark(#fff8df, #f3dfb0); --hills: light-dark(#a3bf8f, #31464a); --a: light-dark(#efe0c8, #8f8a93); --b: light-dark(#c9b196, #6a6573); --accent2: light-dark(#d9573f, #c04a36); --grass: light-dark(#7d9a52, #4f6a3c); --soil: light-dark(#56606f, #2b323d); --soil2: light-dark(#4b5462, #242a34); --dug: light-dark(#333a47, #151a22); }
 [data-region="git-docker-cloud"] { --accent: var(--git-docker-cloud); --sky: light-dark(#f9cdd3, #2b1f3f); --sky-ink: light-dark(#2b2140, #fbeef0); --sun: light-dark(#fff3dc, #f3dfb0); --hills: light-dark(#fffaf3, #5b4d78); --a: light-dark(#4f9a5b, #3d7a49); --b: light-dark(#3a7a8c, #2f6070); --accent2: #f2a93b; --grass: light-dark(#f0e3e6, #6f5f8c); --soil: light-dark(#5f4b78, #33274a); --soil2: light-dark(#53406b, #2b203f); --dug: light-dark(#372850, #181026); }
+[data-region="sql"] { --accent: var(--sql); --sky: light-dark(#d3dbe8, #1c2233); --sky-ink: light-dark(#2b2140, #eef1f8); --sun: light-dark(#fff8df, #f3dfb0); --hills: light-dark(#a9ad84, #3a4038); --a: light-dark(#c98b4e, #8f6039); --b: light-dark(#8a5330, #5f3b26); --accent2: #f2a93b; --grass: light-dark(#8c9650, #59633a); --soil: light-dark(#5a4038, #33231f); --soil2: light-dark(#4f3730, #2a1c19); --dug: light-dark(#36241f, #170e0c); }
+[data-region="javascript"] { --accent: var(--javascript); --sky: light-dark(#2f6a70, #10292f); --sky-ink: #fbf3e2; --sun: light-dark(#ffd97a, #f6cd6d); --hills: light-dark(#255459, #1b3d43); --a: light-dark(#b0509f, #853c79); --b: light-dark(#d9573f, #a8432f); --accent2: #f2a93b; --letter: light-dark(#f8ead2, #bcb0b4); --grass: light-dark(#c98b4e, #7d5836); --soil: light-dark(#4b2c4e, #2a1a30); --soil2: light-dark(#3f2443, #221527); --dug: light-dark(#291630, #120a16); }
+[data-region="html-css"] { --accent: var(--html-css); --sky: light-dark(#f4ead2, #24271c); --sky-ink: light-dark(#2b2140, #f5f0df); --sun: light-dark(#f3b553, #e3b05a); --hills: light-dark(#d3d59b, #3a432c); --a: light-dark(#e0987a, #9a6450); --b: light-dark(#c4745a, #744638); --accent2: light-dark(#d65a8a, #b84c76); --leaf: light-dark(#93b356, #6c8a45); --grass: light-dark(#5f8a3a, #456a30); --soil: light-dark(#4a4a30, #292a1c); --soil2: light-dark(#3e3e28, #212217); --dug: light-dark(#272818, #10110a); }
+[data-region="react"] { --accent: var(--react); --sky: light-dark(#a5d5ec, #152a48); --sky-ink: light-dark(#2b2140, #eef5fb); --sun: light-dark(#fff3cf, #f3dfb0); --hills: light-dark(#7fb4d4, #27486f); --a: light-dark(#6b7fc2, #4c5f9c); --b: light-dark(#4f61a3, #3a4a80); --accent2: light-dark(#ee6a5f, #cf5a50); --sea: light-dark(#2f9aa8, #1c5a6b); --foam: light-dark(#9adbe0, #4a8f9e); --rock: light-dark(#efe6dc, #8d88a3); --rock2: light-dark(#cdbfc9, #625d7c); --grass: light-dark(#e6cfa6, #8a7a62); --soil: light-dark(#35507c, #1c2c49); --soil2: light-dark(#2c446b, #17243d); --dug: light-dark(#1b2b4a, #0b1424); }
 
 /* A dressed hero: the layers from tools/art/wardrobe.py take their cloth and skin from here. */
 [data-cloth="violet"] { --hc: #6c57b0; --hd: #51408c; --ht: #f2a93b; }
@@ -509,6 +517,103 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
 @media (max-width: 760px) {
     .map-road { --thick: 24px; --out: 8px; }
     .map-stop { --row: var(--n-row); --col: var(--n-col); --span: var(--n-span); --dir: var(--n-dir); --from: var(--n-from); --to: var(--n-to); --bend: var(--n-bend); }
+}
+
+/* ---------- The bigger world ---------- */
+
+/* All regions as rooms in one burrow (BurrowLayout.cs) */
+.world-burrow.full-bleed { padding-inline: 0; background: var(--soil); }
+.world-burrow svg { display: block; width: 100%; max-width: 1480px; height: auto; margin-inline: auto; }
+.burrow-way { fill: none; stroke: var(--dug); stroke-linecap: round; stroke-linejoin: round; }
+.burrow-way.lit { stroke: var(--lit); }
+.burrow-wall { fill: var(--dug); stroke: var(--dug); stroke-width: 22; stroke-linejoin: round; }
+.burrow-done { fill: none; stroke: var(--yellow); stroke-width: 22; }
+.burrow-hit { fill: transparent; }
+.burrow-sky { fill: var(--sky); }
+.burrow-sign { fill: #2b2140; }
+.burrow-room .burrow-sign { stroke: var(--soil); stroke-width: 5; }
+.burrow-scroll { fill: #f6d9b0; fill-rule: evenodd; }
+.burrow-name, .burrow-count { fill: #fffdf7; }
+.burrow-name { font: 800 25px var(--font-display); }
+.burrow-count { font-weight: 600; font-size: 16px; }
+.burrow-narrow .burrow-name { font-size: 17px; }
+.burrow-narrow .burrow-count { font-size: 13.5px; }
+.world-burrow .burrow-narrow { display: none; }
+.burrow-room:hover .burrow-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.burrow-room:focus-visible { outline: none; }
+.burrow-room:focus-visible .burrow-wall { stroke: #fffdf7; }
+.burrow-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 1rem 0 2.5rem; font-weight: 600; }
+.burrow-legend li { display: inline-flex; align-items: center; gap: 0.55rem; }
+.burrow-bar { width: 30px; height: 9px; background: var(--yellow); border-radius: 2px 6px 6px 6px; }
+
+/* Rooms beside a region's tunnel */
+.nooks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2rem 3rem; padding-top: 3rem; }
+.nook { display: flex; align-items: center; gap: 1.5rem; }
+.nook-dome { flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; width: 250px; height: 176px; padding-bottom: 10px; background: var(--lit); border-radius: 125px 125px 12px 12px; }
+.nook-dome .sprite { width: 210px; height: auto; max-height: 146px; }
+.nook-dome.dark { background: var(--dug); }
+.nook-dome.dark .sprite { filter: var(--unpainted); }
+.nook-open { padding: 0; }
+.nook-open svg { width: 100%; height: 100%; }
+.nook-wall .secret-wall { flex: none; width: 250px; height: 150px; }
+.nook-text { display: grid; justify-items: start; gap: 0.35rem; min-width: 0; }
+.nook-text h3 { font-size: 1.5rem; line-height: 1.1; }
+.nook-text .btn { margin-top: 0.5rem; color: #2b2140; background: #fffdf7; border-color: #fffdf7; }
+
+.map-road:has(.map-stop:last-child:not(.map-boss)) + .nooks { padding-top: 0; }
+
+/* A character's place: quests and the shelf */
+.folk-place .breadcrumb { margin-bottom: 1rem; }
+.folk-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 1rem 1.5rem; margin-bottom: 1.5rem; }
+.folk-figure { max-width: 100%; }
+.folk-says { max-width: 28rem; margin-bottom: 2rem; padding: 0.9rem 1.2rem; font-size: 1.15rem; background: var(--field); border-radius: var(--leaf-say); }
+.folk-quests { margin: 1rem 0 2.5rem; border-top: 2px solid var(--text); }
+.folk-quests li { position: relative; display: flex; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.folk-quests li > div { flex: 1; display: grid; min-width: 0; line-height: 1.4; }
+.folk-quests a { color: inherit; text-decoration: none; }
+.folk-quests a::after { content: ""; position: absolute; inset: 0; }
+.folk-quests a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.folk-quests .locked strong { color: var(--text-muted); }
+.folk-end { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-display); font-weight: 700; text-align: right; }
+.folk-end .muted { max-width: 8rem; font-family: var(--font-sans); font-weight: 400; font-size: 0.95rem; line-height: 1.3; }
+.find-shelf { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 1.5rem; margin-top: 0.75rem; }
+.find-shelf li { display: grid; align-content: start; line-height: 1.35; }
+.find-shelf strong { margin-top: 0.5rem; padding-right: 0.6rem; }
+.find-shelf li > span:last-child:not(.find-thing) { padding-right: 0.75rem; font-size: 0.95rem; color: var(--text-muted); }
+.find-thing { display: flex; justify-content: center; align-items: flex-end; height: 92px; border-bottom: 9px solid var(--wood); }
+.find-shelf .missing .sprite { filter: brightness(0) invert(.5) opacity(.45); }
+.find-shelf .missing strong { font-weight: 600; color: var(--text-muted); }
+.quest-folk { display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding-top: 0.5rem; font-weight: 600; color: inherit; text-decoration: none; }
+.quest-folk span { flex: 1; }
+.quest-folk:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The secret room */
+.secret.full-bleed { padding-inline: 0; background: var(--soil); }
+.secret svg { display: block; width: 100%; max-height: 560px; }
+.secret .secret-narrow { display: none; }
+.secret-jar, .secret-screen { font-family: var(--font-mono); font-weight: 700; }
+.secret-jar { font-size: 17px; text-anchor: middle; fill: #2b2140; }
+.secret-screen { font-size: 16px; fill: #8fd6c9; }
+.secret-screen.last { fill: var(--yellow); }
+.secret-text { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.5rem 3rem; margin-top: 2rem; }
+.secret-text .breadcrumb { margin-bottom: 0.5rem; }
+.secret-text h1 { margin-bottom: 0.6rem; }
+.secret-text h2 { margin-bottom: 0.4rem; }
+.secret-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-top: 1rem; }
+.lesson-sealed .secret-wall { width: 260px; height: auto; }
+
+@media (max-width: 820px) {
+    .world-burrow .burrow-wide, .secret .secret-wide { display: none; }
+    .world-burrow .burrow-narrow, .secret .secret-narrow { display: block; }
+    .burrow-narrow { max-width: 560px; }
+    .burrow-legend { gap: 0.5rem 1.25rem; margin-block: 0.9rem 2rem; }
+    .nook { gap: 1rem; }
+    .nook-dome, .nook-wall .secret-wall { width: 148px; height: 124px; }
+    .nook-dome .sprite { width: 128px; max-height: 100px; }
+    .nook-text h3 { font-size: 1.3rem; }
+    .folk-says { margin-bottom: 0; }
+    .find-shelf { grid-template-columns: repeat(3, 1fr); }
+    .secret-text { grid-template-columns: 1fr; margin-top: 1.25rem; }
 }
 
 /* ---------- Quests ---------- */

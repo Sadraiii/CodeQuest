@@ -4,6 +4,7 @@ using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
+using CodeQuest.Infrastructure.Content.World;
 using CodeQuest.Infrastructure.Data;
 using static CodeQuest.Core.Localization.Lang;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,8 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        if (!await WorldService.IsOpenAsync(db, learner.Id, slug, cancellationToken)) { return null; }
+
         var track = await db.Tracks.AsNoTracking().SingleAsync(t => t.Slug == challenge.TrackSlug, cancellationToken);
         var progress = await FindProgressAsync(db, learner.Id, slug, cancellationToken);
 
@@ -101,6 +104,12 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         var program = challenge.Program(files);
         var code = program[0].Content;
 
+        await using (var check = await dbFactory.CreateDbContextAsync(cancellationToken))
+        {
+            var hero = await RewardEngine.LoadLearnerAsync(check, cancellationToken, tracking: false);
+            if (!await WorldService.IsOpenAsync(check, hero.Id, slug, cancellationToken)) { throw new InvalidOperationException($"Task '{slug}' isn't open yet."); }
+        }
+
         var outcome = await runner.RunAsync(challenge.Language, program, [.. challenge.Tests.Select(t => t.Input)], cancellationToken);
         // Stop ends the program, never the saving: once it has run, the result is kept whole.
         cancellationToken = CancellationToken.None;
@@ -151,10 +160,11 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(WorldTasks.Find(slug) is not null ? "Quest: {0}" : LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
                 gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems, sourceKey: RewardKeys.Challenge(slug));
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);
+            await WorldService.AddDiscoveriesAsync(db, learner.Id, challenge.TrackSlug, now, game, cancellationToken);
         }
 
         return new SubmissionResult(

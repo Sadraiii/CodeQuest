@@ -7,7 +7,7 @@ namespace CodeQuest.Tests.Web;
 
 public class ComponentTests : BunitContext
 {
-    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking", "architecture", "git-docker-cloud", "sql"];
+    private static readonly string[] Regions = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking", "architecture", "git-docker-cloud", "sql", "javascript", "html-css", "react"];
     private static readonly string[] Deep = [.. Regions.Take(7)];
 
     [Theory]

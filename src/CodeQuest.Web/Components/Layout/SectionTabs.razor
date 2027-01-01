@@ -39,5 +39,6 @@
     public static Group? For(string path) => path.Length == 0 ? Groups[0]
         : path.StartsWith("profile", StringComparison.OrdinalIgnoreCase) ? Groups[^1]
         : path.StartsWith("challenge", StringComparison.OrdinalIgnoreCase) || path.StartsWith("projects", StringComparison.OrdinalIgnoreCase) ? Groups[1]
+        : path.StartsWith("world", StringComparison.OrdinalIgnoreCase) ? Groups[2]
         : Groups.FirstOrDefault(g => g.Items.Any(i => i.Href.Length > 0 && path.StartsWith(i.Href, StringComparison.OrdinalIgnoreCase)));
 }
