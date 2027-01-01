@@ -35,6 +35,8 @@ public sealed class SelfTest(string logPath)
         await CheckRunAsync("python-timeout", runner, CodeLanguage.Python, "while True:\n    pass", RunStatus.TimedOut, "");
         await CheckRunAsync("csharp-timeout", runner, CodeLanguage.CSharp, "while (true) { }", RunStatus.TimedOut, "");
         // The lesson shortcut reads what the widgets read, so publish it first.
+        // Each step is announced, so that a crash or a hang shows where it happened.
+        Write("sync start");
         await sync.SyncAsync();
         await CheckShortcutAsync("shortcut-review", phone, "review", "/review");
         await CheckShortcutAsync("shortcut-lesson", phone, "lesson", "/learn/");
@@ -44,6 +46,7 @@ public sealed class SelfTest(string logPath)
     private Task CheckShortcutAsync(string name, IPhoneSystem phone, string shortcut, string expected) =>
         CheckAsync(name, async () =>
         {
+            Write($"{name} start");
             phone.RunShortcut(shortcut);
             for (var i = 0; i < 50 && AppLinks.Last?.StartsWith(expected, StringComparison.Ordinal) != true; i++)
             {

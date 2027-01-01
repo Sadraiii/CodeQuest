@@ -63,11 +63,16 @@ public sealed class PhoneSystem : IPhoneSystem
 
     public void RunShortcut(string name)
     {
-        var probe = ObjCRuntime.Runtime.GetNSObject(ObjCRuntime.Class.GetHandle("CQShortcutProbe"))
-            ?? throw new InvalidOperationException("The Siri shortcuts are not in the app.");
+        // The probe is a Swift class with no binding: send it "run:" directly.
+        var probe = ObjCRuntime.Class.GetHandle("CQShortcutProbe");
+        if (probe == IntPtr.Zero) { throw new InvalidOperationException("The Siri shortcuts are not in the app."); }
         using var argument = new NSString(name);
-        probe.PerformSelector(new ObjCRuntime.Selector("run:"), argument);
+        using var selector = new ObjCRuntime.Selector("run:");
+        Send(probe, selector.Handle, argument.Handle);
     }
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
+    private static extern void Send(IntPtr receiver, IntPtr selector, IntPtr argument);
 
     public IDisposable KeepAwake() => new BackgroundTask();
 
