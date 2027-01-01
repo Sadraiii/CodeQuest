@@ -50,7 +50,7 @@ public class LessonExerciseTests
             Assert.NotEmpty(c.Hints);
             var expected = c.TrackSlug switch
             {
-                "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" => [CodeLanguage.Python],
+                "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" or "sql" => [CodeLanguage.Python],
                 "javascript" => [CodeLanguage.JavaScript, CodeLanguage.TypeScript],
                 "html-css" => [CodeLanguage.Html],
                 "react" => [CodeLanguage.React],

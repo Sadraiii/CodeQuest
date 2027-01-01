@@ -17,7 +17,7 @@ public static partial class LessonExerciseCatalog
         .. MachineLearning1, .. MachineLearning2, .. MachineLearning3, .. MachineLearning4,
         .. Algorithms1, .. Algorithms2, .. Algorithms3,
         .. Architecture1, .. Architecture2,
-        .. Networking1, .. Networking2, .. Networking3,
+        .. Networking1, .. Networking2, .. Networking3, .. Sql1, .. Sql2,
         .. JavaScript, .. HtmlCss, .. React]);
 
     public static IReadOnlyList<Challenge> All => all.Value;
@@ -32,7 +32,7 @@ public static partial class LessonExerciseCatalog
     /// <summary>A task that is in another language than its track's says so itself, as the TypeScript ones do.</summary>
     private static CodeLanguage LanguageOf(string track) => track switch
     {
-        "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" => CodeLanguage.Python,
+        "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" or "sql" => CodeLanguage.Python,
         "javascript" => CodeLanguage.JavaScript,
         "html-css" => CodeLanguage.Html,
         "react" => CodeLanguage.React,
