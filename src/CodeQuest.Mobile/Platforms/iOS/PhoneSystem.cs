@@ -8,6 +8,13 @@ namespace CodeQuest.Mobile.Services;
 /// <summary><see cref="IPhoneSystem"/> with local notifications and the App Group the widgets read.</summary>
 public sealed class PhoneSystem : IPhoneSystem
 {
+    // iOS's notification service doesn't always answer: in CI's simulator it never does. Waiting for it forever
+    // would hold PhoneSync's gate, and no later sync would update the widgets.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    private static Task<UNNotificationSettings> SettingsAsync() =>
+        UNUserNotificationCenter.Current.GetNotificationSettingsAsync().WaitAsync(Patience);
+
     public async Task<bool> RequestPermissionAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(
@@ -17,26 +24,22 @@ public sealed class PhoneSystem : IPhoneSystem
 
     public async Task<bool> IsDeniedAsync()
     {
-        var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-        return settings.AuthorizationStatus == UNAuthorizationStatus.Denied;
+        try
+        {
+            return (await SettingsAsync()).AuthorizationStatus == UNAuthorizationStatus.Denied;
+        }
+        catch (TimeoutException)
+        {
+            return false; // not known, so the Settings page says nothing about it
+        }
     }
 
     public async Task ScheduleAsync(IReadOnlyList<Reminder> reminders)
     {
         var center = UNUserNotificationCenter.Current;
-        Console.WriteLine("SYNCTRACE schedule: removing");
         center.RemoveAllPendingNotificationRequests();
-        Console.WriteLine("SYNCTRACE schedule: reading settings");
         // Without permission every request fails.
-        center.GetNotificationSettings(s => Console.WriteLine($"SYNCTRACE callback form answered {s.AuthorizationStatus} thread={Environment.CurrentManagedThreadId}"));
-        center.GetPendingNotificationRequests(r => Console.WriteLine($"SYNCTRACE pending requests answered {r.Length}"));
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(5000);
-            center.GetNotificationSettings(s => Console.WriteLine($"SYNCTRACE from a pool thread answered {s.AuthorizationStatus}"));
-        });
-        var settings = await center.GetNotificationSettingsAsync();
-        Console.WriteLine($"SYNCTRACE schedule: settings {settings.AuthorizationStatus}");
+        var settings = await SettingsAsync();
         if (settings.AuthorizationStatus != UNAuthorizationStatus.Authorized) { return; }
 
         foreach (var reminder in reminders)

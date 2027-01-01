@@ -79,10 +79,6 @@ for frame in (body.get("lastExceptionBacktrace") or thread.get("frames", []))[:4
   grep -aE 'Terminating app|Fatal error|SIGABRT|SIGSEGV|Unhandled' "$out/system.log" "$out/stderr.log" | tail -n 30 || true
 fi
 
-echo "----- TEMPORARY sync trace -----"
-grep -ahE 'SYNCTRACE|Exception' "$out/stdout.log" "$out/stderr.log" | head -n 60 || true
-grep -aiE 'UserNotifications|notification ?settings|usernoti' "$out/system.log" | grep -v SYNCTRACE | head -n 60 | cut -c1-400 || true
-
 case $result in
   "SELFTEST DONE ok") echo "$result" ;;
   "SELFTEST DONE fail") echo "::error::The app's self-test failed. See the ios-simulator artifact."; exit 1 ;;
