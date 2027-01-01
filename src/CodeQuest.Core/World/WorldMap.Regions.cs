@@ -11,9 +11,9 @@ public static partial class WorldMap
         new("python", "Del", "Del's yard",
             "I'm Del. When no name points to a thing anymore, I take it away. You'd be surprised what people drop.",
             [
-                new("one-egg", "Three programs forgot the same comma. Find it.", 3),
-                new("two-names", "Somebody changed the copy, and the original changed too.", 6),
-                new("left-open", "Close four files, also when the program crashes halfway.", 9),
+                new("one-egg", "Three programs forgot the same comma. Find it.", 7),
+                new("two-names", "Somebody changed the copy, and the original changed too.", 8),
+                new("left-open", "Close four files, also when the program crashes halfway.", 15),
             ],
             "Somebody wrote TODO on the planks and never came back. The function in here has tests, but no name and no code.",
             ["tmp", "x2", "foo", "asdf"], ["def ?():", "..."],
@@ -30,8 +30,8 @@ public static partial class WorldMap
         new("csharp", "Linq", "Linq's lookout",
             "I'm Linq. You can ask me for everything over 50 right now. I'll look when you need the answer.",
             [
-                new("ask-later", "The query was written before the list was full. Which answer does it give?", 3),
-                new("first-or-nothing", "First() crashes on an empty list. Nobody told it the list was empty.", 6),
+                new("ask-later", "The query was written before the list was full. Which answer does it give?", 7),
+                new("first-or-nothing", "First() crashes on an empty list. Nobody told it the list was empty.", 8),
                 new("group-photo", "Put everybody in the right row, and count heads.", 9),
             ],
             "A sequence has been running in here since the last release. It doesn't end, and nobody wrote that down.",
@@ -50,8 +50,8 @@ public static partial class WorldMap
             "I'm Bind. Type something and I say it. Say something and you've typed it. It saves a lot of arguing.",
             [
                 new("say-it-back", "You type, I repeat. Two-way binding without the browser.", 3),
-                new("who-moved", "One item moved, and the whole list was drawn again. Use the keys.", 6),
-                new("say-it-once", "Three buttons, and they all say the last name.", 9),
+                new("who-moved", "One item moved, and the whole list was drawn again. Use the keys.", 9),
+                new("say-it-once", "Three buttons, and they all say the last name.", 10),
             ],
             "A component sits in here and renders all day. Nobody asked it to, and nobody has looked at it since.",
             ["div2", "btn", "x", "a1"], ["Render()", "..."],
@@ -69,7 +69,7 @@ public static partial class WorldMap
             "I'm Patch. Write down the one thing you want changed, and I'll leave the rest alone.",
             [
                 new("only-the-collar", "A PATCH changes the fields it was sent. The rest stay.", 3),
-                new("page-two", "Ten letters at a time, and say where the next ten are.", 6),
+                new("page-two", "Ten letters at a time, and say where the next ten are.", 7),
                 new("same-letter-twice", "The client tried again. Give the same answer, not a second parcel.", 9),
             ],
             "Every client that was ever turned away is queueing in here. They all try again at the same moment.",
@@ -87,8 +87,8 @@ public static partial class WorldMap
         new("cybersecurity", "Salt", "Salt's hedge",
             "I'm Salt. Two people with the same password shouldn't look the same, so each of them gets a pinch.",
             [
-                new("pinch-of-salt", "Two people chose the same password. Nobody should be able to see that.", 3),
-                new("who-knocked", "Somebody tried forty passwords in a minute. Find the address in the log.", 6),
+                new("pinch-of-salt", "Two people chose the same password. Nobody should be able to see that.", 6),
+                new("who-knocked", "Somebody tried forty passwords in a minute. Find the address in the log.", 7),
                 new("stay-inside", "The file name says ../../etc. Keep everyone in the folder.", 9),
             ],
             "There is a note in here that says you are the admin. It is signed. Check the signature first.",
@@ -106,7 +106,7 @@ public static partial class WorldMap
         new("machine-learning", "Epoch", "Epoch's track",
             "I'm Epoch. Same lap every time, and a little less wrong after each one. No, I don't know how many are left.",
             [
-                new("one-lap", "Take one step downhill. Then another one.", 3),
+                new("one-lap", "Take one step downhill. Then another one.", 5),
                 new("keep-some", "Peek at the test data, and the score is a lie.", 6),
                 new("stop-in-time", "The score on new data has stopped getting better. So should you.", 9),
             ],
@@ -125,7 +125,7 @@ public static partial class WorldMap
         new("algorithms", "Mid", "Mid's mound",
             "I'm Mid. I start digging in the middle and throw half of it away. I have never needed a second shovel.",
             [
-                new("left-or-right", "Find the place in twenty looks, not a million.", 3),
+                new("left-or-right", "Find the place in thirty looks, not a billion.", 3),
                 new("both-ends", "One sorted list, two fingers, one sum.", 6),
                 new("write-it-down", "The rabbits ask the same question again and again.", 9),
             ],
