@@ -98,7 +98,28 @@
     </AdditionalAppExtensions>
   </ItemGroup>
 
+  <!-- The Siri shortcuts (src/CodeQuest.Widgets/Shortcuts), built by the same script: a Swift library linked
+       into the app, and the description iOS reads at the root of the bundle. -->
+  <PropertyGroup>
+    <ShortcutsBuild>$(WidgetBuild)/Shortcuts-$(WidgetSdk)</ShortcutsBuild>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../CodeQuest.Widgets/build/Shortcuts-iphonesimulator/Swift.props"
+          Condition="$(RuntimeIdentifier.StartsWith('iossimulator')) And Exists('$(MSBuildThisFileDirectory)../CodeQuest.Widgets/build/Shortcuts-iphonesimulator/Swift.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)../CodeQuest.Widgets/build/Shortcuts-iphoneos/Swift.props"
+          Condition="!$(RuntimeIdentifier.StartsWith('iossimulator')) And Exists('$(MSBuildThisFileDirectory)../CodeQuest.Widgets/build/Shortcuts-iphoneos/Swift.props')" />
+  <ItemGroup>
+    <NativeReference Include="$(ShortcutsBuild)/libCodeQuestShortcuts.a">
+      <Kind>Static</Kind>
+      <ForceLoad>true</ForceLoad>
+      <Frameworks>AppIntents Foundation SwiftUI</Frameworks>
+      <LinkerFlags>$(SwiftLinkerFlags)</LinkerFlags>
+    </NativeReference>
+    <BundleResource Include="$(ShortcutsBuild)/bundle/**/*" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <Target Name="CheckWidgets" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(ShortcutsBuild)/libCodeQuestShortcuts.a')"
+           Text="The Siri shortcuts are not built. Run tools/mobile/build-widgets.sh $(WidgetSdk), then build again." />
     <Error Condition="!Exists('$(WidgetBuild)/Release-$(WidgetSdk)/CodeQuestWidgets.appex/Info.plist')"
            Text="The widgets are not built. Run tools/mobile/build-widgets.sh $(WidgetSdk), then build again." />
   </Target>

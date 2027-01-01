@@ -48,6 +48,37 @@ public class PhoneSyncTests
     }
 
     [Fact]
+    public async Task Regions_and_the_week_reach_the_widgets()
+    {
+        var cancel = TestContext.Current.CancellationToken;
+        await using var db = await TestDatabase.CreateAsync(demoProgress: false, Clock);
+        var factory = db.Get<IDbContextFactory<CodeQuestDbContext>>();
+        await using (var context = await factory.CreateDbContextAsync(cancel))
+        {
+            var learner = await context.Learners.SingleAsync(cancel);
+            // The clock says Saturday 28 November, so the week started on Monday the 23rd.
+            RewardEntry Earned(int day, int xp) => new()
+            {
+                LearnerId = learner.Id, Xp = xp, Source = RewardSource.Lesson, Description = "test",
+                AtUtc = new DateTime(2026, 11, day, 12, 0, 0, DateTimeKind.Utc),
+            };
+            context.Rewards.AddRange(Earned(15, 1000), Earned(16, 40), Earned(22, 5), Earned(23, 10), Earned(23, 15), Earned(28, 30));
+            await context.SaveChangesAsync(cancel);
+        }
+
+        var state = await db.Get<IPhoneStateService>().GetAsync(cancel);
+
+        Assert.Equal(new DateOnly(2026, 11, 23), state.Week!.Start);
+        Assert.Equal([25, 0, 0, 0, 0, 30, 0], state.Week.Xp);
+        Assert.Equal(45, state.Week.LastWeekXp);
+        Assert.Contains(state.Regions!, r => r.Slug == "python" && r.Total > 0);
+
+        var json = WidgetSnapshot.ToJson(state, new DateOnly(2026, 11, 28), "en");
+        Assert.Contains("\"week\":{\"start\":\"2026-11-23\",\"xp\":[25,0,0,0,0,30,0],\"lessons\":0,\"lastWeekXp\":45}", json, StringComparison.Ordinal);
+        Assert.Contains("\"regions\":[{\"slug\":", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Turning_a_reminder_on_needs_permission_and_progress_is_published()
     {
         await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
@@ -102,6 +133,7 @@ public class PhoneSyncTests
         }
 
         public void PublishWidget(string json) => Widgets.Add(json);
+        public void RunShortcut(string name) { }
         public IDisposable KeepAwake() => new MemoryStream();
     }
 }

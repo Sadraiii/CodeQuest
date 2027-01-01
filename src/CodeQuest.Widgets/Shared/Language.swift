@@ -22,6 +22,20 @@ enum Language {
     var allCleared: String { pick("Every lesson cleared", "Alle lektioner gennemført") }
     var noQuests: String { pick("No quests today", "Ingen missioner i dag") }
 
+    var regions: String { pick("Regions", "Regioner") }
+    var thisWeek: String { pick("This week", "Denne uge") }
+    var weekdayLetters: [String] {
+        self == .danish ? ["M", "T", "O", "T", "F", "L", "S"] : ["M", "T", "W", "T", "F", "S", "S"]
+    }
+    var lessonsLabel: String { pick("Lessons", "Lektioner") }
+    var daysPractised: String { pick("Days practised", "Øvedage") }
+    var lastWeek: String { pick("Last week", "Sidste uge") }
+
+    var regionsName: String { pick("All regions", "Alle regioner") }
+    var regionsAbout: String { pick("How far you are in every region.", "Hvor langt du er i hver region.") }
+    var weekName: String { pick("Week in numbers", "Ugen i tal") }
+    var weekAbout: String { pick("XP, lessons and days practised this week.", "XP, lektioner og øvedage i denne uge.") }
+
     var streakName: String { "Streak" }
     var streakAbout: String { pick("Your streak, and whether today is done.", "Din streak, og om du har øvet dig i dag.") }
     var cardsName: String { pick("Cards due", "Kort til repetition") }
