@@ -1,3 +1,5 @@
+using CodeQuest.Core.Entities;
+
 namespace CodeQuest.Infrastructure.Data;
 
 internal static partial class QuestionBank

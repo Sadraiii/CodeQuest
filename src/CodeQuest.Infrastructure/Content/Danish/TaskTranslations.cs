@@ -23,7 +23,8 @@ public static partial class TaskTranslations
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
             .Concat(Algorithms1).Concat(Algorithms2).Concat(Algorithms3)
             .Concat(Architecture1).Concat(Architecture2)
-            .Concat(Networking1).Concat(Networking2).Concat(Networking3).ToDictionary();
+            .Concat(Networking1).Concat(Networking2).Concat(Networking3)
+            .Concat(JavaScript).Concat(HtmlCss).Concat(React).ToDictionary();
 
     public static IReadOnlyDictionary<string, TaskText> Danish => danish.Value;
 

@@ -13,7 +13,8 @@ public class LessonExerciseTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public static TheoryData<string> AllTasks() => [.. LessonExerciseCatalog.All.Select(c => c.Slug)];
+    // The web languages run in a browser: tools/runner-tests/web checks their tasks.
+    public static TheoryData<string> AllTasks() => [.. LessonExerciseCatalog.All.Where(c => !c.Language.IsWeb()).Select(c => c.Slug)];
 
     private static async Task<TestDatabase> NewHeroAsync()
     {
@@ -47,7 +48,15 @@ public class LessonExerciseTests
             // A task that reads input needs a hidden test too, so hard-coding the visible answer fails.
             if (c.Tests.Any(t => t.Input.Length > 0)) { Assert.Contains(c.Tests, t => t.Hidden); }
             Assert.NotEmpty(c.Hints);
-            Assert.Equal(c.TrackSlug is "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" ? CodeLanguage.Python : CodeLanguage.CSharp, c.Language);
+            var expected = c.TrackSlug switch
+            {
+                "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" => [CodeLanguage.Python],
+                "javascript" => [CodeLanguage.JavaScript, CodeLanguage.TypeScript],
+                "html-css" => [CodeLanguage.Html],
+                "react" => [CodeLanguage.React],
+                _ => new[] { CodeLanguage.CSharp },
+            };
+            Assert.Contains(c.Language, expected);
             Assert.Same(c, ChallengeCatalog.Find(c.Slug));
         });
     }

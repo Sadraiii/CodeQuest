@@ -13,7 +13,7 @@ internal static partial class QuestionBank
     public static IReadOnlyDictionary<string, Question> Create()
     {
         var bank = Write().Concat(SecurityFoundations()).Concat(SecurityWeb()).Concat(SecurityWeb2()).Concat(SecurityPro())
-            .Concat(MachineLearning1()).Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4()).Concat(Algorithms()).Concat(Architecture()).Concat(Networking()).Concat(GitDockerCloud())
+            .Concat(MachineLearning1()).Concat(MachineLearning2()).Concat(MachineLearning3()).Concat(MachineLearning4()).Concat(Algorithms()).Concat(Architecture()).Concat(Networking()).Concat(JavaScript()).Concat(HtmlCss()).Concat(React()).Concat(GitDockerCloud())
             .ToDictionary();
         foreach (var track in new[] { "python", "csharp", "blazor", "rest-apis" })
         {

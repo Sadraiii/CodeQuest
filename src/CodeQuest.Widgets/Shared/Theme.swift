@@ -27,6 +27,9 @@ enum Theme {
         case "architecture": return "Architecture"
         case "networking": return "Networking"
         case "git-docker-cloud": return "GitDockerCloud"
+        case "javascript": return "Javascript"
+        case "html-css": return "HtmlCss"
+        case "react": return "React"
         default: return "Python"
         }
     }

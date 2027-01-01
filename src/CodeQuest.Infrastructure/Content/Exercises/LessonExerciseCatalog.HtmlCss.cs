@@ -58,7 +58,7 @@ public static partial class LessonExerciseCatalog
                       <title>«My first page»</title>
                     </head>
                     <body>
-                      <«h1»>Hello, web</«h1»>
+                      <«h1»>Hello, web</h1>
                       <p>«I made this page myself.»</p>
                     </body>
                     </html>
@@ -127,13 +127,13 @@ public static partial class LessonExerciseCatalog
                       <title>Quest log</title>
                     </head>
                     <body>
-                      <«h1»>Quest log</«h1»>
+                      <«h1»>Quest log</h1>
 
                       <h2>«Today»</h2>
-                      <p>Find <«strong»>three</«strong»> herbs.</p>
+                      <p>Find <«strong»>three</strong> herbs.</p>
 
                       <h2>Tomorrow</h2>
-                      <p>Walk <«em»>slowly</«em»> past the dragon.</p>
+                      <p>Walk <«em»>slowly</em> past the dragon.</p>
                     </body>
                     </html>
                     """,
@@ -272,7 +272,7 @@ public static partial class LessonExerciseCatalog
                         <li>Boil water</li>
                         <li>Add mint</li>
                         <li>«Stir slowly»</li>
-                      </«ol»>
+                      </ol>
                       <table>
                         <tr><«th»>Herb</th><th>Amount</th></«tr»>
                         <tr><«td»>Mint</td><td>2</td></tr>
