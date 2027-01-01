@@ -292,13 +292,27 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has no setsid, so a child outlives a program that exits.");
         await RequirePythonAsync();
         var marker = Path.Combine(Path.GetTempPath(), "codequest-child-" + Guid.NewGuid().ToString("N"));
-        var child = $"import time; time.sleep(6); open({PythonString(marker)}, 'w').close()";
+        // The child adds to the file five times a second for 30 s, so one that is still running shows.
+        var child = $"import time\nfor i in range(150):\n    with open({PythonString(marker)}, 'a') as f:\n        f.write('.')\n    time.sleep(0.2)";
 
-        var run = await RunOnceAsync(CodeLanguage.Python, StartChild(child) + rest).WaitAsync(TimeSpan.FromSeconds(15), Ct);
-        await Task.Delay(TimeSpan.FromSeconds(8), Ct);
+        try
+        {
+            var run = await RunOnceAsync(CodeLanguage.Python, StartChild(child) + rest).WaitAsync(TimeSpan.FromSeconds(15), Ct);
+            await Task.Delay(TimeSpan.FromSeconds(1), Ct); // room for a kill that is still taking effect
+            var written = Length();
+            await Task.Delay(TimeSpan.FromSeconds(2), Ct);
 
-        Assert.Equal(expected, run.Status);
-        Assert.False(File.Exists(marker), "The child was still running after the run ended.");
+            Assert.Equal(expected, run.Status);
+            // A run that times out lasts long enough for the child to start; a program that exits at once may not.
+            if (expected == RunStatus.TimedOut) { Assert.True(written > 0, "The child never started."); }
+            Assert.True(Length() == written, "The child was still running after the run ended.");
+        }
+        finally
+        {
+            File.Delete(marker);
+        }
+
+        long Length() => File.Exists(marker) ? new FileInfo(marker).Length : 0;
     }
 
     /// <summary>A few lines that take practically forever to compile: two overloads tried at every depth.</summary>
