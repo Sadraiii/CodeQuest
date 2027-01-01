@@ -33,8 +33,9 @@ internal sealed partial class PythonRunner(SandboxOptions options, ProcessSandbo
         foreach (var input in inputs)
         {
             // -I: isolated mode (ignores PYTHON* variables and user site-packages); -B: no .pyc files.
+            // -X utf8: æ, ø and å on Windows, where -I makes Python ignore PYTHONUTF8.
             var result = await sandbox.RunAsync(
-                new SandboxProcess(command, ["-I", "-B", FileName], workspace.Path, input)
+                new SandboxProcess(command, ["-I", "-B", "-X", "utf8", FileName], workspace.Path, input)
                 {
                     Environment = new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" },
                 },
