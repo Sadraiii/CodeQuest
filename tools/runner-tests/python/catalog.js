@@ -124,6 +124,14 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Networking${part}.cs`, /\bTask\(\s*"networking"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
+    // A SQL task is the learner's query.sql beside the hidden main.py that runs it.
+    const runnerFile = fs.readFileSync(path.join(content, 'Exercises/LessonExerciseCatalog.SqlRunner.cs'), 'utf8').replace(/\r\n/g, '\n');
+    const runner = parser(runnerFile).at(runnerFile.indexOf('"""', runnerFile.indexOf('SqlRunner =')));
+    const sql = (code) => [{ name: 'query.sql', content: code }, { name: 'main.py', content: runner }];
+    for (const part of [1, 2]) {
+        read(`Exercises/LessonExerciseCatalog.Sql${part}.cs`, /\bSqlTask\(\s*"/g,
+            (a) => ({ slug: `sql.${a[0]}`, starter: sql(a[4]), solution: sql(a[5]), tests: tests(a[7]) }));
+    }
     const source = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
     const forge = parser(source);
     for (const match of source.matchAll(/\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g)) {

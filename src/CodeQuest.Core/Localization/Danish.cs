@@ -24,7 +24,7 @@ public static partial class Danish
         Questions.GetValueOrDefault(english) ?? AnswerTables.Select(t => t.GetValueOrDefault(english)).FirstOrDefault(d => d is not null);
 
     private static IEnumerable<Dictionary<string, string>> AnswerTables =>
-        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, AlgorithmsQuestions, ArchitectureQuestions, NetworkingQuestions, GitDockerCloudQuestions, .. DeepTables,
+        [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, AlgorithmsQuestions, ArchitectureQuestions, SqlQuestions, NetworkingQuestions, GitDockerCloudQuestions, .. DeepTables,
          SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
 
     private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep, CybersecurityDeep, MachineLearningDeep];
@@ -43,7 +43,7 @@ public static partial class Danish
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
             .Concat(ArchitectureQuestions).Concat(ArchitectureGame)
             .Concat(NetworkingQuestions).Concat(NetworkingGame)
-            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe))
+            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe).Concat(SqlQuestions).Concat(SqlGame))
         {
             result.Add(english, danish);
         }

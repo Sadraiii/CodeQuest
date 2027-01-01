@@ -24,7 +24,7 @@ public class DashboardServiceTests
         Assert.Equal(0, snapshot.LessonsCompleted);
         Assert.Empty(snapshot.RecentLessons);
         Assert.All(snapshot.DailyQuests, q => Assert.Equal(0, q.Progress));
-        Assert.Equal(10, snapshot.Tracks.Count);
+        Assert.Equal(11, snapshot.Tracks.Count);
         Assert.All(snapshot.Tracks, t => Assert.Equal(0, t.LessonsCompleted));
 
         // With nothing done yet, the first lesson of the first track is recommended.
@@ -118,7 +118,7 @@ public class DashboardServiceTests
         await using var check = await factory.CreateDbContextAsync(ct);
         var track = check.Tracks.Single(t => t.Slug == "cybersecurity");
         Assert.Equal(18, check.Lessons.Count(l => l.TrackId == track.Id));
-        Assert.Equal(145, check.Questions.Count());
+        Assert.Equal(158, check.Questions.Count());
         Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "the-phantom-packet").TrackId);
         Assert.Equal(1, check.Items.Count(i => i.Slug == "gate-warden"));
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
@@ -138,8 +138,8 @@ public class DashboardServiceTests
         }
 
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(10, check.Tracks.Count());
-        Assert.Equal(145, check.Questions.Count());
+        Assert.Equal(11, check.Tracks.Count());
+        Assert.Equal(158, check.Questions.Count());
         Assert.Equal(GameContentSeed.CreateBosses().Count, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
@@ -230,6 +230,35 @@ public class DashboardServiceTests
         var track = check.Tracks.Single(t => t.Slug == "architecture");
         Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
         Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "big-ball-of-mud").TrackId);
+        Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
+        var after = check.Learners.Single();
+        Assert.Equal(before, (after.TotalXp, after.Gold, check.LessonCompletions.Count(), check.LearnerAchievements.Count(), check.Rewards.Count()));
+    }
+
+    [Fact]
+    public async Task An_older_save_gets_the_SQL_region_and_keeps_its_progress()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDatabase.CreateAsync(demoProgress: true, Clock);
+        var factory = db.Get<Microsoft.EntityFrameworkCore.IDbContextFactory<CodeQuest.Infrastructure.Data.CodeQuestDbContext>>();
+
+        (int Xp, int Gold, int Lessons, int Achievements, int Rewards) before;
+        await using (var context = await factory.CreateDbContextAsync(ct))
+        {
+            context.Bosses.Remove(context.Bosses.Single(b => b.Slug == "cartesian-colossus"));
+            context.Items.Remove(context.Items.Single(i => i.Slug == "row-tamer"));
+            context.Quests.RemoveRange(context.Quests.Where(q => q.Slug == "open-the-ledgers" || q.Slug == "fell-the-colossus"));
+            context.Tracks.Remove(context.Tracks.Single(t => t.Slug == "sql"));
+            await context.SaveChangesAsync(ct);
+            var learner = context.Learners.Single();
+            before = (learner.TotalXp, learner.Gold, context.LessonCompletions.Count(), context.LearnerAchievements.Count(), context.Rewards.Count());
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(context.Database, ct);
+        }
+
+        await using var check = await factory.CreateDbContextAsync(ct);
+        var track = check.Tracks.Single(t => t.Slug == "sql");
+        Assert.Equal(13, check.Lessons.Count(l => l.TrackId == track.Id));
+        Assert.Equal(track.Id, check.Bosses.Single(b => b.Slug == "cartesian-colossus").TrackId);
         Assert.Equal(2, check.Quests.Count(q => q.TrackId == track.Id));
         var after = check.Learners.Single();
         Assert.Equal(before, (after.TotalXp, after.Gold, check.LessonCompletions.Count(), check.LearnerAchievements.Count(), check.Rewards.Count()));
