@@ -146,8 +146,222 @@ def minotaur():
     return out + P(b, *[tube(f"{52 - k * 3},{158 + k * 8} {42 - k * 3},{160 + k * 8}", [10, 9], 8, caps=True) for k in range(3)])
 
 
+def toad():
+    """A default list: def f(items=[]). Whatever one caller puts in, the next one finds."""
+    a, b, c = "#a5a344", "#7d7c2c", "#efe2a6"
+    out = shade(168, 240, 150)
+    out += P(b, shape("214,238! 236,176 288,168 312,206 306,238!"))
+    out += P(a, shape("34,238! 26,190 40,140 92,104 170,92 246,112 286,166 288,214 278,238!"))
+    out += P(b, shape("214,102! 246,112 286,166 288,214 278,238! 226,238! 248,196 244,146"))
+    # the belly shows what is still in there from the calls before
+    sack = shape("78,238! 72,200 92,172 140,164 192,176 214,206 208,238!")
+    out += P(c, sack)
+    cards = (("1", 113, 214, -9, TONGUE), ("2", 147, 203, 7, "#5a6fc4"), ("3", 180, 215, -5, "#2f8f83"))
+    for s, x, y, ang, tone in cards:
+        out += P(tone, turn(box(x - 15, y - 17, x + 15, y + 17), ang)) + text(x, y + 8, s, 23, WHITE, ang)
+    out += text(89, 226, "[", 42, b) + text(204, 226, "]", 42, b)
+    # the mouth, far too wide and still open
+    out += P(INK, shape("10,132! 60,118 128,118 196,142! 186,162 118,172 46,166"))
+    out += P(TONGUE, tube("146,158 90,150 40,158 6,186", [26, 22, 16, 17], 40, caps=True).buffer(0))
+    out += P(a, shape("8,141! 14,108 62,90 124,90 180,106 198,142! 128,121 60,121"))
+    # the next caller's value is already stuck to the tongue
+    out += P("#7d62b5", turn(box(-14, 172, 18, 206), 14)) + text(2, 198, "4", 24, WHITE, 14)
+    for x, y, r, st in ((66, 82, 25, "lid"), (142, 84, 21, "open")):
+        out += P(b if x > 100 else a, dot(x, y, r)) + eye(x - 3, y - 2, st, (-5, 2), r * .62, b)
+    out += P(b, dot(222, 132, 8), dot(248, 158, 10), dot(214, 162, 6), dot(262, 194, 7), dot(24, 126, 2.6), dot(38, 118, 2.6))
+    out += P(a, tube("52,182 34,206 42,232", [30, 24, 20], 20, caps=True)) + P(a, shape("8,239! 12,228 30,224 44,222 66,228 72,239!")) + P(a, shape("214,239! 220,220 246,214 274,224 284,239!"))
+    return out
+
+
+def deadlock():
+    """Two locks, each holding the other one's key, each waiting for the other to go first."""
+    out = shade(160, 240, 140)
+    def lock(x, y, a, b, look, lean, state):
+        g = lambda s: turn(s, lean, origin=(x, y + 40))
+        ring = tube(f"{x - 34},{y + 6} {x - 36},{y - 44} {x},{y - 74} {x + 36},{y - 44} {x + 34},{y + 6}", [17] * 5, 50)
+        o = P("#b9b2c4", g(ring)) + P("#8f879f", g(tube(f"{x + 12},{y - 73} {x + 36},{y - 44} {x + 34},{y + 6}", [17] * 3, 30)))
+        o += P(a, g(shape(f"{x - 62},{y}! {x + 60},{y - 4}! {x + 66},{y + 60} {x + 54},{y + 104}! {x - 54},{y + 106}! {x - 66},{y + 60}"))) + P(b, g(shape(f"{x + 22},{y - 3}! {x + 60},{y - 4}! {x + 66},{y + 60} {x + 54},{y + 104}! {x + 18},{y + 105}! {x + 30},{y + 60}")))
+        o += P(INK, dot(x, y + 66, 11), poly(f"{x - 5},{y + 70} {x + 5},{y + 70} {x + 10},{y + 92} {x - 10},{y + 92}"))
+        return o + eye(x - 22, y + 30, state, look, 12, b) + eye(x + 16, y + 30, "lid", look, 11, b) + P(INK, poly(f"{x - 40},{y + 106} {x - 14},{y + 106} {x - 12},{y + 118} {x - 48},{y + 118}"), poly(f"{x + 14},{y + 105} {x + 40},{y + 105} {x + 46},{y + 118} {x + 12},{y + 118}"))
+    def key(x, y, a, tone):
+        k = join(dot(0, 0, 15).difference(dot(0, 0, 7)), box(12, -4, 48, 4), box(34, 2, 40, 14), box(43, 2, 48, 11))
+        return P(tone, move(k, x, y, 1, a))
+    out += lock(236, 120, "#5a6fc4", "#4356a3", (-5, 1), 5, "open")
+    out += lock(94, 122, "#d9872a", "#b56c1c", (5, 0), -5, "lid")
+    # arms crossed over each other: mine for yours, you first
+    out += key(150, 58, -70, "#5a6fc4") + P("#b56c1c", tube("150,172 178,120 150,66", [18, 15, 14], 30, caps=True))
+    return out + key(178, 232, -130, GOLD) + P("#4356a3", tube("290,176 262,226 186,226", [18, 15, 14], 30, caps=True))
+
+
+def boiler():
+    """A component that subscribes and never unsubscribes: it keeps everything, until it can't."""
+    a, b, brass = "#8a4a3a", "#663327", "#f2a93b"
+    water = "#8fd6c9"
+    out = shade(140, 240, 118) + P(water, shape("4,238! 20,228 70,230 96,238!"), shape("190,238! 214,226 262,228 276,238!"))
+    out += P("#5a3447", poly("76,206 98,206 92,238 66,238"), poly("170,206 192,206 202,238 176,238"))
+    out += P(b, tube("204,120 246,112 250,70 238,44", [26, 24, 20, 22], 40)) + P(brass, turn(box(222, 36, 256, 48), 14))
+    out += P("#d8d2de", dot(236, 22, 13), dot(254, 8, 17), dot(228, 0, 10), dot(270, 24, 9))
+    out += P(a, shape("54,210! 40,150 54,84 96,56 168,56 212,84 226,150 212,210!")) + P(b, shape("156,55! 212,84 226,150 212,210! 160,210! 182,140"))
+    out += P(brass, poly("44,106 222,106 224,117 42,117"), poly("44,186 221,186 219,197 47,197")) + P("#663327", *[dot(x, y, 2.6) for y in (111.5, 191.5) for x in (60, 92, 124, 156, 188, 212)])
+    out += P("#5a3447", poly("100,40 164,40 168,58 96,58")) + P(brass, dot(132, 34, 11))
+    # the gauge has been in the red for a while
+    out += P(brass, dot(184, 84, 17)) + P(WHITE, dot(184, 84, 13)) + P(TONGUE, Polygon([(184, 84), (190, 72.5), (196.5, 80), (197, 88)])) + P(INK, turn(poly("182.5,86 183.5,72 184.5,72 185.5,86"), 72, origin=(184, 84)))
+    # it holds its mouth shut, and it comes out anyway
+    out += eye(86, 84, "open", (-4, 1), 14) + eye(126, 82, "lid", (-4, 1), 11, b)
+    out += P(INK, shape("58,132! 90,140 150,134! 158,156 144,172 74,172 56,154")) + P(WHITE, *[poly(f"{x},{y} {x + 14},{y + 1} {x + 12},{y + 13} {x + 2},{y + 13}") for x, y in ((66, 135), (84, 137), (102, 138), (120, 137), (136, 135))])
+    out += P(water, shape("60,152! 76,160 104,158 122,164 100,174 76,172! 60,176 40,196 24,230! 8,232! 20,186 40,164")) + P(water, shape("214,130! 226,140 236,170! 230,176 222,164"), shape("238,192! 244,204 238,212 232,204"), shape("30,96! 36,108 30,116 24,108"))
+    out += P(a, tube("52,142 22,128 16,98", [26, 21, 18], 24, caps=True)) + P(INK, dot(16, 92, 12))
+    return out
+
+
+def centipede():
+    """An endpoint without paging: you asked for the orders, so here are all of the orders."""
+    page, edge, a, b = "#f6ead2", "#cdb890", "#3f6f8f", "#2f5570"
+    out = shade(168, 240, 156)
+    route = path("318,40 262,24 214,52 226,96 288,112 318,150 286,190 220,184 176,150 118,150")
+    n = 15
+    for i in range(n):
+        x, y, tx, ty = frame(route, i / (n - 1))
+        ang = math.degrees(math.atan2(ty, tx))
+        legs = [LineString([(x + tx * d, y + ty * d), (x + tx * d - ty * s * 27, y + ty * d + tx * s * 27), (x + tx * (d + 7) - ty * s * 34, y + ty * (d + 7) + tx * s * 34)]).buffer(2.6) for d in (-5, 6) for s in (1, -1)]
+        out += P(b, *legs)
+        card = turn(box(x - 15, y - 21, x + 15, y + 21), ang, origin=(x, y))
+        out += P(edge, move(card, 3, 3)) + P(page, card) + P((a, TONGUE, "#2f8f83")[i % 3], turn(box(x - 9, y - 14, x - 4, y + 12), ang, origin=(x, y))) + P(edge, turn(join(box(x, y - 14, x + 3, y + 8), box(x + 7, y - 14, x + 10, y + 14)), ang, origin=(x, y)))
+    out += P(b, *[tube(p, [7, 6, 4], 14, caps=True) for p in ("84,196 78,220 62,236", "112,200 112,222 100,237", "136,192 146,216 140,236")])
+    out += P(b, tube("66,96 44,70 18,66", [6, 5, 3], 20, caps=True), tube("92,86 84,56 62,40", [6, 5, 3], 20, caps=True)) + P(GOLD, dot(16, 66, 6), dot(60, 38, 6))
+    out += P(a, shape("36,150 46,108 86,86 128,102 146,146 128,192 82,204 46,186")) + P(b, shape("112,94! 128,102 146,146 128,192 98,202! 124,150"))
+    out += P(INK, shape("34,156! 62,164 104,158! 98,184 72,194 44,182")) + P(WHITE, poly("46,160 58,163 52,174"), poly("72,163 86,162 80,174")) + P(b, tube("42,184 30,196 40,206", [9, 8, 4], 14, caps=True), tube("84,196 76,210 88,216", [9, 8, 4], 14, caps=True))
+    out += eye(60, 128, "open", (-4, 2), 14) + eye(96, 122, "lid", (-4, 2), 12, b)
+    # 1 of 48,210
+    return out + P(GOLD, turn(box(150, 206, 240, 232), -3)) + text(195, 225, "1/48210", 17, INK, -3)
+
+
+def mosquito():
+    """Injection: it goes in where you type your name, and it does not carry a name."""
+    a, b, wing = "#6b5a94", "#4c3f70", "#cfdcea"
+    out = shade(176, 240, 110)
+    leg = lambda *p: P(b, *[tube(s, [6, 5, 3.5], 24, caps=True) for s in p])
+    out += leg("196,150 236,120 262,236", "212,160 268,134 306,234")
+    out += P(wing, shape("176,96! 190,30 246,2 268,18 246,66 196,106!")) + P("#a9bccf", shape("190,100! 246,46 312,40 320,60 278,90 204,114!"))
+    # the belly is a syringe, and the plunger is right at the end
+    g = lambda s: turn(s, 24, origin=(200, 130))
+    out += P("#bfe0dd", g(box(204, 108, 306, 154))) + P(TONGUE, g(box(204, 113, 270, 149))) + P(WHITE, *[g(box(x, 108, x + 3, 122)) for x in (222, 238, 254, 270, 286)]) + P(b, g(box(304, 102, 312, 160)), g(box(312, 126, 336, 136)), g(box(334, 112, 342, 150)))
+    out += P(a, shape("146,122 160,90 196,86 222,108 218,142 188,160 156,152")) + P(b, shape("190,86! 222,108 218,142 188,160! 202,124"))
+    out += leg("180,150 158,184 150,236", "196,154 200,196 186,236", "166,146 126,168 108,234")
+    out += P(b, tube("112,76 96,50 74,46", [5, 4, 3], 18, caps=True), tube("128,72 126,42 110,26", [5, 4, 3], 18, caps=True))
+    out += P(a, shape("88,112 98,82 128,70 158,84 164,116 142,140 106,138"))
+    out += P("#b9b2c4", poly("92,118 100,130 22,192 14,196 18,188")) + P(b, turn(box(82, 112, 104, 130), -40)) + P(TONGUE, dot(12, 206, 5, 7))
+    out += eye(112, 104, "open", (-4, 3), 15) + eye(142, 100, "lid", (-4, 3), 12, b)
+    # what it writes in the box
+    return out + P(WHITE, box(-10, 214, 98, 240)) + P(b, box(-10, 236, 98, 240)) + text(44, 231, "' OR 1=1", 17, "#c2503a")
+
+
+def peeker():
+    """Leakage: it knew every answer in the exam, because it had read the exam."""
+    a, b, c = "#c25b7c", "#99425f", "#f3b8c4"
+    out = shade(160, 240, 140)
+    arm = lambda s, w=(34, 24, 18, 10), t=b: P(t, tube(s, list(w), 50, caps=True))
+    out += arm("206,166 262,150 288,104 262,74") + arm("210,186 270,196 312,170 304,136") + arm("120,170 60,156 32,116 54,84")
+    paper = lambda x, y, ang, word: P("#f6ead2", turn(box(x - 27, y - 33, x + 27, y + 33), ang)) + P("#cdb890", *[turn(box(x - 18, y - 2 + 10 * i, x + 16 - 6 * i, y + 1 + 10 * i), ang, origin=(x, y)) for i in range(3)]) + text(x, y - 12, word, 17, "#c2503a", ang)
+    out += paper(60, 58, -12, "TEST") + paper(256, 46, 14, "TEST") + P(b, dot(66, 88, 8), dot(48, 90, 7), dot(258, 78, 8), dot(272, 76, 7))
+    out += P(a, shape("88,160! 76,96 104,38 160,18 216,38 240,96 226,160! 214,200 100,200")) + P(b, shape("178,20! 216,38 240,96 226,160! 214,200 178,202! 208,120"))
+    out += arm("112,184 80,216 44,212 34,228", t=a) + arm("142,192 128,226 96,226 92,234", (34, 24, 16, 10), a) + arm("182,192 196,226 228,222 236,234", (34, 24, 16, 10), a) + arm("208,182 246,212 282,204 292,226", t=a)
+    out += P(c, *[dot(x, y, r) for x, y, r in ((84, 208, 3.4), (66, 213, 3), (52, 216, 2.6), (242, 204, 3.4), (258, 208, 3), (272, 209, 2.6))]) + P(c, dot(196, 56, 7), dot(182, 40, 4.5), dot(208, 74, 4))
+    # looking the other way, and not at all
+    out += P(INK, dot(124, 108, 27), dot(180, 106, 25), box(146, 102, 160, 109)) + eye(124, 108, "lid", (-10, -5), 21, a) + eye(180, 106, "lid", (9, -6), 19, a)
+    return out + P(INK, tube("134,158 148,152 164,158", [3, 5, 3], 14))
+
+
+def rabbits():
+    """fib(n) = fib(n - 1) + fib(n - 2), without writing anything down: each one calls two more."""
+    tones = [("#b9a58c", "#96836b"), ("#d9c6a8", "#b5a182"), ("#f1e6d2", "#d8c4a2"), ("#f0dcb4", "#d3ba8a")]
+    out = shade(160, 240, 148)
+
+    def rabbit(x, y, k, d, flip=1):
+        """x, y is where it sits."""
+        a, b = tones[d]
+        t = lambda s: move(affinity.scale(shape(s), flip, 1, origin=(0, 0)), x, y, k)
+        o = P(b, t("10,-104! 22,-150 40,-172! 46,-140 30,-100!")) + P(a, t("-22,-104! -28,-154 -18,-182! 2,-150 4,-104!")) + P("#ee9f96", t("-17,-112! -21,-150 -16,-168! -5,-146 -6,-112!"))
+        o += P(b, t("54,-22 72,-24 72,-4 56,0")) + P(a, t("-34,0! -44,-40 -20,-76 26,-74 58,-40 58,0!")) + P(b, t("26,-74! 58,-40 58,0! 20,0! 6,-20 26,-40!"))
+        o += P(a, t("-50,-76 -36,-108 -2,-116 26,-98 26,-72 2,-54 -36,-56")) + P(a, t("-44,1! -42,-10 -24,-14 -8,-8 -6,1!"), t("6,1! 8,-12 34,-16 52,-6 54,1!"))
+        o += P(TONGUE, move(dot(-48 * flip, -80, 5, 4), x, y, k)) + P(WHITE, t("-44,-66! -34,-66! -34,-54! -43,-54!"))
+        ex, ey = x - 26 * flip * k, y - 88 * k
+        return o + eye(ex, ey, "lid" if d == 0 else "open", (-3 * k * flip, 1.5 * k), 10 * k, b) + (eye(x - 2 * flip * k, y - 90 * k, "open", (-3 * k * flip, 1.5 * k), 8 * k) if d < 3 else "")
+    for px, py, d, f in ((24, 238, 3, 1), (74, 238, 3, -1), (298, 238, 3, -1), (254, 238, 3, 1)):
+        out += rabbit(px, py, .3, d, f)
+    out += rabbit(160, 236, 1.12, 0)
+    out += rabbit(66, 206, .56, 1) + rabbit(262, 206, .52, 1, -1)
+    return out
+
+
+def kraken():
+    """Packets: they do arrive, but not in the order they were sent, and one of them is still in there."""
+    a, b, c, cable = "#1f7a80", "#155c63", "#8fd6c9", "#f2a93b"
+    out = shade(160, 240, 142)
+    arm = lambda s, t=b, w=(32, 24, 17, 9): P(t, tube(s, list(w), 50, caps=True))
+    out += arm("200,160 254,142 286,96 262,62") + arm("204,184 262,190 306,158 300,116") + arm("126,160 66,150 28,112 44,70")
+    def packet(x, y, ang, n, tone):
+        return P(tone, turn(box(x - 21, y - 17, x + 21, y + 17), ang)) + P(CREAM, turn(box(x - 21, y - 17, x + 21, y - 9), ang, origin=(x, y))) + text(x, y + 13, n, 20, WHITE, ang)
+    out += packet(52, 52, -12, "3", TONGUE) + packet(262, 42, 10, "1", "#5a6fc4") + P(b, dot(46, 74, 7), dot(62, 72, 6), dot(256, 64, 7), dot(270, 65, 6))
+    # the mantle, with its fins, leaning back a little
+    out += P(b, shape("128,44! 96,34 84,58! 110,78 134,74!"), shape("200,38! 236,26 246,52! 220,74 196,72!"))
+    out += P(a, shape("160,-6! 196,24 220,82 226,140 206,188! 112,190! 96,142 104,84 128,28")) + P(b, shape("160,-6! 196,24 220,82 226,140 206,188! 172,189! 196,130 186,60"))
+    out += P(c, dot(150, 44, 5), dot(164, 62, 7), dot(144, 74, 4))
+    # its own cable, three times round
+    out += f'<path d="M98 176C140 196 186 190 222 158M102 158C136 182 190 176 226 138" fill="none" stroke="{cable}" stroke-width="6" stroke-linecap="round"/>'
+    out += arm("110,178 76,214 42,206 30,228", a) + arm("144,186 132,226 100,224 92,236", a) + arm("180,186 192,226 226,222 234,236", a) + arm("208,178 244,214 282,202 296,228", a)
+    out += P(c, *[dot(x, y, r) for x, y, r in ((82, 204, 3.6), (64, 210, 3), (50, 211, 2.6), (238, 205, 3.6), (256, 209, 3), (272, 206, 2.6))])
+    out += f'<path d="M84 222C52 250 30 190 66 190S100 232 60 236S20 226 8 236" fill="none" stroke="{cable}" stroke-width="6" stroke-linecap="round"/>' + P(INK, turn(box(-12, 224, 10, 240), -14)) + P("#b9b2c4", turn(box(-22, 228, -12, 231), -14, origin=(-1, 232)), turn(box(-22, 234, -12, 237), -14, origin=(-1, 232)))
+    out += eye(132, 116, "open", (-5, 2), 19) + eye(180, 112, "lid", (-4, 3), 15, b)
+    return out + P(INK, shape("136,148! 154,142 176,147! 156,160")) + packet(300, 108, 24, "2", "#7d62b5") + P(b, dot(304, 128, 7))
+
+
+def mudball():
+    """The big ball of mud: everything in it depends on everything else, so nothing can be taken out."""
+    a, b, c = "#8a6244", "#6b4a33", "#a87d59"
+    out = shade(160, 240, 142)
+    # what sticks out at the back
+    out += P("#8494b8", tube("214,70 250,44 250,10", [20, 20, 20], 30), box(236, 4, 264, 14)) + P("#d2452f", turn(box(228, 84, 300, 118), 24)) + P("#a83222", *[turn(box(x, 84, x + 3, 118), 24, origin=(264, 101)) for x in (250, 274)], turn(box(228, 99, 300, 102), 24, origin=(264, 101)))
+    out += P(GOLD, poly("96,58 62,10 70,4 110,48")) + P(CREAM, turn(box(40, -4, 92, 22), -16))+ f'<path d="M52 12l28-8M54 20l18-5" stroke="{b}" stroke-width="3"/>'
+    out += P(a, shape("26,238! 14,206 34,176 26,134 60,112 78,70 126,62 156,40 200,54 224,88 264,106 270,150 296,180 300,238!"))
+    out += P(b, shape("200,54! 224,88 264,106 270,150 296,180 300,238! 226,238! 244,190 216,150 226,112 196,90"))
+    # half of a house somebody started, still with the light on
+    out += P(CREAM, turn(poly("168,86 222,86 222,140 168,140"), 10)) + P("#3f6f8f", turn(poly("160,88 195,58 230,88"), 10, origin=(195, 113))) + P(GOLD, turn(box(178, 98, 194, 114), 10, origin=(195, 113))) + P(INK, turn(box(200, 108, 214, 140), 10, origin=(195, 113)))
+    out += P(a, shape("150,150! 176,128 206,146 236,136 250,158! 236,186 170,184"))
+    out += f'<path d="M62 108C96 92 128 108 120 132S60 150 74 170S150 176 176 166S262 168 276 206" fill="none" stroke="#2f8f83" stroke-width="6" stroke-linecap="round"/><path d="M232 110C260 130 214 176 250 196S220 226 196 214" fill="none" stroke="{TONGUE}" stroke-width="5" stroke-linecap="round"/>'
+    gear = join(dot(0, 0, 17), *[turn(box(-4, -23, 4, -14), i * 45, origin=(0, 0)) for i in range(8)]).difference(dot(0, 0, 6))
+    out += P("#aebbd6", move(gear, 250, 176, 1, 10)) + P(a, shape("222,190! 240,178 282,190 290,216! 226,214!"))
+    # the face is wherever there was room left
+    out += eye(70, 130, "open", (-5, 1), 17) + eye(112, 122, "lid", (-5, 2), 13, b)
+    out += P(INK, shape("36,166! 70,178 122,164! 126,194 96,212 58,206 42,188")) + P("#d2452f", turn(box(54, 169, 72, 182), 8)) + P(WHITE, turn(box(80, 170, 96, 184), -4)) + P("#aebbd6", turn(box(102, 165, 116, 180), -12))
+    out += P(c, *[dot(x, y, r) for x, y, r in ((142, 66, 6), (126, 80, 4), (48, 200, 4.5), (150, 200, 7), (166, 214, 4), (206, 200, 5))])
+    return out + P(b, shape("2,239! 8,226 30,222 44,230 48,239!"), shape("288,239! 292,224 312,222 322,239!"), tube("40,150 12,142 2,164", [22, 18, 13], 20, caps=True), dot(4, 190, 5, 8), dot(300, 168, 5, 7))
+
+
+def crab():
+    """A merge conflict: the same crate, both claws are right, and neither of them lets go."""
+    a, b, c = "#d9573f", "#a93f2c", "#f6d9b0"
+    out = shade(160, 240, 130)
+    out += P(b, *[tube(p, [12, 10, 5], 24, caps=True) for p in ("92,196 52,196 38,234", "104,210 74,216 64,238", "228,196 268,196 282,234", "216,210 246,216 256,238")])
+    # the crate, already coming apart down the middle
+    left, right = poly("104,20 156,24 148,40 160,52 150,68 158,84 102,82"), poly("218,18 168,24 160,40 172,52 162,68 170,84 220,80")
+    out += P("#5a6fc4", turn(left, -5)) + P("#2f8f83", turn(right, 5)) + P(INK, turn(box(110, 28, 114, 76), -5, origin=(130, 52)), turn(box(208, 26, 212, 74), 5, origin=(190, 52)), extra=' opacity=".35"') + text(133, 59, "<<<", 19, WHITE, -5) + text(190, 59, ">>>", 19, WHITE, 5)
+    out += P(a, tube("96,166 44,150 42,106", [26, 22, 20], 30, caps=True)) + P(b, tube("224,166 276,150 278,106", [26, 22, 20], 30, caps=True))
+    claw = lambda x, f, tone, tone2: P(tone, move(affinity.scale(shape("-20,40! -42,10 -36,-26 -6,-44 34,-42! 12,-26 2,-10 10,4! 40,-10! 44,10 22,34 4,42!"), f, 1, origin=(0, 0)), x, 78)) + P(tone2, move(affinity.scale(shape("10,4! 40,-10! 44,10 22,34 4,42! 14,22"), f, 1, origin=(0, 0)), x, 78))
+    out += claw(58, 1, a, b) + claw(264, -1, a, b)
+    out += P(a, shape("72,178! 84,138 122,118 160,114 200,118 236,138 250,178! 236,214 200,228 122,228 86,214")) + P(b, shape("200,118! 236,138 250,178! 236,214 200,228! 176,228! 208,196 212,150"))
+    out += P(a, tube("134,128 130,112 128,104", [10, 9, 8], 10), tube("186,128 190,112 192,104", [10, 9, 8], 10)) + P(a, dot(126, 100, 19)) + P(b, dot(194, 100, 19)) + eye(126, 100, "lid", (-5, -4), 15, b) + eye(194, 100, "open", (5, -4), 15)
+    out += P(c, shape("110,206! 126,186 192,186 212,206! 196,222 126,222")) + P(INK, tube("136,170 160,160 184,170", [4, 6, 4], 20)) + P(b, dot(96, 166, 5), dot(108, 152, 4), dot(94, 184, 3.5))
+    return out
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
-    "fig-minotaur": ("0 -12 306 258", minotaur),
+    "fig-minotaur": ("0 -12 306 258", minotaur), "fig-kraken": ("-26 -8 354 254", kraken),
+    "fig-mudball": ("-10 -12 338 258", mudball), "fig-crab": ("10 4 302 242", crab),
+    # The second boss of each region, under the deeper map
+    "fig-python-2": ("-20 50 340 196", toad), "fig-csharp-2": ("0 2 326 244", deadlock), "fig-blazor-2": ("0 -18 290 264", boiler),
+    "fig-rest-apis-2": ("2 -8 360 254", centipede), "fig-cybersecurity-2": ("-14 -6 362 252", mosquito), "fig-machine-learning-2": ("6 0 326 246", peeker),
+    "fig-algorithms-2": ("0 20 322 226", rabbits),
 }

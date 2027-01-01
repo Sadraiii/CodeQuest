@@ -142,5 +142,11 @@ def eye(x, y, state="open", look=(2.5, 1), r=9.5, lid=GOLD_DARK):
     return out
 
 
+def text(x, y, s, size, fill, angle=0, anchor="middle"):
+    """Code written on something, in the code font."""
+    s = s.replace("<", "&lt;")
+    return f'<text x="{x}" y="{y}" transform="rotate({angle} {x} {y})" text-anchor="{anchor}" font-family="IBM Plex Mono" font-weight="700" font-size="{size}" fill="{fill}">{s}</text>'
+
+
 def symbol(name, viewbox, body):
     return f'<symbol id="{name}" viewBox="{viewbox}">\n{body}\n</symbol>'

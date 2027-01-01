@@ -67,7 +67,7 @@ All of them are drawn by the scripts in `tools/art` and written to `Components/S
 python3 tools/art/build.py
 ```
 
-`shapes.py` has the tools, and there is one file each for Lint, the heroes, their wardrobe, the bosses, the lands and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
+`shapes.py` has the tools, and there is one file each for Lint, the heroes, their wardrobe, the bosses, the lands, the people in them (`folk.py`), what you find there (`things.py`), the secret room (`rooms.py`) and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
 
 ## Moving pictures in lessons
 
