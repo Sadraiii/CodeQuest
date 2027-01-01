@@ -1,0 +1,31 @@
+@* A hero drawn in layers from the art sheet, in what they have on. Without a class it is the paper figure. *@
+@if (Wardrobe.Figure(Look?.Class ?? HeroClass.None) is { } c)
+{
+    <svg class="sprite hero-figure @Class" width="@Formatting.Css(Height * 120.0 / 170)" height="@Height" viewBox="0 0 120 170"
+         data-cloth="@Look!.Cloth" data-skin="@Look.Skin"
+         @attributes="Rest" role="@(Label is null ? null : "img")" aria-label="@Label" aria-hidden="@(Label is null ? "true" : null)" focusable="false">
+        <use href="#@c-base" />
+        <use href="#@c-hair-@Look.Hair-back" />
+        <use href="#@c-clothes-@Look.Clothes" />
+        @if (Look.Armour != Wardrobe.Nothing)
+        {
+            <use href="#@c-armour-@Look.Armour" />
+        }
+        <use href="#@c-hair-@Look.Hair" />
+        <use href="#@c-clothes-@Look.Clothes-front" />
+    </svg>
+}
+else
+{
+    <Sprite Name="hero-none" Height="Height" Class="@Class" Label="@Label" />
+}
+
+@code {
+    [Parameter] public HeroLook? Look { get; set; }
+    [Parameter] public int Height { get; set; } = 170;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>For a figure placed inside another drawing, such as x and y.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Rest { get; set; }
+}
