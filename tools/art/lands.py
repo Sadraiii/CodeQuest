@@ -1,4 +1,4 @@
-"""The seven regions. The ground line runs near y = 330, the sky is above it and the soil below.
+"""The regions. The ground line runs near y = 330, the sky is above it and the soil below.
 
 Colours are the region's tokens in app.css, so each land has a day and a night. Buildings keep to the right half:
 words stand on the sky to the left.
@@ -146,12 +146,100 @@ def algorithms():
     return out + earth(g)
 
 
-LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest_apis, "cybersecurity": cybersecurity, "machine-learning": machine_learning, "algorithms": algorithms}
+def networking():
+    """Signal Isles: every island is on its own, and nobody notices as long as the cables hold."""
+    g = lambda x: 352 + 5 * sin(x / 90)
+    out = P("var(--sun)", dot(560, 90, 36)) + cloud(660, 64, 1) + cloud(1060, 40, 1.2) + P("var(--sea)", box(-20, 268, 1220, 420))
+    out += P("var(--hills)", shape("60,272! 120,240 200,236 300,272!"), shape("430,272! 470,250 520,248 570,272!"))
+    isle = lambda x, w, h: P("var(--a)", shape(f"{x - w},318! {x - w * .8},{300 - h * .2} {x - w * .2},{300 - h} {x + w * .5},{300 - h * .7} {x + w},318!")) + P("var(--b)", shape(f"{x + w * .2},318! {x + w * .3},{300 - h * .5} {x + w * .5},{300 - h * .7} {x + w},318!")) + P("var(--lit)", shape(f"{x - w * 1.12},322! {x - w * .7},308 {x + w * .7},308 {x + w * 1.12},322!"))
+    out += isle(590, 62, 26) + isle(800, 92, 40)
+    out += P("var(--hills)", shape("930,322! 960,262 1020,232 1100,236 1170,270 1230,300! 1230,322!")) + P("var(--b)", shape("1100,322! 1110,262 1100,236! 1170,270 1230,300! 1230,322!")) + P("var(--lit)", shape("900,326! 950,308 1230,306! 1230,326!"))
+    # the lighthouse says the same thing in every direction until somebody answers
+    tower = poly("1016,242 1072,242 1062,84 1026,84")
+    out += P("var(--letter)", tower) + P("var(--accent2)", *[tower.intersection(box(1000, y, 1090, y + 26)) for y in (110, 162, 214)]) + P("var(--dug)", tower.intersection(poly("1050,80 1090,80 1090,250 1054,250")), extra=' opacity=".18"')
+    out += P("var(--dug)", poly("1014,84 1074,84 1074,76 1014,76"), box(1034, 222, 1052, 242)) + P("var(--lit)", box(1026, 46, 1062, 76)) + P("var(--sun)", dot(1044, 61, 10)) + P("var(--dug)", box(1042, 46, 1046, 76)) + P("var(--accent2)", poly("1018,48 1044,20 1070,48"))
+    for r in (52, 84, 116):
+        arc = lambda a, b: LineString([(1044 + r * cos(t * pi / 180), 61 + r * sin(t * pi / 180)) for t in range(a, b + 1, 4)]).buffer(3.6)
+        out += P("var(--accent2)", arc(152, 208), arc(-28, 28))
+    # a hut, a mast and a dish: three ends of the same cable
+    out += P("var(--letter)", poly("772,268 822,266 822,234 772,236")) + P("var(--accent2)", poly("764,238 796,212 830,235")) + P("var(--dug)", box(790, 246, 804, 267)) + P("var(--dug)", poly("848,262 854,262 852,190 850,190"), box(838, 204, 864, 208), box(842, 220, 860, 224))
+    out += P("var(--dug)", poly("586,284 594,284 592,240 588,240")) + P("var(--letter)", turn(shape("566,240! 590,256 614,240! 590,232"), 32, origin=(590, 240))) + P("var(--accent2)", dot(600, 224, 4.5))
+    line = lambda t, w=3: LineString(curve(pts(t))).buffer(w)
+    out += P("var(--accent2)", line("590,272 640,330 720,338 790,292 850,206", 2.6), line("850,206 900,300 960,330 1010,262 1034,240", 2.6))
+    out += P("var(--foam)", *[poly(f"{x},{y} {x + w},{y - 1} {x + w - 8},{y + 3} {x + 6},{y + 3}") for x, y, w in ((470, 296, 60), (660, 286, 44), (700, 312, 60), (900, 290, 40), (360, 318, 70), (200, 300, 60))])
+    return out + earth(g, 5)
+
+
+def architecture():
+    """Keystone Halls, cut open: each room holds itself up, so one of them can be rebuilt while the others stand."""
+    g = lambda x: 336 + 5 * sin(x / 120)
+    out = P("var(--sun)", dot(604, 84, 34)) + hill("-20,340! 160,306 360,324 560,290 800,308 1220,270!") + cloud(430, 120, .8)
+
+    def arch(x, y, w, h):
+        """An opening with a round top, standing on y."""
+        return join(box(x - w / 2, y - h + w / 2, x + w / 2, y), dot(x, y - h + w / 2, w / 2).intersection(box(x - w, y - h, x + w, y - h + w / 2 + .5)))
+
+    def voussoirs(x, y, w, h, n=9):
+        """The stones round an arch. The one in the middle is the one you ask about before you change it."""
+        cy, r = y - h + w / 2, w / 2
+        ray = lambda a, d: (x - cos(a) * d, cy - sin(a) * d)
+        stones = [Polygon([ray(pi * i / n + .012, r), ray(pi * i / n + .012, r + 20), ray(pi * (i + 1) / n - .012, r + 20), ray(pi * (i + 1) / n - .012, r)]) for i in range(n)]
+        return P("var(--b)", *[q for i, q in enumerate(stones) if i != n // 2]) + P("var(--accent2)", poly(f"{x - 9},{y - h + 2} {x + 9},{y - h + 2} {x + 16},{y - h - 29} {x - 16},{y - h - 29}"))
+
+    low = [(640, 340, 84, 122), (770, 340, 104, 146), (918, 340, 118, 166), (1078, 340, 128, 166)]
+    high = [(850, 158, 62, 86), (944, 158, 62, 86), (1038, 158, 62, 86)]
+    out += P("var(--a)", poly("580,340 582,206 698,202 698,172 800,168 800,44 1092,40 1092,142 1176,140 1180,340")) + P("var(--b)", poly("1046,41 1092,40 1092,142 1176,140 1180,340 1150,340 1140,158 1050,160"))
+    out += P("var(--b)", poly("574,212 574,200 702,196 702,208"), poly("692,180 692,166 806,162 806,176"), poly("790,50 790,34 1102,30 1102,46"), poly("798,172 798,162 1184,154 1184,166"))
+    out += P("var(--dug)", *[arch(*k) for k in low + high])
+    # what goes on in there is nobody's business but the room's own
+    out += P("var(--lit)", *[arch(x, y, w - 30, h - 24) for x, y, w, h in (low[1], low[3], high[0], high[2])])
+    out += P("var(--a)", poly("748,340 750,268 790,268 792,340"), poly("1050,340 1050,300 1106,300 1106,340")) + P("var(--accent2)", poly("742,270 770,246 798,270"), box(1046, 292, 1110, 300)) + P("var(--dug)", box(762, 292, 778, 340), dot(1078, 272, 13), box(1074, 272, 1082, 293))
+    out += "".join(voussoirs(*k) for k in low) + "".join(voussoirs(x, y, w, h, 7) for x, y, w, h in high)
+    # the next room is still on the floor, numbered
+    out += P("var(--b)", poly("480,338 482,312 528,310 530,338"), poly("512,311 514,290 546,289 548,310")) + P("var(--a)", poly("534,338 534,312 566,311 568,338")) + P("var(--accent2)", poly("438,338 444,308 462,308 468,338"))
+    return out + earth(g)
+
+
+def git_docker_cloud():
+    """Cloud Harbour: the piers branch off and come back together. Whatever leaves from here leaves in a box."""
+    g = lambda x: 346 + 4 * sin(x / 100)
+    out = P("var(--sun)", dot(570, 96, 40)) + cloud(430, 70, 1) + cloud(700, 40, .9)
+    sea = [(60, 300, 62), (150, 318, 54), (236, 306, 60), (330, 322, 52), (420, 308, 58), (510, 320, 54), (600, 304, 60), (700, 318, 56), (800, 306, 62), (900, 320, 54), (1000, 306, 62), (1100, 318, 58), (1190, 302, 64), (-20, 316, 56)]
+    out += P("var(--hills)", *[dot(x, y - 22, r, r * .72) for x, y, r in sea], box(-20, 300, 1220, 400))
+    # a ship that floats on it, loaded
+    hue = ("var(--accent2)", "var(--a)", "var(--b)", "var(--lit)")
+    def crates(x, y, rows, w=44, h=24):
+        o = ""
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c is None:
+                    continue
+                x0, y0 = x + i * (w + 2), y - (j + 1) * (h + 1)
+                o += P(hue[c], box(x0, y0, x0 + w, y0 + h)) + P("var(--dug)", *[box(x0 + 7 + k * 8, y0 + 4, x0 + 9 + k * 8, y0 + h - 4) for k in range(4)], extra=' opacity=".3"')
+        return o
+    out += crates(566, 252, ((1, 0, 3, 2), (2, 1, 0), (None, 3))) + P("var(--letter)", poly("752,252 752,196 792,196 796,252")) + P("var(--dug)", box(760, 206, 786, 216)) + P("var(--accent2)", poly("764,196 764,172 782,172 782,196"))
+    out += P("var(--dug)", shape("528,250! 820,250! 800,296 770,310! 572,310! 546,286"))
+    # the piers: one trunk, a branch that leaves, and the place where it merges again
+    line = lambda t, w: LineString(curve(pts(t), step=14)).buffer(w, cap_style="flat")
+    piers = ("820,320 1220,312", "868,320 910,278 950,270 1040,270 1086,280 1120,314", "940,270 984,238 1020,232 1220,228")
+    out += P("var(--dug)", *[box(x, y, x + 7, 352) for x, y in ((840, 318), (900, 290), (960, 270), (1030, 232), (1092, 232), (1150, 230), (1060, 272), (1190, 314))])
+    out += P("var(--b)", *[line(p, 9) for p in piers]) + P("var(--a)", *[move(line(p, 4), 0, -5) for p in piers])
+    out += P("var(--accent2)", *[dot(x, y, 10) for x, y in ((874, 316), (950, 266), (1120, 310), (1070, 226))]) + P("var(--letter)", *[dot(x, y, 4.5) for x, y in ((874, 316), (950, 266), (1120, 310), (1070, 226))])
+    out += crates(1142, 302, ((0, 3), (1,))) + crates(1104, 218, ((3, 0), (2, 1), (None, 0)))
+    # the crane, with the next release hanging in it
+    out += P("var(--dug)", poly("976,262 988,262 996,70 984,70"), poly("1024,262 1036,262 1010,70 1000,70"), *[line(p, 2.6) for p in ("980,240 1030,206", "1022,240 984,206", "984,196 1024,162", "1018,196 988,162", "988,152 1016,122", "1012,152 990,122")])
+    out += P("var(--accent2)", poly("860,74 1120,58 1120,70 860,84")) + P("var(--dug)", poly("972,76 1026,73 1024,44 980,46"), poly("1090,60 1124,58 1124,86 1090,88"), line("1000,46 870,76", 1.8), line("1004,46 1110,60", 1.8), box(893, 80, 896, 140), box(925, 78, 928, 140)) + P("var(--lit)", box(990, 52, 1014, 64))
+    return out + crates(884, 164, ((0,),), 54, 28) + earth(g, 5)
+
+
+LANDS = {"python": python, "csharp": csharp, "blazor": blazor, "rest-apis": rest_apis, "cybersecurity": cybersecurity, "machine-learning": machine_learning, "algorithms": algorithms, "networking": networking,
+         "architecture": architecture, "git-docker-cloud": git_docker_cloud}
 
 # What is buried in each region's soil
 GLYPHS = {
     "python": ("[ ]", "def", "#"), "csharp": ("{ }", "=>", "??"), "blazor": ("</>", "@", "{ }"),
     "rest-apis": ("{ }", "404", "?"), "cybersecurity": ("0x", "key", "!="), "machine-learning": ("0.7", "x", "sum"), "algorithms": ("O(n)", "i++", "mid"),
+    "networking": ("ping", "TTL", ":443"), "architecture": ("new", "I", "-->"), "git-docker-cloud": ("git", ">>>>", "FROM"),
 }
 
 

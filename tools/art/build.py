@@ -7,11 +7,14 @@ import pathlib
 import re
 
 from bosses import BOSSES, seen
+from folk import FOLK
 from heroes import BOX, HEROES
 from lands import GLYPHS, LANDS, soil
 from lint import POSES
 from props import PROPS
+from rooms import ROOMS
 from shapes import symbol
+from things import THINGS
 from wardrobe import lint_wears, parts
 
 WEB = pathlib.Path(__file__).parents[2] / "src" / "CodeQuest.Web"
@@ -28,6 +31,8 @@ for n, (v, f) in BOSSES.items():
 symbols += [(n, v, f()) for n, (v, f) in PROPS.items()]
 symbols += [(n, v, body) for n, (v, body) in POSES.items()]
 symbols += [(n, POSES[n.rsplit("-", 1)[0]][0], body) for n, body in lint_wears()]
+symbols += [(n, v, f()) for n, (v, f) in (FOLK | ROOMS).items()]
+symbols += [(f"thing-{n}", "0 0 80 80", f()) for region in THINGS.values() for n, f in region.items()]
 symbols += [(f"land-{n}", "0 0 1200 520", f()) for n, f in LANDS.items()]
 symbols += [(f"soil-{n}", "0 0 1200 400", soil(n)) for n in GLYPHS]
 
