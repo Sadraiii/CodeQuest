@@ -335,7 +335,7 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.SkipUnless(python.Available, python.Description);
         var marker = Path.Combine(Path.GetTempPath(), "codequest-child-" + Guid.NewGuid().ToString("N"));
         var child = $"import time\nfor i in range(150):\n    with open({PythonString(marker)}, 'a') as f:\n        f.write('.')\n    time.sleep(0.2)";
-        var start = new ProcessStartInfo(ProcessSandbox.FindOnPath(OperatingSystem.IsWindows() ? "python.exe" : "python3")!) { UseShellExecute = false };
+        var start = new ProcessStartInfo(ProcessSandbox.FindOnPath(OperatingSystem.IsWindows() ? "python" : "python3")!) { UseShellExecute = false };
         start.ArgumentList.Add("-c");
         start.ArgumentList.Add("import time\n" + StartChild(child) + rest);
         ProcessTree.Wrap(start);
