@@ -121,4 +121,22 @@ public class InsightTests
         var snapshot = await app.Get<CodeQuest.Core.Dashboard.IDashboardService>().GetSnapshotAsync(Ct);
         Assert.Equal(xp, snapshot.Hero.TotalXp);
     }
+
+    [Fact]
+    public async Task A_worse_retake_locks_nothing_and_a_better_one_opens_more()
+    {
+        await using var app = await TestDatabase.CreateAsync(demoProgress: false, time);
+        var insights = app.Get<IInsightsService>();
+        var lessons = (await insights.GetLevelCheckAsync("python", Ct))!.Lessons;
+
+        async Task<int> OpenAfterAsync(int index)
+        {
+            await insights.OpenUpToAsync("python", lessons[index].Slug, Ct);
+            return (await app.Get<ITrackService>().GetTracksAsync(Ct)).Single(t => t.Progress.Slug == "python").Lessons.Count(l => l.IsOpen);
+        }
+
+        Assert.Equal(4, await OpenAfterAsync(3));
+        Assert.Equal(4, await OpenAfterAsync(1));
+        Assert.Equal(6, await OpenAfterAsync(5));
+    }
 }

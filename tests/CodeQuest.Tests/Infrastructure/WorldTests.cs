@@ -99,6 +99,28 @@ public class WorldTests
     }
 
     [Theory]
+    [InlineData("python", "one-egg", "lists-and-tuples")]
+    [InlineData("python", "two-names", "lists-and-tuples")]
+    [InlineData("python", "left-open", "context-managers-and-files")]
+    [InlineData("csharp", "ask-later", "linq")]
+    [InlineData("csharp", "first-or-nothing", "linq")]
+    [InlineData("csharp", "group-photo", "linq")]
+    [InlineData("blazor", "who-moved", "component-communication")]
+    [InlineData("rest-apis", "page-two", "pagination-and-versioning")]
+    [InlineData("cybersecurity", "pinch-of-salt", "authentication")]
+    [InlineData("machine-learning", "one-lap", "gradient-descent")]
+    [InlineData("machine-learning", "stop-in-time", "overfitting")]
+    [InlineData("algorithms", "left-or-right", "searching")]
+    [InlineData("algorithms", "write-it-down", "recursion")]
+    public void A_side_quest_waits_for_the_lesson_that_teaches_it(string track, string quest, string lesson)
+    {
+        var lessons = CurriculumSeed.CreateTracks().Single(t => t.Slug == track).Lessons.OrderBy(l => l.Order).Select(l => l.Slug).ToList();
+        var after = WorldMap.For(track)!.Quests.Single(q => q.Slug == quest).AfterLessons;
+
+        Assert.Contains(lesson, lessons.Take(after));
+    }
+
+    [Theory]
     [MemberData(nameof(AllTasks))]
     public async Task Every_solution_passes_and_every_starter_fails(string slug)
     {
@@ -106,7 +128,7 @@ public class WorldTests
         var task = WorldTasks.Find(slug)!;
         var runtime = (await db.Get<ICodeRunner>().GetRuntimesAsync(Ct)).Single(r => r.Language == task.Language);
         Assert.SkipUnless(runtime.Available, runtime.Description);
-        await PastAsync(db, task.TrackSlug, lessons: 9, tasks: WorldMap.TasksForSecret);
+        await PastAsync(db, task.TrackSlug, lessons: 99, tasks: WorldMap.TasksForSecret);
         var service = db.Get<IChallengeService>();
 
         Assert.False((await service.SubmitAsync(slug, task.StarterCode, Ct)).Passed);
@@ -154,15 +176,15 @@ public class WorldTests
     public async Task The_third_lesson_turns_up_the_first_find_and_opens_the_first_quest()
     {
         await using var db = await NewHeroAsync();
-        await PastAsync(db, "python", lessons: 2);
+        await PastAsync(db, "algorithms", lessons: 2);
         await using var context = await db.Get<IDbContextFactory<CodeQuestDbContext>>().CreateDbContextAsync(Ct);
-        var third = await context.Lessons.Include(l => l.Question).Where(l => l.Track!.Slug == "python").OrderBy(l => l.Order).Skip(2).FirstAsync(Ct);
+        var third = await context.Lessons.Include(l => l.Question).Where(l => l.Track!.Slug == "algorithms").OrderBy(l => l.Order).Skip(2).FirstAsync(Ct);
 
         var result = await db.Get<IGameService>().AnswerLessonAsync(third.Id, third.Question!.CorrectIndex, 0, Ct);
 
-        Assert.Equal("egg", Assert.Single(result.Outcome.Events.OfType<ThingFound>()).Thing);
-        Assert.NotNull(await db.Get<IChallengeService>().GetChallengeAsync("world.python.one-egg", Ct));
-        Assert.Equal(1, (await RegionAsync(db, "python")).QuestsOpen);
+        Assert.Equal(WorldMap.For("algorithms")!.Finds[0].Slug, Assert.Single(result.Outcome.Events.OfType<ThingFound>()).Thing);
+        Assert.NotNull(await db.Get<IChallengeService>().GetChallengeAsync("world.algorithms.left-or-right", Ct));
+        Assert.Equal(1, (await RegionAsync(db, "algorithms")).QuestsOpen);
     }
 
     [Fact]

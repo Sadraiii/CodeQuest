@@ -195,7 +195,7 @@ public static partial class Danish
         // ---------- Algorithms ----------
         ["Mid's mound"] = "Mids muldvarpeskud",
         ["I'm Mid. I start digging in the middle and throw half of it away. I have never needed a second shovel."] = "Jeg hedder Mid. Jeg begynder at grave i midten og smider halvdelen væk. Jeg har aldrig haft brug for en skovl til.",
-        ["Find the place in twenty looks, not a million."] = "Find stedet på tyve kig, ikke en million.",
+        ["Find the place in thirty looks, not a billion."] = "Find stedet på tredive kig, ikke en milliard.",
         ["One sorted list, two fingers, one sum."] = "Én sorteret liste, to fingre, én sum.",
         ["The rabbits ask the same question again and again."] = "Kaninerne stiller det samme spørgsmål igen og igen.",
         ["A long row of tools hangs in here. Somebody started over from the first hook every time."] = "Her hænger en lang række værktøj. Nogen begyndte forfra ved den første krog hver gang.",
