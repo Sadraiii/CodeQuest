@@ -81,6 +81,7 @@ fi
 
 echo "----- TEMPORARY sync trace -----"
 grep -ahE 'SYNCTRACE|Exception' "$out/stdout.log" "$out/stderr.log" | head -n 60 || true
+grep -aiE 'UserNotifications|notification ?settings|usernoti' "$out/system.log" | grep -v SYNCTRACE | head -n 60 | cut -c1-400 || true
 
 case $result in
   "SELFTEST DONE ok") echo "$result" ;;

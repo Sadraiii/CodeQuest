@@ -28,6 +28,13 @@ public sealed class PhoneSystem : IPhoneSystem
         center.RemoveAllPendingNotificationRequests();
         Console.WriteLine("SYNCTRACE schedule: reading settings");
         // Without permission every request fails.
+        center.GetNotificationSettings(s => Console.WriteLine($"SYNCTRACE callback form answered {s.AuthorizationStatus} thread={Environment.CurrentManagedThreadId}"));
+        center.GetPendingNotificationRequests(r => Console.WriteLine($"SYNCTRACE pending requests answered {r.Length}"));
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(5000);
+            center.GetNotificationSettings(s => Console.WriteLine($"SYNCTRACE from a pool thread answered {s.AuthorizationStatus}"));
+        });
         var settings = await center.GetNotificationSettingsAsync();
         Console.WriteLine($"SYNCTRACE schedule: settings {settings.AuthorizationStatus}");
         if (settings.AuthorizationStatus != UNAuthorizationStatus.Authorized) { return; }
