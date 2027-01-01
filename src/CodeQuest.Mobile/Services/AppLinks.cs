@@ -12,10 +12,14 @@ public static class AppLinks
 
     public static event Action? Arrived;
 
+    /// <summary>The route that arrived last, taken or not. The self-test reads it.</summary>
+    public static string? Last { get; private set; }
+
     public static void Open(string? route)
     {
         if (!AppLink.IsLocal(route)) { return; }
         pending = route;
+        Last = route;
         Arrived?.Invoke();
     }
 

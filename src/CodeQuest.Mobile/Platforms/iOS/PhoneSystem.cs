@@ -8,6 +8,13 @@ namespace CodeQuest.Mobile.Services;
 /// <summary><see cref="IPhoneSystem"/> with local notifications and the App Group the widgets read.</summary>
 public sealed class PhoneSystem : IPhoneSystem
 {
+    // iOS's notification service doesn't always answer: in CI's simulator it never does. Waiting for it forever
+    // would hold PhoneSync's gate, and no later sync would update the widgets.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    private static Task<UNNotificationSettings> SettingsAsync() =>
+        UNUserNotificationCenter.Current.GetNotificationSettingsAsync().WaitAsync(Patience);
+
     public async Task<bool> RequestPermissionAsync()
     {
         var (granted, _) = await UNUserNotificationCenter.Current.RequestAuthorizationAsync(
@@ -17,8 +24,14 @@ public sealed class PhoneSystem : IPhoneSystem
 
     public async Task<bool> IsDeniedAsync()
     {
-        var settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-        return settings.AuthorizationStatus == UNAuthorizationStatus.Denied;
+        try
+        {
+            return (await SettingsAsync()).AuthorizationStatus == UNAuthorizationStatus.Denied;
+        }
+        catch (TimeoutException)
+        {
+            return false; // not known, so the Settings page says nothing about it
+        }
     }
 
     public async Task ScheduleAsync(IReadOnlyList<Reminder> reminders)
@@ -26,7 +39,7 @@ public sealed class PhoneSystem : IPhoneSystem
         var center = UNUserNotificationCenter.Current;
         center.RemoveAllPendingNotificationRequests();
         // Without permission every request fails.
-        var settings = await center.GetNotificationSettingsAsync();
+        var settings = await SettingsAsync();
         if (settings.AuthorizationStatus != UNAuthorizationStatus.Authorized) { return; }
 
         foreach (var reminder in reminders)
@@ -60,6 +73,18 @@ public sealed class PhoneSystem : IPhoneSystem
         // WidgetCenter is Swift only, so .NET reaches it through this small binding.
         new WidgetKit.WidgetCenterProxy().ReloadAllTimeLines();
     }
+
+    public void RunShortcut(string name)
+    {
+        // The probe is a Swift class with no binding: send it "run:" directly.
+        var probe = ObjCRuntime.Class.GetHandle("CQShortcutProbe");
+        if (probe == IntPtr.Zero) { throw new InvalidOperationException("The Siri shortcuts are not in the app."); }
+        using var argument = new NSString(name);
+        Send(probe, ObjCRuntime.Selector.GetHandle("run:"), argument.Handle);
+    }
+
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
+    private static extern void Send(IntPtr receiver, IntPtr selector, IntPtr argument);
 
     public IDisposable KeepAwake() => new BackgroundTask();
 

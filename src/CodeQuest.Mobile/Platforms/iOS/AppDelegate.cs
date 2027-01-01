@@ -14,6 +14,12 @@ public class AppDelegate : MauiUIApplicationDelegate
     {
         // Before launching ends, or a tap that started the app is lost.
         UNUserNotificationCenter.Current.Delegate = Taps;
+        // A Siri shortcut (src/CodeQuest.Widgets/Shortcuts) runs in this app and says where to go.
+        NSNotificationCenter.DefaultCenter.AddObserver(new NSString("CodeQuestShortcut"), notification =>
+        {
+            var route = notification.UserInfo?["route"] as NSString;
+            MainThread.BeginInvokeOnMainThread(() => AppLinks.Open(route));
+        });
         return base.FinishedLaunching(application, launchOptions!);
     }
 

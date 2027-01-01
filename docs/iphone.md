@@ -126,9 +126,15 @@ Later builds appear in TestFlight by themselves.
 After installing, open CodeQuest once. Then:
 
 - **Home Screen:** touch and hold an empty spot, **Edit → Add Widget**, search for CodeQuest. There are
-  four: Streak, Cards due, Next lesson and Today's quests.
+  six: Streak, Cards due, Next lesson and Today's quests, and two large ones, All regions and Week in numbers.
 - **Lock Screen:** touch and hold the Lock Screen, **Customize → Lock Screen**, tap the row under the
   clock and pick CodeQuest (a round streak and a wider next lesson).
+
+## Siri and Shortcuts
+
+After opening CodeQuest once, say **"Start review in CodeQuest"** or **"Continue my lesson in CodeQuest"**
+to Siri (in Danish: **"Start repetition i CodeQuest"**, **"Fortsæt min lektion i CodeQuest"**). Both are
+also in the Shortcuts app under CodeQuest, and in Spotlight. Each opens the app on the right page.
 
 ## Good to know
 
@@ -174,6 +180,9 @@ After installing, open CodeQuest once. Then:
   project with XcodeGen and builds them before the app. Their pictures, colours and fonts come from the
   web app's: run `python tools/mobile/render_widget_assets.py` after changing those (it says what to
   `pip install`) and commit the result.
+- The Siri shortcuts are Swift too, in `src/CodeQuest.Widgets/Shortcuts`. iOS only lists an app's
+  shortcuts if they are part of the app itself, so `build-widgets.sh` builds them as a library the app
+  links, plus the description iOS reads (`Metadata.appintents`).
 - The App Group is `group.` + the bundle id. Change both together with
   `src/CodeQuest.Mobile/Platforms/iOS/Entitlements.plist`.
 - Xcode, the .NET workload and the SDK are pinned together in `tools/mobile/setup.sh` and the two
