@@ -1,0 +1,10 @@
+{
+  "name": "codequest-web-runner-tests",
+  "private": true,
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "playwright": "1.61.1"
+  }
+}
