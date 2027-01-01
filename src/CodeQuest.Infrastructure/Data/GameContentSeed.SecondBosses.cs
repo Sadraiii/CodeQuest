@@ -73,6 +73,24 @@ internal static partial class GameContentSeed
             Lore = "It was asked to remove one row, and nobody said which. Answer correctly to save the rest.",
             Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
         }),
+        ("javascript", "third-line", new Boss
+        {
+            Slug = "the-loose-chameleon", Name = "The Loose Chameleon", Epithet = "Hard to tell apart in Sparkwire Bazaar",
+            Lore = "It is equal to whatever you hold up against it, as long as you only use two lines. Answer correctly to draw the third.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
+        ("html-css", "quiet-selector", new Boss
+        {
+            Slug = "the-important-peacock", Name = "The Important Peacock", Epithet = "Loudest in the Loomlight Gardens",
+            Lore = "It can't win on its own selector, so it shouts !important. Answer correctly, and nobody has to shout.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
+        ("react", "wall-saver", new Boss
+        {
+            Slug = "the-prop-driller", Name = "The Prop Driller", Epithet = "Through every wall in Mirrorpool Springs",
+            Lore = "One message for the last room, and it drills through four others to deliver it. Answer correctly to save a wall.",
+            Hp = 6, UnlockAfterLessons = 12, XpReward = 300, GoldReward = 150,
+        }),
     ];
 
     private static IReadOnlyList<Item> SecondBossTitles() =>
@@ -88,5 +106,8 @@ internal static partial class GameContentSeed
         Title("gatekeeper-of-main", "Gatekeeper of Main", "Proof you look at what is there before you push.", Rarity.Legendary, null),
         Title("border-surveyor", "Border Surveyor", "Proof you drew the borders before you cut.", Rarity.Legendary, null),
         Title("moth-catcher", "Moth Catcher", "Proof you write the WHERE before the DELETE.", Rarity.Legendary, null),
+        Title("third-line", "Third Line", "Proof you compare with ===.", Rarity.Legendary, null),
+        Title("quiet-selector", "Quiet Selector", "Proof you can win without !important.", Rarity.Legendary, null),
+        Title("wall-saver", "Wall Saver", "Proof you don't send props through rooms that don't need them.", Rarity.Legendary, null),
     ];
 }
