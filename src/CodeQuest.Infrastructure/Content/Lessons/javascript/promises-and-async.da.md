@@ -46,7 +46,6 @@ async function main() {
   const hero = await wait(20, "Ada");
   console.log("Got", hero);
 }
-main();
 ```
 hint: Beskeden skal komme før ventetiden, og helten kan først bruges bagefter.
 why: `await` sætter `main` på pause, indtil promiset har sin værdi, så linjen efter kan bruge `hero`.

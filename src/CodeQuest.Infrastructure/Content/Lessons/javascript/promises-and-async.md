@@ -46,7 +46,6 @@ async function main() {
   const hero = await wait(20, "Ada");
   console.log("Got", hero);
 }
-main();
 ```
 hint: The message has to come before the wait, and the hero can only be used after it.
 why: `await` pauses `main` until the promise has its value, so the line after it can use `hero`.

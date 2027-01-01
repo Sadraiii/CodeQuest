@@ -21,7 +21,7 @@ git commit -m "Add notes"
 git log --oneline
 ```
 hint: En ændring skal stages, før den kan committes, og loggen viser den først bagefter.
-why: Kig først, stage filen, commit det stagede, og så viser historikken den nye commit.
+why: Kig først, stage filen, commit det stagede, og så viser historikken det nye commit.
 
 ## Læs status og diff
 
