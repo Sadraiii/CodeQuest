@@ -38,7 +38,6 @@ print(scores.best())   # Ada
 - Den gemmer aldrig noget
 + Den behøver kun et objekt med `save`
 - Tests udskifter Pythons database
-look: 11
 hint: What is the first argument?
 why: Enhver adapter med de rigtige metoder passer, også den i hukommelsen.
 

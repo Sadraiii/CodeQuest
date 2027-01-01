@@ -38,7 +38,6 @@ print(scores.best())   # Ada
 - It never saves anything
 + It only needs an object with `save`
 - Tests replace Python's database
-look: 11
 hint: What is the first argument?
 why: Any adapter with the right methods fits, including the in-memory one.
 

@@ -32,7 +32,6 @@ En tredje reaktion kræver ét `subscribe` mere. Koden, der udgiver hændelsen, 
 + Intet andet end, at de kan kaldes
 - Deres navne
 - Hvad hver af dem gør
-look: 7
 hint: It just loops over whatever was registered.
 why: Afsenderen og abonnenterne er afkoblede.
 

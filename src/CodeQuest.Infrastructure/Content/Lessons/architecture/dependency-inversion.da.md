@@ -32,7 +32,6 @@ Reminder(ConsoleSender()).remind("Ada")
 + `Reminder` kalder kun `send`, på det, den får
 - Python springer `send` over i tests
 - Falske objekter er hurtigere end klasser
-look: 10
 hint: Who creates the sender?
 why: Den, der kalder, vælger afsenderen, så en test giver en, der gemmer beskederne.
 

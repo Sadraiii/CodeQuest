@@ -30,7 +30,6 @@ print(get("ada"))   # 12, from the cache
 - Ved hvert kald
 + Kun når navnet ikke er i cachen
 - Aldrig
-look: 5
 hint: What does the `if` check?
 why: Et træf returnerer den gemte kopi.
 

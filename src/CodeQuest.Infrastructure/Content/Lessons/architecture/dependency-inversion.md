@@ -32,7 +32,6 @@ Reminder(ConsoleSender()).remind("Ada")
 + `Reminder` only calls `send`, on whatever it is given
 - Python skips `send` in tests
 - Fakes are faster than classes
-look: 10
 hint: Who creates the sender?
 why: The caller chooses the sender, so a test passes one that records the messages.
 

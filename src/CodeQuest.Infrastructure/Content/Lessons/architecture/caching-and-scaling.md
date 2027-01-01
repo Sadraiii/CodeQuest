@@ -30,7 +30,6 @@ print(get("ada"))   # 12, from the cache
 - Every call
 + Only when the name is not in the cache
 - Never
-look: 5
 hint: What does the `if` check?
 why: A hit returns the stored copy.
 

@@ -45,7 +45,7 @@ public class LessonExerciseTests
             // A task that reads input needs a hidden test too, so hard-coding the visible answer fails.
             if (c.Tests.Any(t => t.Input.Length > 0)) { Assert.Contains(c.Tests, t => t.Hidden); }
             Assert.NotEmpty(c.Hints);
-            Assert.Equal(c.TrackSlug is "python" or "machine-learning" or "cybersecurity" or "algorithms" ? CodeLanguage.Python : CodeLanguage.CSharp, c.Language);
+            Assert.Equal(c.TrackSlug is "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" ? CodeLanguage.Python : CodeLanguage.CSharp, c.Language);
             Assert.Same(c, ChallengeCatalog.Find(c.Slug));
         });
     }

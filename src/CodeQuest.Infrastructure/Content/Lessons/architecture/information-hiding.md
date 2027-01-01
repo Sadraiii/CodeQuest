@@ -34,7 +34,6 @@ print(w.balance())   # 7
 + Nothing, `add` and `balance` work as before
 - They must read `_history`
 - They must call `add` twice
-look: 3
 hint: Callers only use the two methods.
 why: The history is hidden, so it can be replaced.
 

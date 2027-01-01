@@ -110,6 +110,22 @@ internal static class CurriculumSeed
             ("graph-search", "Graph Search", "Breadth-first and depth-first search.", Difficulty.Advanced),
             ("shortest-paths", "Shortest Paths", "Dijkstra's algorithm on weighted graphs.", Difficulty.Advanced),
             ("greedy-and-dynamic-programming", "Greedy & Dynamic Programming", "Take the best now, or remember answers.", Difficulty.Advanced)),
+        Track(8, "architecture", "Architecture", "var(--architecture)", "layers", "Keystone Halls", "Good walls are the ones you can move.",
+            "Learn to shape software so it can keep changing.",
+            "Start with coupling and cohesion, then layers, dependency inversion, ports and adapters, domain models, events, services, failure, caching and decision records, with refactoring tasks in Python.",
+            ("what-is-architecture", "What Is Architecture?", "Decisions that are costly to change, and their trade-offs.", Difficulty.Beginner),
+            ("coupling-and-cohesion", "Coupling & Cohesion", "Keep what changes together in one place.", Difficulty.Beginner),
+            ("information-hiding", "Information Hiding", "Small interfaces around changeable decisions.", Difficulty.Beginner),
+            ("layers", "Layers", "Presentation, domain and data, with rules in the middle.", Difficulty.Intermediate),
+            ("dependency-inversion", "Dependency Inversion", "Depend on contracts, and hand collaborators in.", Difficulty.Intermediate),
+            ("ports-and-adapters", "Ports & Adapters", "Rules in the middle, technology at the edge.", Difficulty.Intermediate),
+            ("domain-modelling", "Domain Modelling", "Names, values, entities and invariants.", Difficulty.Intermediate),
+            ("events", "Events", "Say what happened and let others react.", Difficulty.Intermediate),
+            ("commands-and-queries", "Commands & Queries", "Ask or change, not both, and CQRS.", Difficulty.Intermediate),
+            ("monoliths-and-services", "Monoliths & Services", "One program or many, and where to draw borders.", Difficulty.Advanced),
+            ("designing-for-failure", "Designing for Failure", "Timeouts, retries, idempotency and circuit breakers.", Difficulty.Advanced),
+            ("caching-and-scaling", "Caching & Scaling", "Stateless servers and keeping copies honest.", Difficulty.Advanced),
+            ("decisions-and-change", "Decisions & Change", "Decision records, small steps and safety nets.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

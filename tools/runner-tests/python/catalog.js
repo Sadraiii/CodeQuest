@@ -96,6 +96,10 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Algorithms${part}.cs`, /\bTask\(\s*"algorithms"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
+    for (const part of [1, 2]) {
+        read(`Exercises/LessonExerciseCatalog.Architecture${part}.cs`, /\bTask\(\s*"architecture"/g,
+            (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    }
     read('Challenges/ChallengeCatalog.cs', /\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g,
         (a) => ({ slug: a[0], starter: a[7], solution: a[8], tests: tests(a[10]) }));
     return tasks;

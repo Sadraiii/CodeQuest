@@ -32,7 +32,6 @@ A third reaction means one more `subscribe`. The code that publishes does not ch
 + Nothing except that they can be called
 - Their names
 - What each one does
-look: 7
 hint: It just loops over whatever was registered.
 why: The publisher and subscribers are decoupled.
 
