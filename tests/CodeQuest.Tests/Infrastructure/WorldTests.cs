@@ -119,6 +119,9 @@ public class WorldTests
     [InlineData("architecture", "leaning-rooms", "coupling-and-cohesion")]
     [InlineData("architecture", "wrong-way-up", "layers")]
     [InlineData("architecture", "when-one-falls", "designing-for-failure")]
+    [InlineData("sql", "at-least-at-most", "aggregates")]
+    [InlineData("sql", "who-walked-friday", "outer-joins")]
+    [InlineData("sql", "below-zero", "window-functions")]
     [InlineData("algorithms", "left-or-right", "searching")]
     [InlineData("algorithms", "write-it-down", "recursion")]
     public void A_side_quest_waits_for_the_lesson_that_teaches_it(string track, string quest, string lesson)

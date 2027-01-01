@@ -532,6 +532,115 @@ def monolith():
     return out + P(INK, shape("70,150! 96,144 138,146! 136,156 104,158 76,162!")) + P(c, dot(212, 110, 4), dot(222, 50, 5), dot(222, 160, 4))
 
 
+def moth():
+    """DELETE without WHERE: it was only asked to take one row."""
+    a, b, c, page, page2, line = "#8c7a5e", "#6a5a43", "#c4b08a", "#f6e3c4", "#dcc194", "#b98f5d"
+    out = shade(166, 240, 118)
+    upper = lambda m: shape("166,104! 128,52 70,10 10,2! -6,48 6,96 40,126! 100,138 158,132!") if m else shape("180,104! 214,50 262,10 318,0! 336,48 322,98 290,128! 236,138 186,132!")
+    lower = lambda m: shape("160,126! 104,132 58,142 38,172! 54,214 96,224 130,206! 156,176 164,150!") if m else shape("184,126! 240,132 280,142 300,176! 280,216 240,226 208,206! 186,176 180,150!")
+    # the wings are pages, and it has eaten its way through both
+    holes = [dot(x, y, r, ry) for x, y, r, ry in ((8, 30, 13, 11), (52, 60, 15, 12), (68, 72, 11, 10), (30, 122, 14, 10), (106, 100, 10, 8), (74, 190, 13, 11), (100, 218, 12, 10), (296, 24, 11, 9), (308, 92, 17, 14), (262, 62, 14, 12), (250, 72, 10, 9), (226, 104, 9, 8), (286, 196, 14, 12), (246, 178, 10, 9))]
+    bite = join(*holes)
+    for m in (0, 1):
+        out += P(page2, lower(m).difference(bite)) + P(line, *[box(30, y, 310, y + 4).intersection(lower(m).buffer(-10)).difference(bite.buffer(3)) for y in (152, 168, 184, 200)])
+    for m in (0, 1):
+        out += P(page, upper(m).difference(bite)) + P(line, *[box(-10, y, 340, y + 4).intersection(upper(m).buffer(-11)).difference(bite.buffer(3)) for y in (24, 42, 60, 78, 96, 114)])
+        out += P("#d2452f", (box(128, -10, 131, 150) if m else box(214, -10, 217, 150)).intersection(upper(m).buffer(-4)).difference(bite))
+    # crumbs of what used to be everybody's orders
+    out += P(page2, *[turn(box(x, y, x + 9, y + 6), n) for x, y, n in ((92, 232, 12), (118, 226, -20), (212, 231, 30), (238, 234, -8), (64, 228, 40))])
+    # a fat furry body, with more hands than it needs
+    out += P(b, *[tube(t, [8, 6, 4], 16, caps=True) for t in ("160,150 138,164 122,156", "160,166 136,184 116,180", "186,150 208,166 222,158", "186,166 210,184 228,182")])
+    out += P(a, shape("172,112! 196,130 200,170 190,210 174,232! 156,210 146,170 150,130")) + P(b, *[shape(f"{172 - w},{y}! 172,{y + 9} {172 + w},{y}! {170 + w},{y + 9} 172,{y + 19} {174 - w},{y + 9}!") for w, y in ((25, 158), (23, 180), (16, 202))])
+    out += P(c, *[dot(172 + 24 * math.cos(k * .785), 124 + 13 * math.sin(k * .785), 12) for k in range(8)], dot(172, 124, 22))
+    out += P(a, shape("136,92 142,66 170,54 200,66 206,92 192,112 170,118 148,110"))
+    out += P(b, tube("156,62 140,34 112,26", [5, 4, 3], 20, caps=True), tube("186,62 200,34 228,28", [5, 4, 3], 20, caps=True), *[tube(f"{x},{y} {x - 5},{y + 13}", [4, 2], 6) for x, y in ((144, 38), (134, 32), (124, 28), (114, 26))], *[tube(f"{x},{y} {x + 5},{y + 13}", [4, 2], 6) for x, y in ((197, 38), (207, 32), (217, 29), (227, 28))])
+    out += eye(152, 84, "open", (-4, 2), 15) + eye(186, 84, "open", (-4, 2), 13) + P(b, turn(box(134, 66, 168, 74), 16), turn(box(174, 66, 204, 74), -16))
+    out += P(INK, shape("152,104! 168,110 188,104! 182,118 160,118")) + P(WHITE, poly("158,106 166,108 162,113"), poly("172,109 181,106 177,113"))
+    # the row it is on now
+    return out + P(page, turn(box(92, 146, 122, 162), -18)) + P(line, turn(box(97, 152, 112, 156), -18, origin=(107, 154))) + P(VEST, turn(box(130, 186, 216, 212), -4)) + text(173, 205, "DELETE", 18, GOLD, -4)
+
+
+def chameleon():
+    """Loose equality: it is whatever you compare it with."""
+    a, b, c, d, bark, bark2 = "#6aa84f", "#4d8038", "#f2a93b", "#d9872a", "#8a5f3c", "#6f4a2d"
+    out = shade(176, 240, 130)
+    # the branch is two lines, and you need three
+    out += P(bark, tube("2,196 120,190 240,198 340,188", [13, 15, 13, 9], 40, caps=True), tube("18,226 140,220 240,228 322,220", [11, 13, 11, 7], 40, caps=True)) + P(bark2, tube("2,201 120,196 240,204 340,191", [4, 6, 5, 2], 40), tube("18,230 140,225 240,233 322,223", [4, 5, 4, 2], 40))
+    # a tail that goes round and round
+    tail = "238,146 288,150 318,116 300,78 262,80 254,108 276,118 286,104"
+    out += P(d, tube(tail, [44, 32, 24, 19, 15, 12, 9, 6], 80, caps=True)) + P(c, tube("238,142 286,146 314,115 298,81 264,83 258,106 274,114 283,104", [34, 24, 17, 13, 10, 8, 6, 3], 80, caps=True))
+    # the body: one half says 1, the other says "1"
+    body = shape("92,120! 104,74 146,46 196,48 236,78 256,126! 246,160 200,176 140,174 104,156")
+    left = shape("60,20! 176,20! 166,64 182,98 166,130 178,190! 60,190!")
+    out += P(b, tube("214,150 232,172 226,190", [22, 15, 12], 20, caps=True), tube("126,150 112,172 118,190", [22, 15, 12], 20, caps=True))
+    out += P(c, body) + P(a, body.intersection(left)) + P(d, shape("256,126! 246,160 200,176 170,175! 176,160 214,154 236,132").difference(left)) + P(b, shape("92,130! 104,156 140,174 178,175! 172,160 134,154 108,136").intersection(left))
+    ridge = [(112, 64), (128, 53), (146, 46), (165, 43), (184, 44), (203, 49), (221, 60), (236, 75)]
+    out += P(b, *[dot(x, y, 7) for x, y in ridge[:4]]) + P(d, *[dot(x, y, 7) for x, y in ridge[4:]])
+    out += text(140, 122, "1", 54, "#e3f0d4", -4) + text(214, 122, '"1"', 42, "#fff1bd", 5)
+    # feet hold on to both lines
+    foot = lambda x, y, f, t: P(f, tube(t, [22, 15, 11], 20, caps=True), *[tube(f"{x},{y} {x + k},{y + 11}", [9, 6], 8, caps=True) for k in (-11, 0, 11)])
+    out += foot(152, 188, a, "138,148 140,172 152,186") + foot(204, 192, c, "206,150 216,172 204,190")
+    # the head: a helmet, and two eyes with separate opinions
+    out += P(a, shape("126,58! 104,22 82,16! 72,44 40,66 14,86! 12,98 30,108 70,116 108,112 130,92!")) + P(b, shape("126,58! 104,22 82,16! 94,36 104,70 112,108! 130,92!")) + P(INK, tube("16,96 48,100 80,92", [3, 4.6, 3], 20))
+    out += P(b, dot(72, 66, 23)) + P(a, dot(69, 65, 18)) + eye(66, 65, "open", (-4, 1), 11) + P(b, dot(36, 62, 14)) + eye(34, 61, "open", (2, -4), 8)
+    out += P(c, dot(96, 88, 6), dot(88, 102, 4), dot(108, 78, 3.4))
+    # lunch: a zero that says it is false
+    out += P(TONGUE, tube("20,98 -6,124 -26,134 -34,150", [6, 5, 5, 6], 30, caps=True)) + P(CREAM, turn(box(-60, 148, -12, 180), -8)) + text(-36, 171, "0", 22, INK, -8)
+    return out + P(VEST, turn(box(224, 200, 268, 226), 4)) + text(246, 220, "==", 22, GOLD, 4)
+
+
+def peacock():
+    """!important: it isn't right, it is just louder than everybody else."""
+    a, b, c, f, f2 = "#3f6fb5", "#2c5290", "#7fb2e0", "#2f8f83", "#22736a"
+    out = shade(176, 240, 104)
+    # every feather thinks it is the one that counts
+    for k, (row, n, far, tone, tone2) in enumerate(((0, 11, 172, f2, "#1b5d56"), (1, 8, 128, f, f2))):
+        for i in range(n):
+            ang = -184 + (i + .5 * k) * (188 / (n - 1 + k))
+            x, y = 188 + far * math.cos(math.radians(ang)), 186 + far * .98 * math.sin(math.radians(ang))
+            out += P(tone2, tube(LineString([(188, 190), (x, y)]), [6, 18, 40], 20)) + P(tone, turn(dot(x, y, 27, 20), ang, origin=(x, y))) + P(GOLD, dot(x, y, 15)) + P("#d2452f", dot(x, y, 11)) + P(WHITE, turn(join(poly(f"{x - 3},{y - 8} {x + 3},{y - 8} {x + 1.6},{y + 2} {x - 1.6},{y + 2}"), dot(x, y + 5.4, 2.2)), ang + 90, origin=(x, y)))
+    # legs, body, neck
+    out += P(GOLD_DARK, *[tube(t, [7, 6, 6], 12, caps=True) for t in ("176,206 170,222 172,234", "204,206 206,222 210,234", "172,234 158,238", "210,234 196,238")])
+    out += P(a, shape("150,150! 138,178 152,206 186,218 222,206 240,178 228,150 200,140!")) + P(b, shape("228,150 240,178 222,206 186,218! 206,196 214,168 204,142!"))
+    out += P(a, tube("176,170 150,140 152,104 136,76", [66, 44, 30, 32], 40, caps=True)) + P(b, tube("196,166 172,138 168,106 152,78", [20, 15, 10, 8], 40)) + P(c, *[tube(f"{x},{y} {x + 10},{y + 7} {x + 20},{y}", [3, 4, 3], 8) for x, y in ((136, 158), (156, 164), (146, 176), (168, 180), (138, 138))])
+    # the head, with a crown it gave itself
+    out += P(a, shape("104,72 114,48 140,42 162,56 164,82 144,98 118,94")) + P(GOLD, shape("110,66! 84,72 72,86! 92,86 110,88!")) + P(GOLD_DARK, shape("72,86! 92,86 110,88! 112,96 92,94!"))
+    out += P(INK, shape("84,92! 98,98 112,94! 108,106 92,104")) + P(GOLD, poly("118,48 112,20 126,32 136,12 144,32 160,22 152,50")) + P(GOLD_DARK, poly("118,48 117,42 153,44 152,50")) + P("#d2452f", dot(112, 20, 4), dot(136, 12, 4), dot(160, 22, 4))
+    out += eye(130, 68, "lid", (-4, 1), 12, b) + P(b, turn(box(114, 50, 144, 57), 12))
+    # the megaphone isn't needed
+    out += P(VEST, turn(box(112, 190, 232, 216), -3)) + text(172, 209, "!important", 17, GOLD, -3)
+    return out
+
+
+def woodpecker():
+    """Prop drilling: one message for the room at the back, through every room on the way."""
+    a, b, c, red, steel, steel2 = "#3b3350", "#2b2140", "#f4efe6", "#d2452f", "#aebbd6", "#8494b8"
+    out = shade(188, 240, 126)
+    # five walls. Only the last one wanted anything
+    walls = [(6, "#c4824f", "#a5643a"), (36, "#d9a066", "#b97d43"), (66, "#c4824f", "#a5643a"), (96, "#d9a066", "#b97d43")]
+    for x, f, g in walls:
+        hole = dot(x + 9, 92, 13, 17)
+        out += P(f, box(x, 20, x + 18, 238).difference(hole)) + P(g, box(x + 13, 20, x + 18, 238).difference(hole), tube(f"{x + 5},40 {x + 7},56 {x + 4},70", [2, 2.6, 1.6], 8), tube(f"{x + 6},140 {x + 4},170 {x + 8},200", [2, 2.6, 1.6], 8))
+    out += P("#f6d9b0", *[turn(box(x, y, x + 10, y + 5), n) for x, y, n in ((28, 120, 30), (58, 134, -20), (88, 126, 50), (120, 148, 10), (54, 226, 15), (86, 232, -8), (126, 230, 24), (26, 231, -14))])
+    # the post it holds on to, tail as the third leg
+    out += P("#8a5f3c", box(268, 2, 296, 238)) + P("#6f4a2d", box(286, 2, 296, 238), tube("274,60 276,90 273,120", [2, 3, 2], 10))
+    out += P(b, poly("232,176 262,190 276,236 256,240 224,206"), poly("222,184 246,206 250,240 232,238 212,208"))
+    # body and wing
+    out += P(a, shape("164,100! 150,138 164,180 200,206 238,200 256,164 244,120 214,90!")) + P(c, shape("164,110! 152,140 164,178 196,202! 200,170 186,134"))
+    out += P(red, *[dot(x, y, 3.4, 5) for x, y in ((168, 146), (174, 164), (184, 180), (166, 128))])
+    out += P(b, shape("206,104! 246,118 264,160 252,210! 222,190 200,150")) + P(c, *[turn(box(214, y, 246, y + 6), 24) for y in (132, 150, 168)])
+    out += P(GOLD_DARK, *[tube(t, [8, 7, 5], 14, caps=True) for t in ("226,190 256,186 278,178", "220,196 254,202 280,204")])
+    # head, helmet, and the drill where the beak was
+    out += P(a, shape("150,96 152,66 178,46 212,52 226,82 214,112 182,120 160,112")) + P(c, shape("150,92 168,92 196,104 212,114! 184,122 160,112")) + P(red, shape("196,48! 226,32 256,36! 238,46 250,58! 232,62 226,82!"))
+    out += P(GOLD, shape("152,66! 158,40 184,28 210,38 218,60! 186,54")) + P(GOLD_DARK, poly("142,64 222,54 223,62 143,73"))
+    out += P(steel2, box(132, 80, 156, 104)) + P(steel, box(132, 80, 156, 94)) + P(steel, poly("134,82 30,90 24,92 30,94 134,102")) + P(steel2, *[poly(f"{x},{92 - h} {x + 9},{92 - h - .8} {x + 2},{92 + h + .6} {x - 6},{92 + h}") for x, h in ((118, 8.6), (98, 7.2), (78, 5.7), (58, 4.3), (42, 3.2))])
+    out += eye(180, 82, "open", (-5, 1.5), 13) + P(b, turn(box(162, 62, 194, 69), 14)) + P(INK, tube("160,108 172,112 184,110", [2.4, 3.4, 2.4], 10))
+    # what it is all about
+    out += P(CREAM, turn(box(160, 200, 214, 234), -6)) + P("#d9a66b", turn(poly("160,200 187,220 214,200 214,206 187,226 160,206"), -6, origin=(187, 217)))
+    out += P(VEST, turn(box(122, 2, 206, 24), -4)) + text(164, 19, "{...props}", 13, GOLD, -4)
+    return out + P(a, tube("204,178 198,200 204,214", [12, 10, 8], 16, caps=True))
+
+
 BOSSES = {
     "fig-hydra": ("0 6 316 240", hydra), "fig-wraith": ("-2 6 246 240", wraith), "fig-golem": ("-4 6 246 240", golem),
     "fig-dragon": ("-12 0 364 246", dragon), "fig-phantom": ("-10 40 252 206", phantom), "fig-oracle": ("2 0 224 246", oracle),
@@ -543,4 +652,5 @@ BOSSES = {
     "fig-rest-apis-2": ("2 -8 360 254", centipede), "fig-cybersecurity-2": ("-14 -6 362 252", mosquito), "fig-machine-learning-2": ("6 0 326 246", peeker),
     "fig-algorithms-2": ("0 20 322 226", rabbits),
     "fig-networking-2": ("10 -8 304 256", storm), "fig-git-docker-cloud-2": ("-26 44 354 202", ram), "fig-architecture-2": ("32 -10 246 258", monolith),
+    "fig-sql-2": ("-8 -4 348 250", moth), "fig-javascript-2": ("-66 10 412 236", chameleon), "fig-html-css-2": ("-10 -16 396 262", peacock), "fig-react-2": ("0 -4 304 250", woodpecker),
 }
