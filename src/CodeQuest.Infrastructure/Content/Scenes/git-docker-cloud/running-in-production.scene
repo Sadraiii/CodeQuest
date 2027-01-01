@@ -1,0 +1,56 @@
+step 1
+words
+More users arrive || Der kommer flere brugere
+One copy crashes || En kopi går ned
+end
+tag lb load balancer
+box a 260 130 app
+box b 430 130 app
+box c 600 130 app
+thread ta 430 126 260 300
+thread tb 430 126 430 300
+thread tc 430 126 600 300
+card r1 user
+card r2 user
+card r3 user
+card r4 user
+start
+  show b
+line 1
+en One copy of the app, and a growing line of users.
+da Én kopi af appen og en voksende kø af brugere.
+  show r1 330 160
+  show r2 430 160
+  show r3 530 160
+line 1
+en Start two more copies, and put a load balancer in front to deal out the requests.
+da Start to kopier mere, og sæt en load balancer foran til at fordele anmodningerne.
+  hide r1 r2 r3
+  show a c
+  show lb 430 110
+  & show ta tb tc
+line 1
+en Each copy now has a third of the work.
+da Hver kopi har nu en tredjedel af arbejdet.
+  show r1 430 160
+  drop r1 a
+  show r2 430 160
+  drop r2 b
+  show r3 430 160
+  drop r3 c
+line 2
+en One of them goes down. The load balancer notices and stops sending anything there.
+da En af dem går ned. Load balanceren opdager det og holder op med at sende noget derhen.
+  lint think
+  hide r3
+  shake c
+  bad tc
+  hide tc
+  & hide c
+line 2
+en The next user is served by another copy and sees nothing. That only works if no copy keeps the data to itself.
+da Den næste bruger bliver betjent af en anden kopi og mærker intet. Det virker kun, hvis ingen kopi holder på dataene selv.
+  hide r1
+  show r4 430 160
+  drop r4 a
+  lint cheer

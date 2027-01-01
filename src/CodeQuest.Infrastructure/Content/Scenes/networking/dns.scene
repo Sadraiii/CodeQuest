@@ -1,0 +1,54 @@
+step 3
+words
+The first lookup || Det første opslag
+The same name again || Det samme navn igen
+The time runs out || Tiden løber ud
+end
+tag you You || Dig
+tag res Resolver
+tag auth DNS servers || DNS-servere
+card ask library.test?
+card hit library.test?
+card late library.test?
+zone cache 330 190 210 150 Resolver's cache || Resolverens cache
+chip ans 192.0.2.10
+sign ttl 560 250 120 84 TTL
+start
+  show you 250 110
+  & show res 425 110
+  & show auth 588 110
+  & show cache ttl
+line 1
+en Nobody has asked before, so the resolver has to go and find out.
+da Ingen har spurgt før, så resolveren må finde ud af det.
+  show ask 250 190
+  move ask 435 160 0.8
+  move ask 600 170 0.8
+  hide ask
+line 1
+en It gets the answer, and with it how long the answer may be kept: here 300 seconds.
+da Den får svaret og samtidig at vide, hvor længe det må gemmes: her 300 sekunder.
+  show ans 600 170
+  move ans 435 265
+  & text ttl 300
+line 2
+en A minute later the same name comes up. The answer is right there, and no server is bothered.
+da Et minut senere dukker det samme navn op. Svaret ligger klar, og ingen server bliver forstyrret.
+  lint point
+  text ttl 240
+  show hit 250 190
+  nod ans
+  good ans
+line 3
+en When the TTL reaches 0, the answer is thrown away.
+da Når TTL når 0, bliver svaret smidt væk.
+  hide hit
+  text ttl 0
+  hide ans
+line 3
+en Only now would the resolver notice that the address has changed.
+da Først nu ville resolveren opdage, at adressen er ændret.
+  lint think
+  show late 250 190
+  move late 435 160 0.8
+  move late 600 170 0.8
