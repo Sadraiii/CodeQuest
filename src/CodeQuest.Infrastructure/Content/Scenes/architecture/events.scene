@@ -1,0 +1,43 @@
+step 2
+code
+subscribe("lesson_completed", add_xp)
+subscribe("lesson_completed", check_badges)
+publish("lesson_completed", "Ada")
+end
+zone list 420 76 250 180 lesson_completed
+tag h1 add_xp
+tag h2 check_badges
+card ev "Ada"
+card ev2 "Ada"
+sign out 300 320 300 92 Output || Udskrift
+start
+  show list out
+line 1
+en The XP code asks to be called when a lesson is completed.
+da XP-koden beder om at blive kaldt, når en lektion er gennemført.
+  show h1 250 200
+  move h1 545 140
+line 2
+en So does the badge code. They don't know about each other.
+da Det samme gør koden til mærker. De kender ikke hinanden.
+  show h2 270 200
+  move h2 545 205
+line 3
+en Somebody finishes a lesson. The news is sent out once.
+da Nogen gennemfører en lektion. Nyheden bliver sendt ud én gang.
+  lint point
+  show ev 280 150
+  nod ev
+line 3
+en Everyone on the list gets it, in the order they signed up.
+da Alle på listen får den i den rækkefølge, de skrev sig på.
+  move ev 430 140 0.7
+  nod h1
+  & print out Ada: +10 XP
+  hide ev
+  show ev2 280 150
+  move ev2 410 205 0.7
+  nod h2
+  & print out Ada: check badges
+  hide ev2
+  lint cheer

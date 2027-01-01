@@ -1,0 +1,44 @@
+step 3
+words
+The first read fills the cache || Den første læsning fylder cachen
+The database changes || Databasen ændrer sig
+The time to live runs out || Levetiden udløber
+end
+zone cache 200 90 200 150 Cache
+zone db 470 90 200 150 Database
+card c Ada: 12
+card d Ada: 12
+card fresh Ada: 15
+sign user 250 320 240 84 The player sees || Spilleren ser
+start
+  show cache db
+  & show d 570 175
+  & show user
+line 1
+en The score is read once from the database, and a copy is kept close by.
+da Scoren bliver læst én gang fra databasen, og en kopi bliver gemt tæt på.
+  show c 570 175
+  move c 300 175
+  text user 12
+line 2
+en Ada earns more, and the database knows it. The copy doesn't.
+da Ada tjener mere, og det ved databasen. Det gør kopien ikke.
+  lint think
+  text d Ada: 15
+  nod d
+line 2
+en So the player still sees the old number. The copy is stale.
+da Så spilleren ser stadig det gamle tal. Kopien er forældet.
+  bad c
+  nod c
+line 3
+en Here every copy only lives for a while. When its time is up, it is gone.
+da Her lever hver kopi kun et stykke tid. Når tiden er gået, er den væk.
+  hide c
+line 3
+en The next read has to go to the database, and brings the new number along.
+da Den næste læsning må hen til databasen og får det nye tal med.
+  show fresh 570 175
+  move fresh 300 175
+  text user 15
+  lint cheer
