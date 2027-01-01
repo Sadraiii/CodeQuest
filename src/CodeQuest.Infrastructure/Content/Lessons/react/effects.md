@@ -59,9 +59,12 @@ useEffect(() => {
 
 Switching `room` from `a` to `b` logs `Leave a`, then `Join b`. The cleanup still sees the old value.
 
-?> `room` changes from `"a"` to `"b"`. What happens first?
-- The effect for `b` runs
-+ The cleanup for `a` runs
-- Nothing until the component is removed
-hint: Tidy up the old before starting the new.
-why: React runs the previous cleanup with the old values, then the effect with the new ones.
+?> Put the effect in order: join the room, and leave it when the room changes.
+```order
+useEffect(() => {
+  console.log("Join " + room);
+  return () => console.log("Leave " + room);
+}, [room]);
+```
+hint: The cleanup is what the effect hands back, after it has done its work.
+why: The effect joins, returns the function that leaves, and `[room]` makes React run both again when the room changes.

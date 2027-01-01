@@ -13,13 +13,15 @@ app.Run();
 
 `CreateBuilder` sætter konfiguration, logging og dependency injection op. `Build` opretter appen, `Map...`-kaldene registrerer **endpoints**, og `Run` starter webserveren. `dotnet run` skriver den URL, som serveren lytter på.
 
-?> Hvad gør `app.MapGet("/", ...)`?
-- Sender en GET-request til `/`
-+ Registrerer en handler til GET-requests til `/`
-- Omdirigerer `/` til en anden side
-- Starter serveren
-hint: Map betyder her "kobl denne rute til denne kode".
-why: `MapGet` tilføjer et endpoint: når der kommer en GET-request til `/`, kører handleren. Der sker ikke noget, før `app.Run()` starter serveren.
+?> Sæt programmet i rækkefølge, så det starter og svarer på `/`.
+```order
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+app.MapGet("/", () => "Welcome, adventurer!");
+app.Run();
+```
+hint: `app` skal findes, før den kan få ruter, og `Run` vender ikke tilbage, før serveren stopper.
+why: Builderen bygger appen, ruter føjes til den, og `Run` begynder at lytte, så den kommer til sidst.
 
 ## Ruteparametre og returværdier
 

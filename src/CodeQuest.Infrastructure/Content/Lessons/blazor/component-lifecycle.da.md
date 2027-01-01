@@ -12,13 +12,15 @@ Returnerer `OnInitializedAsync` en task, der ikke er færdig, renderer Blazor (o
 
 Senere opdateringer fra forælderen springer trin 1 og 3 over. Det betyder noget ved routing. Med en interaktiv router (global interaktivitet eller en selvstændig WebAssembly-app) genbruges komponentinstansen, når man går fra `/hero/1` til `/hero/2`, så data, der kun hentes i `OnInitializedAsync`, bliver hængende på helt 1. Med interaktivitet pr. side får du en ny instans, men hent dine data, så det virker i begge opsætninger.
 
-?> Brugeren går fra `/hero/1` til `/hero/2`, som håndteres af den samme sidekomponent. I hvilken metode er det rigtigt at hente helten?
-- `OnInitializedAsync`
-+ `OnParametersSetAsync`
-- Komponentens constructor
-- `OnAfterRenderAsync`
-hint: Only one of these runs again when a parameter changes on an existing instance.
-why: A reused instance doesn't initialize again. `OnParametersSetAsync` runs for a new instance and each time new parameters arrive.
+?> En komponent bliver oprettet. Sæt dens livscyklusmetoder i den rækkefølge, Blazor kalder dem.
+```order
+SetParametersAsync
+OnInitialized
+OnParametersSet
+OnAfterRender
+```
+hint: Værdierne kommer først, og intet kan ske efter en rendering, før der har været en.
+why: `SetParametersAsync` afleverer parametrene, så initialiseres komponenten og reagerer på dem, og først efter renderingen kører `OnAfterRender`.
 
 ## Rendering, mens du venter
 

@@ -47,12 +47,15 @@ for step in range(3):
 
 En negativ gradient betyder, at loss falder, når `w` vokser, så når du trækker den fra, bliver `w` større. En positiv gradient skubber `w` nedad. Tæt på bunden er gradienten lille, så skridtene bliver kortere af sig selv.
 
-?> Gradienten er `6`, og du trækker `0.1 * gradient` fra `w = 5`. Hvad er den nye `w`?
-- `5.6`
-+ `4.4`
-- `-1.0`
-hint: Regn `0.1 * 6` ud først.
-why: `5 - 0.6` giver `4.4`.
+?> Sæt træningsløkken i rækkefølge: start i 0, tag tre skridt nedad, og vis hvert af dem.
+```order
+w = 0.0
+for step in range(3):
+    w = w - 0.1 * gradient(w)
+    print(f"{w:.4f}")
+```
+hint: `w` skal have en værdi, før den kan ændres, og du vil se den nye værdi.
+why: Startværdien sættes én gang, og hver runde går først imod gradienten og udskriver derefter, hvor den nåede til.
 
 ## Learning rate
 

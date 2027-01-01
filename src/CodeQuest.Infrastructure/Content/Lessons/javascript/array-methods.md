@@ -9,13 +9,17 @@ console.log(scores.filter((s) => s > 50));  // [ 75, 90 ]
 console.log(scores);                        // [ 40, 75, 90 ]
 ```
 
-?> What does `[1, 2, 3].map((n) => n * n)` give?
-+ `[1, 4, 9]`
-- `[2, 4, 6]`
-- `14`
-- `[1, 2, 3]`
-hint: `map` gives one result for each item.
-why: Each number is multiplied by itself, and the results form a new array.
+?> Finish the code: first add 5 to every score, then keep only those above 50.
+```fill
+const scores = [40, 75, 90];
+console.log(scores.«map»((s) => s «+» 5));
+console.log(scores.«filter»((s) => s «>» 50));
+```
+decoy: forEach
+decoy: find
+decoy: <
+hint: One method changes every item, the other picks some.
+why: `map` makes a new array with every score changed, and `filter` keeps those where the test is true.
 
 ## find, some, every and reduce
 

@@ -47,12 +47,15 @@ for step in range(3):
 
 A negative gradient means the loss falls as `w` grows, so subtracting it makes `w` bigger. A positive gradient pushes `w` down. Near the bottom the gradient is small, so the steps shrink by themselves.
 
-?> The gradient is `6` and you subtract `0.1 * gradient` from `w = 5`. What is the new `w`?
-- `5.6`
-+ `4.4`
-- `-1.0`
-hint: Work out `0.1 * 6` first.
-why: `5 - 0.6` is `4.4`.
+?> Put the training loop in order: start at 0, then take three steps downhill and show each one.
+```order
+w = 0.0
+for step in range(3):
+    w = w - 0.1 * gradient(w)
+    print(f"{w:.4f}")
+```
+hint: `w` needs a value before it can be changed, and you want to see the new value.
+why: The start comes once, and every round first moves against the gradient and then prints where it got to.
 
 ## The learning rate
 

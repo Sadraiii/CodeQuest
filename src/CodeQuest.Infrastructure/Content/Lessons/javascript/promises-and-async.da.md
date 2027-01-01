@@ -39,12 +39,16 @@ main();
 
 Et afvist promise får `await` til at kaste en fejl, så du kan bruge `try` og `catch`.
 
-?> Hvad returnerer en `async`-funktion altid?
-+ Et promise
-- En streng
-- `undefined`
-hint: Den, der kalder, må måske vente på det.
-why: En `async`-funktion pakker det, den returnerer, ind i et promise.
+?> Sæt `main` i rækkefølge, så den siger, at den indlæser, venter på helten og derefter hilser.
+```order
+async function main() {
+  console.log("Loading");
+  const hero = await wait(20, "Ada");
+  console.log("Got", hero);
+}
+```
+hint: Beskeden skal komme før ventetiden, og helten kan først bruges bagefter.
+why: `await` sætter `main` på pause, indtil promiset har sin værdi, så linjen efter kan bruge `hero`.
 
 ## Vent på flere
 

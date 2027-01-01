@@ -59,9 +59,12 @@ useEffect(() => {
 
 Skifter `room` fra `a` til `b`, udskrives `Leave a` og derefter `Join b`. Oprydningen ser stadig den gamle værdi.
 
-?> `room` skifter fra `"a"` til `"b"`. Hvad sker der først?
-- Effecten for `b` kører
-+ Oprydningen for `a` kører
-- Ingenting, før din component fjernes
-hint: Ryd op efter det gamle, før du begynder på det nye.
-why: React kører den forrige oprydning med de gamle værdier og derefter din effect med de nye.
+?> Sæt effekten i rækkefølge: gå ind i rummet, og forlad det, når rummet skifter.
+```order
+useEffect(() => {
+  console.log("Join " + room);
+  return () => console.log("Leave " + room);
+}, [room]);
+```
+hint: Oprydningen er det, effekten giver tilbage, efter at den har gjort sit arbejde.
+why: Effekten går ind, returnerer funktionen, der forlader, og `[room]` får React til at køre begge igen, når rummet skifter.

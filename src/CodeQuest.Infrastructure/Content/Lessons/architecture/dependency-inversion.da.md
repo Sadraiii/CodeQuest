@@ -28,12 +28,20 @@ class Reminder:
 Reminder(ConsoleSender()).remind("Ada")
 ```
 
-?> Hvorfor kan en test bruge en falsk afsender her?
-+ `Reminder` kalder kun `send`, på det, den får
-- Python springer `send` over i tests
-- Falske objekter er hurtigere end klasser
-hint: Hvem opretter afsenderen?
-why: Den, der kalder, vælger afsenderen, så en test kan sende en afsender ind, der gemmer beskederne.
+?> Gør `Reminder` færdig, så den kan få en hvilken som helst afsender.
+```fill
+class Reminder:
+    def __init__(self, «sender»):
+        self.sender = «sender»
+
+    def remind(self, name):
+        «self.sender».send(f"{name}, your streak is waiting")
+```
+decoy: ConsoleSender()
+decoy: print
+decoy: Reminder
+hint: Klassen skal aldrig selv oprette afsenderen.
+why: Afsenderen kommer ind gennem `__init__` og bruges gennem `self.sender`, så en test kan give en falsk.
 
 ## Ét sted, der kobler det hele sammen
 

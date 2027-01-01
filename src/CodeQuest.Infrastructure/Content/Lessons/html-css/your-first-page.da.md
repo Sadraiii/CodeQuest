@@ -37,12 +37,21 @@ Alle sider har den samme ramme. `<!DOCTYPE html>` beder browseren om at følge d
 
 `lang="en"` fortæller, hvilket sprog siden er skrevet i. `<meta charset="utf-8">` sørger for, at bogstaver som æ og é vises rigtigt.
 
-?> Hvor hører den tekst hjemme, som den besøgende læser på siden?
-+ I `<body>`
-- I `<head>`
-- Før `<!DOCTYPE html>`
-hint: Den ene del handler om siden, den anden er siden.
-why: Alt, der vises i vinduet, står i `<body>`.
+?> Sæt siden i rækkefølge.
+```order
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>My garden</title>
+  </head>
+  <body>
+    <h1>The garden</h1>
+    <p>Tomatoes are ready.</p>
+  </body>
+</html>
+```
+hint: Head handler om siden, body er siden, og en overskrift kommer før sin tekst.
+why: Doctype kommer først, derefter rummer `html` først `head` og så `body` med det, den besøgende læser.
 
 ## Titlen
 

@@ -32,12 +32,15 @@ why: Blandede lokale tider får en senere hændelse til at se tidligere ud.
 
 **Inddæmning** stopper skaden i at vokse: Deaktivér kontoen, afslut dens sessioner, og kobl maskinen fra netværket. Gem loggene og, når du kan, en kopi af maskinen, før du bygger den op igen. Fjern derefter årsagen, gendan, og hold nøje øje.
 
-?> En konto bliver brugt af en indtrænger lige nu. Hvad kommer først?
-- At skrive den endelige rapport
-- At geninstallere alle servere
-+ At deaktivere kontoen og afslutte dens sessioner
-hint: Hvad stopper skaden i at vokse?
-why: Inddæmning kommer først. Skifter man kun adgangskoden, kan gamle sessioner stadig virke.
+?> En indtrænger bruger en konto. Sæt reaktionen i rækkefølge.
+```order
+Inddæm: spær kontoen og afslut dens sessioner
+Gem beviser: gem logfiler og kopier af det, der blev rørt
+Luk vejen ind
+Genopret, og hold tæt øje
+```
+hint: Stop først skaden, og ødelæg ikke det, der forklarer den.
+why: Inddæmning stopper skaden, beviser gemmes, før der ryddes op, hullet lukkes, og først derefter er det sikkert at genoprette.
 
 ## Lær uden at placere skyld
 

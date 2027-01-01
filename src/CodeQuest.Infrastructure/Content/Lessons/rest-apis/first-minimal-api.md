@@ -13,13 +13,15 @@ app.Run();
 
 `CreateBuilder` sets up configuration, logging and dependency injection. `Build` creates the app, the `Map...` calls register **endpoints**, and `Run` starts the web server. `dotnet run` prints the URL it listens on.
 
-?> What does `app.MapGet("/", ...)` do?
-- Sends a GET request to `/`
-+ Registers a handler for GET requests to `/`
-- Redirects `/` to another page
-- Starts the server
-hint: Map means "connect this route to this code".
-why: `MapGet` adds an endpoint: when a GET request for `/` arrives, the handler runs. Nothing happens until `app.Run()` starts the server.
+?> Put the program in order so it starts and answers at `/`.
+```order
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+app.MapGet("/", () => "Welcome, adventurer!");
+app.Run();
+```
+hint: `app` has to exist before it can be given routes, and `Run` doesn't return until the server stops.
+why: The builder builds the app, routes are added to it, and `Run` starts listening, so it comes last.
 
 ## Route parameters and return values
 

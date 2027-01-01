@@ -13,12 +13,15 @@ git commit -m "Add notes"
 
 `add` copies the change to the staging area. `commit` saves what is staged.
 
-?> You edit two files and `git add` one. What does the next commit contain?
-+ Only the added file's change
-- Both changes
-- Nothing, until both are added
-hint: A commit takes what is staged.
-why: The staging area lets you choose. The other change stays in your working tree.
+?> You have edited `notes.txt`. Put the commands in order to check it, stage it and commit it.
+```order
+git status
+git add notes.txt
+git commit -m "Add notes"
+git log --oneline
+```
+hint: A change has to be staged before it can be committed, and the log shows it only afterwards.
+why: Look first, stage the file, commit what is staged, and then the history shows the new commit.
 
 ## Reading status and diff
 

@@ -41,12 +41,19 @@ why: Flexbox opstiller ét niveau: containerens egne børn.
 
 I en række skubber det det første og sidste element ud i enderne, fordeler pladsen mellem elementerne og centrerer dem lodret.
 
-?> Hvilken egenskab flytter elementerne til den vandrette midte i en flex-række?
-+ `justify-content: center`
-- `align-items: center`
-- `flex-direction: center`
-hint: I en række er hovedaksen vandret.
-why: `justify-content` placerer elementerne langs hovedaksen.
+?> Gør bjælken færdig: elementerne spredes ud på tværs og centreres fra top til bund.
+```fill
+.bar {
+  display: «flex»;
+  «justify-content»: space-between;
+  «align-items»: center;
+}
+```
+decoy: block
+decoy: text-align
+decoy: float
+hint: Én egenskab virker langs rækken, den anden på tværs.
+why: `justify-content` fordeler elementerne langs hovedaksen, og `align-items` placerer dem på tværaksen.
 
 ## Vokse og ombryde
 

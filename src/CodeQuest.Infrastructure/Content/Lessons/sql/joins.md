@@ -10,12 +10,17 @@ JOIN guilds ON guilds.id = heroes.guild_id;
 
 `id` is the **primary key**, which identifies a row. `guild_id` is a **foreign key**, which refers to it.
 
-?> What does the `ON` part say?
-+ Which rows of the two tables belong together
-- Which columns to show
-- The order of the result
-hint: It is a condition between the two tables.
-why: `ON` is the matching rule.
+?> Finish the query that shows each hero beside their guild.
+```fill
+SELECT heroes.name, guilds.name
+FROM heroes
+«JOIN» guilds «ON» guilds.id = heroes.«guild_id»;
+```
+decoy: WHERE
+decoy: UNION
+decoy: name
+hint: Name the second table, then say which rows belong together.
+why: `JOIN` brings in the other table and `ON` matches its `id` with the hero's `guild_id`.
 
 ## Short names
 

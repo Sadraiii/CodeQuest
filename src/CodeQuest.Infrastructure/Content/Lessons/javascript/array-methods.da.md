@@ -9,13 +9,17 @@ console.log(scores.filter((s) => s > 50));  // [ 75, 90 ]
 console.log(scores);                        // [ 40, 75, 90 ]
 ```
 
-?> Hvad giver `[1, 2, 3].map((n) => n * n)`?
-+ `[1, 4, 9]`
-- `[2, 4, 6]`
-- `14`
-- `[1, 2, 3]`
-hint: `map` giver ét resultat for hvert element.
-why: Hvert tal ganges med sig selv, og resultaterne bliver til et nyt array.
+?> Gør koden færdig: læg først 5 til hver score, og behold derefter kun dem over 50.
+```fill
+const scores = [40, 75, 90];
+console.log(scores.«map»((s) => s «+» 5));
+console.log(scores.«filter»((s) => s «>» 50));
+```
+decoy: forEach
+decoy: find
+decoy: <
+hint: Én metode ændrer hvert element, den anden vælger nogle ud.
+why: `map` laver et nyt array, hvor hver score er ændret, og `filter` beholder dem, hvor testen er sand.
 
 ## find, some, every og reduce
 

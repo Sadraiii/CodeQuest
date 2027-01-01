@@ -8,12 +8,15 @@ presentation  →  domain  →  data
 
 Det er den klassiske udgave. De næste to lektioner vender pilen mellem domæne og data om.
 
-?> Hvor hører "en helt får 10 XP pr. lektion" til?
-- I koden til skærmen
-+ I domænelaget
-- I databasetabellen
-hint: Det er en regel i spillet.
-why: Reglerne bor i domænet, så alle skærme og API'er bruger den samme.
+?> En helt afslutter en lektion. Sæt turen gennem de tre lag i rækkefølge.
+```order
+Skærmen tager imod klikket
+Domænet bestemmer XP
+Datalaget gemmer den
+Skærmen viser den nye sum
+```
+hint: Klikket starter øverst, og intet kan vises, før det er regnet ud og gemt.
+why: Præsentationen tager imod input, domænet anvender reglen, datalaget gemmer resultatet, og præsentationen viser det.
 
 ## Hold skærmen tynd
 

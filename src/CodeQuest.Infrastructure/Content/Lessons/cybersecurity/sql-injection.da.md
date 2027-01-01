@@ -42,13 +42,17 @@ Nu er `admin' --` bare et mærkeligt navn, som ingen bruger har. Det betyder ogs
 
 En ORM som Entity Framework parameteriserer sine LINQ-forespørgsler. Det gør `FromSql` med en interpoleret streng også, men det gør `FromSqlRaw` med en streng, du selv har sat sammen, ikke. Stored procedures er kun sikre, hvis de ikke selv bygger SQL af strenge.
 
-?> Hvorfor kan anførselstegn i input ikke skade en parameteriseret forespørgsel?
-- Den fjerner alle anførselstegn fra input
-- Den krypterer værdierne, før de sendes
-+ Værdien bliver aldrig læst som en del af SQL-sætningen
-- Den tager kun imod bogstaver og tal
-hint: O'Briens navn når uændret frem til databasen.
-why: Forespørgslens struktur ligger fast, før værdien bliver sat på. Intet i værdien kan tilføje en betingelse eller en kommentar.
+?> Gør forespørgslen færdig, så navnet aldrig kan blive til kode.
+```fill
+row = con.execute(
+    "SELECT id, pw_hash FROM users WHERE name = «?»", («name,»)
+).«fetchone»()
+```
+decoy: '{name}'
+decoy: name
+decoy: commit
+hint: Forespørgslens tekst og værdien rejser hver for sig.
+why: `?` markerer pladsen, og værdien ligger i en tuple ved siden af forespørgslen, så databasen kun behandler den som data.
 
 ## Det, parametre ikke kan
 

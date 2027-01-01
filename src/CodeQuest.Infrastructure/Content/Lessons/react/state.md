@@ -13,13 +13,16 @@ export default function App() {
 
 `useState(0)` returns the current value and a function that sets it. The `0` is only used the first time.
 
-?> What makes React draw the component again?
-- Changing any local variable
-+ Calling the state's set function with a new value
-- Calling `useState` again yourself
-- Reading the state twice
-hint: React has to be told.
-why: The set function stores the new value and asks React for a new render.
+?> Finish the counter so that each click adds one.
+```fill
+const [count, «setCount»] = «useState»(0);
+return <button «onClick»={() => setCount(count + 1)}>{count}</button>;
+```
+decoy: useRef
+decoy: onChange
+decoy: count++
+hint: State is a value and the function that changes it.
+why: `useState` gives the value and its setter, and `onClick` calls the setter, so React draws the button again.
 
 ## State is a snapshot
 

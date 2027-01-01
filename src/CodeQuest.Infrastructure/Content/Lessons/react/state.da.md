@@ -13,13 +13,16 @@ export default function App() {
 
 `useState(0)` returnerer den aktuelle værdi og en funktion, der sætter den. `0` bruges kun første gang.
 
-?> Hvad får React til at tegne din component igen?
-- At en hvilken som helst lokal variabel ændres
-+ At state-variablens set-funktion kaldes med en ny værdi
-- At du selv kalder `useState` igen
-- At læse state to gange
-hint: React skal have besked.
-why: Set-funktionen gemmer den nye værdi og beder React om en ny rendering.
+?> Gør tælleren færdig, så hvert klik lægger én til.
+```fill
+const [count, «setCount»] = «useState»(0);
+return <button «onClick»={() => setCount(count + 1)}>{count}</button>;
+```
+decoy: useRef
+decoy: onChange
+decoy: count++
+hint: State er en værdi og den funktion, der ændrer den.
+why: `useState` giver værdien og dens setter, og `onClick` kalder setteren, så React tegner knappen igen.
 
 ## State er et øjebliksbillede
 
