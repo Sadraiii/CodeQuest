@@ -1,0 +1,28 @@
+step 1
+words
+Three models vote, and one of them is wrong || Tre modeller stemmer, og en af dem tager fejl
+end
+card m1 spam
+card m2 ham
+card m3 spam
+sign out 320 300 300 80 Majority || Flertal
+start
+  show out
+line 1
+en Each model gives its own answer.
+da Hver model giver sit eget svar.
+  show m1 280 140
+  show m2 450 140
+  show m3 620 140
+line 1
+en One of them is wrong.
+da En af dem tager fejl.
+  bad m2
+  shake m2
+line 1
+en The other two outvote it.
+da De to andre stemmer den ned.
+  quiet m2
+  & good m1 m3
+  text out spam
+  lint cheer

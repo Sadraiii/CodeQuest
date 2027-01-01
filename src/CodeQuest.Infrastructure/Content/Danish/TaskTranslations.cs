@@ -19,8 +19,8 @@ public static partial class TaskTranslations
         Forge.Concat(Python).Concat(CSharp).Concat(Blazor).Concat(RestApis)
             .Concat(WorldPython).Concat(WorldCSharp).Concat(WorldBlazor).Concat(WorldRestApis)
             .Concat(WorldCybersecurity).Concat(WorldMachineLearning).Concat(WorldAlgorithms)
-            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro)
-            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
+            .Concat(SecurityFoundations).Concat(SecurityWeb).Concat(SecurityWeb2).Concat(SecurityPro).Concat(SecurityDeep)
+            .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4).Concat(MachineLearningDeep)
             .Concat(Algorithms1).Concat(Algorithms2).Concat(Algorithms3)
             .Concat(Architecture1).Concat(Architecture2)
             .Concat(Networking1).Concat(Networking2).Concat(Networking3).ToDictionary();

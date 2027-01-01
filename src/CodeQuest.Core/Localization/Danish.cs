@@ -27,7 +27,7 @@ public static partial class Danish
         [MachineLearning1, MachineLearning2, MachineLearning3, MachineLearning4, AlgorithmsQuestions, ArchitectureQuestions, NetworkingQuestions, GitDockerCloudQuestions, .. DeepTables,
          SecurityFoundations, SecurityWeb, SecurityWeb2, SecurityPro];
 
-    private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep];
+    private static IEnumerable<Dictionary<string, string>> DeepTables => [PythonDeep, CSharpDeep, BlazorDeep, RestApisDeep, CybersecurityDeep, MachineLearningDeep];
 
     /// <summary>
     /// Runs on first use, because the tables live in other partial files whose static initialisers may
