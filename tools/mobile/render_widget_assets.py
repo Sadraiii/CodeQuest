@@ -31,7 +31,7 @@ TOKENS = {
     "Bg": "bg", "Text": "text", "TextMuted": "text-muted", "RedText": "red-text",
     "Green": "green", "Track": "field-2", "Rule": "rule", "GoodField": "good-field",
 }
-REGIONS = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms"]
+REGIONS = ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking"]
 # File and PostScript name: (web font, weight).
 FONTS = {
     "Gabarito-Bold": ("gabarito", 700), "Gabarito-ExtraBold": ("gabarito", 800),
