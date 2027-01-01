@@ -36,8 +36,13 @@ public sealed class SelfTest(string logPath)
         await CheckRunAsync("csharp-timeout", runner, CodeLanguage.CSharp, "while (true) { }", RunStatus.TimedOut, "");
         // The lesson shortcut reads what the widgets read, so publish it first.
         // Each step is announced, so that a crash or a hang shows where it happened.
-        Write("sync start");
-        await sync.SyncAsync();
+        await CheckAsync("sync", async () =>
+        {
+            Write("sync start");
+            var finished = sync.SyncAsync();
+            var done = await Task.WhenAny(finished, Task.Delay(TimeSpan.FromSeconds(60))) == finished;
+            return (done, done ? "" : "no answer within 60 s");
+        });
         await CheckShortcutAsync("shortcut-review", phone, "review", "/review");
         await CheckShortcutAsync("shortcut-lesson", phone, "lesson", "/learn/");
         Done();
