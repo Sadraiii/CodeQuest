@@ -25,7 +25,8 @@ else if (view is not null && project is not null)
     </header>
     <div class="lesson challenge-page player" data-region="@summary.TrackSlug">
         <CodeTask @key="view.Summary.Slug" View="view" ClearedText="@T("Step done!")" OnCleared="Cleared"
-                  ContinueLabel="@(passed && next is not null ? T("Next step") : null)" OnContinue="() => Navigation.NavigateTo(next!)">
+                  ContinueLabel="@(passed ? next is not null ? T("Next step") : T("Project finished") : null)"
+                  OnContinue='() => Navigation.NavigateTo(next ?? "/projects")'>
             <Header>
                 <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
                     <a href="/projects"><Icon Name="arrow-left" Size="14" /> @project.Title</a>

@@ -61,7 +61,10 @@
     // The regions named after their language need no second mention of it.
     private static string LanguageNote(ProjectView project)
     {
-        var language = project.Language == CodeLanguage.CSharp ? "C#" : "Python";
+        // The SQL project is run by a hidden Python program, but the learner writes only SQL.
+        if (project.TrackSlug == "sql") { return ""; }
+
+        var language = project.Language == CodeLanguage.CSharp ? "C#" : project.Language.ToString();
         return project.TrackName == language ? "" : $" · {language}";
     }
 
