@@ -63,6 +63,23 @@ function tasks() {
             tests: step[4].map((t) => ({ input: t.args[0], expected: t.args[1], hidden: t.args.some((x) => x?.name === 'Hidden') })),
         }));
     }
+
+    // The side quests and secret rooms of the bigger world: Quest(slug, title, language, track, ...) and Secret(title, language, track, ...).
+    const world = path.join(content, 'World');
+    for (const file of fs.readdirSync(world).filter((f) => /\.(JavaScript|HtmlCss|React)\.cs$/.test(f))) {
+        const source = fs.readFileSync(path.join(world, file), 'utf8').replace(/\r\n/g, '\n');
+        const p = parser(source);
+        for (const match of source.matchAll(/^ {8}(Quest|Secret)\("/gm)) {
+            const { args } = p.withAt(match.index);
+            const [slug, , language, track, difficulty, , starter, solution, , tests] = match[1] === 'Quest' ? args : ['secret', ...args.slice(0, 3), 'Difficulty.Advanced', ...args.slice(3)];
+            const name = language.split('.')[1];
+            found.push({
+                slug: `${track}.world.${slug}`, language: name, difficulty: difficulty.split('.')[1], file, world: true,
+                starter: [{ name: ENTRY[name], content: starter }], solution: [{ name: ENTRY[name], content: solution }], solutionText: solution, composed: null,
+                tests: tests.map((t) => ({ input: t.args[0], expected: t.args[1], hidden: t.args.some((a) => a.name === 'Hidden') })),
+            });
+        }
+    }
     return found;
 }
 
@@ -123,7 +140,7 @@ async function main() {
             if (!task.tests.some((t) => !t.hidden) || (task.tests.some((t) => t.input) && !task.tests.some((t) => t.hidden))) {
                 fail(`${task.slug}: needs a visible and a hidden test`);
             }
-            if (task.difficulty === 'Beginner' && !task.hunt && task.composed === null) { fail(`${task.slug}: a beginner task needs Pieces`); }
+            if (task.difficulty === 'Beginner' && !task.hunt && !task.world && task.composed === null) { fail(`${task.slug}: a beginner task needs Pieces`); }
             if (task.composed !== null && task.composed !== task.solutionText) { fail(`${task.slug}: the pieces don't spell the solution`); }
         }
 
