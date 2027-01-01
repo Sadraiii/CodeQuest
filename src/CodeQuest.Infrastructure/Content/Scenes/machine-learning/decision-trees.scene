@@ -1,0 +1,49 @@
+step 1
+code
+def predict(hours_studied, hours_slept):
+    if hours_studied <= 3.5:
+        return "fail"
+    if hours_slept <= 4.5:
+        return "fail"
+    return "pass"
+
+print(predict(6, 3))
+end
+tag q1 studied <= 3.5? || læst <= 3.5?
+tag q2 slept <= 4.5? || sovet <= 4.5?
+tag f1 fail
+tag f2 fail
+tag ok pass
+thread a 440 96 320 196
+thread b 440 96 550 196
+thread c 550 196 470 306
+thread d 550 196 630 306
+card who 6 h, 3 h || 6 t, 3 t
+start
+  show a b c d
+  & show q1 440 96
+  & show q2 550 196
+  & show f1 320 196
+  & show f2 470 306
+  & show ok 630 306
+  & quiet f1 f2 ok
+line 8
+en A student has studied 6 hours and slept 3. They start at the top.
+da En studerende har læst i 6 timer og sovet i 3. Vi starter øverst.
+  show who 272 112
+line 2
+en Studied 3.5 hours or less? No, 6 is more, so it goes to the right.
+da Læst i højst 3,5 timer? Nej, 6 er mere, så det går til højre.
+  nod q1
+  good b
+line 4
+en Slept 4.5 hours or less? Yes, so it goes to the left.
+da Sovet i højst 4,5 timer? Ja, så det går til venstre.
+  nod q2
+  good c
+line 5
+en At the bottom waits the answer. Two questions were enough.
+da Nederst venter svaret. To spørgsmål var nok.
+  bad f2
+  nod f2
+  lint cheer

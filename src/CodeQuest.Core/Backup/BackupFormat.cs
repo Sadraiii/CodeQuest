@@ -71,6 +71,7 @@ public static class BackupFormat
         && Each(f.Answers, a => Enum.IsDefined(a.Kind) && Text(a.Key, 192))
         && Each(f.Drafts, d => Text(d.Key, 96) && d.Content.Length <= ICodeLibraryService.MaxCodeLength)
         && Each(f.Snippets, s => Text(s.Name, ICodeLibraryService.MaxNameLength) && Enum.IsDefined(s.Language) && s.Code.Length <= ICodeLibraryService.MaxCodeLength)
+        && (f.Looks is null || Each(f.Looks, l => Enum.IsDefined(l.Class) && Enum.IsDefined(l.Slot) && Text(l.Id, 64)))
         && f.Browser.Drafts.All(d => d.Value is not null);
 
     private static bool Each<T>(IReadOnlyList<T> items, Func<T, bool> sound) => items.All(i => i is not null && sound(i));

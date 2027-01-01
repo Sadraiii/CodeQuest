@@ -1,0 +1,47 @@
+step 1
+code
+print(neuron([2.0, 3.0], [0.5, -1.0], 1.0))
+end
+card x1 2.0
+card x2 3.0
+chip w1 x 0.5
+chip w2 x -1.0
+thread l1 280 130 500 190
+thread l2 280 290 500 230
+sign sum 490 150 180 120 Neuron
+chip b +1.0
+start
+  show l1 l2 sum
+line 1
+en Two inputs, and a line from each of them to the neuron.
+da To input og en linje fra hver af dem til neuronen.
+  show x1 250 130
+  & show x2 250 290
+line 1
+en Each line has a weight. The first one halves, the second one turns the sign around.
+da Hver linje har en vægt. Den første halverer, den anden vender fortegnet.
+  show w1 380 158
+  & show w2 380 262
+line 1
+en On the way the inputs are multiplied: 2.0 becomes 1.0 and 3.0 becomes -3.0.
+da Undervejs bliver inputtene ganget: 2,0 bliver til 1,0 og 3,0 til -3,0.
+  lint think
+  move x1 380 158
+  & move x2 380 262
+  text x1 1.0
+  & text x2 -3.0
+  move x1 452 172 0.7
+  & move x2 452 252 0.7
+line 1
+en The neuron adds them up.
+da Neuronen lægger dem sammen.
+  hide x1 x2
+  text sum -2.0
+line 1
+en Last comes the bias, 1.0. Training a network means nudging these numbers.
+da Til sidst kommer bias, 1,0. At træne et netværk er at skubbe lidt til de her tal.
+  show b 580 340
+  move b 580 280 0.8
+  hide b
+  & text sum -1.0
+  lint cheer

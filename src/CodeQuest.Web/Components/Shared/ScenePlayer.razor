@@ -1,0 +1,38 @@
+@* A moving picture of what a step's code does. It runs in the browser (js/scenes.js) and asks nothing of the server. *@
+@inject IJSRuntime JS
+
+<section class="scene" aria-label="@T("The code, line by line")" @ref="root">
+    <svg class="scene-stage" viewBox="0 0 720 480" aria-hidden="true"></svg>
+    <ol class="scene-code @(Scene.IsCode ? null : "in-words")">
+        @foreach (var line in Scene.Code)
+        {
+            <li>@line</li>
+        }
+    </ol>
+    <p class="scene-say" aria-live="polite"></p>
+    <div class="scene-go">
+        <button type="button" class="btn btn-ghost scene-again" disabled>@T("Play again")</button>
+        <button type="button" class="btn btn-ghost scene-next">@T("Run the first line")</button>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public LessonScene Scene { get; set; } = default!;
+
+    private ElementReference root;
+
+    /// <summary>The script changes what is inside, so it is drawn once. Another scene needs another <c>@@key</c>.</summary>
+    protected override bool ShouldRender() => false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) { return; }
+        await JS.InvokeVoidAsync("scenes.mount", root, Scene, new
+        {
+            start = Scene.IsCode ? T("Run the code and watch what each line does.") : T("Go through it one step at a time."),
+            first = Scene.IsCode ? T("Run the first line") : T("Start"),
+            next = Scene.IsCode ? T("Run the next line") : T("Next"),
+            restart = T("Start over"),
+        });
+    }
+}

@@ -29,7 +29,8 @@ public sealed record HeroView(
     string? Title,
     string? Frame,
     int Gems = 0,
-    int StreakFreezes = 0)
+    int StreakFreezes = 0,
+    HeroLook? Look = null)
 {
     public bool IsCreated => Class != HeroClass.None;
     public HeroClassInfo? ClassInfo => IsCreated ? HeroClasses.Get(Class) : null;

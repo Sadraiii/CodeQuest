@@ -42,7 +42,7 @@ else
                         <span>@T("Not earned yet")</span>
                         <ProgressBar Value="@Progress(c)" Label="@T("Progress to the certificate")" Class="thin" />
                     }
-                    <span class="small muted">@T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount)</span>
+                    <span class="small muted">@(TheoryRegions.Contains(c.TrackSlug) ? T("Theory region: no code tasks.") : T("Code tasks passed: {0} / {1}", c.CodeTasksPassed, c.LessonCount))</span>
                 </div>
             </li>
         }

@@ -416,6 +416,15 @@ public static partial class Danish
         ["Saved."] = "Gemt.",
         ["Changes menus, lessons, quests and hints. Your progress stays the same."] = "Skifter sprog i menuer, lektioner, missioner og hints. Dine fremskridt bliver, som de er.",
         ["Start over"] = "Start forfra",
+        ["The code, line by line"] = "Koden, linje for linje",
+        ["Play again"] = "Afspil igen",
+        ["Run the first line"] = "Kør første linje",
+        ["Run the next line"] = "Kør næste linje",
+        ["Next"] = "Næste",
+        ["Run the code and watch what each line does."] = "Kør koden, og se, hvad hver linje gør.",
+        ["Go through it one step at a time."] = "Gå gennem det et trin ad gangen.",
+        ["Watch it again"] = "Se det igen",
+        ["Go to the question"] = "Gå til spørgsmålet",
         ["Type <strong>RESET</strong> to confirm"] = "Skriv <strong>RESET</strong> for at bekræfte",
         ["Reset my progress"] = "Nulstil mine fremskridt",
         ["Create your hero"] = "Skab din helt",
@@ -539,7 +548,7 @@ public static partial class Danish
         // Rewards and reset
         ["{0} streak freezes covered the days you missed. {1} left."] = "{0} streak-beskyttelser dækkede de dage, du missede. {1} tilbage.",
         ["Boss to defeat: {0}"] = "Boss, der skal besejres: {0}",
-        ["Reset XP, gold, gems, streak and freezes, lessons, saved lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone."] = "Nulstiller XP, guld, ædelsten, streak og streak-beskyttelser, lektioner, gemte lektioner, kodeopgaver, repetitionskort, bytte, kister, bedrifter og hentede belønninger. Din helts navn og klasse bliver. Det kan ikke fortrydes.",
+        ["Reset XP, gold, gems, streak and freezes, lessons, saved lessons, code tasks, review cards, loot, wardrobe, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone."] = "Nulstiller XP, guld, ædelsten, streak og streak-beskyttelser, lektioner, gemte lektioner, kodeopgaver, repetitionskort, bytte, garderobe, kister, bedrifter og hentede belønninger. Din helts navn og klasse bliver. Det kan ikke fortrydes.",
 
         // Redesigned screens
         ["{0} XP this week"] = "{0} XP i denne uge",
