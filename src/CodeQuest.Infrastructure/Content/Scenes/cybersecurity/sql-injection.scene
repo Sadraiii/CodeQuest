@@ -1,0 +1,53 @@
+step 2
+words
+Text glued together: f"... name = '{name}' AND ..." || Tekst limet sammen: f"... name = '{name}' AND ..."
+With a placeholder: "... name = ?", (name,) || Med en pladsholder: "... name = ?", (name,)
+end
+tag p1 SELECT id FROM users
+tag p2 WHERE name = '
+tag p3 admin' --
+tag p4 ' AND pw_hash = '...'
+card in admin' --
+sign who 250 340 400 76 Result || Resultat
+tag q1 SELECT id, pw_hash FROM users
+tag q2 WHERE name =
+tag q3 ?
+start
+  show who
+line 1
+en The app has the start and the end of a query, with room for a name.
+da Appen har begyndelsen og slutningen af en forespørgsel med plads til et navn.
+  show p1 430 100
+  show p2 330 160
+  show p4 450 220
+line 1
+en Somebody types `admin' --` as their name, and it is glued into the middle.
+da Nogen skriver `admin' --` som navn, og det bliver limet ind i midten.
+  show in 430 290
+  move in 510 160 0.9
+  hide in
+  & show p3 510 160
+  bad p3
+line 1
+en The quote ends the name early, and `--` turns the rest into a comment. The password is never checked.
+da Anførselstegnet slutter navnet for tidligt, og `--` gør resten til en kommentar. Adgangskoden bliver aldrig tjekket.
+  lint think
+  quiet p4
+  shake p4
+  text who Logged in as admin || Logget ind som admin
+line 2
+en Now the query is sent with a `?`. The database reads it and settles what it means.
+da Nu bliver forespørgslen sendt med et `?`. Databasen læser den og lægger sig fast på, hvad den betyder.
+  hide p1 p2 p3 p4
+  & text who ...
+  show q1 430 100
+  & show q2 370 160
+  & show q3 490 160
+  good q1 q2 q3
+line 2
+en Only then does the name arrive. It is just an odd name, and no user has it.
+da Først derefter kommer navnet. Det er bare et mærkeligt navn, og ingen bruger har det.
+  show in 490 270
+  move in 590 216 0.9
+  text who No such user || Ingen sådan bruger
+  lint cheer

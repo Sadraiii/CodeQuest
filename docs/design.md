@@ -69,6 +69,17 @@ python3 tools/art/build.py
 
 `shapes.py` has the tools, and there is one file each for Lint, the heroes, their wardrobe, the bosses, the lands and the small things. Change the script, never the sheet. Show a drawing with `Sprite`, or `Landscape` for a region.
 
+## Moving pictures in lessons
+
+A step can have a scene: the code on one side, and a stage where each line does something you can see. It comes before the quick check, so you watch first and answer after.
+
+- One per lesson, on the step where movement explains more than words. Not every lesson needs one.
+- The learner runs the lines. Nothing plays by itself, and a second tap hurries the current line along.
+- Lint stands to the left and is the only Lint on the screen. Things are the same flat shapes everywhere: boxes hold values, cards are values, gates are conditions, and the dark sign is the output.
+- One or two short sentences per line, and never the answer to the quick check.
+- With reduced motion each line jumps straight to its end picture.
+- Scenes are text files in `src/CodeQuest.Infrastructure/Content/Scenes`, with the format in its README. `wwwroot/js/scenes.js` draws them.
+
 ## Dressing a hero
 
 `wardrobe.py` has the four heroes in parts. A dressed hero is an `<svg viewBox="0 0 120 170">` with these `<use>` layers, in this order. `c` is `mage`, `knight`, `smith` (Web Weaver) or `ranger`:

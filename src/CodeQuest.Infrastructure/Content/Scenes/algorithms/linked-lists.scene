@@ -1,0 +1,41 @@
+step 2
+code
+head = Node("a", Node("c"))
+head.next = Node("b", head.next)
+end
+card a "a"
+card b "b"
+card c "c"
+tag head head
+thread h 300 110 300 158
+thread ac 346 200 554 200
+thread bc 458 290 568 244
+thread ab 332 244 406 300
+start
+line 1
+en Two nodes. The first one points at the second, and `head` points at the first.
+da To noder. Den første peger på den anden, og `head` peger på den første.
+  show a 300 200
+  & show c 600 200
+  show ac
+  show head 300 90
+  & show h
+line 2
+en A new node is made. The first thing it does is to point at `"c"`.
+da En ny node bliver lavet. Det første, den gør, er at pege på `"c"`.
+  lint point
+  show b 430 310
+  show bc
+line 2
+en Then `"a"` lets go of `"c"` and points at `"b"` instead.
+da Så slipper `"a"` `"c"` og peger på `"b"` i stedet.
+  bend ac 346 200 420 268
+  hide ac
+  & show ab
+line 2
+en The chain is whole again. No other node had to move, however long the list is.
+da Kæden er hel igen. Ingen anden node skulle flytte sig, uanset hvor lang listen er.
+  move b 450 200
+  & bend ab 340 200 412 200
+  & bend bc 488 200 562 200
+  lint cheer

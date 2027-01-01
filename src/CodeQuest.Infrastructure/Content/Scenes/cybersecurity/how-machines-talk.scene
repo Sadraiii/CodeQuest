@@ -1,0 +1,48 @@
+step 4
+code
+sudo ufw default deny incoming
+sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp
+sudo ufw enable
+end
+gate wall 440 Firewall
+tag ssh port 22: SSH
+tag web port 80: web
+card lab 192.168.56.7\nport 22
+card lab2 192.168.56.7\nport 80
+card other 203.0.113.9\nport 22
+start
+  show wall
+  & show ssh 600 240
+  & show web 600 310
+line 1
+en The starting point: nobody gets in.
+da Udgangspunktet: ingen slipper ind.
+  nod wall
+line 2
+en One exception. The lab network may reach port 22.
+da Én undtagelse. Laboratoriets netværk må nå port 22.
+  good ssh
+  quiet web
+line 3
+en A machine from the lab asks for port 22. The rule fits, so it gets through.
+da En maskine fra laboratoriet beder om port 22. Reglen passer, så den slipper igennem.
+  show lab 290 150
+  open wall
+  move lab 440 350 0.6
+  move lab 590 150 1
+  shut wall
+line 3
+en The same machine asks for port 80. No rule mentions that.
+da Den samme maskine beder om port 80. Det nævner ingen regel.
+  hide lab
+  show lab2 290 150
+  shake lab2
+  bad lab2
+line 3
+en And an address from somewhere else doesn't even get to SSH.
+da Og en adresse et andet sted fra når ikke engang frem til SSH.
+  hide lab2
+  show other 290 150
+  shake other
+  bad other
+  lint cheer

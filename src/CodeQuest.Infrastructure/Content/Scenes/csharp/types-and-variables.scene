@@ -11,13 +11,13 @@ box a 250 100 a
 box b 366 100 b
 card one 1
 card copy 1
-zone array 456 214 220 124 int[]
+zone array 456 198 220 140 int[]
 card x 1
 card y 2
 tag first first
 tag second second
-thread lf 470 126 520 212
-thread ls 612 126 590 212
+thread lf 470 126 520 198
+thread ls 612 126 590 198
 line 1
 en An `int` holds its number directly. The 1 lies in `a` itself.
 da En `int` rummer selve tallet. 1-tallet ligger i `a`.
