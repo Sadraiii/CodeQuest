@@ -26,6 +26,7 @@ public class LessonExerciseTests
     {
         await using var db = await TestDatabase.CreateAsync(demoProgress: false, TimeProvider.System);
         var lessons = (await db.Get<ITrackService>().GetTracksAsync(Ct))
+            .Where(t => !TheoryRegions.Contains(t.Progress.Slug))
             .SelectMany(t => t.Lessons.Select(l => LessonExerciseCatalog.SlugFor(l.Lesson.TrackSlug, l.Lesson.Slug)))
             .Order()
             .ToList();

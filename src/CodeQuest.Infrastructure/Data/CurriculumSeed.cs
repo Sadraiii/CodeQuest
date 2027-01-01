@@ -110,6 +110,22 @@ internal static class CurriculumSeed
             ("graph-search", "Graph Search", "Breadth-first and depth-first search.", Difficulty.Advanced),
             ("shortest-paths", "Shortest Paths", "Dijkstra's algorithm on weighted graphs.", Difficulty.Advanced),
             ("greedy-and-dynamic-programming", "Greedy & Dynamic Programming", "Take the best now, or remember answers.", Difficulty.Advanced)),
+        Track(11, "git-docker-cloud", "Git, Docker & Cloud", "var(--git-docker-cloud)", "layers", "Cloud Harbour", "Every crate is labelled, so any ship can carry it.",
+            "Keep history, pack programs and run them somewhere else.",
+            "The theory of version control with Git, containers with Docker and running software in the cloud: lessons, questions and a boss, with no code tasks.",
+            ("what-git-remembers", "What Git Remembers", "Commits, the repository and the history.", Difficulty.Beginner),
+            ("staging-and-committing", "Staging & Committing", "Choose what goes into a commit, and what stays out.", Difficulty.Beginner),
+            ("branches", "Branches", "Try things without disturbing what works.", Difficulty.Beginner),
+            ("merging-and-conflicts", "Merging & Conflicts", "Bring work together and settle disagreements.", Difficulty.Intermediate),
+            ("remotes-and-pull-requests", "Remotes & Pull Requests", "Share commits and have them reviewed.", Difficulty.Intermediate),
+            ("undoing-changes", "Undoing Changes", "Restore, revert and amend without losing others' work.", Difficulty.Intermediate),
+            ("containers-and-images", "Containers & Images", "Pack a program with what it needs.", Difficulty.Beginner),
+            ("dockerfiles", "Dockerfiles", "Write the recipe for an image.", Difficulty.Intermediate),
+            ("ports-and-volumes", "Ports, Volumes & Settings", "Reach a container, keep its data and configure it.", Difficulty.Intermediate),
+            ("docker-compose", "Docker Compose", "Run an app made of several containers.", Difficulty.Intermediate),
+            ("cloud-service-models", "The Cloud", "Service models, shared responsibility, regions and zones.", Difficulty.Beginner),
+            ("continuous-delivery", "Continuous Delivery", "Test and release changes automatically.", Difficulty.Advanced),
+            ("running-in-production", "Running in Production", "Scaling, monitoring, access and cost.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

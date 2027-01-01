@@ -18,6 +18,8 @@ internal static class GameContentSeed
         ["question-the-oracle"] = "machine-learning",
         ["wind-the-clockwork"] = "algorithms",
         ["face-the-minotaur"] = "algorithms",
+        ["dock-at-cloud-harbour"] = "git-docker-cloud",
+        ["untangle-the-crab"] = "git-docker-cloud",
         ["hydra-hunt"] = "python",
         ["banish-the-wraith"] = "csharp",
         ["break-the-golem"] = "blazor",
@@ -40,6 +42,8 @@ internal static class GameContentSeed
         new() { Slug = "question-the-oracle", Title = "Question the Oracle", Description = "Defeat the Overfit Oracle.", Story = "100% on the training data. Ask it about tomorrow.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "wind-the-clockwork", Title = "Wind the Clockwork", Description = "Clear every Algorithms lesson.", Story = "The labyrinth runs on gears, and each one turns a little faster than your first idea.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
         new() { Slug = "face-the-minotaur", Title = "Face the Minotaur", Description = "Defeat the Brute Force Minotaur.", Story = "It tries every path, one by one. You will have to be quicker than that.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
+        new() { Slug = "dock-at-cloud-harbour", Title = "Dock at Cloud Harbour", Description = "Clear every Git, Docker and cloud lesson.", Story = "Ships come and go, and every crate has a history.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
+        new() { Slug = "untangle-the-crab", Title = "Untangle the Crab", Description = "Defeat the Merge Conflict Crab.", Story = "Both claws are sure they are right.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "hydra-hunt", Title = "Hydra hunt", Description = "Defeat the Indentation Hydra.", Story = "Fix one indent and two more break. Line up your blocks.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "banish-the-wraith", Title = "Banish the Wraith", Description = "Defeat the Null Reference Wraith.", Story = "You were sure that variable had a value.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "break-the-golem", Title = "Break the Golem", Description = "Defeat the Render Loop Golem.", Story = "It grows every time something calls StateHasChanged, which is often.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
@@ -70,6 +74,7 @@ internal static class GameContentSeed
         Title("gate-warden", "Gate Warden", "Proof you check before you trust.", Rarity.Epic, null),
         Title("star-reader", "Star Reader", "Proof you can tell learning from memorising.", Rarity.Epic, null),
         Title("shortcut-finder", "Shortcut Finder", "Proof you found a better way than trying everything.", Rarity.Epic, null),
+        Title("peacemaker", "Peacemaker", "Proof you removed every conflict marker.", Rarity.Epic, null),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
@@ -121,6 +126,12 @@ internal static class GameContentSeed
             Lore = "It tries every path and will still be trying next year. Answer correctly to take the short one.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        ("git-docker-cloud", "peacemaker", new Boss
+        {
+            Slug = "merge-conflict-crab", Name = "The Merge Conflict Crab", Epithet = "Pincher of Cloud Harbour",
+            Lore = "Its two claws pull one crate both ways. Answer correctly to settle it.",
+            Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
+        }),
     ];
 
     public static IReadOnlyList<Achievement> CreateAchievements() =>
@@ -144,6 +155,7 @@ internal static class GameContentSeed
         A(AchievementRules.RegionSlug("cybersecurity"), "Trust nobody", "Clear Lantern Keep and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("machine-learning"), "It generalises", "Clear the Oracle Observatory and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("algorithms"), "Out in time", "Clear the Clockwork Labyrinth and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("git-docker-cloud"), "Shipshape", "Clear Cloud Harbour and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A("deep-digger", "Deep digger", "Clear every lesson on one deeper map.", "layers", Rarity.Epic, AchievementCriterion.DeeperMapsCleared, 1, 150, 75),
         A("fifty-green", "Fifty green", "Pass 50 code tasks without the solution.", "code", Rarity.Epic, AchievementCriterion.CodeTasksPassed, 50, 200, 100),
         A("long-memory", "Long memory", "Get 20 review cards to Mastered.", "refresh", Rarity.Epic, AchievementCriterion.CardsMastered, 20, 150, 75),
