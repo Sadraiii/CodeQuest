@@ -36,7 +36,7 @@ public static partial class Danish
         ["Cloud Harbour"] = "Skyhavnen",
         ["Every crate is labelled, so any ship can carry it."] = "Hver kasse har et mærke, så ethvert skib kan fragte den.",
         ["Keep history, pack programs and run them somewhere else."] = "Gem historikken, pak programmer, og kør dem et andet sted.",
-        ["The theory of version control with Git, containers with Docker and running software in the cloud: lessons, questions and a boss, with no code tasks."] = "Teorien om versionsstyring med Git, containere med Docker og drift af software i skyen: lektioner, spørgsmål og en boss uden kodeopgaver.",
+        ["The theory of version control with Git, containers with Docker and running software in the cloud: lessons, questions and a boss. The lessons have no code tasks."] = "Teorien om versionsstyring med Git, containere med Docker og drift af software i skyen: lektioner, spørgsmål og en boss uden kodeopgaver.",
         ["Dock at Cloud Harbour"] = "Læg til i Skyhavnen",
         ["Clear every Git, Docker and cloud lesson."] = "Gennemfør alle lektioner om Git, Docker og skyen.",
         ["Ships come and go, and every crate has a history."] = "Skibe kommer og går, og hver kasse har en historie.",
@@ -51,7 +51,7 @@ public static partial class Danish
         ["Shipshape"] = "Alt klart til afgang",
         ["Clear Cloud Harbour and beat its boss."] = "Gennemfør Skyhavnen, og slå dens boss.",
         ["Theory"] = "Teori",
-        ["Theory region: no code tasks."] = "Teoriregion: ingen kodeopgaver.",
-        ["Theory only: this region has no code tasks."] = "Kun teori: denne region har ingen kodeopgaver.",
+        ["Theory region: no code tasks in the lessons."] = "Teoriregion: ingen kodeopgaver i lektionerne.",
+        ["Theory: the lessons in this region have no code tasks."] = "Teori: lektionerne i denne region har ingen kodeopgaver.",
     };
 }

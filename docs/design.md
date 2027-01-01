@@ -73,6 +73,8 @@ python3 tools/art/build.py
 
 - `Burrow.razor` on the map page draws every region in the track list as a room, with the places worked out in `BurrowLayout.cs`. A new region shows up by itself. Give it a case in `BurrowLayout.View` if the standard crop of its landscape doesn't suit it.
 - What a region has besides lessons and a boss is in `WorldMap.Regions.cs`: a character (`folk-<slug>`), three side quests, six finds (`thing-<name>`), a secret room and a second boss (`fig-<slug>-2`). It is optional: a region that isn't listed has none of it, and nothing looks missing.
+- In a theory region the side quests are its only code tasks. They are small Python puzzles about the ideas and never pretend to be the real tools, and its secret room opens after two of them.
+- The second line of `Scrap` has room for three characters before the cursor.
 - Nothing about it is stored. `WorldService` works it out from dated progress, so a find can't be lost or paid twice.
 - The code tasks are in `Content/World/WorldTasks.<Region>.cs`, and their Danish in `TaskTranslations.World<Region>.cs`.
 - A second boss is an ordinary row in `GameContentSeed.CreateBosses`. `BossView.IsDeep` tells them apart: certificates, region quests and region achievements always mean the first one.

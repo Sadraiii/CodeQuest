@@ -1,0 +1,55 @@
+step 1
+code
+SELECT class, COUNT(*), MAX(level)
+FROM heroes
+GROUP BY class
+ORDER BY class;
+end
+zone bard 200 180 230 130 Bard
+zone mage 450 180 230 130 Mage
+card a Mage\n12
+card b Bard\n4
+card c Mage\n9
+card d Bard\n7
+card e Mage\n3
+sign r1 200 324 230 90 Bard
+sign r2 450 324 230 90 Mage
+start
+line 2
+en Five heroes, each with a class and a level.
+da Fem helte, hver med en klasse og et level.
+  show a 245 132
+  & show b 340 132
+  & show c 435 132
+  & show d 530 132
+  & show e 620 132
+line 3
+en `GROUP BY` puts rows with the same class together.
+da `GROUP BY` lægger rækker med samme klasse sammen.
+  lint point
+  show bard mage
+  move b 270 256 0.8
+  & move d 360 256 0.8
+  move a 495 256 0.8
+  & move c 565 256 0.8
+  & move e 635 256 0.8
+line 1
+en `COUNT` counts inside each group.
+da `COUNT` tæller inde i hver gruppe.
+  show r1 r2
+  text r1 2
+  & text r2 3
+line 1
+en `MAX` finds the highest level, also group by group.
+da `MAX` finder det højeste level, også gruppe for gruppe.
+  nod d
+  nod a
+  text r1 2 | 7
+  & text r2 3 | 12
+line 4
+en The heroes themselves are gone from the answer. What is left is one line for each pile.
+da Selve heltene er væk fra svaret. Tilbage er én linje for hver bunke.
+  quiet a b c d e
+  nod r1
+  nod r2
+  lint cheer

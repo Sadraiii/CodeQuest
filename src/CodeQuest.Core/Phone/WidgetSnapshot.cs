@@ -26,6 +26,14 @@ public static class WidgetSnapshot
                 CardsDueByDay = Enumerable.Range(0, ReminderPlanner.Days + 1).Select(i => state.CardsDue(day.AddDays(i))),
                 state.NextLesson,
                 state.Quests,
+                state.Regions,
+                Week = state.Week is not { } week ? null : new
+                {
+                    Start = Iso(week.Start),
+                    week.Xp,
+                    week.Lessons,
+                    week.LastWeekXp,
+                },
             },
             Options);
     }

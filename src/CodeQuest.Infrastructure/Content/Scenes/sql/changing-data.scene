@@ -1,0 +1,47 @@
+step 3
+code
+BEGIN;
+UPDATE heroes SET gold = gold - 50 WHERE name = 'Ada';
+UPDATE heroes SET gold = gold + 50 WHERE name = 'Bo';
+COMMIT;
+end
+sign ada 210 100 180 90 Ada
+sign bo 490 100 180 90 Bo
+chip coin 50
+tag open not final yet || ikke endeligt endnu
+tag done saved || gemt
+start
+  show ada bo
+  & text ada 80
+  & text bo 20
+line 1
+en Ada owes Bo 50 gold. `BEGIN` says that what follows belongs together.
+da Ada skylder Bo 50 guld. `BEGIN` siger, at det følgende hører sammen.
+  show open 440 330
+line 2
+en First the money leaves Ada.
+da Først forlader pengene Ada.
+  text ada 30
+  show coin 300 230
+  move coin 440 230
+line 2
+en If the power went now, 50 gold would be nowhere. But nothing is final yet.
+da Gik strømmen nu, ville 50 guld være ingen steder. Men intet er endeligt endnu.
+  lint think
+  shake coin
+  nod open
+line 3
+en Then it arrives at Bo.
+da Så når de frem til Bo.
+  move coin 580 230
+  hide coin
+  & text bo 70
+line 4
+en `COMMIT` makes both changes final at the same moment.
+da `COMMIT` gør begge ændringer endelige i samme øjeblik.
+  hide open
+  & show done 440 330
+  good done
+  nod ada
+  & nod bo
+  lint cheer
