@@ -18,6 +18,8 @@ internal static class GameContentSeed
         ["question-the-oracle"] = "machine-learning",
         ["wind-the-clockwork"] = "algorithms",
         ["face-the-minotaur"] = "algorithms",
+        ["raise-the-halls"] = "architecture",
+        ["unmake-the-mud"] = "architecture",
         ["light-the-beacon"] = "networking",
         ["untangle-the-kraken"] = "networking",
         ["dock-at-cloud-harbour"] = "git-docker-cloud",
@@ -44,6 +46,8 @@ internal static class GameContentSeed
         new() { Slug = "question-the-oracle", Title = "Question the Oracle", Description = "Defeat the Overfit Oracle.", Story = "100% on the training data. Ask it about tomorrow.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "wind-the-clockwork", Title = "Wind the Clockwork", Description = "Clear every Algorithms lesson.", Story = "The labyrinth runs on gears, and each one turns a little faster than your first idea.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
         new() { Slug = "face-the-minotaur", Title = "Face the Minotaur", Description = "Defeat the Brute Force Minotaur.", Story = "It tries every path, one by one. You will have to be quicker than that.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
+        new() { Slug = "raise-the-halls", Title = "Raise the Halls", Description = "Clear every Architecture lesson.", Story = "Every room has one job, and the walls can still be moved.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
+        new() { Slug = "unmake-the-mud", Title = "Unmake the Mud", Description = "Defeat the Big Ball of Mud.", Story = "Everything in it is stuck to everything else.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "light-the-beacon", Title = "Light the Beacon", Description = "Clear every Networking lesson.", Story = "The isles can only talk if someone knows how messages travel.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
         new() { Slug = "untangle-the-kraken", Title = "Untangle the Kraken", Description = "Defeat the Packet Kraken.", Story = "It has a tentacle on every cable, and it drops whatever it likes.", Kind = QuestKind.Boss, Metric = QuestMetric.BossesDefeated, Target = 1, XpReward = 100, GoldReward = 50, Icon = "swords" },
         new() { Slug = "dock-at-cloud-harbour", Title = "Dock at Cloud Harbour", Description = "Clear every Git, Docker and cloud lesson.", Story = "Ships come and go, and every crate has a history.", Kind = QuestKind.Main, Metric = QuestMetric.LessonsCompleted, Target = 13, XpReward = 600, GoldReward = 240, Icon = "map" },
@@ -78,6 +82,7 @@ internal static class GameContentSeed
         Title("gate-warden", "Gate Warden", "Proof you check before you trust.", Rarity.Epic, null),
         Title("star-reader", "Star Reader", "Proof you can tell learning from memorising.", Rarity.Epic, null),
         Title("shortcut-finder", "Shortcut Finder", "Proof you found a better way than trying everything.", Rarity.Epic, null),
+        Title("mason-of-boundaries", "Mason of Boundaries", "Proof you can draw a line that holds.", Rarity.Epic, null),
         Title("signal-keeper", "Signal Keeper", "Proof your messages get through.", Rarity.Epic, null),
         Title("peacemaker", "Peacemaker", "Proof you removed every conflict marker.", Rarity.Epic, null),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
@@ -131,6 +136,12 @@ internal static class GameContentSeed
             Lore = "It tries every path and will still be trying next year. Answer correctly to take the short one.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        ("architecture", "mason-of-boundaries", new Boss
+        {
+            Slug = "big-ball-of-mud", Name = "The Big Ball of Mud", Epithet = "Squatter of the Keystone Halls",
+            Lore = "Nothing in it can move without moving everything. Answer correctly to pull it apart.",
+            Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
+        }),
         ("networking", "signal-keeper", new Boss
         {
             Slug = "packet-kraken", Name = "The Packet Kraken", Epithet = "Tangler of the Signal Isles",
@@ -166,6 +177,7 @@ internal static class GameContentSeed
         A(AchievementRules.RegionSlug("cybersecurity"), "Trust nobody", "Clear Lantern Keep and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("machine-learning"), "It generalises", "Clear the Oracle Observatory and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("algorithms"), "Out in time", "Clear the Clockwork Labyrinth and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
+        A(AchievementRules.RegionSlug("architecture"), "Load-bearing", "Clear the Keystone Halls and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("networking"), "Message received", "Clear the Signal Isles and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A(AchievementRules.RegionSlug("git-docker-cloud"), "Shipshape", "Clear Cloud Harbour and beat its boss.", "map", Rarity.Epic, AchievementCriterion.RegionMastered, 1, 100, 50),
         A("deep-digger", "Deep digger", "Clear every lesson on one deeper map.", "layers", Rarity.Epic, AchievementCriterion.DeeperMapsCleared, 1, 150, 75),
