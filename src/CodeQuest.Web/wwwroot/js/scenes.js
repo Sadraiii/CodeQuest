@@ -235,8 +235,13 @@ window.scenes = (() => {
             };
             requestAnimationFrame(frame);
         };
-        next.onclick = () => play(step === scene.beats.length ? 0 : step + 1);
-        again.onclick = () => play(step);
+        // The button is at the bottom and the picture at the top, so a press brings both into view.
+        const press = (to) => {
+            play(to);
+            root.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+        };
+        next.onclick = () => press(step === scene.beats.length ? 0 : step + 1);
+        again.onclick = () => press(step);
         root.play = play;
         tell();
         draw(rests[0]);
