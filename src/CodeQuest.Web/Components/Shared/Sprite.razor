@@ -45,6 +45,23 @@
         ["boss-cybersecurity"] = new("fig-phantom", 252, 206, 16),
         ["boss-machine-learning"] = new("fig-oracle", 224, 246, 16),
         ["boss-algorithms"] = new("fig-minotaur", 306, 258, 16),
+        ["boss-networking"] = new("fig-kraken", 354, 254, 16),
+        ["boss-architecture"] = new("fig-mudball", 338, 258, 16),
+        ["boss-git-docker-cloud"] = new("fig-crab", 302, 242, 16),
+        ["boss-python-2"] = new("fig-python-2", 340, 196, 16),
+        ["boss-csharp-2"] = new("fig-csharp-2", 326, 244, 16),
+        ["boss-blazor-2"] = new("fig-blazor-2", 290, 264, 16),
+        ["boss-rest-apis-2"] = new("fig-rest-apis-2", 360, 254, 16),
+        ["boss-cybersecurity-2"] = new("fig-cybersecurity-2", 362, 252, 16),
+        ["boss-machine-learning-2"] = new("fig-machine-learning-2", 326, 246, 16),
+        ["boss-algorithms-2"] = new("fig-algorithms-2", 322, 226, 16),
+        ["folk-python"] = new("folk-python", 326, 214, 16),
+        ["folk-csharp"] = new("folk-csharp", 252, 244, 16),
+        ["folk-blazor"] = new("folk-blazor", 300, 236, 16),
+        ["folk-rest-apis"] = new("folk-rest-apis", 288, 226, 16),
+        ["folk-cybersecurity"] = new("folk-cybersecurity", 292, 200, 16),
+        ["folk-machine-learning"] = new("folk-machine-learning", 290, 204, 16),
+        ["folk-algorithms"] = new("folk-algorithms", 280, 230, 16),
         ["crest"] = new("logo", 48, 48, 9),
         ["chest"] = new("prop-chest", 64, 56, 12),
         ["flame"] = new("prop-flame", 24, 24, 7),
@@ -58,7 +75,11 @@
 
     public static bool Exists(string name) => All.ContainsKey(name);
 
-    public static Art Find(string name) => All.TryGetValue(name, out var art) ? art : All["star"];
+    /// <summary>A drawing by name. The finds in tools/art/things.py all have the same size, so they aren't listed here.</summary>
+    public static Art Find(string name) =>
+        All.TryGetValue(name, out var art) ? art
+        : name.StartsWith("thing-", StringComparison.Ordinal) ? new(name, 80, 80, 16)
+        : All["star"];
 
     /// <summary>The drawing for a hero class, or a paper figure when no class is chosen yet.</summary>
     public static string ForClass(HeroClass heroClass) => heroClass switch
@@ -72,4 +93,7 @@
 
     /// <summary>The boss that guards a region.</summary>
     public static string ForBoss(string trackSlug) => Exists($"boss-{trackSlug}") ? $"boss-{trackSlug}" : "boss";
+
+    /// <summary>The boss under a region's deeper map.</summary>
+    public static string ForDeepBoss(string trackSlug) => $"boss-{trackSlug}-2";
 }
