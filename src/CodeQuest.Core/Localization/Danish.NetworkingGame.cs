@@ -14,7 +14,7 @@ public static partial class Danish
         ["Light the Beacon"] = "Tænd fyret",
         ["Clear every Networking lesson."] = "Gennemfør alle lektioner i netværk.",
         ["The isles can only talk if someone knows how messages travel."] = "Øerne kan kun tale sammen, hvis nogen ved, hvordan beskeder rejser.",
-        ["Untangle the Kraken"] = "Red trådene ud af kraken",
+        ["Untangle the Kraken"] = "Befri kablerne fra kraken",
         ["Defeat the Packet Kraken."] = "Besejr Pakkekraken.",
         ["It has a tentacle on every cable, and it drops whatever it likes."] = "Den har en fangarm på hvert kabel og taber, hvad den har lyst til.",
         ["Signal Keeper"] = "Signalvogter",

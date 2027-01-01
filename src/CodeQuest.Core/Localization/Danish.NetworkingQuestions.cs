@@ -55,7 +55,7 @@ public static partial class Danish
         ["What does a CNAME record do?"] = "Hvad gør en CNAME-post?",
         ["The C stands for canonical."] = "C'et står for canonical.",
         ["A CNAME points an alias at the canonical name, and the lookup continues there."] = "En CNAME peger et alias over på det kanoniske navn, og opslaget fortsætter der.",
-        ["Says that one name is another name for a second one"] = "Siger, at et navn er et andet navn for et andet navn",
+        ["Says that one name is another name for a second one"] = "Siger, at et navn er et alias for et andet navn",
         ["Gives a name's IPv4 address"] = "Giver et navns IPv4-adresse",
         ["Names the mail server"] = "Navngiver mailserveren",
         ["Sets how long records are kept"] = "Bestemmer, hvor længe poster gemmes",
