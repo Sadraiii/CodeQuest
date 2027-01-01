@@ -50,7 +50,10 @@ public sealed class BackupFileTests : IDisposable
         var title = await db.Items.FirstAsync(i => i.Kind == ItemKind.Title, Ct);
         if (!await db.Inventory.AnyAsync(i => i.ItemId == title.Id, Ct)) { db.Inventory.Add(new InventoryItem { LearnerId = me.Id, ItemId = title.Id, AcquiredAtUtc = at }); }
         if (me.Class == HeroClass.None) { me.Class = HeroClass.CodeMage; }
-        me.EquippedTitleId = title.Id;
+        db.Equipment.RemoveRange(db.Equipment);
+        await db.SaveChangesAsync(Ct);
+        db.Equipment.Add(new Equipment { LearnerId = me.Id, Slot = EquipmentSlot.Title, ItemId = title.Id });
+        db.Equipment.Add(new Equipment { LearnerId = me.Id, HeroClass = HeroClass.CodeMage, Slot = EquipmentSlot.Hair, Key = "curls" });
         me.ResetAtUtc = at;
         var lesson = await db.Lessons.OrderByDescending(l => l.Id).FirstAsync(Ct);
         db.LessonProgress.Add(new LessonProgress { LearnerId = me.Id, LessonId = lesson.Id, Step = 2, TrialMisses = 1, UpdatedAtUtc = at });
@@ -100,7 +103,7 @@ public sealed class BackupFileTests : IDisposable
         var tables = db.Model.GetEntityTypes().Where(e => e.FindProperty("LearnerId") is not null).Select(e => e.ClrType.Name).Order();
 
         Assert.Equal(
-            ["AnswerAttempt", "BossVictory", "ChallengeProgress", "ChestClaim", "CodeDraft", "CodeSnippet", "InventoryItem", "IssuedCertificate", "LearnerAchievement",
+            ["AnswerAttempt", "BossVictory", "ChallengeProgress", "ChestClaim", "CodeDraft", "CodeSnippet", "Equipment", "InventoryItem", "IssuedCertificate", "LearnerAchievement",
                 "LessonCompletion", "LessonProgress", "Placement", "QuestClaim", "ReviewCard", "RewardEntry", "SavedLesson"], tables);
         Assert.Equal(
             ["Class", "CreatedAtUtc", "CurrentStreak", "DisplayName", "EquippedFrameId", "EquippedTitleId", "Gems", "Gold", "Id", "LastActiveOn",

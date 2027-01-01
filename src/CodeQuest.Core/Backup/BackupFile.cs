@@ -30,6 +30,7 @@ public sealed record BackupFile(
     IReadOnlyList<BackupDraft> Drafts,
     IReadOnlyList<BackupSnippet> Snippets,
     BrowserState Browser,
+    IReadOnlyList<BackupLook>? Looks = null,
     IReadOnlyList<BackupPlacement>? Placements = null)
 {
     public const string FormatName = "codequest-backup";
@@ -54,6 +55,9 @@ public sealed record BackupCard(
 
 public sealed record BackupCodeTask(
     string Slug, int FailedSubmissions, int HintsRevealed, bool SolutionRevealed, DateTime? CompletedAtUtc, int Xp);
+
+/// <summary>A drawn part put on the hero or on Lint. Title and frame are on <see cref="BackupHero"/>.</summary>
+public sealed record BackupLook(HeroClass Class, EquipmentSlot Slot, string Id);
 
 public sealed record BackupBoss(string Slug, DateTime DefeatedAtUtc, int HeartsLeft);
 
