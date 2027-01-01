@@ -61,6 +61,14 @@ public sealed class PhoneSystem : IPhoneSystem
         new WidgetKit.WidgetCenterProxy().ReloadAllTimeLines();
     }
 
+    public void RunShortcut(string name)
+    {
+        var probe = ObjCRuntime.Runtime.GetNSObject(ObjCRuntime.Class.GetHandle("CQShortcutProbe"))
+            ?? throw new InvalidOperationException("The Siri shortcuts are not in the app.");
+        using var argument = new NSString(name);
+        probe.PerformSelector(new ObjCRuntime.Selector("run:"), argument);
+    }
+
     public IDisposable KeepAwake() => new BackgroundTask();
 
     private sealed class BackgroundTask : IDisposable

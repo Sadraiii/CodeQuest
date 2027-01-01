@@ -17,6 +17,22 @@ struct Snapshot: Decodable {
         let target: Int
     }
 
+    struct Region: Decodable {
+        let slug: String
+        let name: String
+        let done: Int
+        let total: Int
+    }
+
+    struct Week: Decodable {
+        /// The week's Monday, yyyy-MM-dd.
+        var start: String
+        /// XP on each day, Monday first.
+        var xp: [Int]
+        var lessons: Int
+        var lastWeekXp: Int
+    }
+
     let version: Int
     let language: String
     /// The local day, yyyy-MM-dd, that the numbers belong to.
@@ -31,6 +47,9 @@ struct Snapshot: Decodable {
     let cardsDueByDay: [Int]
     let nextLesson: Lesson?
     var quests: [Quest]
+    /// Both are missing in a snapshot written by an app from before the large widgets.
+    let regions: [Region]?
+    var week: Week?
 
     static func decode(_ data: Data) -> Snapshot? {
         guard let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data), snapshot.version == 1 else {
@@ -77,6 +96,19 @@ struct Snapshot: Decodable {
         return calendar.dateComponents([.day], from: first, to: last).day ?? 0
     }
 
+    /// The Monday of the week a yyyy-MM-dd day is in.
+    static func monday(of day: String) -> String? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              // Sunday is 1.
+              let monday = calendar.date(byAdding: .day, value: -((calendar.component(.weekday, from: date) + 5) % 7), to: date)
+        else { return nil }
+        return dayString(monday, timeZone: calendar.timeZone)
+    }
+
     /// The numbers as they stand on a given day, without the app having run since.
     func on(day other: String) -> Snapshot {
         var result = self
@@ -92,6 +124,12 @@ struct Snapshot: Decodable {
                 reset.progress = 0
                 return reset
             }
+        }
+        if let week, let monday = Snapshot.monday(of: other), monday > week.start {
+            // A new week starts empty; last week's total stands only if the counted week was the one before.
+            let followsOn = Snapshot.days(from: week.start, to: monday) == 7
+            result.week = Week(start: monday, xp: Array(repeating: 0, count: 7), lessons: 0,
+                               lastWeekXp: followsOn ? week.xp.reduce(0, +) : 0)
         }
         if let streakEnds, other > streakEnds {
             result.streak = 0

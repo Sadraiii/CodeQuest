@@ -17,7 +17,7 @@ public sealed class SelfTest(string logPath)
 
     public void Start() => File.WriteAllText(logPath, "");
 
-    public async Task RunAsync(ICodeRunner runner, ITrackService tracks, IBackupService backups)
+    public async Task RunAsync(ICodeRunner runner, ITrackService tracks, IBackupService backups, PhoneSync sync, IPhoneSystem phone)
     {
         await CheckAsync("database", async () =>
         {
@@ -34,8 +34,24 @@ public sealed class SelfTest(string logPath)
         await CheckRunAsync("csharp-hello", runner, CodeLanguage.CSharp, "Console.WriteLine(\"hello selftest\");", RunStatus.Success, "hello selftest");
         await CheckRunAsync("python-timeout", runner, CodeLanguage.Python, "while True:\n    pass", RunStatus.TimedOut, "");
         await CheckRunAsync("csharp-timeout", runner, CodeLanguage.CSharp, "while (true) { }", RunStatus.TimedOut, "");
+        // The lesson shortcut reads what the widgets read, so publish it first.
+        await sync.SyncAsync();
+        await CheckShortcutAsync("shortcut-review", phone, "review", "/review");
+        await CheckShortcutAsync("shortcut-lesson", phone, "lesson", "/learn/");
         Done();
     }
+
+    private Task CheckShortcutAsync(string name, IPhoneSystem phone, string shortcut, string expected) =>
+        CheckAsync(name, async () =>
+        {
+            phone.RunShortcut(shortcut);
+            for (var i = 0; i < 50 && AppLinks.Last?.StartsWith(expected, StringComparison.Ordinal) != true; i++)
+            {
+                await Task.Delay(100);
+            }
+
+            return (AppLinks.Last?.StartsWith(expected, StringComparison.Ordinal) == true, $"route={AppLinks.Last}");
+        });
 
     /// <summary>Also used when the app couldn't get as far as the checks.</summary>
     public void Fail(string name, string detail)
