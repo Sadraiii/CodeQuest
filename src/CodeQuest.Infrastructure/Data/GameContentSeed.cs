@@ -4,7 +4,7 @@ using CodeQuest.Core.Game;
 namespace CodeQuest.Infrastructure.Data;
 
 /// <summary>The RPG layer: story quests, region bosses, cosmetic loot and achievements.</summary>
-internal static class GameContentSeed
+internal static partial class GameContentSeed
 {
     /// <summary>The track each region quest belongs to, by quest slug. Track row ids differ between databases.</summary>
     public static IReadOnlyDictionary<string, string> QuestTracks { get; } = new Dictionary<string, string>
@@ -85,6 +85,7 @@ internal static class GameContentSeed
         Title("mason-of-boundaries", "Mason of Boundaries", "Proof you can draw a line that holds.", Rarity.Epic, null),
         Title("signal-keeper", "Signal Keeper", "Proof your messages get through.", Rarity.Epic, null),
         Title("peacemaker", "Peacemaker", "Proof you removed every conflict marker.", Rarity.Epic, null),
+        .. SecondBossTitles(),
         Frame("copper-frame", "Copper Frame", "A sturdy frame for a new adventurer.", Rarity.Common, 40, "copper"),
         Frame("arcane-frame", "Arcane Frame", "Crackles faintly with violet light.", Rarity.Rare, 120, "arcane"),
         Frame("ember-frame", "Ember Frame", "Still warm from the forge.", Rarity.Epic, 300, "ember"),
@@ -154,6 +155,7 @@ internal static class GameContentSeed
             Lore = "Its two claws pull one crate both ways. Answer correctly to settle it.",
             Hp = 4, UnlockAfterLessons = 4, XpReward = 200, GoldReward = 100,
         }),
+        .. SecondBosses(),
     ];
 
     public static IReadOnlyList<Achievement> CreateAchievements() =>

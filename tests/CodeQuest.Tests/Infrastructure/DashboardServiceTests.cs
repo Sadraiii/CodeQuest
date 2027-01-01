@@ -1,6 +1,7 @@
 using CodeQuest.Core.Dashboard;
 using CodeQuest.Core.Progression;
 using CodeQuest.Core.Tracks;
+using CodeQuest.Infrastructure.Data;
 using CodeQuest.Tests.TestSupport;
 
 namespace CodeQuest.Tests.Infrastructure;
@@ -139,7 +140,7 @@ public class DashboardServiceTests
         await using var check = await factory.CreateDbContextAsync(TestContext.Current.CancellationToken);
         Assert.Equal(10, check.Tracks.Count());
         Assert.Equal(135, check.Questions.Count());
-        Assert.Equal(10, check.Bosses.Count());
+        Assert.Equal(GameContentSeed.CreateBosses().Count, check.Bosses.Count());
         Assert.Equal(1, check.Learners.Count());
         Assert.Equal(13, check.LessonCompletions.Count());
     }

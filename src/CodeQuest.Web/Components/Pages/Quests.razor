@@ -1,6 +1,7 @@
 @page "/quests"
 @inject IGameService Game
 @inject PlayerState Player
+@inject IWorldService World
 @inject ToastService Toasts
 
 <PageTitle>@T("Quests") · CodeQuest</PageTitle>
@@ -12,7 +13,7 @@
 else
 {
     var ready = quests.Where(q => q.CanClaim).ToList();
-    var regions = bosses.Where(b => InRegion(b).Any()).ToList();
+    var regions = bosses.Where(b => !b.IsDeep && InRegion(b).Any()).ToList();
 
     <header class="quest-title">
         <h1 tabindex="-1">@T("Quests")</h1>
@@ -58,7 +59,7 @@ else
                 </header>
                 @foreach (var region in regions)
                 {
-                    var art = Sprite.Find(Sprite.ForBoss(region.TrackSlug));
+                    var art = Sprite.Find(Sprite.ForBoss(region));
                     <article class="quest-region" data-region="@region.TrackSlug" aria-labelledby="region-@region.TrackSlug">
                         <header class="quest-region-head">
                             <svg class="quest-boss @(region.Status == BossStatus.Locked ? "locked" : null)" viewBox="0 0 @art.Width @art.Height" aria-hidden="true" focusable="false">
@@ -70,6 +71,14 @@ else
                         <ul class="quest-list">
                             @foreach (var quest in InRegion(region).Where(q => !q.CanClaim)) { @Row(quest, region) }
                         </ul>
+                        @if (world.FirstOrDefault(w => w.TrackSlug == region.TrackSlug) is { QuestsOpen: > 0 } place)
+                        {
+                            <a class="quest-folk" href="/world/@place.TrackSlug">
+                                <Sprite Name="@($"folk-{place.TrackSlug}")" Height="52" />
+                                <span>@(place.QuestsOpen == 1 ? T("{0} has a side quest for you", place.Name) : T("{0} has {1} side quests for you", place.Name, place.QuestsOpen))</span>
+                                <Icon Name="arrow-right" Size="18" />
+                            </a>
+                        }
                     </article>
                 }
             </section>
@@ -80,11 +89,13 @@ else
 @code {
     private IReadOnlyList<QuestStatusView>? quests;
     private IReadOnlyList<BossView> bosses = [];
+    private IReadOnlyList<RegionWorldView> world = [];
     private bool busy;
 
     protected override async Task OnInitializedAsync()
     {
         bosses = await Game.GetBossesAsync();
+        world = await World.GetRegionsAsync();
         quests = await Game.GetQuestBoardAsync();
     }
 

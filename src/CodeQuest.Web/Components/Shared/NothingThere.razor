@@ -1,0 +1,15 @@
+<section class="lesson-sealed">
+    <div>
+        <h1 tabindex="-1">@Title</h1>
+        @ChildContent
+        <a class="btn btn-primary" href="@Href">@(Back ?? T("Back to the map"))</a>
+    </div>
+    <Sprite Name="lint-think" Height="160" />
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Href { get; set; } = "/skill-trees";
+    [Parameter] public string? Back { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

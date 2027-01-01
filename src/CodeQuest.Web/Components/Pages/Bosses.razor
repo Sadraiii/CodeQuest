@@ -67,16 +67,31 @@ else
     /// <summary>The boss's drawing. One you can't fight yet is only a pair of eyes.</summary>
     private static RenderFragment Figure(BossView boss)
     {
-        var art = Sprite.Find(Sprite.ForBoss(boss.TrackSlug));
+        var art = Sprite.Find(Sprite.ForBoss(boss));
         var locked = boss.Status == BossStatus.Locked;
         // The eyes are small in the drawing, so the view closes in on them.
-        var (x, y, wide) = boss.TrackSlug switch
+        var (x, y, wide) = Sprite.ForBoss(boss)["boss-".Length..] switch
         {
             "python" => (147, 93, 220),
             "csharp" => (122, 88, 110),
             "blazor" => (112, 45, 110),
             "rest-apis" => (84, 72, 110),
             "cybersecurity" => (120, 60, 130),
+            "algorithms" => (72, 83, 110),
+            "networking" => (180, 123, 110),
+            "architecture" => (99, 139, 110),
+            "sql" => (188, 50, 110),
+            "javascript" => (181, 103, 110),
+            "html-css" => (149, 76, 130),
+            "react" => (74, 94, 90),
+            "git-docker-cloud" => (149, 95, 130),
+            "python-2" => (119, 29, 135),
+            "csharp-2" => (161, 149, 264),
+            "blazor-2" => (104, 102, 110),
+            "rest-apis-2" => (75, 133, 110),
+            "cybersecurity-2" => (139, 109, 110),
+            "machine-learning-2" => (145, 107, 125),
+            "algorithms-2" => (147, 119, 72),
             _ => (119, 83, 110),
         };
         var view = locked ? $"{x - (wide / 2)} {y - (wide * 3 / 10)} {wide} {wide * 3 / 5}" : $"0 0 {art.Width} {art.Height}";

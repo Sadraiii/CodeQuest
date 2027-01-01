@@ -12,6 +12,10 @@ public sealed record StreakExtended(int Days) : GameEvent;
 public sealed record AchievementUnlocked(string Name, string Description, string Icon, Rarity Rarity) : GameEvent;
 public sealed record LootDropped(string Name, ItemKind Kind, Rarity Rarity) : GameEvent;
 
+/// <param name="Thing">The slug of its drawing.</param>
+public sealed record ThingFound(string Name, string Text, string Thing) : GameEvent;
+public sealed record SecretRoomFound(string Region) : GameEvent;
+
 /// <summary>The events produced by one player action, in the order they happened.</summary>
 public sealed class GameOutcome
 {

@@ -1,5 +1,6 @@
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Learning;
+using CodeQuest.Core.World;
 using CodeQuest.Infrastructure.Content.Exercises;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,7 +35,7 @@ internal static class CertificateIssuer
             var region = MapAreas.Split(track.Slug, [.. track.Lessons.OrderBy(l => l.Order)], l => l.Slug).Region;
             var ids = region.Select(l => l.Id).ToHashSet();
             var mine = completions.Where(c => ids.Contains(c.LessonId)).ToList();
-            var boss = bosses.FirstOrDefault(b => b.TrackId == track.Id);
+            var boss = bosses.FirstOrDefault(b => b.TrackId == track.Id && !WorldMap.IsDeepBoss(b.Slug));
             var won = boss is null ? null : victories.Where(v => v.BossId == boss.Id).OrderBy(v => v.DefeatedAtUtc).FirstOrDefault();
             var allCleared = region.Count > 0 && mine.Count >= region.Count;
 

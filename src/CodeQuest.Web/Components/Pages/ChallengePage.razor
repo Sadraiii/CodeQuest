@@ -1,32 +1,35 @@
 @page "/playground/{Slug}"
+@page "/world/{Region}/tasks/{Quest}"
 @inject IChallengeService Challenges
+@inject IWorldService World
 
 <PageTitle>@(view?.Summary.Title ?? T("Challenge")) · CodeQuest</PageTitle>
 
 @if (loaded && view is null)
 {
-    <section class="lesson-sealed">
-        <div>
-            <h1 tabindex="-1">@T("This challenge isn't in the forge")</h1>
-            <a class="btn btn-primary" href="/playground">@T("Back to the playground")</a>
-        </div>
-        <Sprite Name="lint-think" Height="160" />
-    </section>
+    if (Region is null)
+    {
+        <NothingThere Title="@T("This challenge isn't in the forge")" Href="/playground" Back="@T("Back to the playground")" />
+    }
+    else
+    {
+        <NothingThere Title="@T("This task isn't open yet")" />
+    }
 }
 else if (view is not null)
 {
     var summary = view.Summary;
     <header class="lesson-bar full-bleed phone-only">
         <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
-            <a href="/playground" aria-label="@T("Back to the Forge")"><Icon Name="close" Size="24" Class="icon-close" /></a>
+            <a href="@back.Href" aria-label="@back.Label"><Icon Name="close" Size="24" Class="icon-close" /></a>
         </nav>
         <span class="bar-title" aria-hidden="true">@summary.Title</span>
     </header>
     <div class="lesson challenge-page player" data-region="@summary.TrackSlug">
-        <CodeTask View="view" PassedLabel="@T("Forged")" ClearedText="@T("Challenge forged!")">
+        <CodeTask View="view" PassedLabel="@(Region is null ? T("Forged") : null)" ClearedText="@(Region is null ? T("Challenge forged!") : null)">
             <Header>
                 <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
-                    <a href="/playground"><Icon Name="arrow-left" Size="14" /> @T("Forge")</a>
+                    <a href="@back.Href"><Icon Name="arrow-left" Size="14" /> @back.Name</a>
                 </nav>
                 <h1 class="lesson-step-title" tabindex="-1">@summary.Title</h1>
             </Header>
@@ -35,14 +38,32 @@ else if (view is not null)
 }
 
 @code {
-    [Parameter] public string Slug { get; set; } = "";
+    [Parameter] public string? Slug { get; set; }
+
+    /// <summary>A task of the bigger world has its region and its own short name in the address instead.</summary>
+    [Parameter] public string? Region { get; set; }
+    [Parameter] public string? Quest { get; set; }
 
     private ChallengeView? view;
+    private (string Href, string Name, string Label) back;
     private bool loaded;
 
     protected override async Task OnParametersSetAsync()
     {
-        view = await Challenges.GetChallengeAsync(Slug);
+        if (Region is null)
+        {
+            // A world task belongs to its region, also when somebody types its name here.
+            view = WorldMap.ForTask(Slug!) is null ? await Challenges.GetChallengeAsync(Slug!) : null;
+            back = ("/playground", T("Forge"), T("Back to the Forge"));
+        }
+        else
+        {
+            view = await Challenges.GetChallengeAsync(WorldMap.TaskSlug(Region, Quest!));
+            var secret = Quest == WorldMap.Secret;
+            var place = secret ? T("Secret room") : (await World.GetRegionAsync(Region))?.Place ?? T("Map");
+            back = (secret ? $"/world/{Region}/secret" : $"/world/{Region}", place, T("Back to {0}", place));
+        }
+
         loaded = true;
     }
 }

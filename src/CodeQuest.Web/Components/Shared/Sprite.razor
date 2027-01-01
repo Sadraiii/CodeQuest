@@ -65,6 +65,10 @@
         ["boss-networking"] = new("fig-kraken", 354, 254, 16),
         ["boss-architecture"] = new("fig-mudball", 338, 258, 16),
         ["boss-git-docker-cloud"] = new("fig-crab", 302, 242, 16),
+        ["boss-sql"] = new("fig-colossus", 356, 256, 16),
+        ["boss-javascript"] = new("fig-djinn", 320, 290, 16),
+        ["boss-html-css"] = new("fig-ooze", 326, 244, 16),
+        ["boss-react"] = new("fig-phoenix", 340, 272, 16),
         ["boss-python-2"] = new("fig-python-2", 340, 196, 16),
         ["boss-csharp-2"] = new("fig-csharp-2", 326, 244, 16),
         ["boss-blazor-2"] = new("fig-blazor-2", 290, 264, 16),
@@ -110,6 +114,8 @@
 
     /// <summary>The boss that guards a region.</summary>
     public static string ForBoss(string trackSlug) => Exists($"boss-{trackSlug}") ? $"boss-{trackSlug}" : "boss";
+
+    public static string ForBoss(BossView boss) => boss.IsDeep ? ForDeepBoss(boss.TrackSlug) : ForBoss(boss.TrackSlug);
 
     /// <summary>The boss under a region's deeper map.</summary>
     public static string ForDeepBoss(string trackSlug) => $"boss-{trackSlug}-2";

@@ -1,0 +1,101 @@
+@* Every region as a room in one burrow. The arch of a room fills as its lessons are cleared, and the tunnel is lit as far
+   as you have been. Drawn twice, because on a phone the rooms stand two in a row: CSS shows one of them. *@
+<nav class="world-burrow full-bleed" data-region="@(Tracks.Count > 0 ? Tracks[0].Progress.Slug : null)" aria-label="@T("Regions")">
+    @Draw(wide, "burrow-wide")
+    @Draw(narrow, "burrow-narrow")
+</nav>
+<ul class="burrow-legend" aria-label="@T("What the signs mean")">
+    <li><i class="burrow-bar" aria-hidden="true"></i> @T("Lessons cleared")</li>
+    <li><svg width="30" height="30" viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">@Mark("boss")</svg> @T("Boss ready")</li>
+    <li><svg width="30" height="30" viewBox="-24 -24 48 48" aria-hidden="true" focusable="false">@Mark("quest")</svg> @T("Side quest waiting")</li>
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TrackDetail> Tracks { get; set; } = [];
+    [Parameter] public IReadOnlyList<BossView> Bosses { get; set; } = [];
+    [Parameter] public IReadOnlyList<RegionWorldView> World { get; set; } = [];
+
+    /// <summary>The region Lint waits in.</summary>
+    [Parameter] public string? Here { get; set; }
+
+    /// <summary>Blazor hears nothing about links within a page, so the page opens the region itself.</summary>
+    [Parameter] public EventCallback<string> OnPick { get; set; }
+
+    private BurrowLayout wide = default!;
+    private BurrowLayout narrow = default!;
+
+    protected override void OnParametersSet()
+    {
+        wide = new(Tracks.Count, wide: true);
+        narrow = new(Tracks.Count, wide: false);
+    }
+
+    private static string Css(double value) => Formatting.Css(value);
+
+    private RenderFragment Draw(BurrowLayout map, string css) => @<svg class="@css" viewBox="0 0 @map.Width @map.Height" focusable="false">
+        @for (var i = 0; i + 1 < Tracks.Count; i++)
+        {
+            <path class="burrow-way @(Started(i) && Started(i + 1) ? "lit" : null)" d="@map.Way(i)" stroke-width="@Css((26 * map.Scale) + 4)" />
+        }
+        @for (var i = 0; i < Tracks.Count; i++)
+        {
+            var track = Tracks[i].Progress;
+            var room = map.Rooms[i];
+            var clip = $"{css}-{track.Slug}";
+            var (x, y, width) = BurrowLayout.View(track.Slug);
+            var zoom = 200.0 / width;
+            var percent = track.LessonCount == 0 ? 0 : 100 * track.LessonsCompleted / track.LessonCount;
+            var signs = Signs(track.Slug);
+            var below = room.Y + (BurrowLayout.Floor * map.Scale);
+            <a href="/skill-trees#@track.Slug" class="burrow-room" @onclick="() => OnPick.InvokeAsync(track.Slug)" @onclick:preventDefault aria-label="@Describe(track, signs)">
+                <g transform="translate(@Css(room.X) @Css(room.Y)) scale(@Css(map.Scale))">
+                    <rect class="burrow-hit" x="-111" y="-111" width="222" height="260" />
+                    <clipPath id="@clip"><path d="@BurrowLayout.Dome" /></clipPath>
+                    <path class="burrow-wall" d="@BurrowLayout.Dome" />
+                    @if (percent > 0)
+                    {
+                        <path class="burrow-done" d="@BurrowLayout.Dome.TrimEnd('z')" pathLength="100" stroke-dasharray="@percent 200" />
+                    }
+                    <g clip-path="url(#@clip)" data-region="@track.Slug">
+                        <rect class="burrow-sky" x="-100" y="-100" width="200" height="175" />
+                        <use href="#land-@track.Slug" x="@Css(-100 - (x * zoom))" y="@Css(-100 - (y * zoom))" width="@Css(1200 * zoom)" height="@Css(520 * zoom)" />
+                    </g>
+                    @if (track.Slug == Here)
+                    {
+                        <use href="#lint" x="-92" y="-20" width="90" height="96" />
+                    }
+                    @for (var j = 0; j < signs.Count; j++)
+                    {
+                        <g transform="translate(88 @(-78 + (j * 50)))">@Mark(signs[j])</g>
+                    }
+                </g>
+                @Words(room.X, below + (map.Wide ? 38 : 25), "burrow-name", track.Region)
+                @Words(room.X, below + (map.Wide ? 62 : 43), "burrow-count", track.LessonsCompleted == 0 ? T("Not started") : T("{0} of {1} lessons", track.LessonsCompleted, track.LessonCount))
+            </a>
+        }
+    </svg>;
+
+    private bool Started(int i) => Tracks[i].Progress.LessonsCompleted > 0;
+
+    private IReadOnlyList<string> Signs(string slug)
+    {
+        List<string> signs = [];
+        if (Bosses.Any(b => b.TrackSlug == slug && b.Status == BossStatus.Ready)) { signs.Add("boss"); }
+        if (World.Any(w => w.TrackSlug == slug && w.QuestsOpen > 0)) { signs.Add("quest"); }
+        return signs;
+    }
+
+    private static string Describe(TrackProgressView track, IReadOnlyList<string> signs) => string.Join(". ",
+        new[] { $"{track.Region}, {track.Name}", T("{0} of {1} lessons", track.LessonsCompleted, track.LessonCount), signs.Contains("boss") ? T("Boss ready") : null, signs.Contains("quest") ? T("Side quest waiting") : null }
+            .Where(part => part is not null));
+
+    private static RenderFragment Mark(string sign) => @<text>
+        <circle class="burrow-sign" r="21" />
+        @if (sign == "boss") { <use href="#prop-skull" x="-15" y="-15" width="30" height="30" /> }
+        else { <path class="burrow-scroll" d="M-10-13H9l3 4-4 3V12l-4 2h-18l4-4zM-6-7v2H5v-2zm0 6v2H4v-2zm0 6v2H3V5z" /> }
+    </text>;
+
+    /// <summary>An SVG text. &lt;text&gt; means something else in Razor, so it goes in as markup.</summary>
+    private static MarkupString Words(double x, double y, string css, string words) =>
+        new($"<text class=\"{css}\" x=\"{Css(x)}\" y=\"{Css(y)}\" text-anchor=\"middle\">{System.Net.WebUtility.HtmlEncode(words)}</text>");
+}
