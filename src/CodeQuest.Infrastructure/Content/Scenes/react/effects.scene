@@ -1,0 +1,42 @@
+step 2
+code
+useEffect(() => {
+  console.log("Room " + roomId);
+}, [roomId]);
+end
+zone dep 200 70 200 150 [roomId]
+card room "cave"
+tag r render
+sign out 470 90 210 150 Console || Konsol
+start
+  show dep out
+line 1-3
+en The component is drawn for the first time, and after that the effect runs.
+da Komponenten bliver tegnet første gang, og derefter kører effekten.
+  show room 300 155
+  show r 300 290
+  nod r
+  print out Room cave
+line 3
+en Something else on the page changes, so the component is drawn again. React looks at the list.
+da Noget andet på siden ændrer sig, så komponenten bliver tegnet igen. React kigger på listen.
+  nod r
+  lint think
+  nod room
+line 3
+en `roomId` is the same as last time, so the effect is skipped.
+da `roomId` er det samme som sidst, så effekten bliver sprunget over.
+  quiet room
+  shake out
+line 3
+en Now you walk into another room. The value on the list is new.
+da Nu går du ind i et andet rum. Værdien på listen er ny.
+  plain room
+  & text room "tower"
+  good room
+  nod r
+line 2
+en So this time it runs.
+da Så denne gang kører den.
+  print out Room tower
+  lint cheer

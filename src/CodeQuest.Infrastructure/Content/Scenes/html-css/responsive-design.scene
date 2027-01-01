@@ -1,0 +1,45 @@
+step 3
+code
+.layout { grid-template-columns: 1fr; }
+
+@media (min-width: 600px) {
+  .layout { grid-template-columns: 200px 1fr; }
+}
+end
+zone phone 360 64 150 290 400px
+zone wide 200 64 480 220 900px
+tag m1 menu
+tag c1 text || tekst
+tag m2 menu
+tag c2 text || tekst
+card q 600px?
+start
+line 1
+en Start with a phone. The first rule says one column, so things lie under each other.
+da Begynd med en telefon. Den første regel siger én kolonne, så tingene ligger under hinanden.
+  show phone
+  show m1 435 140
+  & show c1 435 200
+line 3
+en The browser asks whether the screen is at least 600 wide. It isn't, so the rest is skipped.
+da Browseren spørger, om skærmen er mindst 600 bred. Det er den ikke, så resten springes over.
+  show q 435 290
+  shake q
+  quiet q
+line 3
+en Now the same page on a wide screen. The same question, and this time the answer is yes.
+da Nu den samme side på en bred skærm. Samme spørgsmål, og denne gang er svaret ja.
+  lint point
+  hide phone m1 c1 q
+  & show wide
+  show m2 440 140
+  & show c2 440 200
+  plain q
+  & show q 440 340
+  good q
+line 4
+en The later rule takes over: 200 pixels for the menu, and the rest for the text.
+da Den senere regel tager over: 200 pixels til menuen og resten til teksten.
+  move m2 270 165
+  & move c2 520 165
+  lint cheer

@@ -323,7 +323,7 @@ def html_css():
     out += P("var(--a)", box(1074, 260, 1196, 268))
     # box hedges, clipped square, and a bed that keeps its padding
     def hedge(x, y, w, h):
-        return P("var(--grass)", box(x, y, x + w, 344)) + P("var(--leaf)", box(x, y, x + w, y + h))
+        return P("var(--grass)", box(x, y, x + w, 344)) + P("var(--foliage)", box(x, y, x + w, y + h))
     out += hedge(1092, 296, 128, 10) + hedge(580, 282, 62, 10) + hedge(656, 300, 40, 9) + hedge(710, 272, 74, 11)
     out += P("var(--accent2)", *[dot(x, y, 5) for x, y in ((596, 306), (616, 318), (628, 302), (730, 300), (752, 316), (768, 296), (744, 284), (1112, 322), (1146, 316), (1180, 326))])
     out += P("var(--bark)", box(474, 300, 560, 344)) + P("var(--dug)", box(484, 310, 550, 344)) + P("var(--grass)", *[tube(f"{x},342 {x + 3},318 {x + d},{y}", [6, 5, 4], 8) for x, y, d in ((500, 284, -6), (517, 266, 4), (534, 288, 8))])

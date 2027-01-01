@@ -1,0 +1,51 @@
+step 2
+code
+const hero = { name: "Ada", hp: 80 };
+const { name, hp } = hero;
+const healed = { ...hero, hp: 100 };
+end
+zone hero 200 64 210 150 hero
+tag n1 name: "Ada"
+tag h1 hp: 80
+box bn 260 name
+box bh 390 hp
+card cn "Ada"
+card ch 80
+zone healed 470 64 210 150 healed
+tag n2 name: "Ada"
+tag h2 hp: 80
+start
+line 1
+en An object with two properties.
+da Et objekt med to egenskaber.
+  show hero
+  show n1 305 128
+  show h1 305 176
+line 2
+en Destructuring takes them out into variables with the same names.
+da Destructuring tager dem ud i variabler med de samme navne.
+  show bn bh
+  show cn 305 128
+  drop cn bn
+  show ch 305 176
+  drop ch bh
+line 3
+en `...hero` copies every property into a new object.
+da `...hero` kopierer hver egenskab ind i et nyt objekt.
+  lint point
+  show healed
+  show n2 305 128
+  & show h2 305 176
+  move n2 575 128
+  & move h2 575 176
+line 3
+en What you write after it wins, so `hp` becomes 100 in the copy.
+da Det, du skriver bagefter, vinder, så `hp` bliver 100 i kopien.
+  text h2 hp: 100
+  good h2
+  nod h2
+line 1
+en `hero` still has 80.
+da `hero` har stadig 80.
+  nod h1
+  lint cheer

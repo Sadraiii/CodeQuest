@@ -1,0 +1,53 @@
+step 3
+code
+function show(id: number | string): string {
+  if (typeof id === "string") {
+    return id.toUpperCase();
+  }
+  return id.toFixed(1);
+}
+console.log(show("ab"), show(7));
+end
+card s "ab"
+card n 7
+gate g 400 string?
+tag up toUpperCase
+tag fix toFixed
+sign out 250 64 260 84 Console || Konsol
+start
+  show out g
+line 1
+en `id` may be a text or a number. TypeScript doesn't know which one will come.
+da `id` kan være en tekst eller et tal. TypeScript ved ikke, hvad der kommer.
+  show s 240 230
+  & show n 240 330
+line 2
+en The check is a door that only lets text through.
+da Tjekket er en dør, der kun lukker tekst ind.
+  lint point
+  move s 400 230
+  open g
+  move s 580 270
+line 3
+en In here it is certain that `id` is a text.
+da Herinde er det sikkert, at `id` er en tekst.
+  show up 580 340
+  good up
+  text s "AB"
+  text out AB
+line 2
+en The number can't get through the door.
+da Tallet kan ikke komme gennem døren.
+  hide s up
+  & shut g
+  move n 292 330
+  shake n
+line 5
+en So below it, only the number is left, and it has `toFixed`.
+da Så nedenfor er kun tallet tilbage, og det har `toFixed`.
+  show fix 284 392
+  good fix
+  move n 284 330
+  & text n "7.0"
+  text out AB 7.0
+  lint cheer
