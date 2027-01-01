@@ -41,7 +41,7 @@ da Imens fortsætter resten af programmet.
   print out Elsewhere
 line 3
 en The time is up, and the promise has its value. `main` wakes up on the same line.
-da Tiden er gået, og løftet har sin værdi. `main` vågner på samme linje.
+da Tiden er gået, og promiset har sin værdi. `main` vågner på samme linje.
   hide timer
   & show val 440 330
   show hero
