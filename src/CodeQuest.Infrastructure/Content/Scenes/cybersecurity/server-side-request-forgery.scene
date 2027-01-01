@@ -1,0 +1,28 @@
+step 1
+words
+A user gives your server a URL to fetch || En bruger giver din server en URL, der skal hentes
+end
+zone inside 420 80 260 320 Inside the network || Inde i netværket
+chip app app
+chip admin admin
+card url http://admin/
+start
+  show inside
+  show app 480 180
+  show admin 600 320
+line 1
+en Here is a network with your app and an admin page.
+da Her er et netværk med din app og en adminside.
+  nod admin
+line 1
+en A stranger outside sends the address to your app.
+da En fremmed udenfor sender adressen til din app.
+  show url 220 180
+  move url 380 180 0.8
+line 1
+en The app does as it is told and fetches the page for the stranger.
+da Appen gør, som den får besked på, og henter siden for den fremmede.
+  hide url
+  & move app 590 260
+  bad admin
+  lint think
