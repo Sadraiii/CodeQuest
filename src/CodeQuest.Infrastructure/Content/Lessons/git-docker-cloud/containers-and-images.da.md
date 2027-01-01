@@ -24,7 +24,7 @@ Images gemmes i et **registry** som Docker Hub og navngives med et tag: `python:
 + En container er en kørende udgave af et image
 - Det er to navne for det samme
 hint: Tænk på en klasse og dens objekter.
-why: Image er skabelonen. Hver container, der startes fra det, kører for sig.
+why: Imaget er skabelonen. Hver container, der startes fra det, kører for sig.
 
 ## Kør en
 
@@ -32,11 +32,11 @@ why: Image er skabelonen. Hver container, der startes fra det, kører for sig.
 docker run --rm python:3.14-slim python -c "print(6 * 7)"
 ```
 
-Docker henter image, hvis det mangler, starter en container, kører kommandoen og fjerner containeren bagefter på grund af `--rm`. Filer, en container skriver, forsvinder, når den fjernes, medmindre du gemmer dem i et volume.
+Docker henter imaget, hvis det mangler, starter en container, kører kommandoen og fjerner containeren bagefter på grund af `--rm`. Filer, en container skriver, forsvinder, når den fjernes, medmindre du gemmer dem i et volume.
 
 ?> En container skriver en fil i sit eget filsystem og fjernes så. Hvor er filen?
 + Væk sammen med containeren
-- Gemt i image
+- Gemt i imaget
 - Kopieret til dit skrivebord
-hint: Image er skrivebeskyttet.
+hint: Imaget er skrivebeskyttet.
 why: En containers ændringer ligger i dens eget skrivbare lag, som slettes med den.

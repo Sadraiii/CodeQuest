@@ -42,11 +42,11 @@ Giv indstillinger, der varierer fra sted til sted, som **miljøvariabler**:
 docker run -e GREETING=hej my-app
 ```
 
-Så virker det samme image på din bærbare og i produktion. Adgangskoder bør komme fra et hemmelighedslager, ikke fra image.
+Så virker det samme image på din bærbare og i produktion. Adgangskoder bør komme fra et hemmelighedslager, ikke fra imaget.
 
-?> Hvorfor sætte en adresse med en miljøvariabel i stedet for at skrive den i image?
+?> Hvorfor sætte en adresse med en miljøvariabel i stedet for at skrive den i imaget?
 + Så kan ét image køre forskellige steder
 - Images kan ikke indeholde tekst
-- Det gør image privat
+- Det gør imaget privat
 hint: Test og produktion bruger forskellige adresser.
 why: Buildet er det samme, og hvert sted leverer sine egne indstillinger.

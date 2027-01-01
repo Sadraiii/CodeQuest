@@ -24,6 +24,7 @@ enum Theme {
         case "cybersecurity": return "Cybersecurity"
         case "machine-learning": return "MachineLearning"
         case "algorithms": return "Algorithms"
+        case "networking": return "Networking"
         case "git-docker-cloud": return "GitDockerCloud"
         default: return "Python"
         }

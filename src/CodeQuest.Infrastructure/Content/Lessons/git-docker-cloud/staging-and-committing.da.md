@@ -40,7 +40,7 @@ why: Almindelig `git diff` sammenligner working tree med staging area og udelade
 
 ## Ignorer filer
 
-En `.gitignore`-fil lister, hvad Git skal lade være, for eksempel build-output og filer med adgangskoder.
+En `.gitignore`-fil lister, hvad Git skal holde sig fra, for eksempel build-output og filer med adgangskoder.
 
 ```text
 bin/

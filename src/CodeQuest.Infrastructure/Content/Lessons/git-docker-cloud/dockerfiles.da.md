@@ -18,10 +18,10 @@ docker build -t my-app .
 ```
 
 ?> Hvornår kører `RUN`-linjen?
-+ Mens image bygges
++ Mens imaget bygges
 - Hver gang en container starter
-- Kun når du sletter image
-hint: Resultatet bliver en del af image.
+- Kun når du sletter imaget
+hint: Resultatet bliver en del af imaget.
 why: `RUN` sker, når der bygges. `CMD` er standard ved start.
 
 ## Lag og cache
@@ -43,7 +43,7 @@ why: `requirements.txt` er uændret, så trinene til og med installationen genbr
 - Et **multi-stage build** kompilerer i ét trin og kopierer kun resultatet over i et lille slut-image.
 - `USER` kører programmet som en bruger uden administratorrettigheder.
 
-Skriv aldrig en adgangskode i en Dockerfile: alle med image kan finde den.
+Skriv aldrig en adgangskode i en Dockerfile: alle med imaget kan finde den.
 
 ?> Hvad bruges et multi-stage build mest til?
 + At holde build-værktøjer ude af det færdige image

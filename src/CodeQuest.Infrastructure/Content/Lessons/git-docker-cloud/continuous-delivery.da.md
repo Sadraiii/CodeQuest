@@ -1,6 +1,6 @@
 ## Continuous integration
 
-**CI** bygger og tester hver ændring automatisk, så en fejl findes, mens den er lille. På GitHub gør en **workflow** i `.github/workflows` det.
+**CI** bygger og tester hver ændring automatisk, så en fejl findes, mens den er lille. På GitHub gør et **workflow** i `.github/workflows` det.
 
 ```yaml
 name: tests

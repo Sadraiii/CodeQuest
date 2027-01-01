@@ -29,6 +29,7 @@ public static partial class Danish
         ["Test and release changes automatically."] = "Test og udgiv ændringer automatisk.",
         ["Running in Production"] = "Drift i produktion",
         ["Scaling, monitoring, access and cost."] = "Skalering, overvågning, adgang og pris.",
+        ["Steadiness"] = "Stabilitet",
         ["Dockerfiles"] = "Dockerfiles",
         ["Docker Compose"] = "Docker Compose",
         ["Git, Docker & Cloud"] = "Git, Docker og skyen",
