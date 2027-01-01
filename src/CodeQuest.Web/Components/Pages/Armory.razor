@@ -9,6 +9,7 @@
 <PageHeader Title="@T("Armory")"
             Subtitle="@T("Gear changes how you look. Supplies protect your streak. Nothing here makes a lesson easier.")">
     <Actions>
+        <a class="link" href="/wardrobe">@T("Open the wardrobe")</a>
         <span class="purse">
             <span class="stat-chip"><Sprite Name="coin" Height="26" /> @T("{0} gold", Formatting.Number(Gold))</span>
             <span class="stat-chip"><Sprite Name="gem" Height="26" /> @T(Player.Hero?.Gems == 1 ? "{0} gem" : "{0} gems", Formatting.Number(Player.Hero?.Gems ?? 0))</span>
@@ -33,7 +34,7 @@ else
                         <div class="good-stand">
                             @if (item.Kind == ItemKind.Frame)
                             {
-                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Frame="@item.Value" Size="92" />
+                                <HeroEmblem HeroClass="@(Player.Hero?.Class ?? HeroClass.None)" Look="Player.Hero?.Look" Frame="@item.Value" Size="92" />
                             }
                             else if (item.DroppedBy is not null && BossSprite(item) is { } boss)
                             {

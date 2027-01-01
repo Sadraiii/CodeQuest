@@ -1,8 +1,12 @@
 @* One drawing from the art sheet (ArtSheet.razor): a hero, a boss, a prop, or Lint the helper in one of its poses. *@
-<svg class="sprite sprite-@Name @Class" width="@Formatting.Css(PixelHeight * art.Width / art.Height)" height="@Formatting.Css(PixelHeight)"
+<svg class="sprite sprite-@Name @Class @(Extras.Any() ? "dressed" : null)" width="@Formatting.Css(PixelHeight * art.Width / art.Height)" height="@Formatting.Css(PixelHeight)"
      viewBox="0 0 @art.Width @art.Height"
      role="@(Label is null ? null : "img")" aria-label="@Label" aria-hidden="@(Label is null ? "true" : null)" focusable="false">
     <use href="#@art.Symbol" width="@art.Width" height="@art.Height" />
+    @foreach (var extra in Extras)
+    {
+        <use href="#@art.Symbol-@extra" width="@art.Width" height="@art.Height" />
+    }
 </svg>
 
 @code {
@@ -15,6 +19,19 @@
 
     /// <summary>When set, the drawing is announced as an image with this name; otherwise it is decorative.</summary>
     [Parameter] public string? Label { get; set; }
+
+    /// <summary>What the hero looks like; set by the layout, and how Lint gets their accessories wherever they show up.</summary>
+    [CascadingParameter] public HeroLook? Wearing { get; set; }
+
+    private IEnumerable<string> Extras
+    {
+        get
+        {
+            if (Wearing is null || !Name.StartsWith("lint", StringComparison.Ordinal)) { yield break; }
+            if (Wearing.Scarf && Name != "lint-head") { yield return CodeQuest.Core.Game.Wardrobe.Scarf; }
+            if (Wearing.Lamp) { yield return CodeQuest.Core.Game.Wardrobe.Lamp; }
+        }
+    }
 
     private Art art => Find(Name);
     private double PixelHeight => Height ?? art.Units * Scale;

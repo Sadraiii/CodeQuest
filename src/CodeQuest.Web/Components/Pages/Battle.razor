@@ -39,7 +39,7 @@ else if (battle is not null)
         </nav>
         <div class="arena-side arena-hero">
             <div class="arena-room">
-                <Sprite Name="@Sprite.ForClass(Player.Hero?.Class ?? HeroClass.None)" Height="230" Class="arena-figure" />
+                <HeroFigure Look="Player.Hero?.Look" Height="230" Class="arena-figure" />
             </div>
             <div class="arena-tag">
                 <strong class="arena-name">@Player.Hero?.Name</strong>

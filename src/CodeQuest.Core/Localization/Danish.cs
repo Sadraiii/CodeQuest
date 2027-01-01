@@ -41,7 +41,7 @@ public static partial class Danish
             .Concat(MachineLearning1).Concat(MachineLearning2).Concat(MachineLearning3).Concat(MachineLearning4)
             .Concat(MachineLearningGame).Concat(Data).Concat(Quests).Concat(Practice).Concat(Backup).Concat(World)
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
-            .Concat(NetworkingQuestions).Concat(NetworkingGame))
+            .Concat(NetworkingQuestions).Concat(NetworkingGame).Concat(Wardrobe))
         {
             result.Add(english, danish);
         }

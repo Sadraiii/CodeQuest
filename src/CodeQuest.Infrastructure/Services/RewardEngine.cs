@@ -146,14 +146,19 @@ internal static class RewardEngine
         learner.TotalXp,
         learner.Gold,
         StreakCalculator.Evaluate(learner.CurrentStreak, learner.LongestStreak, learner.LastActiveOn, today, learner.StreakFreezes),
-        learner.EquippedTitle is null ? null : T(learner.EquippedTitle.Value),
-        learner.EquippedFrame?.Value,
+        Worn(learner, EquipmentSlot.Title) is { } title ? T(title.Value) : null,
+        Worn(learner, EquipmentSlot.Frame)?.Value,
         learner.Gems,
-        learner.StreakFreezes);
+        learner.StreakFreezes,
+        Wardrobe.Look(learner.Class, learner.Equipment));
+
+    /// <summary>The item in a slot, on a learner from <see cref="LoadLearnerAsync"/>.</summary>
+    public static Item? Worn(Learner learner, EquipmentSlot slot) =>
+        learner.Equipment.FirstOrDefault(e => e.Slot == slot)?.Item;
 
     public static Task<Learner> LoadLearnerAsync(CodeQuestDbContext db, CancellationToken ct, bool tracking = true)
     {
-        var query = db.Learners.Include(l => l.EquippedTitle).Include(l => l.EquippedFrame).OrderBy(l => l.Id);
+        var query = db.Learners.Include(l => l.Equipment).ThenInclude(e => e.Item).OrderBy(l => l.Id);
         return (tracking ? query : query.AsNoTracking()).FirstAsync(ct);
     }
 
