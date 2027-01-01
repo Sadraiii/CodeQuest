@@ -1,6 +1,7 @@
 using CodeQuest.Core.Coding;
 using CodeQuest.Core.Entities;
 using CodeQuest.Core.Game;
+using CodeQuest.Core.Learning;
 using CodeQuest.Core.Tracks;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
