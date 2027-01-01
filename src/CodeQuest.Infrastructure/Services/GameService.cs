@@ -292,6 +292,19 @@ public sealed class GameService(IDbContextFactory<CodeQuestDbContext> dbFactory,
         return GameResult.Ok(outcome);
     }
 
+    // ---------- Seasonal goals ----------
+
+    public async Task<SeasonView> GetSeasonAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var today = LearnerClock.Today(time);
+        var season = Seasons.For(today);
+        var counts = await SeasonProgress.LoadAsync(db, learner.Id, time, cancellationToken);
+        var done = counts.GetValueOrDefault((season.Id, season.Start(today)!.Value));
+        return new SeasonView(season, Math.Min(done, Seasons.Target), Seasons.Target, SeasonProgress.IsEarned(counts, season.Id));
+    }
+
     // ---------- Chests and supplies ----------
 
     public async Task<IReadOnlyList<ChestView>> GetChestsAsync(CancellationToken cancellationToken = default)

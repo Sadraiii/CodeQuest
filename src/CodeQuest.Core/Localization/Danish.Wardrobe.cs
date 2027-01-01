@@ -14,8 +14,8 @@ public static partial class Danish
         ["Clothes"] = "Tøj",
         ["Armour"] = "Rustning",
         ["Skin"] = "Hud",
-        ["Headlamp for Lint"] = "Pandelampe til Lint",
-        ["Scarf for Lint"] = "Halstørklæde til Lint",
+        ["On Lint's head"] = "På Lints hoved",
+        ["Round Lint's neck"] = "Om Lints hals",
         ["Wearing"] = "Har på",
         ["Defeat {0}"] = "Besejr {0}",
         ["You haven't unlocked that yet."] = "Det har du ikke låst op for endnu.",
@@ -57,9 +57,9 @@ public static partial class Danish
         ["Skin tone 2"] = "Hudtone 2",
         ["Skin tone 3"] = "Hudtone 3",
         ["Skin tone 4"] = "Hudtone 4",
-        ["No headlamp"] = "Ingen pandelampe",
+        ["Bare head"] = "Intet på hovedet",
         ["Headlamp"] = "Pandelampe",
-        ["No scarf"] = "Intet halstørklæde",
+        ["Bare neck"] = "Intet om halsen",
         ["Scarf"] = "Halstørklæde",
     };
 }

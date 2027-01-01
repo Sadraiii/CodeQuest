@@ -43,7 +43,7 @@ public static partial class Danish
             .Concat(AlgorithmsQuestions).Concat(AlgorithmsGame)
             .Concat(ArchitectureQuestions).Concat(ArchitectureGame)
             .Concat(NetworkingQuestions).Concat(NetworkingGame)
-            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe).Concat(SqlQuestions).Concat(SqlGame))
+            .Concat(GitDockerCloudQuestions).Concat(GitDockerCloudGame).Concat(Wardrobe).Concat(SeasonGoals).Concat(SqlQuestions).Concat(SqlGame))
         {
             result.Add(english, danish);
         }
