@@ -9,6 +9,10 @@
             {
                 <Sprite Name="lint-cheer" Height="52" Class="toast-prop" />
             }
+            else if (toast.Kind == ToastKind.Find)
+            {
+                <Sprite Name="@toast.Icon" Height="38" Class="toast-prop" />
+            }
             else if (toast.Kind is ToastKind.Reward or ToastKind.Streak && Sprite.Exists(toast.Icon))
             {
                 <Sprite Name="@toast.Icon" Height="38" Class="toast-prop" />

@@ -475,12 +475,85 @@ public static partial class ChallengeCatalog
             ],
             [new("the dragon sleeps\n", "sleeps dragon the"), new("hello\n", "hello", Hidden: true), new("a b\n", "b a", Hidden: true)]),
 
+        // ---------- Several files ----------
+        new(
+            "market-basket", "The Market Basket", CodeLanguage.Python, "python", Difficulty.Intermediate, 60,
+            """
+            The market keeps its prices in `prices.csv`, one `item,price` per line. Read a basket from the input:
+            item names separated by spaces. Print the total price, and then one line for each item in the basket
+            that the market doesn't sell, in the order they appear:
+
+            ```text
+            Total: 8
+            Not sold here: sword
+            ```
+
+            Put the work in `shop.py`, and let `main.py` read the input and print.
+            """,
+            """
+            from shop import load_prices, total
+
+            prices = load_prices("prices.csv")
+            basket = input().split()
+            # Print the total, then a "Not sold here: ..." line for each unknown item.
+            """,
+            """
+            from shop import load_prices, total
+
+            prices = load_prices("prices.csv")
+            basket = input().split()
+            print(f"Total: {total(prices, basket)}")
+            for item in basket:
+                if item not in prices:
+                    print(f"Not sold here: {item}")
+            """,
+            [
+                "`line.split(\",\")` turns `apple,3` into `[\"apple\", \"3\"]`. The price is still text.",
+                "`prices.get(item, 0)` gives 0 for an item that isn't in the dictionary.",
+                "Print the total first, then loop over the basket again for the items that aren't in `prices`.",
+            ],
+            [new("apple bread\n", "Total: 8"), new("potion potion sword\n", "Total: 24\nNot sold here: sword"),
+                new("rope map apple torch\n", "Total: 11\nNot sold here: map\nNot sold here: torch", Hidden: true), new("bread\n", "Total: 5", Hidden: true)])
+        {
+            Files =
+            [
+                new("shop.py", """"
+                    def load_prices(path):
+                        """Return a dictionary from item name to price, read from the file."""
+                        return {}
+
+
+                    def total(prices, basket):
+                        """Return what the items in the basket cost together. Unknown items cost nothing."""
+                        return 0
+                    """".ReplaceLineEndings("\n"))
+                {
+                    Solution = """"
+                    def load_prices(path):
+                        """Return a dictionary from item name to price, read from the file."""
+                        prices = {}
+                        with open(path) as file:
+                            for line in file:
+                                name, price = line.strip().split(",")
+                                prices[name] = int(price)
+                        return prices
+
+
+                    def total(prices, basket):
+                        """Return what the items in the basket cost together. Unknown items cost nothing."""
+                        return sum(prices.get(item, 0) for item in basket)
+                    """",
+                },
+                new("prices.csv", "apple,3\nbread,5\npotion,12\nrope,8\n"),
+            ],
+        },
+
         // ---------- Algorithms in C#: the same problems as the region's lesson tasks ----------
         .. AlgorithmsCSharp1(),
         .. AlgorithmsCSharp2(),
         .. AlgorithmsCSharp3(),
     ];
 
-    /// <summary>Finds a forge challenge or a lesson code task by slug.</summary>
-    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug);
+    /// <summary>Finds a forge challenge, a lesson code task or a task of the bigger world by slug.</summary>
+    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug) ?? World.WorldTasks.Find(slug);
 }

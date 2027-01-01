@@ -26,15 +26,18 @@ public sealed class TrackService(IDbContextFactory<CodeQuestDbContext> dbFactory
             .Select(s => new { s.TrackSlug, s.LessonSlug })
             .ToListAsync(cancellationToken)).Select(s => (s.TrackSlug, s.LessonSlug)).ToHashSet();
 
+        var starts = await Placements.StartOrdersAsync(db, learnerId, cancellationToken);
         var lessonsById = tracks.SelectMany(t => t.Lessons).ToDictionary(l => l.Id);
         var completedIds = completions.Select(c => c.LessonId).ToHashSet();
 
         return tracks.Select(track =>
         {
             var ordered = track.Lessons.OrderBy(l => l.Order).ToList();
-            var nextId = ordered.FirstOrDefault(l => !completedIds.Contains(l.Id))?.Id;
+            var start = starts.GetValueOrDefault(track.Id);
+            var nextId = DashboardService.NextIn(ordered, completedIds, start)?.Id;
             var lessons = ordered
-                .Select(l => new LessonStatusView(DashboardService.ToLessonView(l, track), completedIds.Contains(l.Id), l.Id == nextId, saved.Contains((track.Slug, l.Slug))))
+                .Select(l => new LessonStatusView(DashboardService.ToLessonView(l, track), completedIds.Contains(l.Id), l.Id == nextId, saved.Contains((track.Slug, l.Slug)),
+                    l.Order < start && !completedIds.Contains(l.Id)))
                 .ToList();
             return new TrackDetail(DashboardService.ToProgressView(track, completions, lessonsById), T(track.Description), lessons);
         }).ToList();

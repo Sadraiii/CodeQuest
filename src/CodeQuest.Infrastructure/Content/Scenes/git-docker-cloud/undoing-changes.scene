@@ -1,0 +1,47 @@
+step 2
+words
+Commit C has a mistake || Commit C har en fejl
+git revert C
+git reset --hard B
+end
+thread t1 260 220 370 220
+thread t2 370 220 480 220
+thread t3 480 220 600 220
+dot a 260 220 A
+dot b 370 220 B
+dot c 480 220 C
+dot u 600 220 -C
+tag main main
+start
+  show t1 t2 a b c
+  & show main 480 290
+line 1
+en The newest commit broke something.
+da Den nyeste commit ødelagde noget.
+  two c
+  shake c
+line 2
+en `revert` makes a new commit that does the opposite of C.
+da `revert` laver en ny commit, der gør det modsatte af C.
+  lint point
+  show t3
+  show u
+  one u
+  move main 600 290
+line 2
+en The files are back as they were after B, and C is still there to look at.
+da Filerne er tilbage, som de var efter B, og C er der stadig, hvis du vil se den.
+  nod b
+  nod c
+line 3
+en `reset` works differently. It moves the branch itself back.
+da `reset` virker anderledes. Den flytter selve branchen tilbage.
+  lint think
+  hide u t3
+  & move main 480 290
+  move main 370 290
+line 3
+en C is no longer part of `main`, and with `--hard` uncommitted changes in your files are gone too.
+da C er ikke længere en del af `main`, og med `--hard` er ændringer, du ikke har committet, også væk.
+  quiet c
+  & quiet t2

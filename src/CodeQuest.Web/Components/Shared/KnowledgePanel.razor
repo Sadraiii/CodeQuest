@@ -1,0 +1,143 @@
+@* What the answer history says: mastery per region and lesson, weak lessons, recent mistakes, and after
+   four weeks how much is remembered. Nothing shows until something has been answered. *@
+@inject IInsightsService Insights
+@inject TimeProvider Time
+
+@if (data?.Since is { } since)
+{
+    <section class="know" id="know" aria-labelledby="know-title">
+        <header class="section-head">
+            <h2 id="know-title">@T("What you know")</h2>
+            <span class="muted">@T("From your answers since {0}", ShortDate(since))</span>
+        </header>
+        <div class="know-grid">
+            <section aria-labelledby="regions-title">
+                <header class="section-head"><h3 id="regions-title">@T("By region")</h3></header>
+                <ul class="row-list">
+                    @foreach (var region in data.Regions)
+                    {
+                        <li data-region="@region.Slug">
+                            @if (region.Lessons.Count == 0)
+                            {
+                                <div class="know-row">@Row(region.Name, T("Not started"), null, "–")</div>
+                            }
+                            else
+                            {
+                                <details>
+                                    <summary class="know-row">
+                                        @Row(region.Name, Facts(region), region.Score, Word(MasteryRules.LevelFor(region.Score), false))
+                                    </summary>
+                                    <ul class="row-list know-lessons">
+                                        @foreach (var lesson in region.Lessons)
+                                        {
+                                            <li>
+                                                <a class="know-row" href="/learn/@lesson.TrackSlug/@lesson.LessonSlug">
+                                                    @Row(lesson.Title, Facts(lesson), lesson.Mastery.Score, Word(lesson.Mastery.Level, lesson.Mastery.Due))
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </details>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <div>
+                @if (data.Weak.Count > 0)
+                {
+                    <section aria-labelledby="work-title">
+                        <header class="section-head"><h3 id="work-title">@T("Work on these")</h3></header>
+                        <WeakLessons Lessons="data.Weak" OnPractise="OnPractise" />
+                    </section>
+                }
+                @if (data.Mistakes.Count > 0)
+                {
+                    <section aria-labelledby="mistakes-title">
+                        <header class="section-head"><h3 id="mistakes-title">@T("Recent mistakes")</h3></header>
+                        <ul class="row-list mistakes">
+                            @foreach (var mistake in data.Mistakes)
+                            {
+                                <li>
+                                    <span class="small muted">@mistake.TrackName · @mistake.LessonTitle · @Formatting.Relative(mistake.AtUtc, Time.GetUtcNow())</span>
+                                    <p class="mistake-question">@((MarkupString)mistake.Prompt)</p>
+                                    @if (mistake.CodeHtml is not null)
+                                    {
+                                        <div class="mistake-code">@((MarkupString)mistake.CodeHtml)</div>
+                                    }
+                                    @if (mistake.Given is not null)
+                                    {
+                                        <p class="mistake-given"><span aria-hidden="true">✗</span> @T("You answered:") @((MarkupString)mistake.Given)</p>
+                                    }
+                                    <p class="mistake-right"><span aria-hidden="true">✓</span> @T("Right answer:") @((MarkupString)mistake.Right)</p>
+                                    <a class="link" href="@Where(mistake)">@(mistake.Step is null ? T("Open the lesson") : T("Open this step in the lesson"))</a>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+                @if (data.Retention.Count > 0)
+                {
+                    <section aria-labelledby="retention-title">
+                        <header class="section-head"><h3 id="retention-title">@T("What you remember")</h3></header>
+                        <p class="small muted know-note">@T("Right answers when a question came back, week by week.")</p>
+                        <ul class="row-list">
+                            @foreach (var week in data.Retention)
+                            {
+                                <li>
+                                    <div class="know-row">
+                                        @Row(T("Week of {0}", ShortDate(week.From)), week.Total == 0 ? T("No practice") : T("{0} of {1} right", week.Right, week.Total),
+                                            week.Total == 0 ? null : (double)week.Right / week.Total, week.Total == 0 ? "–" : T("{0}%", week.Percent))
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public EventCallback<LessonInsight> OnPractise { get; set; }
+
+    private LearningInsights? data;
+
+    protected override async Task OnInitializedAsync() => data = await Insights.GetAsync();
+
+    private static string Where(Mistake mistake) =>
+        $"/learn/{mistake.TrackSlug}/{mistake.LessonSlug}" + (mistake.Step is { } step ? $"?step={step + 1}" : "");
+
+    private RenderFragment Row(string name, string facts, double? score, string word) => @<text>
+        <span class="know-name"><strong>@name</strong><span class="small muted">@facts</span></span>
+        @if (score is { } value)
+        {
+            <ProgressBar Value="value" Label="@name" Class="thin" Color="var(--accent, var(--green))" />
+        }
+        else
+        {
+            <span></span>
+        }
+        <span class="know-word @(score is null ? "muted" : null)">@word</span>
+    </text>;
+
+    private static string Facts(RegionInsight region) =>
+        T("{0} of {1} lessons cleared", region.Cleared, region.LessonCount)
+        + (region.Due > 0 ? " · " + T("{0} due", region.Due) : "");
+
+    private static string Facts(LessonInsight lesson)
+    {
+        var facts = lesson.Mastery.Total == 0 ? T("No answers yet") : T("{0} of {1} right", lesson.Mastery.Right, lesson.Mastery.Total);
+        if (lesson.CodePassed) { facts += " · " + T("code task passed"); }
+        if (lesson.DaysSince >= MasteryRules.DueAfterDays) { facts += " · " + T("last practised {0} days ago", lesson.DaysSince); }
+        return facts;
+    }
+
+    private static string Word(Mastery level, bool due) =>
+        level == Mastery.Unknown ? T("Too early")
+        : due ? T("Due")
+        : level switch { Mastery.Strong => T("Strong"), Mastery.Good => T("Good"), _ => T("Shaky") };
+
+}

@@ -16,6 +16,7 @@ public abstract class OpenRegionPage : ComponentBase, IDisposable
     protected string? OpenRegion { get; private set; }
 
     private IReadOnlyList<TrackDetail> regions = [];
+    private string? goTo;
 
     /// <summary>Call once the tracks are loaded.</summary>
     /// <param name="fallback">The region to open when the address names none.</param>
@@ -32,6 +33,23 @@ public abstract class OpenRegionPage : ComponentBase, IDisposable
         OpenRegion = open ? slug : null;
         // Replaces the entry in the history: Back should leave the page, not fold the regions one by one.
         Navigation.NavigateTo(Navigation.Uri.Split('#')[0] + (open ? $"#{slug}" : ""), replace: true);
+    }
+
+    /// <summary>Opens a region and goes down to it.</summary>
+    protected void ShowRegion(string slug)
+    {
+        OpenRegion = slug;
+        goTo = slug;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Not before: the browser scrolls at once, and the page has its new height only now.
+        if (goTo is { } slug)
+        {
+            goTo = null;
+            Navigation.NavigateTo(Navigation.Uri.Split('#')[0] + $"#{slug}");
+        }
     }
 
     private string? InAddress()

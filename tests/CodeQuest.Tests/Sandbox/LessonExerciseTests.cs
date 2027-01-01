@@ -47,7 +47,7 @@ public class LessonExerciseTests
             // A task that reads input needs a hidden test too, so hard-coding the visible answer fails.
             if (c.Tests.Any(t => t.Input.Length > 0)) { Assert.Contains(c.Tests, t => t.Hidden); }
             Assert.NotEmpty(c.Hints);
-            Assert.Equal(c.TrackSlug is "python" or "machine-learning" or "cybersecurity" or "algorithms" or "networking" ? CodeLanguage.Python : CodeLanguage.CSharp, c.Language);
+            Assert.Equal(c.TrackSlug is "python" or "machine-learning" or "cybersecurity" or "algorithms" or "architecture" or "networking" ? CodeLanguage.Python : CodeLanguage.CSharp, c.Language);
             Assert.Same(c, ChallengeCatalog.Find(c.Slug));
         });
     }
@@ -77,7 +77,7 @@ public class LessonExerciseTests
         var starter = await service.SubmitAsync(slug, task.StarterCode, Ct);
         Assert.False(starter.Passed);
 
-        var solution = await service.SubmitAsync(slug, task.Solution, Ct);
+        var solution = await service.SubmitAsync(slug, task.Solutions, Ct);
         Assert.True(solution.Passed, string.Join("\n", solution.Tests.Select(t => $"{t.Number}: {t.Status} '{t.Actual}' {t.Stderr}")) + "\n" + string.Join("\n", solution.Compilation.Select(d => d.ToString())));
     }
 }

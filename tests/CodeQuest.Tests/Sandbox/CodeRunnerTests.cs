@@ -29,6 +29,68 @@ public sealed class CodeRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task Python_programs_can_be_several_files()
+    {
+        await RequirePythonAsync();
+        SourceFile[] files =
+        [
+            new("main.py", "import greeter\nprint(greeter.hi(open('name.txt').read()))"),
+            new("greeter.py", "def hi(name):\n    return f'Hi {name}!'"),
+            new("name.txt", "Ada"),
+        ];
+
+        var run = Assert.Single((await runner.RunAsync(CodeLanguage.Python, files, [""], Ct)).Runs);
+        Assert.Equal("Hi Ada!", run.Stdout.Trim());
+
+        files[1] = new("greeter.py", "def hi(name):\n    raise ValueError(name)");
+        var failed = Assert.Single((await runner.RunAsync(CodeLanguage.Python, files, [""], Ct)).Runs);
+        var error = Assert.Single(failed.Diagnostics);
+        Assert.Equal(("greeter.py", 2), (error.File, error.Line));
+    }
+
+    [Fact]
+    public async Task CSharp_programs_can_be_several_files()
+    {
+        SourceFile[] files =
+        [
+            new("Program.cs", "Console.WriteLine(Greeter.Hi(File.ReadAllText(\"name.txt\")));"),
+            new("Greeter.cs", "static class Greeter { public static string Hi(string name) => $\"Hi {name}!\"; }"),
+            new("name.txt", "Ada"),
+        ];
+
+        var run = Assert.Single((await runner.RunAsync(CodeLanguage.CSharp, files, [""], Ct)).Runs);
+        Assert.Equal("Hi Ada!", run.Stdout.Trim());
+
+        files[1] = new("Greeter.cs", "static class Greeter { public static string Hi(string name) => nmae; }");
+        var broken = await runner.RunAsync(CodeLanguage.CSharp, files, [""], Ct);
+        Assert.Equal(RunStatus.CompileError, broken.Status);
+        Assert.Equal("Greeter.cs", Assert.Single(broken.Compilation).File);
+    }
+
+    [Theory]
+    [InlineData("../escape.py")]
+    [InlineData("folder/file.py")]
+    [InlineData(".hidden")]
+    [InlineData("MAIN.py")]
+    public async Task File_names_that_could_leave_the_folder_or_clash_are_refused(string name)
+    {
+        var outcome = await runner.RunAsync(CodeLanguage.Python, [new("main.py", "print(1)"), new(name, "")], [""], Ct);
+
+        Assert.Equal(RunStatus.CompileError, outcome.Status);
+        Assert.Empty(outcome.Runs);
+    }
+
+    [Fact]
+    public async Task The_size_limit_is_for_all_the_files_together()
+    {
+        var half = new string('#', 10_001);
+        var outcome = await runner.RunAsync(CodeLanguage.Python, [new("main.py", half), new("other.py", half)], [""], Ct);
+
+        Assert.Equal(RunStatus.CompileError, outcome.Status);
+        Assert.Empty(outcome.Runs);
+    }
+
+    [Fact]
     public async Task Python_runs_and_reads_stdin()
     {
         await RequirePythonAsync();
@@ -38,6 +100,16 @@ public sealed class CodeRunnerTests : IDisposable
         Assert.Equal(RunStatus.Success, run.Status);
         Assert.Equal("Hello, Ada!\n", run.Stdout.ReplaceLineEndings("\n"));
         Assert.Equal(0, run.ExitCode);
+    }
+
+    [Fact]
+    public async Task Python_reads_and_writes_Danish_letters_on_every_system()
+    {
+        await RequirePythonAsync();
+
+        var run = await RunOnceAsync(CodeLanguage.Python, "import sys\nword = input()\nprint(word, len(word), sys.flags.utf8_mode)", "blåbærgrød\n");
+
+        Assert.Equal("blåbærgrød 10 1", run.Stdout.Trim());
     }
 
     [Fact]

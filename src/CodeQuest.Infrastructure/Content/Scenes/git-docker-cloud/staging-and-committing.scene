@@ -1,0 +1,41 @@
+step 1
+words
+You write in notes.txt || Du skriver i notes.txt
+git add notes.txt
+You write some more || Du skriver lidt mere
+git commit -m "Add notes"
+end
+zone work 190 90 156 220 Working tree
+zone stage 360 90 156 220 Staging area
+zone repo 530 90 150 220 Repository
+card w notes\nv1
+card s notes\nv1
+card c notes\nv1
+start
+  show work stage repo
+line 1
+en Your edit is only in the folder so far.
+da Din ændring findes kun i mappen indtil videre.
+  show w 268 200
+line 2
+en `add` takes a copy of the file as it looks right now.
+da `add` tager en kopi af filen, som den ser ud lige nu.
+  show s 268 200
+  move s 438 200
+line 3
+en You keep writing. The copy doesn't follow along.
+da Du skriver videre. Kopien følger ikke med.
+  lint point
+  text w notes\nv2
+  nod w
+line 4
+en `commit` saves what is staged. So that is version 1, and not version 2.
+da `commit` gemmer det, der er staged. Altså version 1 og ikke version 2.
+  lint think
+  show c 438 200
+  move c 605 200
+  good c
+line 4
+en If you want version 2 in as well, you have to `add` once more.
+da Vil du have version 2 med, skal du bruge `add` en gang til.
+  nod w

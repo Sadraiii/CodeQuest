@@ -82,12 +82,12 @@ self.addEventListener('message', async ({ data }) => {
             post({ type: 'ready', description: exports.Describe() });
             // Workers are replaced after every job, so pay for the compiler's first use now, not when Run is
             // tapped. After 'ready', so nothing waits for it except a job, which queues behind it.
-            exports.Compile('Console.WriteLine("warm up");');
+            exports.Compile(JSON.stringify([{ name: 'Program.cs', content: 'Console.WriteLine("warm up");' }]));
             return;
         }
 
-        const { code, inputs, start, maxOutputChars } = data;
-        const compiled = JSON.parse(exports.Compile(code));
+        const { files, inputs, start, maxOutputChars } = data;
+        const compiled = JSON.parse(exports.Compile(JSON.stringify(files)));
         post({ type: 'compiled', ...compiled });
         if (!compiled.success) return;
 

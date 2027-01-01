@@ -59,6 +59,21 @@ async function main() {
         console.log('     ' + s.description);
     });
 
+    await test('several files', async () => {
+        const files = [
+            { name: 'main.py', content: 'import greeter\nprint(greeter.hi(open("name.txt").read()))' },
+            { name: 'greeter.py', content: 'def hi(n):\n    return f"Hi {n}!"' },
+            { name: 'name.txt', content: 'Ada' },
+        ];
+        assert.equal((await one(files)).stdout, 'Hi Ada!\n');
+        // The next program's module of the same name is the one that runs.
+        files[1].content = 'def hi(n):\n    return f"Yo {n}?"';
+        assert.equal((await one(files)).stdout, 'Yo Ada?\n');
+        files[1].content = 'def hi(n):\n    raise ValueError(n)';
+        const failed = await one(files);
+        assert.deepEqual([failed.diagnostics[0].file, failed.diagnostics[0].line], ['greeter.py', 2]);
+    });
+
     await test('stop ends the program and the runner is ready again', async () => {
         const r = await page.evaluate(async () => {
             const { python } = window.codeQuestRunners;
@@ -366,10 +381,13 @@ print(len(found) > 0, sorted(ran))
         const algorithms = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/algorithms'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'algorithms.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('algorithms.')).map((t) => t.slug).sort(), algorithms.sort());
+        const architecture = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/architecture'))
+            .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'architecture.' + f.slice(0, -3));
+        assert.deepEqual(tasks.filter((t) => t.slug.startsWith('architecture.')).map((t) => t.slug).sort(), architecture.sort());
         const networking = fs.readdirSync(path.join(repo, 'src/CodeQuest.Infrastructure/Content/Lessons/networking'))
             .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => 'networking.' + f.slice(0, -3));
         assert.deepEqual(tasks.filter((t) => t.slug.startsWith('networking.')).map((t) => t.slug).sort(), networking.sort());
-        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + networking.length + challenges);
+        assert.equal(tasks.length, lessons.length + security.length + learning.length + algorithms.length + architecture.length + networking.length + challenges);
     });
     // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.
     const BUDGET_MS = 5000 / 3;

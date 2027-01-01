@@ -5,15 +5,21 @@
     var p = Track.Progress;
     var (region, deeper) = MapAreas.Split(p.Slug, Track.Lessons, l => l.Lesson.Slug);
 }
-@Map(p.Slug, p.Region, T("{0} of {1} lessons cleared", region.Count(l => l.IsCompleted), region.Count), region, Boss, false)
+@Map(p.Slug, p.Region, T("{0} of {1} lessons cleared", region.Count(l => l.IsCompleted), region.Count), region, Boss, deeper.Count == 0 ? DeepBoss : null, false)
 @if (Open && deeper.Count > 0 && MapAreas.For(p.Slug) is { } area)
 {
-    @Map($"{p.Slug}-deep", T(area.Name), T("{0} of {1} lessons cleared", deeper.Count(l => l.IsCompleted), deeper.Count), deeper, null, true)
+    @Map($"{p.Slug}-deep", T(area.Name), T("{0} of {1} lessons cleared", deeper.Count(l => l.IsCompleted), deeper.Count), deeper, null, DeepBoss, true)
 }
 
 @code {
     [Parameter, EditorRequired] public TrackDetail Track { get; set; } = default!;
     [Parameter] public BossView? Boss { get; set; }
+
+    /// <summary>The second boss, in a room of its own under the last lessons.</summary>
+    [Parameter] public BossView? DeepBoss { get; set; }
+
+    /// <summary>The region's character and secret room, if it has them.</summary>
+    [Parameter] public RegionWorldView? Place { get; set; }
 
     [Parameter] public bool Open { get; set; } = true;
     [Parameter] public EventCallback OnToggle { get; set; }
@@ -21,7 +27,7 @@
     /// <summary>Lint waits in one region only: the one with the recommended lesson.</summary>
     [Parameter] public bool HeroIsHere { get; set; }
 
-    private RenderFragment Map(string id, string name, string cleared, IReadOnlyList<LessonStatusView> lessons, BossView? boss, bool deep)
+    private RenderFragment Map(string id, string name, string cleared, IReadOnlyList<LessonStatusView> lessons, BossView? boss, BossView? second, bool deep)
     {
         var p = Track.Progress;
         var styles = MapLayout.Styles(lessons.Count, boss is not null);
@@ -54,7 +60,7 @@
         @for (var i = 0; i < lessons.Count; i++)
         {
             var item = lessons[i];
-            var state = item.IsCompleted ? "done" : item.IsNext ? "next" : "locked";
+            var state = item.IsCompleted ? "done" : item.IsNext ? "next" : item.IsSkipped ? "open" : "locked";
             <li class="map-stop @state" style="@styles[i]" title="@item.Lesson.Summary">
                 <span class="map-segment" aria-hidden="true"></span>
                 @if (state == "locked")
@@ -72,16 +78,61 @@
             <li class="map-stop map-boss @boss.Status.ToString().ToLowerInvariant()" style="@styles[^1]" title="@boss.Lore">
                 <span class="map-segment" aria-hidden="true"></span>
                 <a class="map-place" href="@(boss.Status == BossStatus.Locked ? "/bosses" : $"/bosses/{boss.Slug}")">
-                    <Sprite Name="@Sprite.ForBoss(boss.TrackSlug)" Height="150" />
+                    <Sprite Name="@Sprite.ForBoss(boss)" Height="150" />
                     <strong>@boss.Name</strong>
-                    <span class="small">@T("Boss") · @(boss.Status switch { BossStatus.Defeated => T("defeated"), BossStatus.Ready => T("ready to fight"), _ => T("unlocks after {0} lessons", boss.UnlockAfterLessons) })</span>
+                    <span class="small">@Standing(boss)</span>
                 </a>
             </li>
         }
     </ol>
+    @if ((Place is not null && !deep) || second is not null)
+    {
+        <div class="nooks">
+            @if (Place is { } place && !deep)
+            {
+                <RegionNook Figure="@($"folk-{p.Slug}")" Title="@place.Place">
+                    <p class="small">@(place.QuestsOpen == 0 ? null : place.QuestsOpen == 1 ? T("1 quest waiting") + " · " : T("{0} quests waiting", place.QuestsOpen) + " · ")@T("{0} of {1} things found", place.FindsFound, place.Finds.Count)</p>
+                    <a class="btn" href="/world/@p.Slug">@T("Talk to {0}", place.Name)</a>
+                </RegionNook>
+                <div class="nook nook-wall">
+                    @if (place.Secret.IsFound)
+                    {
+                        <div class="nook-dome nook-open"><svg viewBox="540 60 440 380" aria-hidden="true" focusable="false"><use href="#secret-room" width="1200" height="520" /></svg></div>
+                        <div class="nook-text">
+                            <h3>@T("Secret room")</h3>
+                            <p class="small">@place.Secret.Title</p>
+                            <a class="btn" href="/world/@p.Slug/secret">@T("Go in")</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <svg class="secret-wall" viewBox="0 0 122 98" aria-hidden="true" focusable="false"><use href="#secret-wall" width="122" height="98" /></svg>
+                        <div class="nook-text">
+                            <h3>@T("Boarded up")</h3>
+                            <p class="small">@T("There is light behind the planks.")</p>
+                        </div>
+                    }
+                </div>
+            }
+            @if (second is not null)
+            {
+                <RegionNook Figure="@Sprite.ForBoss(second)" Title="@second.Name" Dark="@(second.Status == BossStatus.Locked)">
+                    <p class="small">@Standing(second)</p>
+                    @if (second.Status != BossStatus.Locked) { <a class="btn" href="/bosses/@second.Slug">@(second.Status == BossStatus.Ready ? T("Challenge") : T("Rematch"))</a> }
+                </RegionNook>
+            }
+        </div>
+    }
     }
 </section>;
     }
+
+    private static string Standing(BossView boss) => T("Boss") + " · " + boss.Status switch
+    {
+        BossStatus.Defeated => T("defeated"),
+        BossStatus.Ready => T("ready to fight"),
+        _ => T("unlocks after {0} lessons", boss.UnlockAfterLessons),
+    };
 
     private RenderFragment Stop(LessonStatusView item) => @<text>
         <span class="map-bead" aria-hidden="true">
@@ -90,6 +141,6 @@
             @if (item.IsNext && HeroIsHere) { <Sprite Name="lint" Height="112" Class="map-hero" /> }
         </span>
         <strong>@item.Lesson.Title</strong>
-        <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : T("Locked"))</span>
+        <span class="@(item.IsNext ? "small" : "visually-hidden")">@(item.IsCompleted ? T("Cleared") : item.IsNext ? T("Up next") : item.IsSkipped ? T("Open") : T("Locked"))</span>
     </text>;
 }

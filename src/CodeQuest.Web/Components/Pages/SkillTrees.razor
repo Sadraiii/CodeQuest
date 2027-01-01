@@ -3,11 +3,12 @@
 @inject ITrackService Tracks
 @inject IGameService Game
 @inject IDashboardService Snapshots
+@inject IWorldService World
 
 <PageTitle>@T("Map") · CodeQuest</PageTitle>
 
 <PageHeader Title="@T("Map")"
-            Subtitle="@T("One room per lesson. Pass its trial to light it. The boss is at the far end.")" />
+            Subtitle="@T("Pick a region to go down into it. There is one room per lesson, and the boss is at the far end.")" />
 
 @if (tracks is null || snapshot is null)
 {
@@ -15,11 +16,14 @@
 }
 else
 {
+    <Burrow Tracks="tracks" Bosses="bosses" World="world" OnPick="ShowRegion" Here="@snapshot.RecommendedNext?.TrackSlug" />
     <div class="world-map">
         @foreach (var track in tracks)
         {
             <RegionMap Track="track" Open="@(OpenRegion == track.Progress.Slug)" OnToggle="() => ToggleRegion(track.Progress.Slug)"
-                       Boss="@(bosses?.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug))"
+                       Boss="@bosses.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug && !b.IsDeep)"
+                       DeepBoss="@bosses.FirstOrDefault(b => b.TrackSlug == track.Progress.Slug && b.IsDeep)"
+                       Place="@world.FirstOrDefault(w => w.TrackSlug == track.Progress.Slug)"
                        HeroIsHere="@(snapshot.RecommendedNext?.TrackSlug == track.Progress.Slug)" />
         }
     </div>
@@ -27,13 +31,15 @@ else
 
 @code {
     private IReadOnlyList<TrackDetail>? tracks;
-    private IReadOnlyList<BossView>? bosses;
+    private IReadOnlyList<BossView> bosses = [];
+    private IReadOnlyList<RegionWorldView> world = [];
     private DashboardSnapshot? snapshot;
 
     protected override async Task OnInitializedAsync()
     {
         tracks = await Tracks.GetTracksAsync();
         bosses = await Game.GetBossesAsync();
+        world = await World.GetRegionsAsync();
         snapshot = await Snapshots.GetSnapshotAsync();
         StartRegions(tracks, snapshot.RecommendedNext?.TrackSlug ?? tracks[0].Progress.Slug);
     }

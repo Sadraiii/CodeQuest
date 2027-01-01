@@ -1,0 +1,44 @@
+step 2
+code
+w = Wallet()
+w.add(10)
+w.add(-3)
+print(w.balance())
+end
+zone wallet 420 70 250 354 Wallet
+tag add add
+tag bal balance
+box hist 545 200 _history
+card ten 10
+card minus -3
+sign out 200 110 170 88 Output || Udskrift
+start
+  show out
+line 1
+en A wallet with two doors: `add` and `balance`. What is inside is its own business.
+da En pung med to døre: `add` og `balance`. Hvad der er indeni, er dens egen sag.
+  show wallet
+  show add 490 130
+  & show bal 595 130
+  show hist
+line 2
+en You put 10 in through `add`.
+da Du lægger 10 i gennem `add`.
+  show ten 290 260
+  move ten 490 180
+  nod add
+  move ten 505 320 0.8
+line 3
+en And take 3 out the same way. Right now it keeps a list of both.
+da Og tager 3 ud på samme måde. Lige nu gemmer den en liste med begge.
+  show minus 290 260
+  move minus 490 180
+  nod add
+  move minus 588 320 0.8
+line 4
+en `balance` adds them up in there. You only see the answer.
+da `balance` lægger dem sammen derinde. Du ser kun svaret.
+  lint point
+  nod bal
+  text out 7
+  lint cheer

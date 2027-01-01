@@ -1,0 +1,53 @@
+step 1
+words
+Both branches have new commits || Begge branches har nye commits
+git switch main
+git merge feature
+end
+thread t1 240 260 340 260
+thread t2 340 260 450 260
+thread t3 340 260 450 160
+thread m1 450 260 580 260
+thread m2 450 160 580 260
+dot a 240 260 A
+dot b 340 260 B
+dot c 450 260 C
+dot d 450 160 D
+dot m 580 260 M
+tag main main
+tag feat feature
+chip head HEAD
+start
+  show t1 t2 t3 a b c d
+  & show main 450 320
+  & show feat 450 100
+  & show head 560 100
+line 1
+en Since B, `main` has got C and `feature` has got D. A branch is a label on its newest commit.
+da Siden B har `main` fået C, og `feature` har fået D. En branch er en mærkat på dens nyeste commit.
+  nod c
+  nod d
+line 2
+en First stand on the branch that should receive the work.
+da Stil dig først på den branch, der skal modtage arbejdet.
+  move head 560 320
+line 3
+en Neither label can just slide forward, because C and D are side by side.
+da Ingen af mærkaterne kan bare rykke frem, for C og D ligger side om side.
+  lint think
+  shake c
+  & shake d
+line 3
+en So Git makes a new commit with both as parents. `main` moves to it.
+da Så Git laver en ny commit med dem begge som forældre. `main` flytter dertil.
+  show m1 m2
+  show m
+  good m
+  move main 580 320
+  & move head 580 370
+line 3
+en `feature` stays at D. You can delete that label without losing anything.
+da `feature` bliver på D. Du kan slette den mærkat uden at miste noget.
+  quiet feat
+  nod feat
+  lint cheer

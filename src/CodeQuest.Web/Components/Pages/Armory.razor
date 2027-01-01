@@ -140,7 +140,7 @@ else
 
     /// <summary>The boss that drops this item stands behind it on the shelf.</summary>
     private string? BossSprite(ItemView item) =>
-        bosses.FirstOrDefault(b => b.Name == item.DroppedBy) is { } boss ? Sprite.ForBoss(boss.TrackSlug) : null;
+        bosses.FirstOrDefault(b => b.Name == item.DroppedBy) is { } boss ? Sprite.ForBoss(boss) : null;
 
     private void Ask(int id)
     {

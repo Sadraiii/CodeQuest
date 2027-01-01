@@ -1,4 +1,4 @@
-// Main-thread wrapper: codeQuestRunners.csharp.run(code, inputs, options) and .status().
+// Main-thread wrapper: codeQuestRunners.csharp.run(files, inputs, options) and .status().
 // The worker can't be interrupted while learner code runs, so limits are enforced by terminating it here.
 // Loaded assemblies, static fields and files stay with a runtime, so each job that ran code ends with a new
 // worker, started in the background for the next one.
@@ -136,7 +136,7 @@
             arm(COMPILE_TIMEOUT_MS, () => failed('Compiling took too long.'));
             current.worker.postMessage({
                 type: 'job',
-                code: job.code,
+                files: job.files,
                 inputs: job.inputs,
                 start: outcome.runs.length,
                 maxOutputChars: job.maxOutputChars,
@@ -175,11 +175,13 @@
         abort?.();
     }
 
-    function run(code, inputs, options = {}) {
+    function run(files, inputs, options = {}) {
         setBase(options.assetBase);
         const job = {
             since: stops,
-            code: String(code),
+            // A string is a program of one file.
+            files: typeof files === 'string' ? [{ name: 'Program.cs', content: files }]
+                : files.map((f) => ({ name: String(f.name), content: String(f.content) })),
             inputs: inputs?.length ? inputs.map(String) : [''],
             timeoutMs: options.timeoutMs ?? 5000,
             maxOutputChars: options.maxOutputChars ?? 20_000,

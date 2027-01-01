@@ -1,0 +1,46 @@
+step 2
+code
+class Reminder:
+    def __init__(self, sender):
+        self.sender = sender
+
+    def remind(self, name):
+        self.sender.send(f"{name}, your streak is waiting")
+
+Reminder(ConsoleSender()).remind("Ada")
+end
+zone rem 440 76 230 190 Reminder
+tag empty sender: ?
+tag full sender
+card con Console\nSender
+card mail Email\nSender
+sign out 250 330 420 80 Output || Udskrift
+start
+  show out
+line 1-3
+en `Reminder` needs something that can send, but it doesn't make one itself.
+da `Reminder` skal bruge noget, der kan sende, men den laver det ikke selv.
+  show rem
+  show empty 555 138
+line 8
+en Here somebody outside chooses, and hands a `ConsoleSender` in.
+da Her vælger nogen udenfor og giver en `ConsoleSender` ind.
+  lint point
+  show con 290 180
+  move con 555 214
+  hide empty
+  & show full 555 138
+  good full
+line 5-6
+en `remind` calls `send` on whatever it was given.
+da `remind` kalder `send` på det, den har fået.
+  nod con
+  text out Ada, your streak is waiting
+line 8
+en Another sender fits in the same place. Not a line in `Reminder` has to change.
+da En anden afsender passer samme sted. Ikke en linje i `Reminder` skal ændres.
+  move con 290 120
+  quiet con
+  show mail 290 230
+  move mail 555 214
+  lint cheer

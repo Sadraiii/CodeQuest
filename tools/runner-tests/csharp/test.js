@@ -71,6 +71,17 @@ async function main() {
     r = await run('var n = Console.ReadLine(); Console.WriteLine($"Hi {n}!"); Console.Write(Console.In.ReadToEnd());', ['Ada\nrest\n', 'Bo\n']);
     check('stdin, two inputs', r.runs.map((x) => x.stdout).join('|') === 'Hi Ada!\nrest\n|Hi Bo!\n', r);
 
+    r = await run([
+        { name: 'Program.cs', content: 'Console.WriteLine(Greeter.Hi(File.ReadAllText("name.txt")));' },
+        { name: 'Greeter.cs', content: 'static class Greeter { public static string Hi(string n) => "Hi " + n + "!"; }' },
+        { name: 'name.txt', content: 'Ada' },
+    ]);
+    check('several files', r.status === 'Success' && r.runs[0].stdout === 'Hi Ada!\n', r);
+
+    r = await run([{ name: 'Program.cs', content: 'Greeter.Boom();' },
+        { name: 'Greeter.cs', content: 'static class Greeter {\n    public static void Boom() => throw new Exception("no");\n}' }]);
+    check('error in a second file', r.runs[0].diagnostics[0]?.file === 'Greeter.cs' && r.runs[0].diagnostics[0]?.line === 2, r);
+
     r = await run('class C { public static int N; }\nclass P { static void Main() { Console.WriteLine(++C.N); } }', ['', '']);
     check('fresh statics between runs', r.runs.map((x) => x.stdout).join('') === '1\n1\n', r);
 

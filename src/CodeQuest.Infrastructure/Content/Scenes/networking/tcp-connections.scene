@@ -1,0 +1,53 @@
+step 3
+words
+The browser is done || Browseren er færdig
+The server still has something to send || Serveren har stadig noget at sende
+The server is done too || Serveren er også færdig
+end
+zone cl 190 70 150 200 Browser
+zone sv 530 70 150 200 Server
+thread up 340 140 530 140
+thread down 530 220 340 220
+card fin1 FIN
+card ack1 ACK
+card data data
+card fin2 FIN
+card ack2 ACK
+start
+  show cl sv up down
+line 1
+en One connection is really two one-way streets.
+da Én forbindelse er i virkeligheden to ensrettede veje.
+  good up
+  & good down
+line 1
+en The browser says it will send no more, and the server confirms. One street is closed.
+da Browseren siger, at den ikke sender mere, og serveren bekræfter. Den ene vej er lukket.
+  show fin1 265 150
+  move fin1 605 150 0.9
+  hide fin1
+  show ack1 605 220
+  move ack1 265 220 0.9
+  hide ack1
+  & hide up
+line 2
+en The other one is still open, so the rest of the page can arrive.
+da Den anden er stadig åben, så resten af siden kan nå frem.
+  lint point
+  show data 605 220
+  move data 265 220
+line 3
+en Then the server closes its side in the same way.
+da Så lukker serveren sin side på samme måde.
+  hide data
+  show fin2 605 220
+  move fin2 265 220 0.9
+  hide fin2
+  show ack2 265 150
+  move ack2 605 150 0.9
+  hide ack2
+  & hide down
+line 3
+en Both have said goodbye, and nothing was cut off halfway.
+da Begge har sagt farvel, og intet blev klippet over på midten.
+  lint cheer

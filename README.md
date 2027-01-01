@@ -5,7 +5,7 @@
 # CodeQuest
 
 **A gamified programming academy that runs on your own machine.**
-Pick a hero class, journey through nine regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor, REST APIs, cybersecurity, machine learning, algorithms and networking for real, plus the theory of Git, Docker and cloud.
+Pick a hero class, journey through ten regions, clear lesson trials, forge real Python and C# programs, defeat bosses and collect loot, all while learning Python, C#, Blazor, REST APIs, cybersecurity, machine learning, algorithms, software architecture and networking for real, plus the theory of Git, Docker and cloud.
 
 ![.NET 10 LTS](https://img.shields.io/badge/.NET-10%20LTS-512BD4?logo=dotnet&logoColor=white)
 ![Blazor](https://img.shields.io/badge/Blazor-Web%20App-7c3aed)
@@ -28,7 +28,7 @@ Think Duolingo meets an RPG, with a personal tutor and a real code editor. Short
 | 🎯 **Learn by doing** | Short, step-by-step lessons with real code and a quick check on every step |
 | 🔁 **Spaced review** | Cleared lessons become flashcards that come back just before you'd forget them |
 | 🧙 **Hero classes** | Code Mage, Sharp Knight, Web Weaver or API Ranger, each with a home region and +10% XP there |
-| 🗺️ **Nine regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), Clockwork Labyrinth (algorithms and data structures, in Python with a C# version of every task), Signal Isles (networking, simulated in Python), Cloud Harbour (Git, Docker and cloud, theory only: no code tasks), each with a tunnel of lessons under it. The first four have a harder second map (22 advanced lessons) |
+| 🗺️ **Ten regions** | Serpent Woods (Python), Sharp Citadel (C#), Ember Forge (Blazor), Gateway Plains (REST APIs), Lantern Keep (Cybersecurity), Oracle Observatory (machine learning), Clockwork Labyrinth (algorithms and data structures, in Python with a C# version of every task), Keystone Halls (software architecture), Signal Isles (networking, simulated in Python), Cloud Harbour (Git, Docker and cloud, theory only: no code tasks), each with a tunnel of lessons under it. The first four have a harder second map (22 advanced lessons) |
 | 🎨 **Its own look** | Lint the anteater helps you find bugs, and every region has a tunnel of lessons under it. Light and dark theme |
 | 🇩🇰 **English and Danish** | Menus, lessons, quests, code tasks and hints in both languages |
 | ⚔️ **Trials and bosses** | Every lesson ends in a trial; every region has a boss that quizzes you on what you cleared |
@@ -132,6 +132,9 @@ dotnet test
 - **Gold and loot.** Gold comes from trials, bosses and quests. The Armory sells 12 titles and frames from Common to Legendary. They're cosmetic only, so nothing you buy makes learning easier.
 - **Spaced review.** Every cleared lesson becomes a card on the **Review** page. Get it right and it moves up a box (back in 1, 3, 7, 14, then 30 days); miss it and it's back tomorrow. Only the first answer to a due card counts, and a right one earns +3 XP.
 - **Extra practice.** Any time on the **Review** page: up to 10 questions from the lessons you have cleared, or only the ones you missed. It earns no XP and moves no card. The lesson's notes open under each question once you have answered.
+- **What you know.** Under the review cards: mastery per region and lesson from your own answers, the lessons to work on, your recent mistakes with the right answers, and after four weeks how much you remember. Time away marks a lesson as due but never lowers it. Nothing leaves your device.
+- **Spacing that follows you.** After ten reviews, cards come back a little later if you remember nearly everything and a little sooner if many slip.
+- **Find your level.** An optional check of up to 10 questions per region that opens the lessons up to a suggested start. It pays no XP and marks nothing as finished.
 - **Coding playground.** The scratchpad runs any Python or C# you write, with an input box for `input()` / `Console.ReadLine()`. Errors are underlined on the right line, and `Ctrl + Enter` runs.
 - **Forge challenges.** 8 challenges (4 Python, 4 C#) plus 6 bug hunts where your program must print the right output for every test, including hidden ones. Hints are free. The solution unlocks after 2 failed tries, but revealing it means the challenge pays no XP. A first clear pays XP (with your class bonus) and gold, once. Clear 3 for the *Apprentice smith* side quest.
 - **Bug hunts.** Six forge challenges (3 Python, 3 C#) start from a finished program with one bug: an off-by-one, a missing `range` step, a tie broken the wrong way, an `if` chain in the wrong order. Read it, find it, fix it.
