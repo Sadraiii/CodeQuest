@@ -116,6 +116,10 @@ module.exports = function pythonTasks(repo) {
         read(`Exercises/LessonExerciseCatalog.Algorithms${part}.cs`, /\bTask\(\s*"algorithms"/g,
             (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
     }
+    for (const part of [1, 2, 3]) {
+        read(`Exercises/LessonExerciseCatalog.Networking${part}.cs`, /\bTask\(\s*"networking"/g,
+            (a) => ({ slug: `${a[0]}.${a[1]}`, starter: a[5], solution: a[6], tests: tests(a[8]) }));
+    }
     const source = fs.readFileSync(path.join(content, 'Challenges/ChallengeCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
     const forge = parser(source);
     for (const match of source.matchAll(/\bnew\(\s*"[\w-]+",\s*"(?:[^"\\]|\\.)*",\s*CodeLanguage\.Python/g)) {

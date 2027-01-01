@@ -539,7 +539,7 @@ public static partial class Danish
         // Rewards and reset
         ["{0} streak freezes covered the days you missed. {1} left."] = "{0} streak-beskyttelser dækkede de dage, du missede. {1} tilbage.",
         ["Boss to defeat: {0}"] = "Boss, der skal besejres: {0}",
-        ["Reset XP, gold, gems, streak and freezes, lessons, saved lessons, code tasks, review cards, loot, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone."] = "Nulstiller XP, guld, ædelsten, streak og streak-beskyttelser, lektioner, gemte lektioner, kodeopgaver, repetitionskort, bytte, kister, bedrifter og hentede belønninger. Din helts navn og klasse bliver. Det kan ikke fortrydes.",
+        ["Reset XP, gold, gems, streak and freezes, lessons, saved lessons, code tasks, review cards, loot, wardrobe, chests, achievements and quest claims. Your hero's name and class stay. This can't be undone."] = "Nulstiller XP, guld, ædelsten, streak og streak-beskyttelser, lektioner, gemte lektioner, kodeopgaver, repetitionskort, bytte, garderobe, kister, bedrifter og hentede belønninger. Din helts navn og klasse bliver. Det kan ikke fortrydes.",
 
         // Redesigned screens
         ["{0} XP this week"] = "{0} XP i denne uge",

@@ -15,7 +15,7 @@ else
 
     <header class="hero-head">
         <div class="hero-room" data-region="@region">
-            <span><Sprite Name="@Sprite.ForClass(hero.Class)" Height="200" /></span>
+            <span><HeroFigure Look="hero.Look" Height="200" /></span>
         </div>
         <div class="hero-facts">
             <h1 tabindex="-1">@hero.Name</h1>
@@ -28,6 +28,7 @@ else
 
     @* On a phone this is the way to the hero's other pages; wide screens have tabs *@
     <nav class="hero-pages phone-only" aria-label="@T("Hero")">
+        <a href="/wardrobe"><strong>@T("Wardrobe")</strong> <span>@T("Colours") · @T("Hair") · @T("Clothes")</span></a>
         <a href="/armory"><strong>@T("Armory")</strong> <span>@T("{0} gold", Formatting.Number(hero.Gold))</span></a>
         <a href="/achievements"><strong>@T("Achievements")</strong> <span>@T("{0} of {1}", sheet.AchievementsUnlocked, sheet.AchievementCount)</span></a>
         <a href="/certificates"><strong>@T("Certificates")</strong></a>
@@ -53,7 +54,7 @@ else
         </section>
 
         <section aria-labelledby="equipment-title">
-            <header class="section-head"><h2 id="equipment-title">@T("Equipment")</h2><a class="link" href="/armory">@T("Open the Armory")</a></header>
+            <header class="section-head"><h2 id="equipment-title">@T("Equipment")</h2><a class="link" href="/wardrobe">@T("Open the wardrobe")</a> <a class="link" href="/armory">@T("Open the Armory")</a></header>
             <ul class="sheet-rows">
                 <li class="worn">
                     <span class="muted">@T("Title")</span>
@@ -62,7 +63,7 @@ else
                 <li class="worn">
                     <span class="muted">@T("Frame")</span>
                     @if (sheet.EquippedFrame is { } f) { <strong>@f.Name</strong> <RarityChip Rarity="f.Rarity" /> } else { <span class="muted">@T("Empty")</span> }
-                    <HeroEmblem HeroClass="hero.Class" Frame="@hero.Frame" Size="64" />
+                    <HeroEmblem HeroClass="hero.Class" Look="hero.Look" Frame="@hero.Frame" Size="64" />
                 </li>
             </ul>
         </section>
