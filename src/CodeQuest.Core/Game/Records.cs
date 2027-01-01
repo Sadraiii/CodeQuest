@@ -57,14 +57,27 @@ public sealed record LeagueView(
 /// </summary>
 public sealed record CertificateView(
     string TrackSlug, string TrackName, string Region, string AccentColor, string LearnerName,
-    int LessonsCleared, int LessonCount, int CodeTasksPassed, bool BossDefeated, string? BossName, int XpEarned, DateOnly? EarnedOn, string? CertificateId)
+    int LessonsCleared, int LessonCount, int CodeTasksPassed, bool BossDefeated, string? BossName, int XpEarned, DateOnly? EarnedOn, string? CertificateId, bool WithCode = false)
 {
     public bool Earned => EarnedOn is not null;
 }
 
-/// <summary>Longer-term records: the weekly league and region certificates.</summary>
+public static class CertificateRules
+{
+    /// <summary>When certificates "with code" began. Ones issued before stay as they are.</summary>
+    public static readonly DateTime WithCodeSince = new(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>Whether every code task in the region had been passed when the certificate was issued.</summary>
+    public static bool WithCode(DateTime issuedAtUtc, int codeTasksPassed, int lessons) =>
+        issuedAtUtc >= WithCodeSince && lessons > 0 && codeTasksPassed >= lessons;
+}
+
+/// <summary>Longer-term records: the weekly league, region certificates and the portfolio.</summary>
 public interface IRecordsService
 {
     Task<LeagueView> GetLeagueAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<CertificateView>> GetCertificatesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>A web page of the finished projects and certificates, or null when there is neither.</summary>
+    Task<byte[]?> GetPortfolioAsync(CancellationToken cancellationToken = default);
 }

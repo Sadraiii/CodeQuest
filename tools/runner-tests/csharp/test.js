@@ -269,11 +269,11 @@ using (var error = new StreamWriter(Console.OpenStandardError(256))) error.Write
     const content = path.join(__dirname, '../../../src/CodeQuest.Infrastructure/Content');
     const lessons = ['csharp', 'blazor', 'rest-apis'].flatMap((track) => fs.readdirSync(path.join(content, 'Lessons', track))
         .filter((f) => f.endsWith('.md') && !f.endsWith('.da.md')).map((f) => `${track}.${f.slice(0, -3)}`));
-    const challenges = fs.readdirSync(path.join(content, 'Challenges'))
+    const challenges = fs.readdirSync(path.join(content, 'Challenges')).filter((f) => f !== 'ProjectCatalog.cs')
         .reduce((sum, f) => sum + (fs.readFileSync(path.join(content, 'Challenges', f), 'utf8').match(/CodeLanguage\.CSharp/g)?.length ?? 0), 0);
     const slugs = new Set(tasks.map((t) => t.slug));
     const missing = lessons.filter((l) => !slugs.has(l));
-    check(`catalog has the expected C# tasks (${tasks.length})`, !missing.length && tasks.length === lessons.length + challenges,
+    check(`catalog has the expected C# tasks (${tasks.length})`, !missing.length && tasks.filter((t) => !t.slug.startsWith('project.')).length === lessons.length + challenges,
         { missing, lessons: lessons.length, challenges, dumped: tasks.length });
 
     // The app stops a run after 5 s, and a phone may be 3 times slower than the machine running this.

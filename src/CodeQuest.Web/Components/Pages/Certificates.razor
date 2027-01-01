@@ -4,7 +4,7 @@
 <PageTitle>@T("Certificates") · CodeQuest</PageTitle>
 
 <PageHeader Title="@T("Certificates")"
-            Subtitle="@T("Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF.")" />
+            Subtitle="@T("Clear every lesson in a region and defeat its boss to earn that region's certificate. You can print it or save it as a PDF. Pass every code task too before then, and it says it was earned with code.")" />
 
 @if (certificates is null)
 {
@@ -34,7 +34,7 @@ else
                 <div class="cert-end">
                     @if (c.Earned)
                     {
-                        <span class="unlocked-label"><Icon Name="check" Size="16" /> @T("Earned")</span>
+                        <span class="unlocked-label"><Icon Name="check" Size="16" /> @(c.WithCode ? T("Earned with code") : T("Earned"))</span>
                         <a class="btn btn-ghost" href="/certificates/@c.TrackSlug" aria-label="@($"{T("View certificate")}: {c.TrackName}")">@T("View certificate")</a>
                     }
                     else

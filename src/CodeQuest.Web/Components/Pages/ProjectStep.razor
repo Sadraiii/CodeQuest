@@ -1,0 +1,77 @@
+@page "/projects/{Slug}/{Number:int}"
+@inject IChallengeService Challenges
+
+<PageTitle>@(view?.Summary.Title ?? T("Projects")) · CodeQuest</PageTitle>
+
+@if (loaded && view is null)
+{
+    <section class="lesson-sealed">
+        <div>
+            <h1 tabindex="-1">@T("Pass the step before this one first")</h1>
+            <a class="btn btn-primary" href="/projects">@T("Back to Projects")</a>
+        </div>
+        <Sprite Name="lint-rest" Height="150" />
+    </section>
+}
+else if (view is not null && project is not null)
+{
+    var summary = view.Summary;
+    var next = Number < project.Steps.Count ? $"/projects/{Slug}/{Number + 1}" : null;
+    <header class="lesson-bar full-bleed phone-only">
+        <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+            <a href="/projects" aria-label="@T("Back to Projects")"><Icon Name="close" Size="24" Class="icon-close" /></a>
+        </nav>
+        <span class="bar-title" aria-hidden="true">@summary.Title</span>
+    </header>
+    <div class="lesson challenge-page player" data-region="@summary.TrackSlug">
+        <CodeTask @key="view.Summary.Slug" View="view" ClearedText="@T("Step done!")" OnCleared="Cleared"
+                  ContinueLabel="@(passed && next is not null ? T("Next step") : null)" OnContinue="() => Navigation.NavigateTo(next!)">
+            <Header>
+                <nav class="breadcrumb" aria-label="@T("Breadcrumb")">
+                    <a href="/projects"><Icon Name="arrow-left" Size="14" /> @project.Title</a>
+                </nav>
+                <p class="muted">@T("Step {0} of {1}", Number, project.Steps.Count)</p>
+                <h1 class="lesson-step-title" tabindex="-1">@summary.Title</h1>
+            </Header>
+            <Footer>
+                @if (passed)
+                {
+                    <div class="lesson-nav">
+                        @if (next is not null)
+                        {
+                            <a class="btn btn-primary" href="@next">@T("Next step") <Icon Name="arrow-right" Size="16" /></a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-primary" href="/projects">@T("Project finished")</a>
+                        }
+                    </div>
+                }
+            </Footer>
+        </CodeTask>
+    </div>
+}
+
+@inject NavigationManager Navigation
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+    [Parameter] public int Number { get; set; }
+
+    private ProjectView? project;
+    private ChallengeView? view;
+    private bool passed;
+    private bool loaded;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        project = (await Challenges.GetProjectsAsync()).FirstOrDefault(p => p.Slug == Slug);
+        view = project is not null && Number >= 1 && Number <= project.Steps.Count
+            ? await Challenges.GetChallengeAsync(project.Steps[Number - 1].Slug)
+            : null;
+        passed = view?.Summary.IsCompleted == true;
+        loaded = true;
+    }
+
+    private void Cleared(SubmissionResult _) => passed = true;
+}

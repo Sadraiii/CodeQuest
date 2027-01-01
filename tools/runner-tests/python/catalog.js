@@ -149,5 +149,15 @@ module.exports = function pythonTasks(repo) {
             tasks.push(task);
         }
     }
+    // Projects: each step starts from the solution of the step before.
+    {
+        const source = fs.readFileSync(path.join(content, 'Challenges', 'ProjectCatalog.cs'), 'utf8').replace(/\r\n/g, '\n');
+        const projects = parser(source);
+        for (const match of source.matchAll(/\bProject\(\s*"[\w-]+",\s*"[\w-]+",\s*CodeLanguage\.Python/g)) {
+            const { args: a } = projects.at(match.index);
+            a[6].forEach(({ args: step }, i) => tasks.push({ slug: `project.${a[0]}.${i + 1}`,
+                starter: i === 0 ? a[5] : a[6][i - 1].args[2], solution: step[2], tests: tests(step[4]) }));
+        }
+    }
     return tasks;
 };

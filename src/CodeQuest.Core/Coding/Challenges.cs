@@ -86,6 +86,7 @@ public sealed record SubmissionResult(
 public interface IChallengeService
 {
     Task<IReadOnlyList<ChallengeSummaryView>> GetChallengesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProjectView>> GetProjectsAsync(CancellationToken cancellationToken = default);
     Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default);
     Task<string?> RevealHintAsync(string slug, CancellationToken cancellationToken = default);
     /// <summary>

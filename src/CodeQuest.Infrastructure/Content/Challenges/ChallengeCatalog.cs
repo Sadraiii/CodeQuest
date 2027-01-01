@@ -556,6 +556,7 @@ public static partial class ChallengeCatalog
         .. BugHunts(),
     ];
 
-    /// <summary>Finds a forge challenge, a lesson code task or a task of the bigger world by slug.</summary>
-    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug) ?? World.WorldTasks.Find(slug);
+    /// <summary>Finds a forge challenge, a lesson code task, a task of the bigger world or a project step by slug.</summary>
+    public static Challenge? Find(string slug) => All.FirstOrDefault(c => c.Slug == slug) ?? Exercises.LessonExerciseCatalog.Find(slug) ?? World.WorldTasks.Find(slug)
+        ?? ProjectCatalog.All.SelectMany(p => p.Steps).FirstOrDefault(c => c.Slug == slug);
 }

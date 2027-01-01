@@ -652,14 +652,19 @@ a.map-place:focus-visible { outline-color: var(--ground-ink); }
     .quest-board .quest-story, .quest-region .quest-story { display: none; }
 }
 
-/* ---------- Projects: not built yet ---------- */
-
-.projects { display: grid; grid-template-columns: minmax(0, 34rem) auto; justify-content: start; align-items: end; gap: 2.5rem 4rem; }
-.projects > div:first-child { display: grid; justify-items: start; gap: 1rem; }
-.projects-status { font-size: 1.15rem; }
-@media (max-width: 560px) {
-    .projects { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .projects > .sprite { justify-self: end; height: 96px; width: auto; }
+/* ---------- Projects ---------- */
+.portfolio { margin-top: 2rem; }
+.portfolio h2 { margin: 0 0 0.25rem; font-size: 1.35rem; }
+.project-list { list-style: none; margin: 0; padding: 0; }
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem) auto; gap: 0.75rem 2rem; align-items: center; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
+.project-row h2 { margin: 0; font-size: 1.35rem; }
+.project-row p { margin: 0.25rem 0 0; }
+.project-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.project-steps li { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-height: 32px; }
+.project-go { justify-self: end; }
+@media (max-width: 800px) {
+    .project-row { grid-template-columns: minmax(0, 1fr); }
+    .project-go { justify-self: stretch; }
 }
 
 /* ---------- Rarity ---------- */

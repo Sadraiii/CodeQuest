@@ -26,6 +26,40 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
         return [.. ChallengeCatalog.All.Select((c, i) => Summary(c, tracks[c.TrackSlug], completed.Contains(c.Slug), i))];
     }
 
+    public async Task<IReadOnlyList<ProjectView>> GetProjectsAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        var tracks = await db.Tracks.AsNoTracking().ToDictionaryAsync(t => t.Slug, cancellationToken);
+        var passed = (await db.ChallengeProgress.AsNoTracking()
+            .Where(p => p.LearnerId == learner.Id && p.CompletedAtUtc != null && p.ChallengeSlug.StartsWith(CodeProject.Prefix))
+            .Select(p => p.ChallengeSlug)
+            .ToListAsync(cancellationToken)).ToHashSet();
+
+        return [.. ProjectCatalog.All.Select(project =>
+        {
+            var text = TaskTranslations.Localize(project);
+            var track = tracks[project.TrackSlug];
+            return new ProjectView(project.Slug, text.Title, text.Description, project.Steps[0].Language, track.Slug, T(track.Name),
+                [.. project.Steps.Select((step, i) => new ProjectStepView(i + 1, step.Slug, TaskTranslations.Localize(step).Title,
+                    passed.Contains(step.Slug), i == 0 || passed.Contains(project.Steps[i - 1].Slug)))]);
+        })];
+    }
+
+    /// <summary>The step before a project step, or null for a first step and for every other task.</summary>
+    private static Challenge? StepBefore(Challenge challenge)
+    {
+        foreach (var project in ProjectCatalog.All)
+        {
+            for (var i = 1; i < project.Steps.Count; i++)
+            {
+                if (project.Steps[i].Slug == challenge.Slug) { return project.Steps[i - 1]; }
+            }
+        }
+
+        return null;
+    }
+
     public async Task<ChallengeView?> GetChallengeAsync(string slug, CancellationToken cancellationToken = default)
     {
         if (ChallengeCatalog.Find(slug) is not { } challenge) { return null; }
@@ -36,6 +70,19 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
         var track = await db.Tracks.AsNoTracking().SingleAsync(t => t.Slug == challenge.TrackSlug, cancellationToken);
         var progress = await FindProgressAsync(db, learner.Id, slug, cancellationToken);
+
+        if (StepBefore(challenge) is { } before)
+        {
+            if ((await FindProgressAsync(db, learner.Id, before.Slug, cancellationToken))?.CompletedAtUtc is null) { return null; }
+
+            // The code carries over: what last passed the step before, as the learner wrote it.
+            var carried = await db.Attempts.AsNoTracking()
+                .Where(a => a.LearnerId == learner.Id && a.Kind == AttemptKind.CodeTask && a.ContentKey == before.Slug && a.Correct && a.Code != null)
+                .OrderByDescending(a => a.Id)
+                .Select(a => a.Code)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (carried is not null) { challenge = challenge with { StarterCode = carried }; }
+        }
 
         return ToView(challenge, track, progress, HeroClasses.IsHomeTrack(learner.Class, challenge.TrackSlug));
     }
@@ -160,7 +207,7 @@ public sealed class ChallengeService(IDbContextFactory<CodeQuestDbContext> dbFac
 
             progress.CompletedAtUtc = now;
             progress.XpEarned = xp;
-            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(WorldTasks.Find(slug) is not null ? "Quest: {0}" : LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
+            RewardEngine.Grant(db, learner, xp, xp / 5, RewardSource.Challenge, T(slug.StartsWith(CodeProject.Prefix, StringComparison.Ordinal) ? "Project step: {0}" : WorldTasks.Find(slug) is not null ? "Quest: {0}" : LessonExerciseCatalog.Find(slug) is null ? "Challenge: {0}" : "Code task: {0}", TaskTranslations.Localize(challenge).Title), now, game,
                 gems: progress.SolutionRevealed ? 0 : GemRules.CodeTaskGems, sourceKey: RewardKeys.Challenge(slug));
             RewardEngine.RecordActivity(learner, today, game);
             await RewardEngine.SaveAndAwardAchievementsAsync(db, learner, today, now, game, cancellationToken);

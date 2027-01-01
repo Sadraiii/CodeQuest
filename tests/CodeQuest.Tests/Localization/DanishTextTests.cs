@@ -86,7 +86,7 @@ public partial class DanishTextTests
     [Fact]
     public void Every_code_task_is_translated_with_the_same_hints_and_output()
     {
-        Challenge[] tasks = [.. ChallengeCatalog.All, .. LessonExerciseCatalog.All, .. WorldTasks.All];
+        Challenge[] tasks = [.. ChallengeCatalog.All, .. LessonExerciseCatalog.All, .. WorldTasks.All, .. ProjectCatalog.All.SelectMany(p => p.Steps)];
 
         Assert.Equal(tasks.Select(t => t.Slug).Order(), TaskTranslations.Danish.Keys.Order());
         Assert.All(tasks, task =>

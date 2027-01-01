@@ -5,7 +5,7 @@ using CodeQuest.Core.Game;
 using CodeQuest.Infrastructure.Content.Challenges;
 using CodeQuest.Infrastructure.Content.Exercises;
 
-var tasks = ChallengeCatalog.All.Concat(LessonExerciseCatalog.All)
+var tasks = ChallengeCatalog.All.Concat(LessonExerciseCatalog.All).Concat(ProjectCatalog.All.SelectMany(p => p.Steps))
     .Where(c => c.Language == CodeLanguage.CSharp)
     .DistinctBy(c => c.Slug)
     .Select(c => new
