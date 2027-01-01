@@ -10,6 +10,9 @@
     [Parameter, EditorRequired] public CodeLanguage Language { get; set; }
     [Parameter] public string InitialCode { get; set; } = "";
 
+    /// <summary>For a file that isn't in <see cref="Language"/>, such as a query: its name decides the highlighting.</summary>
+    [Parameter] public string? FileName { get; set; }
+
     /// <summary>Unsaved work is kept in the database under this key, so it is there next time.</summary>
     [Parameter] public string? DraftKey { get; set; }
 
@@ -30,6 +33,13 @@
 
     public static string MonacoLanguage(CodeLanguage language) => language == CodeLanguage.CSharp ? "csharp" : "python";
 
+    private string Syntax => FileName?[(FileName.LastIndexOf('.') + 1)..] switch
+    {
+        null or "py" or "cs" => MonacoLanguage(Language),
+        "sql" => "sql",
+        _ => "plaintext",
+    };
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -47,7 +57,7 @@
         else if (editor is not null && module is not null && renderedLanguage != Language)
         {
             renderedLanguage = Language;
-            await module.InvokeVoidAsync("setLanguage", editor, MonacoLanguage(Language));
+            await module.InvokeVoidAsync("setLanguage", editor, Syntax);
         }
     }
 
@@ -66,7 +76,7 @@
         draftKey = DraftKey;
         var stored = draftKey is null ? null : await Library.GetDraftAsync(draftKey);
         var created = await loaded.InvokeAsync<IJSObjectReference>("create", host,
-            new { language = MonacoLanguage(Language), value = InitialCode, draftKey, stored = stored is null ? null : new { content = stored.Content, at = new DateTimeOffset(stored.SavedAtUtc).ToUnixTimeMilliseconds() }, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent"), runLabel = RunLabel }, self);
+            new { language = Syntax, value = InitialCode, draftKey, stored = stored is null ? null : new { content = stored.Content, at = new DateTimeOffset(stored.SavedAtUtc).ToUnixTimeMilliseconds() }, label = T("Code editor. Press Control+Enter to run, or Escape and then Tab to leave."), keysLabel = T("Code keys"), indentLabel = T("Indent"), runLabel = RunLabel }, self);
         if (disposed)
         {
             await loaded.InvokeVoidAsync("dispose", created);
