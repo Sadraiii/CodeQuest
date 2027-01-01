@@ -110,6 +110,22 @@ internal static class CurriculumSeed
             ("graph-search", "Graph Search", "Breadth-first and depth-first search.", Difficulty.Advanced),
             ("shortest-paths", "Shortest Paths", "Dijkstra's algorithm on weighted graphs.", Difficulty.Advanced),
             ("greedy-and-dynamic-programming", "Greedy & Dynamic Programming", "Take the best now, or remember answers.", Difficulty.Advanced)),
+        Track(8, "sql", "SQL", "var(--sql)", "layers", "Ledger Vaults", "Every answer is in here somewhere. Ask exactly.",
+            "Learn to ask a database for exactly what you need.",
+            "Select, filter, sort, group and join data, change it safely, design tables and use indexes, in SQLite's dialect of SQL.",
+            ("select-basics", "SELECT", "Read columns from a table, in the order you want.", Difficulty.Beginner),
+            ("filtering", "WHERE", "Keep only the rows that match.", Difficulty.Beginner),
+            ("sorting-and-limits", "Sorting & Limits", "Order by several columns, take the top few and drop repeats.", Difficulty.Beginner),
+            ("expressions-and-null", "Expressions & NULL", "Calculate, handle missing values and choose with CASE.", Difficulty.Intermediate),
+            ("aggregates", "Aggregates", "Count, add and average many rows into one.", Difficulty.Intermediate),
+            ("grouping", "Grouping", "Totals for each group, and filters on groups.", Difficulty.Intermediate),
+            ("joins", "Joins", "Bring related tables together.", Difficulty.Intermediate),
+            ("outer-joins", "Outer Joins", "Keep rows that have no match.", Difficulty.Intermediate),
+            ("subqueries", "Subqueries", "Use one query inside another, and name it with WITH.", Difficulty.Intermediate),
+            ("changing-data", "Changing Data", "Insert, update and delete, safely.", Difficulty.Intermediate),
+            ("designing-tables", "Designing Tables", "Types, keys and rules that keep data right.", Difficulty.Advanced),
+            ("window-functions", "Window Functions", "Ranks and running totals that keep every row.", Difficulty.Advanced),
+            ("indexes-and-safety", "Indexes & Safety", "Make searches fast and keep input out of your SQL.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

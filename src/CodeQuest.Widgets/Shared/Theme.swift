@@ -24,6 +24,7 @@ enum Theme {
         case "cybersecurity": return "Cybersecurity"
         case "machine-learning": return "MachineLearning"
         case "algorithms": return "Algorithms"
+        case "sql": return "Sql"
         default: return "Python"
         }
     }
