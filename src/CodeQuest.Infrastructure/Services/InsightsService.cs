@@ -143,12 +143,14 @@ public sealed class InsightsService(IDbContextFactory<CodeQuestDbContext> dbFact
     public async Task OpenUpToAsync(string trackSlug, string lessonSlug, CancellationToken cancellationToken = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        if (!await db.Lessons.AnyAsync(l => l.Track!.Slug == trackSlug && l.Slug == lessonSlug, cancellationToken))
-        {
-            throw new KeyNotFoundException($"Lesson {trackSlug}/{lessonSlug} does not exist.");
-        }
+        var lesson = await db.Lessons.Where(l => l.Track!.Slug == trackSlug && l.Slug == lessonSlug)
+            .Select(l => new { l.TrackId, l.Order }).SingleOrDefaultAsync(cancellationToken)
+            ?? throw new KeyNotFoundException($"Lesson {trackSlug}/{lessonSlug} does not exist.");
 
         var learner = await RewardEngine.LoadLearnerAsync(db, cancellationToken, tracking: false);
+        // A retake with a worse result mustn't lock lessons that an earlier one opened.
+        if ((await Placements.StartOrdersAsync(db, learner.Id, cancellationToken)).GetValueOrDefault(lesson.TrackId) >= lesson.Order) { return; }
+
         var placement = await db.Placements.SingleOrDefaultAsync(p => p.LearnerId == learner.Id && p.TrackSlug == trackSlug, cancellationToken);
         if (placement is null)
         {

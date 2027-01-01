@@ -41,6 +41,6 @@ public interface IInsightsService
     /// <summary>Null when the region doesn't exist or has fewer than two lessons left to skip between.</summary>
     Task<LevelCheckView?> GetLevelCheckAsync(string trackSlug, CancellationToken cancellationToken = default);
 
-    /// <summary>Opens the region's lessons up to this one. Nothing is cleared and nothing is paid.</summary>
+    /// <summary>Opens the region's lessons up to this one. Nothing is cleared, nothing is paid, and nothing opened before is locked.</summary>
     Task OpenUpToAsync(string trackSlug, string lessonSlug, CancellationToken cancellationToken = default);
 }
