@@ -1,0 +1,40 @@
+step 1
+code
+function Player(props) {
+  return <p>{props.name}: {props.xp} XP</p>;
+}
+
+<Player name="Ada" xp={120} />
+<Player name="Bo" xp={45} />
+end
+zone app 190 64 170 200 App
+zone pl 410 64 270 130 Player
+card p1 name: "Ada"\nxp: 120
+card p2 name: "Bo"\nxp: 45
+sign ui 410 220 270 120 On screen || På skærmen
+start
+  show app ui
+line 1-3
+en `Player` is a recipe. It says how a player looks, but not which one.
+da `Player` er en opskrift. Den siger, hvordan en spiller ser ud, men ikke hvilken.
+  show pl
+line 5
+en `App` uses it and sends two values along, packed in one object.
+da `App` bruger den og sender to værdier med, pakket i ét objekt.
+  show p1 275 150
+  lint point
+  move p1 545 144
+line 2
+en The component puts them into its text.
+da Komponenten sætter dem ind i sin tekst.
+  nod p1
+  print ui Ada: 120 XP
+line 6
+en The same recipe, with other values.
+da Samme opskrift med andre værdier.
+  hide p1
+  show p2 275 150
+  move p2 545 144
+  nod p2
+  print ui Bo: 45 XP
+  lint cheer

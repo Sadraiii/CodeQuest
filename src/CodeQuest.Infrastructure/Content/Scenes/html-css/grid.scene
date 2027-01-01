@@ -1,0 +1,63 @@
+step 2
+code
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+end
+zone g 190 120 490 170 .gallery
+bar a 200 214 110
+bar b 364 214 110
+bar c 528 214 110
+bar a2 200 214 110
+bar b2 306 214 110
+bar c2 412 214 110
+zone n 190 120 330 170 .gallery
+tag ta 200px
+tag tb 200px
+tag tc 200px
+tag g1 10
+tag g2 10
+sign free 250 316 380 92 Free space || Fri plads
+start
+  show g free
+line 2
+en The gallery is 620 pixels wide. All of it is free to share out.
+da Galleriet er 620 pixels bredt. Det hele kan deles ud.
+  text free 620
+line 4
+en First the gaps are taken off. Three columns have two gaps between them.
+da Først bliver mellemrummene trukket fra. Tre kolonner har to mellemrum imellem sig.
+  show g1 355 214
+  & show g2 519 214
+  text free 620 - 20 = 600
+line 3
+en The rest is split into three equal shares, `1fr` to each column.
+da Resten bliver delt i tre lige store dele, `1fr` til hver kolonne.
+  lint point
+  hide g1 g2
+  & show a b c
+  & grow a 142
+  & grow b 142
+  & grow c 142
+  show ta 271 214
+  & show tb 435 214
+  & show tc 599 214
+  text free 600 / 3 = 200
+line 3
+en On a narrower screen the sum is done again. You never have to write a pixel.
+da På en smallere skærm bliver stykket regnet igen. Du behøver aldrig at skrive en pixel.
+  hide g a b c
+  & show n a2 b2 c2
+  & grow a2 92
+  & grow b2 92
+  & grow c2 92
+  & move ta 246 214
+  & move tb 352 214
+  & move tc 458 214
+  text ta 130px
+  & text tb 130px
+  & text tc 130px
+  & text free (410 - 20) / 3 = 130
+  lint cheer

@@ -1,0 +1,54 @@
+step 1
+code
+const scores = [40, 75, 90];
+scores.map((s) => s + 5);
+scores.filter((s) => s > 50);
+end
+zone src 200 60 300 126 scores
+zone res 320 250 300 150 map
+zone res2 320 250 300 150 filter
+card a 40
+card b 75
+card c 90
+card a2 45
+card b2 80
+card c2 95
+card b3 75
+card c3 90
+start
+line 1
+en Three scores in an array.
+da Tre scores i et array.
+  show src
+  show a 260 140
+  & show b 350 140
+  & show c 440 140
+line 2
+en `map` runs the function on each one and puts the answer in a new array.
+da `map` kører funktionen på hver af dem og lægger svaret i et nyt array.
+  lint point
+  show res
+  nod a
+  show a2 380 345
+  nod b
+  show b2 470 345
+  nod c
+  show c2 560 345
+line 3
+en `filter` only asks yes or no. 40 is not above 50.
+da `filter` spørger kun ja eller nej. 40 er ikke over 50.
+  hide res a2 b2 c2
+  show res2
+  shake a
+line 3
+en 75 and 90 are, so they go along unchanged.
+da Det er 75 og 90, så de kommer med uændrede.
+  nod b
+  show b3 380 345
+  nod c
+  show c3 470 345
+line 1
+en `scores` itself is the same as in the beginning.
+da `scores` selv er den samme som i begyndelsen.
+  good a b c
+  lint cheer

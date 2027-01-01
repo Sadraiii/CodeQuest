@@ -1,0 +1,52 @@
+step 2
+code
+function addThree() {
+  setCount((c) => c + 1);
+  setCount((c) => c + 1);
+  setCount((c) => c + 1);
+}
+end
+zone now 190 64 200 130 This render || Denne rendering
+card count 0
+zone q 440 64 240 200 Waiting || Venter
+tag u1 c => c + 1
+tag u2 c => c + 1
+tag u3 c => c + 1
+card work 0
+sign btn 210 236 170 90 Button || Knap
+start
+  show now q btn
+  & show count 290 145
+  & text btn 0
+line 2
+en A click. The first call doesn't change `count`, it only puts a job in the queue.
+da Et klik. Det første kald ændrer ikke `count`, det stiller kun en opgave i kø.
+  nod btn
+  show u1 560 128
+line 3-4
+en The other two queue up behind it. On the screen it still says 0.
+da De to andre stiller sig bagved. På skærmen står der stadig 0.
+  show u2 560 174
+  show u3 560 220
+  nod count
+line 5
+en The function is done, and React goes through the queue. Each job gets the result of the one before.
+da Funktionen er færdig, og React går køen igennem. Hver opgave får resultatet af den forrige.
+  lint point
+  show work 560 330
+  nod u1
+  & text work 1
+  hide u1
+  nod u2
+  & text work 2
+  hide u2
+  nod u3
+  & text work 3
+  hide u3
+line 5
+en Then the component is drawn again, with the new number.
+da Så bliver komponenten tegnet igen med det nye tal.
+  move work 290 145
+  hide count
+  text btn 3
+  lint cheer

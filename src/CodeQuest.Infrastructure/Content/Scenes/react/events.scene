@@ -1,0 +1,46 @@
+step 3
+code
+<div onClick={() => console.log("box")}>
+  <button onClick={() => console.log("button")}>A</button>
+  <button onClick={(e) => {
+    e.stopPropagation();
+    console.log("only me");
+  }}>B</button>
+</div>
+end
+zone div 200 70 480 190 div
+card a A
+card b B
+chip e click || klik
+sign out 330 290 240 120 Console || Konsol
+start
+  show div out
+  & show a 320 190
+  & show b 560 190
+line 2
+en You click A. Its own handler runs first.
+da Du klikker på A. Dens egen handler kører først.
+  show e 382 166
+  nod a
+  print out button
+line 1
+en Then the click rises to what is around it, so the box hears it too.
+da Så stiger klikket op til det, der ligger udenom, så boksen hører det også.
+  lint point
+  move e 320 110
+  nod div
+  print out box
+line 4
+en Now B. It stops the click before it gets any further.
+da Nu B. Den stopper klikket, før det kommer videre.
+  hide e
+  text out ...
+  show e 622 166
+  move e 560 130
+  shake e
+  hide e
+line 5
+en So only B's own message is written.
+da Så kun B's egen besked bliver skrevet.
+  text out only me
+  lint cheer
