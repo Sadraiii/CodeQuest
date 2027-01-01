@@ -4,6 +4,44 @@ public enum CodeLanguage
 {
     Python = 1,
     CSharp = 2,
+    JavaScript = 3,
+    TypeScript = 4,
+
+    /// <summary>A page of HTML with its CSS.</summary>
+    Html = 5,
+    React = 6,
+}
+
+public static class CodeLanguages
+{
+    /// <summary>Runs in the browser or the phone's web view, not as a process on the computer.</summary>
+    public static bool IsWeb(this CodeLanguage language) => language >= CodeLanguage.JavaScript;
+
+    public static string Label(this CodeLanguage language) => language switch
+    {
+        CodeLanguage.CSharp => "C#",
+        CodeLanguage.Html => "HTML/CSS",
+        _ => language.ToString(),
+    };
+
+    /// <summary>The editors' name for the language.</summary>
+    public static string EditorMode(this CodeLanguage language) => language switch
+    {
+        CodeLanguage.CSharp => "csharp",
+        CodeLanguage.JavaScript => "javascript",
+        CodeLanguage.TypeScript => "typescript",
+        CodeLanguage.Html => "html",
+        CodeLanguage.React => "javascript",
+        _ => "python",
+    };
+
+    /// <summary>How a program in this language prints a line.</summary>
+    public static string PrintCall(this CodeLanguage language) => language switch
+    {
+        CodeLanguage.Python => "print",
+        CodeLanguage.CSharp => "Console.WriteLine",
+        _ => "console.log",
+    };
 }
 
 public enum RunStatus
@@ -64,7 +102,15 @@ public static class SourceFiles
     public const int MaxFiles = 10;
 
     /// <summary>Where a program starts: Python runs this file, C# gives it to a program of one file.</summary>
-    public static string EntryName(CodeLanguage language) => language == CodeLanguage.CSharp ? "Program.cs" : "main.py";
+    public static string EntryName(CodeLanguage language) => language switch
+    {
+        CodeLanguage.CSharp => "Program.cs",
+        CodeLanguage.JavaScript => "main.js",
+        CodeLanguage.TypeScript => "main.ts",
+        CodeLanguage.Html => "index.html",
+        CodeLanguage.React => "App.jsx",
+        _ => "main.py",
+    };
 
     /// <summary>A plain file name: no folders, nothing a file system reads as anything else.</summary>
     public static bool IsPlainName(string name) =>

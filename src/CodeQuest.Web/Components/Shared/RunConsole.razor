@@ -50,7 +50,7 @@
                 @if (run.Stderr.Length > 0) { <pre class="run-stderr">@run.Stderr</pre> }
                 @if (run.Stdout.Length == 0 && run.Stderr.Length == 0 && run.Status == RunStatus.Success)
                 {
-                    <p class="run-placeholder">@((MarkupString)T("Your program ran but didn't print anything. Try <code>{0}</code>.", Language == CodeLanguage.CSharp ? "Console.WriteLine(...)" : "print(...)"))</p>
+                    <p class="run-placeholder">@((MarkupString)T("Your program ran but didn't print anything. Try <code>{0}</code>.", Language.PrintCall() + "(...)"))</p>
                 }
                 @foreach (var d in run.Diagnostics)
                 {

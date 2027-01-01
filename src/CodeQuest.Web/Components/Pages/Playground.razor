@@ -55,7 +55,7 @@
         <div class="playground-side" @ref="output">
             <div class="resize resize-width" data-resize="width" role="separator" aria-orientation="vertical" tabindex="0" aria-label="@T("Editor width")" title="@T("Drag, or use the arrow keys. Double-click for the normal size.")"></div>
             <details class="stdin-box">
-                <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language == CodeLanguage.CSharp ? "Console.ReadLine()" : "input()"))</span></summary>
+                <summary>@T("Input") <span class="muted small">@((MarkupString)T("(what <code>{0}</code> reads)", language switch { CodeLanguage.Python => "input()", CodeLanguage.CSharp => "Console.ReadLine()", _ => "readLine()" }))</span></summary>
                 <textarea class="input stdin-input" rows="3" @bind="stdin" aria-label="@T("Input")" placeholder="@T("One line per input() call")" spellcheck="false"></textarea>
             </details>
             <SnippetShelf Language="language" Starter="@Starter(language)" Disabled="busy" GetCode="GetCodeAsync" OnOpen="OpenSnippetAsync" />
@@ -110,7 +110,7 @@
 </div>
 
 @code {
-    private static readonly CodeLanguage[] Languages = [CodeLanguage.Python, CodeLanguage.CSharp];
+    private static readonly CodeLanguage[] Languages = [CodeLanguage.Python, CodeLanguage.CSharp, CodeLanguage.JavaScript, CodeLanguage.TypeScript];
 
     private readonly Dictionary<CodeLanguage, CodeEditor> Editors = [];
     private CodeLanguage language = CodeLanguage.Python;
@@ -130,11 +130,27 @@
         runtimes = await Runner.GetRuntimesAsync();
     }
 
-    private static string Region(CodeLanguage lang) => lang == CodeLanguage.CSharp ? "csharp" : "python";
+    private static string Region(CodeLanguage lang) => lang switch
+    {
+        CodeLanguage.CSharp => "csharp",
+        CodeLanguage.JavaScript or CodeLanguage.TypeScript => "javascript",
+        _ => "python",
+    };
 
-    private static string Label(CodeLanguage lang) => lang == CodeLanguage.CSharp ? "C#" : "Python";
+    private static string Label(CodeLanguage lang) => lang.Label();
 
-    private static string Starter(CodeLanguage lang) => lang == CodeLanguage.CSharp
+    private static string Starter(CodeLanguage lang) => lang is CodeLanguage.JavaScript or CodeLanguage.TypeScript
+        ? """
+          // Try changing this and press Run.
+          const hero = "Ada";
+          const levels = [1, 2, 3];
+
+          console.log(`${hero} trains for ${levels.length} levels.`);
+          for (const level of levels) {
+              console.log(`Level ${level}: ${level * 100} XP`);
+          }
+          """
+        : lang == CodeLanguage.CSharp
         ? """
           // Top-level statements: no class or Main needed.
           var hero = "Ada";

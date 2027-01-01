@@ -18,7 +18,8 @@ public class ChallengeTests
         return db;
     }
 
-    public static TheoryData<string> AllChallenges() => [.. ChallengeCatalog.All.Select(c => c.Slug)];
+    // The web languages run in a browser: tools/runner-tests/web checks those.
+    public static TheoryData<string> AllChallenges() => [.. ChallengeCatalog.All.Where(c => !c.Language.IsWeb()).Select(c => c.Slug)];
 
     private static async Task RequireRuntimeAsync(TestDatabase db, CodeLanguage language)
     {
@@ -37,7 +38,7 @@ public class ChallengeTests
             Assert.Contains(c.Tests, t => t.Hidden);
             Assert.NotEmpty(c.Hints);
             Assert.Contains(c.TrackSlug, (string[])["python", "csharp", "algorithms", "architecture", "blazor", "rest-apis",
-                "cybersecurity", "machine-learning", "networking", "sql"]);
+                "cybersecurity", "machine-learning", "networking", "sql", "javascript", "html-css", "react"]);
         });
     }
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using CodeQuest.Core.Coding;
 using Microsoft.JSInterop;
+using CodeQuest.Web.Game;
 using static CodeQuest.Core.Localization.Lang;
 
 namespace CodeQuest.Mobile.Services;
@@ -38,6 +39,11 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
         }
 
         string[] stdin = inputs.Count == 0 ? [""] : [.. inputs];
+        if (language.IsWeb())
+        {
+            return await new WebLanguageRunner(js).RunAsync(language, files, stdin, cancellationToken);
+        }
+
         var script = Script(language);
         var options = new Dictionary<string, object>
         {
@@ -55,7 +61,7 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
             var reply = await js.InvokeAsync<JsonElement>($"codeQuestRunners.{script}.run", limit.Token, files, stdin, options);
             cancellationToken.ThrowIfCancellationRequested();
             using var parsed = reply.ValueKind == JsonValueKind.String ? JsonDocument.Parse(reply.GetString()!) : null;
-            return Read(language, parsed?.RootElement ?? reply);
+            return BrowserReply.Read(parsed?.RootElement ?? reply, message => Failure(language, message));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -63,14 +69,14 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
             await js.InvokeVoidAsync($"codeQuestRunners.{script}.stop", CancellationToken.None);
             throw;
         }
-        catch (Exception error) when (IsRunnerFailure(error, cancellationToken))
+        catch (Exception error) when (BrowserReply.IsRunnerFailure(error, cancellationToken))
         {
             return new RunOutcome(RunStatus.Unavailable, [], [], Failure(language, error.Message));
         }
     }
 
     public async Task<IReadOnlyList<RuntimeStatus>> GetRuntimesAsync(CancellationToken cancellationToken = default) =>
-        await Task.WhenAll(StatusAsync(CodeLanguage.Python), StatusAsync(CodeLanguage.CSharp)).WaitAsync(cancellationToken);
+        [.. await Task.WhenAll(StatusAsync(CodeLanguage.Python), StatusAsync(CodeLanguage.CSharp)).WaitAsync(cancellationToken), .. WebLanguageRunner.Runtimes];
 
     /// <summary>
     /// Asking starts the runtime, which lessons wait for, so callers share one question and a "yes" is kept
@@ -112,21 +118,14 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
             using var parsed = reply.ValueKind == JsonValueKind.String ? JsonDocument.Parse(reply.GetString()!) : null;
             var root = parsed?.RootElement ?? reply;
             var available = root.GetProperty("available").GetBoolean();
-            var description = Text(root, "description") ?? "";
+            var description = BrowserReply.Text(root, "description") ?? "";
             return new RuntimeStatus(language, available, available ? description : Failure(language, description));
         }
-        catch (Exception error) when (IsRunnerFailure(error, default))
+        catch (Exception error) when (BrowserReply.IsRunnerFailure(error, default))
         {
             return new RuntimeStatus(language, false, Failure(language, error.Message));
         }
     }
-
-    private static bool IsRunnerFailure(Exception error, CancellationToken caller) => error switch
-    {
-        OperationCanceledException => !caller.IsCancellationRequested,
-        JSException or JsonException or InvalidOperationException or KeyNotFoundException => true,
-        _ => false,
-    };
 
     private static string Script(CodeLanguage language) => language switch
     {
@@ -140,44 +139,4 @@ public sealed class JsCodeRunner(IJSRuntime js) : ICodeRunner
         var message = T("{0} couldn't be started. Close the app and open it again.", language == CodeLanguage.CSharp ? "C#" : "Python");
         return detail.Length == 0 ? message : $"{message} ({detail})";
     }
-
-    private static RunOutcome Read(CodeLanguage language, JsonElement root)
-    {
-        var status = Status(root);
-        var message = Text(root, "message");
-        return new RunOutcome(
-            status,
-            Diagnostics(root, "compilation"),
-            [.. Items(root, "runs").Select(run => new ExecutionResult(
-                Status(run),
-                Text(run, "stdout") ?? "",
-                Text(run, "stderr") ?? "",
-                run.TryGetProperty("exitCode", out var exit) && exit.ValueKind == JsonValueKind.Number ? exit.GetInt32() : null,
-                TimeSpan.FromMilliseconds(Number(run, "durationMs")),
-                Diagnostics(run, "diagnostics")))],
-            status == RunStatus.Unavailable ? Failure(language, message ?? "") : message);
-    }
-
-    private static RunStatus Status(JsonElement element) =>
-        Enum.TryParse<RunStatus>(Text(element, "status"), ignoreCase: true, out var status) && Enum.IsDefined(status)
-            ? status
-            : throw new JsonException("The runner sent an unknown status.");
-
-    private static List<CodeDiagnostic> Diagnostics(JsonElement element, string name) =>
-        [.. Items(element, name).Select(d => new CodeDiagnostic(
-            string.Equals(Text(d, "severity"), nameof(DiagnosticSeverity.Warning), StringComparison.OrdinalIgnoreCase) ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
-            Text(d, "message") ?? "",
-            (int)Number(d, "line"),
-            (int)Number(d, "column"),
-            Text(d, "code"),
-            Text(d, "file")))];
-
-    private static List<JsonElement> Items(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? [.. list.EnumerateArray()] : [];
-
-    private static string? Text(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-
-    private static double Number(JsonElement element, string name) =>
-        element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : 0;
 }

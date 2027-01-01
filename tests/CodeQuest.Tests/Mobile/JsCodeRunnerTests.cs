@@ -15,9 +15,12 @@ public sealed class JsCodeRunnerTests
         var js = new FakeRunners();
         var runner = new JsCodeRunner(js);
 
-        Assert.All(await runner.GetRuntimesAsync(Ct), status => Assert.False(status.Available));
+        // The web languages need no runtime to start, so only the other two are asked.
+        async Task<IEnumerable<RuntimeStatus>> StartedAsync() => (await runner.GetRuntimesAsync(Ct)).Where(r => !r.Language.IsWeb());
+
+        Assert.All(await StartedAsync(), status => Assert.False(status.Available));
         js.Available = true;
-        Assert.All(await runner.GetRuntimesAsync(Ct), status => Assert.True(status.Available));
+        Assert.All(await StartedAsync(), status => Assert.True(status.Available));
         await runner.GetRuntimesAsync(Ct);
 
         Assert.Equal(4, js.Calls);

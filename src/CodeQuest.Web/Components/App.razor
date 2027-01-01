@@ -2,6 +2,8 @@
 <html lang="@Lang.Current">
 
 <head>
+    @* Nothing is ever framed but the code runner's own documents, which this doesn't stop. *@
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)" />
@@ -13,6 +15,7 @@
     <link rel="manifest" href="@Assets["app.webmanifest"]" />
     <meta name="apple-mobile-web-app-title" content="CodeQuest" />
     <script src="@Assets["js/theme.js"]"></script>
+    <script src="@Assets["runner/web/runner.js"]"></script>
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["CodeQuest.Web.styles.css"]" />
     <ImportMap />

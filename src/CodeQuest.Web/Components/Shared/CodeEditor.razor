@@ -31,12 +31,16 @@
     private string? draftKey;
     private bool disposed;
 
-    public static string MonacoLanguage(CodeLanguage language) => language == CodeLanguage.CSharp ? "csharp" : "python";
+    public static string MonacoLanguage(CodeLanguage language) => language.EditorMode();
 
     private string Syntax => FileName?[(FileName.LastIndexOf('.') + 1)..] switch
     {
         null or "py" or "cs" => MonacoLanguage(Language),
         "sql" => "sql",
+        "js" or "jsx" => "javascript",
+        "ts" or "tsx" => "typescript",
+        "html" => "html",
+        "css" => "css",
         _ => "plaintext",
     };
 

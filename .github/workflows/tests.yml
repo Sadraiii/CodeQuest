@@ -50,3 +50,19 @@ jobs:
         run: dotnet build
       - name: Test
         run: dotnet test --no-build
+
+  # JavaScript, TypeScript, HTML, CSS and React tasks run in a browser, so they are tested in one.
+  web-languages:
+    name: Web languages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run every task and the sandbox checks
+        working-directory: tools/runner-tests/web
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          node test.js

@@ -89,7 +89,15 @@ function parser(source) {
         return { set };
     }
 
-    return { at(index) { i = index; return expression(); } };
+    return {
+        at(index) { i = index; return expression(); },
+        // A call, and what a `with { ... }` after it sets.
+        withAt(index) {
+            i = index;
+            const value = expression();
+            return eat('with') ? { ...value, set: { ...value.set, ...initializer().set } } : value;
+        },
+    };
 }
 
 const tests = (items) => items.map((t) => ({ input: t.args[0], expected: t.args[1] }));
@@ -151,3 +159,5 @@ module.exports = function pythonTasks(repo) {
     }
     return tasks;
 };
+
+module.exports.parser = parser;
