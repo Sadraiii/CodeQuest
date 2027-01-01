@@ -1,0 +1,52 @@
+step 3
+words
+A packet with TTL 3 || En pakke med TTL 3
+The next packet has TTL 2 || Den næste pakke har TTL 2
+end
+thread road 250 290 660 290
+dot home 250 290
+dot r1 360 290 R1
+dot r2 470 290 R2
+dot dest 640 290
+tag from Sender || Afsender
+tag to Server
+card p TTL 3
+card q TTL 2
+card err time\nexceeded
+start
+  show road home r1 r2 dest
+  & show from 250 350
+  & show to 640 350
+line 1
+en A packet sets off with a small counter in its header, the TTL.
+da En pakke tager af sted med en lille tæller i sin header, TTL.
+  show p 250 210
+line 1
+en Each router takes 1 off before it passes the packet on.
+da Hver router trækker 1 fra, før den sender pakken videre.
+  move p 360 210
+  text p TTL 2
+  move p 470 210
+  text p TTL 1
+line 1
+en There was enough left, so it gets there.
+da Der var nok tilbage, så den når frem.
+  move p 640 210 0.9
+  good p
+line 2
+en This one starts with less.
+da Den her starter med mindre.
+  hide p
+  show q 250 210
+  move q 360 210
+  text q TTL 1
+  move q 470 210
+  text q TTL 0
+  lint think
+line 2
+en At 0 the router throws it away and tells the sender.
+da Ved 0 smider routeren den væk og giver afsenderen besked.
+  bad q
+  hide q
+  show err 470 210
+  move err 250 210

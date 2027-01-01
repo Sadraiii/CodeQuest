@@ -1,0 +1,51 @@
+step 2
+words
+Attempt 1 || Forsøg 1
+Wait 1 second, attempt 2 || Vent 1 sekund, forsøg 2
+Wait 2 seconds, attempt 3 || Vent 2 sekunder, forsøg 3
+end
+zone app 190 90 150 180 Your app || Din app
+zone sv 530 90 150 180 Service
+card r1 GET
+card r2 GET
+card r3 GET
+chip ok 200
+tag busy busy || optaget
+bar wait 260 340 40
+start
+  show app sv
+  & show busy 605 230
+  & quiet busy
+line 1
+en The service is overloaded for a moment, so the call fails.
+da Tjenesten er overbelastet et øjeblik, så kaldet fejler.
+  show r1 265 170
+  move r1 605 170 0.9
+  bad r1
+  shake r1
+  hide r1
+line 2
+en Wait a little, and try again. Still no luck.
+da Vent lidt, og prøv igen. Stadig intet held.
+  show wait
+  & grow wait 100
+  show r2 265 170
+  move r2 605 170 0.9
+  bad r2
+  shake r2
+  hide r2
+line 3
+en This time the wait is twice as long. That gives the service room to breathe.
+da Denne gang er ventetiden dobbelt så lang. Det giver tjenesten luft.
+  lint rest
+  grow wait 200
+  hide busy
+line 3
+en Now it answers. If everyone had kept hammering at once, it might never have got up again.
+da Nu svarer den. Havde alle bare hamret løs på én gang, var den måske aldrig kommet op igen.
+  show r3 265 170
+  move r3 605 170 0.9
+  good r3
+  show ok 605 235
+  move ok 265 235
+  lint cheer

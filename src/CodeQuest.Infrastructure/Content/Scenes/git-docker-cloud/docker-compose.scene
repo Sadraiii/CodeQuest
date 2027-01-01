@@ -1,0 +1,52 @@
+step 3
+words
+depends_on: db
+with condition: service_healthy || med condition: service_healthy
+end
+zone db 200 80 200 150 db
+zone web 470 80 200 150 web
+tag dbs starting || starter
+tag dbr ready || klar
+tag webs starting || starter
+tag webf no database! || ingen database!
+tag webr running || kører
+tag webw waiting || venter
+chip check healthy?
+start
+line 1
+en The database container starts first, as you asked. But a database needs a moment to get ready.
+da Databasens container starter først, som du bad om. Men en database skal bruge et øjeblik på at blive klar.
+  show db
+  show dbs 300 170
+  quiet dbs
+line 1
+en The container is running, and that is enough for `depends_on`. So `web` starts right away.
+da Containeren kører, og det er nok for `depends_on`. Så `web` starter med det samme.
+  show web
+  show webs 570 170
+line 1
+en It connects too early and fails.
+da Den forbinder for tidligt og fejler.
+  lint think
+  hide webs
+  & show webf 570 170
+  bad webf
+  shake webf
+line 2
+en Start over, now with a health check. `web` is held back until the check says yes.
+da Forfra, nu med et health check. `web` bliver holdt tilbage, indtil tjekket siger ja.
+  hide webf
+  & show webw 570 170
+  quiet webw
+  show check 300 280
+  nod check
+line 2
+en The database answers, and only then does `web` start.
+da Databasen svarer, og først da starter `web`.
+  hide dbs
+  & show dbr 300 170
+  good dbr
+  hide webw
+  & show webr 570 170
+  good webr
+  lint cheer

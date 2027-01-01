@@ -1,0 +1,51 @@
+step 2
+words
+Put a router in front || Sæt en router foran
+Move one feature at a time || Flyt én funktion ad gangen
+Take the old system away || Fjern det gamle system
+end
+zone old 190 180 220 200 Old system || Gammelt system
+zone new 450 180 220 200 New system || Nyt system
+tag route Router
+thread l 430 126 300 180
+thread r 430 126 560 180
+tag f1 login
+tag f2 search || søgning
+tag f3 payment || betaling
+tag f4 reports || rapporter
+start
+  show old
+  & show f1 300 245
+  & show f2 300 295
+  & show f3 300 345
+line 1
+en The users now talk to the router. At first it sends everything to the old system.
+da Brugerne taler nu med routeren. Først sender den alt til det gamle system.
+  show route 430 106
+  show l
+line 2
+en A new feature is built in the new system from the start.
+da En ny funktion bliver bygget i det nye system fra starten.
+  lint point
+  show new
+  show r
+  show f4 560 245
+line 2
+en Then an old one is moved. If it goes wrong, the router can send people back.
+da Så bliver en gammel flyttet. Går det galt, kan routeren sende folk tilbage.
+  move f2 560 295
+  good f2
+line 2
+en One by one the rest follow.
+da En efter en følger resten med.
+  move f1 560 345
+  good f1
+  move f2 508 295
+  & move f3 616 295
+  good f3
+line 3
+en In the end nobody uses the old one, and it can go.
+da Til sidst er der ingen, der bruger det gamle, og det kan fjernes.
+  hide l
+  & hide old
+  lint cheer
