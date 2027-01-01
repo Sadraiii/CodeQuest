@@ -110,6 +110,22 @@ internal static class CurriculumSeed
             ("graph-search", "Graph Search", "Breadth-first and depth-first search.", Difficulty.Advanced),
             ("shortest-paths", "Shortest Paths", "Dijkstra's algorithm on weighted graphs.", Difficulty.Advanced),
             ("greedy-and-dynamic-programming", "Greedy & Dynamic Programming", "Take the best now, or remember answers.", Difficulty.Advanced)),
+        Track(9, "networking", "Networking", "var(--networking)", "layers", "Signal Isles", "Every message arrives, if you know the way.",
+            "Learn how data finds its way from one computer to another.",
+            "Unwrap layers, work with addresses and subnets, follow frames and routes, and understand UDP, TCP, DNS, DHCP and NAT, all on a simulated network in Python.",
+            ("layers-and-encapsulation", "Layers & Encapsulation", "See how a message is wrapped in headers on its way out, and unwrapped on its way in.", Difficulty.Beginner),
+            ("bits-and-addresses", "Bits & Addresses", "Read an IPv4 address as the 32 bits it really is.", Difficulty.Beginner),
+            ("subnets-and-cidr", "Subnets & CIDR", "Split an address into its network part and its host part.", Difficulty.Intermediate),
+            ("subnetting-a-network", "Subnetting a Network", "Cut one address block into smaller ones that fit each team.", Difficulty.Intermediate),
+            ("ethernet-and-arp", "Ethernet, Switches & ARP", "Follow a frame across the local network, from MAC address to switch port.", Difficulty.Intermediate),
+            ("routing", "Routing", "Pick the next hop with the longest matching prefix.", Difficulty.Intermediate),
+            ("ipv6", "IPv6", "Read and shorten the much longer addresses of IPv6.", Difficulty.Intermediate),
+            ("udp-and-ports", "UDP & Ports", "See how ports hand each message to the right program, and what UDP leaves out.", Difficulty.Intermediate),
+            ("tcp-connections", "TCP Connections", "Open and close a connection, one flag at a time.", Difficulty.Intermediate),
+            ("reliable-delivery", "Reliable Delivery", "Number the bytes, acknowledge them and put the pieces back in order.", Difficulty.Advanced),
+            ("dns", "DNS", "Turn a name into an address, one record at a time.", Difficulty.Intermediate),
+            ("dhcp-and-nat", "DHCP & NAT", "Get an address automatically, and share one public address between many devices.", Difficulty.Advanced),
+            ("troubleshooting", "Troubleshooting", "Find where a connection breaks, one layer at a time.", Difficulty.Advanced)),
     ];
 
     private static Track Track(

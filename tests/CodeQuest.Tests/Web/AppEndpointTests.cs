@@ -62,7 +62,7 @@ public class AppEndpointTests(CodeQuestAppFactory factory) : IClassFixture<CodeQ
         var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/tracks", UriKind.Relative), Ct);
 
         Assert.Equal(
-            ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms"],
+            ["python", "csharp", "blazor", "rest-apis", "cybersecurity", "machine-learning", "algorithms", "networking"],
             json.EnumerateArray().Select(t => t.GetProperty("progress").GetProperty("slug").GetString()));
     }
 
